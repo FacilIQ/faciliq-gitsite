@@ -16,11 +16,15 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Repo + GitSite + webhook + root mount | done | curl |
 | Maestro `session` | done | super token session |
 | Maestro `properties` / `record` / `form` / `probe` | done (read) | non-super staff TLA (53 props, 26 forms); contractor → 403; archived-only profiles → audience none |
-| Maestro `save` | built, not yet exercised | — |
+| Maestro `save` | done | super token: set + clear on E2E - Test Property 1, persisted across requests; BAD_FIELDS on unknown key |
+| Maestro `list` (cross-property) | done | super: projects 742 rows 4.4s, maintenanceReq 497 2.9s, approvals 655 0.2s |
+| Form manifests (34 forms) | committed | generator `tools/gen-manifest.mjs`; see docs/manifest-notes.md |
 | SPA shell (sign-in gate, nav frame, UI kit) | live | sign-in page renders on gitconfigfaciliq; signed-in UI not yet seen |
 
 ## Next
-1. Vertical slice: Properties list → property record → one edit form save (wire, provision, action, screen; check as non-super staff).
+1. Integrate generic property screens (agent running): list → record tabs → entry editor.
+2. Make the editor manifest-driven: sections, labels, showWhen, hidden/readOnly, required.
+3. Domain pages on `list`: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
 
 ## Decisions
 - Contractor audience = `Contractor Contact` record category (same as lib/contractor-access). `forms.contractorInfo` is truthy for every person.
