@@ -1295,3 +1295,130 @@ textarea:focus-visible,
   border-color: var(--brand-100);
   color: var(--brand-800);
 }
+
+/* ------------------------------------------------------------------ records and entries */
+
+.muted {
+  color: var(--faint);
+}
+
+.prewrap {
+  white-space: pre-wrap;
+}
+
+.doclinks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.card--flush .tabs__list {
+  padding: 0 12px;
+}
+
+.tabpad {
+  padding: 0 20px 20px;
+}
+
+.tabpad--tools {
+  padding-bottom: 0;
+}
+
+.tabtools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px 24px;
+  margin: 0;
+}
+
+.kv__row {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kv__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kv__value {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.formgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.formgrid .field + .field {
+  margin-top: 0;
+}
+
+.formgrid__wide {
+  grid-column: 1 / -1;
+}
+
+.field__static {
+  min-height: 38px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.optgroup {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.optgroup legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.optgroup .field + .field {
+  margin-top: 4px;
+}
+
+.formactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.banner {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.banner--good {
+  border-color: var(--green-600);
+  background: var(--green-100);
+  color: var(--green-700);
+}
+
+.banner--alert {
+  border-color: var(--red-600);
+  background: var(--red-50);
+  color: var(--red-700);
+}

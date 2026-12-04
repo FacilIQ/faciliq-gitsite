@@ -6,6 +6,9 @@ import { Card, EmptyState, PageHeader } from '../ui'
 import ComingSoon from './ComingSoon'
 import Home from './Home'
 import NotFound from './NotFound'
+import EntryEditorPage from './properties/EntryEditor'
+import PropertiesList from './properties/PropertiesList'
+import PropertyDetail from './properties/PropertyDetail'
 
 /*
  * The route table. Built pages are listed in BUILT by path; every other path from the
@@ -14,6 +17,7 @@ import NotFound from './NotFound'
  */
 const BUILT: Record<string, () => ReactNode> = {
   '/': () => <Home />,
+  '/properties': () => <PropertiesList />,
 }
 
 function NotAllowed({ title }: { title: string }) {
@@ -56,6 +60,9 @@ export default function AppRoutes({ session }: { session: Session | null }) {
         return <Route key={path} path={path} element={element} />
       })}
       {!byPath.has('/') && <Route path="/" element={<Home />} />}
+      {!byPath.has('/properties') && <Route path="/properties" element={<PropertiesList />} />}
+      <Route path="/properties/:id" element={<PropertyDetail />} />
+      <Route path="/properties/:id/:form/:entryId" element={<EntryEditorPage />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )
