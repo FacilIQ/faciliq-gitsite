@@ -15,10 +15,18 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | --- | --- | --- |
 | Repo + GitSite + webhook + root mount | done | curl |
 | Maestro `session` | done | super token session |
+| Maestro `properties` / `record` / `form` / `probe` | done (read) | non-super staff TLA (53 props, 26 forms); contractor → 403; archived-only profiles → audience none |
+| Maestro `save` | built, not yet exercised | — |
+| SPA shell (sign-in gate, nav frame, UI kit) | live | sign-in page renders on gitconfigfaciliq; signed-in UI not yet seen |
 
 ## Next
 1. Vertical slice: Properties list → property record → one edit form save (wire, provision, action, screen; check as non-super staff).
 
 ## Decisions
+- Contractor audience = `Contractor Contact` record category (same as lib/contractor-access). `forms.contractorInfo` is truthy for every person.
+- Persona checks use `impersonateViaLoginForm` with Config users: E2E Shared Links (staff), Test Contract (contractor), Bertram Weeks (archived profiles). The e2e matrix personas exist only on Postbot.
+- Shell: provider logos are inline SVG (no third-party requests); StatusBadge colors only the documented vendor statuses.
 
 ## Monday (needs Jerem)
+- Look at the signed-in SPA (I can't type passwords). Sign in at https://gitconfigfaciliq.bluestep.net/.
+- Still unverified: a property-scoped (non-TLA) staff user sees only their properties. Scope code is the vendored getAllowedPropertyIds.
