@@ -1,0 +1,1156 @@
+{
+  "name": "vendorContractorInfo",
+  "formId": "1000001__FID_vendorContractorInfo",
+  "label": "Vendor/Contractor Info",
+  "singleEntry": true,
+  "summaryFields": [
+    "contractor"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "contractor",
+          "label": "Contractor Company",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3674449",
+          "label": "Notes",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_contractorNotesMerge",
+            "label": "Contractor Notes"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Company Information",
+      "headerKey": "1000101___3028491",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "vendorlegalname",
+          "label": "Vendor Legal Name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "ramittencepayable",
+          "label": "Ramittence Payable To name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "accounting",
+          "label": "Accounting Contact Name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "address",
+          "label": "Address",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "archived",
+            "value": "true"
+          }
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "archived",
+            "value": "true"
+          }
+        },
+        {
+          "key": "state",
+          "label": "State",
+          "type": "text",
+          "rawType": "TEXT/StateTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "archived",
+            "value": "true"
+          }
+        },
+        {
+          "key": "country",
+          "label": "Country",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "zipCode",
+          "label": "Zip code",
+          "type": "text",
+          "rawType": "TEXT/ZipCodeField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "archived",
+            "value": "true"
+          }
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "number",
+          "rawType": "TEXT/PhoneNumberField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "archived",
+            "value": "true"
+          }
+        },
+        {
+          "key": "primaryContact",
+          "label": "Primary contact",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "archived",
+            "value": "true"
+          }
+        },
+        {
+          "key": "primaryEmail",
+          "label": "Primary email",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "archived",
+            "value": "true"
+          }
+        },
+        {
+          "key": "taxid",
+          "label": "Tax ID",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "specialInstructions",
+          "label": "Special Instructions",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "tradeCategoriesText",
+          "label": "Trade categories",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "region",
+          "label": "Region",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "district",
+          "label": "District",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "website",
+          "label": "Website",
+          "type": "text",
+          "rawType": "TEXT/UrlField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3151869",
+          "label": "Hide save/refresh button",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024___703",
+            "label": "Hide Save Refresh Button"
+          }
+        },
+        {
+          "key": "vendorCode",
+          "label": "Vendor code",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "liabilityExpiration",
+          "label": "Liability insurance expiration",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "archived",
+            "value": "true"
+          }
+        },
+        {
+          "key": "wcInsurance",
+          "label": "WC insurance expiration",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "archived",
+            "value": "true"
+          }
+        },
+        {
+          "key": "propBool",
+          "label": "Contractor access",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "propLocation",
+          "label": "Location (property)",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "propBool",
+          "showWhen": {
+            "field": "propBool",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___863",
+          "label": "Contractor access: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "propBool",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "propBool",
+          "showWhen": {
+            "field": "propBool",
+            "equals": [
+              false
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___864",
+          "label": "Contractor access: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "propBool",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3296909",
+          "label": "Projects relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "contractorId",
+          "label": "Contractor Id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "salesTaxes",
+          "label": "Sales Taxes (Region: License Number)",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3489989",
+          "label": "Accounting code",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true
+        },
+        {
+          "key": "tradeCategories",
+          "label": "Trade categories",
+          "type": "multiselect",
+          "rawType": "MULTI_OPTION_LIST/MultiSelectCheckBoxesField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___503536",
+          "options": [
+            {
+              "value": "1000013___1203984",
+              "label": "Asphalt"
+            },
+            {
+              "value": "1000013___1203985",
+              "label": "Painting"
+            },
+            {
+              "value": "1000013___1203986",
+              "label": "Plumbing"
+            },
+            {
+              "value": "1000013___1203987",
+              "label": "Roofing"
+            },
+            {
+              "value": "1000013___1203988",
+              "label": "Windows"
+            },
+            {
+              "value": "1000013___1203989",
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "key": "1000101___3321656",
+          "label": "Repair & Maintenance Items Relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "nteBool",
+          "label": "NTE",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "BOOLEAN"
+        },
+        {
+          "key": "nteAmount",
+          "label": "NTE amount",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "nteBool",
+          "showWhen": {
+            "field": "nteBool",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___1023",
+          "label": "NTE boolean : end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "nteBool",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___1024",
+          "label": "NTE boolean : end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "nteBool",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "contractorLogo",
+          "label": "Contractor logo",
+          "type": "document",
+          "rawType": "DOCUMENT_LINK/DocumentLinkNameField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "vendorDiversification",
+          "label": "Vendor diversification",
+          "type": "multiselect",
+          "rawType": "MULTI_OPTION_LIST/MultiSelectCheckBoxesField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "optionListId": "1000012___515156",
+          "options": [
+            {
+              "value": "1000013___1233264",
+              "label": "Minority",
+              "exportValue": "minority"
+            },
+            {
+              "value": "1000013___1233284",
+              "label": "Veteran",
+              "exportValue": "veteran"
+            },
+            {
+              "value": "1000013___1233265",
+              "label": "Women",
+              "exportValue": "women"
+            },
+            {
+              "value": "1000013___1233266",
+              "label": "Disability",
+              "exportValue": "disability"
+            },
+            {
+              "value": "1000013___1233267",
+              "label": "LGBT Business",
+              "exportValue": "lgbt"
+            },
+            {
+              "value": "1000013___1233268",
+              "label": "Vaccinated",
+              "exportValue": "vaccinated"
+            },
+            {
+              "value": "1000013___1233269",
+              "label": "Emerging Small Business",
+              "exportValue": "emergeSb"
+            }
+          ]
+        },
+        {
+          "key": "1000101___3413849",
+          "label": "Documents",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalDocumentsMerge",
+            "label": "Global Documents"
+          }
+        },
+        {
+          "key": "1000101___3674149",
+          "label": "Vendor packet docs",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_vendorPacketDocuments",
+            "label": "Vendor Packet Documents"
+          }
+        },
+        {
+          "key": "1000101___3676109",
+          "label": "Terms and conditions view",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "mergeReport": {
+            "id": "530024__FID_termsAndConditionsView",
+            "label": "Terms and Conditions view"
+          }
+        },
+        {
+          "key": "termsandconditionsSig",
+          "label": "Terms and Conditions",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "label": "Bank details",
+      "headerKey": "1000101___3673269",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "achAuthorization",
+          "label": "Do you want ACH authorization?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "BOOLEAN"
+        },
+        {
+          "key": "nameOnAccount",
+          "label": "Name on Account",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorization",
+          "showWhen": {
+            "field": "achAuthorization",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "bankName",
+          "label": "Bank Name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorization",
+          "showWhen": {
+            "field": "achAuthorization",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "bankAddress",
+          "label": "Bank Address",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorization",
+          "showWhen": {
+            "field": "achAuthorization",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "routingNumber",
+          "label": "Routing Number (ABA)",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorization",
+          "showWhen": {
+            "field": "achAuthorization",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "accountNumber",
+          "label": "Account Number",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorization",
+          "showWhen": {
+            "field": "achAuthorization",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "authorizedSignature",
+          "label": "Authorized Signature",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorization",
+          "showWhen": {
+            "field": "achAuthorization",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___2703",
+          "label": "Do you want ACH authorization?: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorization",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___2704",
+          "label": "Do you want ACH authorization?: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorization",
+          "optionName": "false",
+          "lastGrouper": true
+        }
+      ]
+    },
+    {
+      "label": "Additional configuration",
+      "headerKey": "1000101___3673213",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "nationalVendor",
+          "label": "National vendor",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "propertyRules",
+          "label": "Property rules",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3683369",
+          "label": "Selected Properties",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_vendorInfoPropSearchMerge",
+            "label": "Vendor/Contractor Info Property Select Merge"
+          }
+        },
+        {
+          "key": "selProperties",
+          "label": "Selected Properties",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3683369"
+        },
+        {
+          "key": "grouper:1010101___2743",
+          "label": "Selected Properties Merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3683369",
+          "lastGrouper": true
+        },
+        {
+          "key": "archived",
+          "label": "Archive Contractor",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3660809",
+          "label": "status",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "isactive",
+          "label": "Active",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "notes",
+          "label": "Missing item(s)",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "activationEmailSent",
+          "label": "Activation Email Sent",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "approverNotified",
+          "label": "Approver notified",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "w9Uploaded",
+          "label": "W9 form uploaded",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "workersCompUploaded",
+          "label": "Worker's Compensation uploaded",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "generalLiabilityUploaded",
+          "label": "General Liability uploaded",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "autoInsuranceUploaded",
+          "label": "Automobile Insurance uploaded",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "packetDocsComplete",
+          "label": "Vendor packet documents complete",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "requiredInfoComplete",
+          "label": "Required info complete",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "selPropertiesFiltered",
+          "label": "Selected Properties Filtered",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "docsReadyConfirm",
+          "label": "I confirm all required documents are uploaded",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "achAuthorizationChoice",
+          "label": "ACH authorization choice (unused - abandoned option-list migration)",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectRadioButtonsField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "NORMAL",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___506497",
+          "options": [
+            {
+              "value": "1000013___1210807",
+              "label": "Yes",
+              "exportValue": "yes"
+            },
+            {
+              "value": "1000013___1210808",
+              "label": "No",
+              "exportValue": "no"
+            }
+          ]
+        },
+        {
+          "key": "grouper:1010101___2763",
+          "label": "ACH authorization choice: end Yes",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorizationChoice",
+          "optionName": "Yes",
+          "optionId": "1000013___1210807",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___2764",
+          "label": "ACH authorization choice: end No",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "achAuthorizationChoice",
+          "optionName": "No",
+          "optionId": "1000013___1210808",
+          "lastGrouper": true
+        },
+        {
+          "key": "adderApprovalNotified",
+          "label": "Adder approval notified",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "contractorApprovalType",
+          "label": "Contractor approval type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "optionListId": "1000012___540036",
+          "options": [
+            {
+              "value": "1000013___1299904",
+              "label": "Capex and R&M",
+              "exportValue": "both"
+            },
+            {
+              "value": "1000013___1299905",
+              "label": "Capex only",
+              "exportValue": "capex"
+            },
+            {
+              "value": "1000013___1299906",
+              "label": "R&M only",
+              "exportValue": "rm"
+            }
+          ]
+        },
+        {
+          "key": "insuranceDatesSnapshot",
+          "label": "Insurance dates snapshot",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "packetRejected",
+          "label": "Packet rejected",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "insuranceLapsedDates",
+          "label": "Insurance lapsed dates",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "recordsOnly",
+          "label": "Records only",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2136030",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2136030",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

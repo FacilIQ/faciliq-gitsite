@@ -1,0 +1,735 @@
+{
+  "tenant": "configfaciliq.bluestep.net",
+  "ranAt": "2026-12-04T23:42:02.061Z",
+  "results": [
+    {
+      "name": "propertyInformation",
+      "formId": "1000001__FID_propertyInformation",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 138,
+      "sections": 11,
+      "select": 2,
+      "noKey": 14,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2135550",
+        "1000104___2135550"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "externalAgreements",
+      "formId": "1000001__FID_externalAgreements",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 8,
+      "sections": 1,
+      "select": 1,
+      "noKey": 1,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2180550",
+        "1000104___2180550"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "assets",
+      "formId": "1000001__FID_assets",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 1,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 71,
+      "sections": 3,
+      "select": 5,
+      "noKey": 8,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2139150",
+        "1000104___2139150"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "buildings",
+      "formId": "1000001__FID_buildings",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 9,
+      "sections": 1,
+      "select": 0,
+      "noKey": 3,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2135771",
+        "1000104___2135771"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "projects",
+      "formId": "1000001__FID_projects",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [
+        "1000101___3075710 (no formulaId: Asset)"
+      ],
+      "optionMisses": [],
+      "fields": 178,
+      "sections": 6,
+      "select": 15,
+      "noKey": 48,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2136010",
+        "1000104___2136010"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "propertyInvoices",
+      "formId": "1000001__FID_contractorInvoices",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 21,
+      "sections": 1,
+      "select": 3,
+      "noKey": 4,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2160890",
+        "1000104___2160890"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "contractorChangeOrders",
+      "formId": "1000001__FID_contractorChangeOrders",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [
+        "1000101___3431649 (no formulaId: Status)"
+      ],
+      "optionMisses": [],
+      "fields": 21,
+      "sections": 1,
+      "select": 1,
+      "noKey": 5,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2169950",
+        "1000104___2169950"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "maintenanceReq",
+      "formId": "1000001__FID_maintenanceReq",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [
+        "1000101___3222189 (no formulaId: Asset)"
+      ],
+      "optionMisses": [],
+      "fields": 141,
+      "sections": 6,
+      "select": 10,
+      "noKey": 37,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2029120",
+        "1000104___2029120"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "approvalSignatureForm",
+      "formId": "1000001__FID_approvalSignatureForm",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 15,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2157710",
+        "1000104___2157710"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "globalDocuments",
+      "formId": "1000001__FID_globalDocuments",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [
+        "1000101___3036289 (no formulaId: Linked item)"
+      ],
+      "optionMisses": [],
+      "fields": 18,
+      "sections": 1,
+      "select": 1,
+      "noKey": 3,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2136770",
+        "1000104___2136770"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "globalNotes",
+      "formId": "1000001__FID_globalNotes",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [
+        "1000101___3031869 (no formulaId: Linked item)"
+      ],
+      "optionMisses": [],
+      "fields": 9,
+      "sections": 1,
+      "select": 0,
+      "noKey": 3,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2136390",
+        "1000104___2136390"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "globalPhotos",
+      "formId": "1000001__FID_globalPhotos",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 10,
+      "sections": 1,
+      "select": 2,
+      "noKey": 2,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2151130",
+        "1000104___2151130"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "claims",
+      "formId": "1000001__FID_claims",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 34,
+      "sections": 1,
+      "select": 5,
+      "noKey": 3,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2214030",
+        "1000104___2214030"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "claimNotes",
+      "formId": "1000001__FID_claimNotes",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 7,
+      "sections": 1,
+      "select": 1,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2214050",
+        "1000104___2214050"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "claimHistory",
+      "formId": "1000001__FID_claimHistory",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 6,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2214051",
+        "1000104___2214051"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "claimDocumentation",
+      "formId": "1000001__FID_claimDocumentation",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 10,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___3214371",
+        "1000104___3214371"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "claimPayments",
+      "formId": "1000001__FID_claimPayments",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 13,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___3214376",
+        "1000104___3214376"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "incidentReport",
+      "formId": "1000001__FID_incidentReport",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 159,
+      "sections": 19,
+      "select": 22,
+      "noKey": 26,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2156490",
+        "1000104___2156490"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "individualsInvolved",
+      "formId": "1000001__FID_individualsInvolved",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 10,
+      "sections": 1,
+      "select": 1,
+      "noKey": 5,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2163670",
+        "1000104___2163670"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "witnesses",
+      "formId": "1000001__FID_witnesses",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 10,
+      "sections": 1,
+      "select": 1,
+      "noKey": 5,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2163710",
+        "1000104___2163710"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "actionItemsForm",
+      "formId": "1000001__FID_actionItemsForm",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 18,
+      "sections": 1,
+      "select": 1,
+      "noKey": 6,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2176210",
+        "1000104___2176210"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "deposits",
+      "formId": "1000001__FID_deposits",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 6,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2203050",
+        "1000104___2203050"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "financialSummaries",
+      "formId": "1000001__FID_financialSummaries",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [
+        "1000101___3702329 (not in layout)"
+      ],
+      "optionMisses": [],
+      "fields": 4,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2203070",
+        "1000104___2203070"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "ticketNumberHistory",
+      "formId": "1000001__FID_ticketNumberHistory",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 10,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___3214374",
+        "1000104___3214374"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "changeHistory",
+      "formId": "1000001__FID_changeHistory",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 7,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2181710",
+        "1000104___2181710"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "siteAuditForm",
+      "formId": "1000001__FID_siteAuditForm",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 31,
+      "sections": 3,
+      "select": 0,
+      "noKey": 2,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2158970",
+        "1000104___2158970"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "vendorContractorInfo",
+      "formId": "1000001__FID_vendorContractorInfo",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 72,
+      "sections": 4,
+      "select": 4,
+      "noKey": 10,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2136030",
+        "1000104___2136030"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "contractorContacts",
+      "formId": "1000001__FID_contractorContacts",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 15,
+      "sections": 2,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2159290",
+        "1000104___2159290"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "rfpsAndContracts",
+      "formId": "1000001__FID_rfpsAndContracts",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 55,
+      "sections": 8,
+      "select": 3,
+      "noKey": 13,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2159190",
+        "1000104___2159190"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "contractorInternalNotes",
+      "formId": "1000001__FID_contractorInternalNotes",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 9,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2212130",
+        "1000104___2212130"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "vendorCorrespondence",
+      "formId": "1000001__FID_vendorCorrespondence",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 9,
+      "sections": 1,
+      "select": 0,
+      "noKey": 0,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2212150",
+        "1000104___2212150"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "personalInfo",
+      "formId": "1000001__FID_personalInfo",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 1,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 21,
+      "sections": 1,
+      "select": 0,
+      "noKey": 9,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___1100001",
+        "1000104___1100001"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "userProfiles",
+      "formId": "1000001__FID_userProfiles",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [
+        "1000101___3272089 (no formulaId: Location and title)"
+      ],
+      "optionMisses": [],
+      "fields": 66,
+      "sections": 11,
+      "select": 23,
+      "noKey": 3,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2155951",
+        "1000104___2155951"
+      ],
+      "gqlErrors": []
+    },
+    {
+      "name": "unitHeadsNew",
+      "formId": "1000001__FID_unitHeadsNew",
+      "layoutData": 0,
+      "customLock": 0,
+      "hiddenFromSupers": 0,
+      "columnSpan": 0,
+      "summaryDropped": [],
+      "optionMisses": [],
+      "fields": 71,
+      "sections": 1,
+      "select": 11,
+      "noKey": 6,
+      "strays": 2,
+      "dupes": [],
+      "strayTopIds": [
+        "1000103___2145970",
+        "1000104___2145970"
+      ],
+      "gqlErrors": []
+    }
+  ],
+  "failures": []
+}

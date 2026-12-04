@@ -1,0 +1,126 @@
+{
+  "name": "claimDocumentation",
+  "formId": "1000001__FID_claimDocumentation",
+  "reportId": "1000019__FID_claimDocumentationAll",
+  "label": "Claim Documentation",
+  "singleEntry": false,
+  "summaryFields": [
+    "requestedAt",
+    "docType",
+    "docStatus"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "entryId",
+          "label": "Claim entry id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "docType",
+          "label": "Documentation from",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "note",
+          "label": "What is needed",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "docStatus",
+          "label": "Status",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "requestedAt",
+          "label": "Requested",
+          "type": "datetime",
+          "rawType": "DATE/DateTimeField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "requestedBy",
+          "label": "Requested by",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "completedAt",
+          "label": "Completed",
+          "type": "datetime",
+          "rawType": "DATE/DateTimeField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "completedBy",
+          "label": "Completed by",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "requestedByUserId",
+          "label": "Requested by user id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "requestedFrom",
+          "label": "Requested from",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___3214371",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___3214371",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

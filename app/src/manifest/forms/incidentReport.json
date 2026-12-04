@@ -1,0 +1,4465 @@
+{
+  "name": "incidentReport",
+  "formId": "1000001__FID_incidentReport",
+  "reportId": "1000019___209920",
+  "label": "Incident Report",
+  "singleEntry": false,
+  "summaryFields": [
+    "date",
+    "typeOfIncident",
+    "submitSig",
+    "jobCompleted"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "ticketNumber",
+          "label": "Ticket #",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "createdBy",
+          "label": "Created by",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "date",
+          "label": "Date of incident",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Property Information",
+      "headerKey": "1000101___3265929",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "propName",
+          "label": "Property name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "propNumber",
+          "label": "Property number",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "propAddress",
+          "label": "Property address",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        }
+      ]
+    },
+    {
+      "label": "Property Contact Information",
+      "headerKey": "1000101___3265932",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "preparedBy",
+          "label": "Property manager",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "1000101___3604489",
+          "label": "Store Info",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_storeInfo",
+            "label": "Store Info - IR"
+          }
+        },
+        {
+          "key": "phoneNumber",
+          "label": "Phone number",
+          "type": "number",
+          "rawType": "TEXT/PhoneNumberField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "emailAddress",
+          "label": "Email address",
+          "type": "text",
+          "rawType": "TEXT/EmailAddressField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "managerOnDuty",
+          "label": "Property manager on duty",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "label": "Incident priority",
+      "headerKey": "1000101___3689829",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "urgent",
+          "label": "Urgent",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "isReportOnly",
+          "label": "Informational purposes only",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "label": "What happened",
+      "headerKey": "1000101___3245850",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "notListed",
+          "label": "Not listed",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "typeOfIncident",
+          "label": "Type of incident",
+          "type": "multiselect",
+          "rawType": "MULTI_OPTION_LIST/MultiSelectCheckBoxesField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "ADHOC",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012__FID_typeOfIncidents",
+          "options": [
+            {
+              "value": "1000013___1140204",
+              "label": "Door Damaged",
+              "exportValue": "doorDamged",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140205",
+              "label": "Entrance Gates",
+              "altId": "1000013__FID_entranceGates",
+              "exportValue": "entranceGates",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140206",
+              "label": "Fence Damaged",
+              "exportValue": "fenceDamaged",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140207",
+              "label": "Gate Control System",
+              "exportValue": "gateControlSystem",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140208",
+              "label": "Lock Missing",
+              "exportValue": "lockMissing",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140209",
+              "label": "Loss of Life",
+              "exportValue": "lossOfLife",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140210",
+              "label": "Theft of Company Property",
+              "exportValue": "theftCompanyProperty",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140211",
+              "label": "Theft of Consumer Property",
+              "exportValue": "theftConsumerProperty",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140212",
+              "label": "Storm Damage",
+              "exportValue": "stormDamage",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140213",
+              "label": "Vandalism",
+              "exportValue": "vandalism",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140214",
+              "label": "Water / Flood",
+              "exportValue": "waterFlood",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1140215",
+              "label": "Injury*",
+              "exportValue": "injury"
+            },
+            {
+              "value": "1000013___1173850",
+              "label": "Workplace Violence",
+              "exportValue": "workplaceViolence"
+            },
+            {
+              "value": "1000013___1172344",
+              "label": "Theft*",
+              "exportValue": "theft"
+            },
+            {
+              "value": "1000013___1173844",
+              "label": "Vehicle Damage*",
+              "exportValue": "vehicleDamage"
+            },
+            {
+              "value": "1000013___1173845",
+              "label": "Company",
+              "exportValue": "company"
+            },
+            {
+              "value": "1000013___1173846",
+              "label": "Rental Equipment",
+              "exportValue": "customer"
+            },
+            {
+              "value": "1000013___1173847",
+              "label": "Rental",
+              "exportValue": "rental",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1173848",
+              "label": "Facility Damage*",
+              "exportValue": "facilityDamage"
+            },
+            {
+              "value": "1000013___1173849",
+              "label": "Tenant Property Incident*",
+              "exportValue": "customerPropertyDamage"
+            },
+            {
+              "value": "1000013___1172345",
+              "label": "Pest Control*",
+              "exportValue": "pestControl"
+            },
+            {
+              "value": "1000013___1184604",
+              "label": "Wrongful Sale*",
+              "exportValue": "wrongfulSale"
+            },
+            {
+              "value": "1000013___1148484",
+              "label": "Other",
+              "exportValue": "other"
+            },
+            {
+              "value": "1000013___1255104",
+              "label": "Environmental (Spill, Leak, Hazard, etc.)",
+              "exportValue": "environmental",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1255484",
+              "label": "Media Exposure",
+              "exportValue": "mediaExposure",
+              "status": "OBSOLETE",
+              "inactive": true
+            }
+          ]
+        },
+        {
+          "key": "detailedDescription",
+          "label": "Description of incident",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1140204",
+              "1000013___1140205",
+              "1000013___1140206",
+              "1000013___1140207",
+              "1000013___1140208",
+              "1000013___1140209",
+              "1000013___1140210",
+              "1000013___1140211",
+              "1000013___1140212",
+              "1000013___1140213",
+              "1000013___1140214",
+              "1000013___1140215",
+              "1000013___1173850",
+              "1000013___1172344",
+              "1000013___1173844",
+              "1000013___1173845",
+              "1000013___1173846",
+              "1000013___1173847",
+              "1000013___1173848",
+              "1000013___1173849",
+              "1000013___1172345",
+              "1000013___1184604",
+              "1000013___1255104",
+              "1000013___1255484",
+              "1000013___1148484"
+            ]
+          }
+        },
+        {
+          "key": "injuredParty",
+          "label": "Injured party/owner of damaged property info",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1140204",
+              "1000013___1140205",
+              "1000013___1140206",
+              "1000013___1140207",
+              "1000013___1140208",
+              "1000013___1140209",
+              "1000013___1140210",
+              "1000013___1140211",
+              "1000013___1140212",
+              "1000013___1140213",
+              "1000013___1140214",
+              "1000013___1140215",
+              "1000013___1173850",
+              "1000013___1172344",
+              "1000013___1173844",
+              "1000013___1173845",
+              "1000013___1173846",
+              "1000013___1173847",
+              "1000013___1173848",
+              "1000013___1173849",
+              "1000013___1172345",
+              "1000013___1184604",
+              "1000013___1255104",
+              "1000013___1255484",
+              "1000013___1148484"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3348209",
+          "label": "Individuals involved",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "injuredParty",
+          "mergeReport": {
+            "id": "530024__FID_IndividualsInvolved",
+            "label": "Individuals Involved"
+          },
+          "showWhen": {
+            "field": "injuredParty",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3266049",
+          "label": "Name of person",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "injuredParty",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "injuredParty",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3266050",
+          "label": "Address",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "injuredParty",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "injuredParty",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3266051",
+          "label": "City",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "injuredParty",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "injuredParty",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3266052",
+          "label": "State",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "injuredParty",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "injuredParty",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3266053",
+          "label": "Zip code",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "injuredParty",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "injuredParty",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3266054",
+          "label": "Company name, if any",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "injuredParty",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "injuredParty",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3266056",
+          "label": "Email",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "injuredParty",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "injuredParty",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___563",
+          "label": "Injured party/owner of damaged property info: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "injuredParty",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___564",
+          "label": "Injured party/owner of damaged property info: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "injuredParty",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "witnessInformation",
+          "label": "Witness information",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1140204",
+              "1000013___1140205",
+              "1000013___1140206",
+              "1000013___1140207",
+              "1000013___1140208",
+              "1000013___1140209",
+              "1000013___1140210",
+              "1000013___1140211",
+              "1000013___1140212",
+              "1000013___1140213",
+              "1000013___1140214",
+              "1000013___1140215",
+              "1000013___1173850",
+              "1000013___1172344",
+              "1000013___1173844",
+              "1000013___1173845",
+              "1000013___1173846",
+              "1000013___1173847",
+              "1000013___1173848",
+              "1000013___1173849",
+              "1000013___1172345",
+              "1000013___1184604",
+              "1000013___1255104",
+              "1000013___1255484",
+              "1000013___1148484"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3348469",
+          "label": "Witnesses",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "witnessInformation",
+          "mergeReport": {
+            "id": "530024__FID_witnesses",
+            "label": "Witnesses"
+          },
+          "showWhen": {
+            "field": "witnessInformation",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___1183",
+          "label": "Witness information: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "witnessInformation",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___1184",
+          "label": "Witness information: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "witnessInformation",
+          "optionName": "false",
+          "lastGrouper": true
+        }
+      ]
+    },
+    {
+      "label": "Injury",
+      "headerKey": "1000101___3348789",
+      "depth": 1,
+      "parent": "typeOfIncident",
+      "fields": [
+        {
+          "key": "injuryCategory",
+          "label": "Injury category",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012__FID_injuryCategoryOl",
+          "options": [
+            {
+              "value": "1000013___1254884",
+              "label": "Fatality",
+              "exportValue": "fatal"
+            },
+            {
+              "value": "1000013___1261386",
+              "label": "Hospitalization",
+              "exportValue": "hospitalization"
+            },
+            {
+              "value": "1000013___1261384",
+              "label": "Injury",
+              "exportValue": "injury"
+            },
+            {
+              "value": "1000013___1261385",
+              "label": "Inpatient",
+              "exportValue": "inpatient"
+            },
+            {
+              "value": "1000013___1254864",
+              "label": "Minor",
+              "exportValue": "minor"
+            },
+            {
+              "value": "1000013___1254885",
+              "label": "Other",
+              "exportValue": "other"
+            },
+            {
+              "value": "1000013___1254865",
+              "label": "Unknown",
+              "exportValue": "unknown"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1140215"
+            ]
+          }
+        },
+        {
+          "key": "isTakenToHospital",
+          "label": "Taken to hospital",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1140215"
+            ]
+          }
+        },
+        {
+          "key": "hospitalName",
+          "label": "Name of hospital",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "isTakenToHospital",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "isTakenToHospital",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___565",
+          "label": "Taken to hospital: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "isTakenToHospital",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___566",
+          "label": "Taken to hospital: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "isTakenToHospital",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "isDistrictManagerNotified",
+          "label": "District manager notified",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1140215"
+            ]
+          }
+        },
+        {
+          "key": "isAreaSecured",
+          "label": "Area secured to prevent future incident",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1140215"
+            ]
+          }
+        },
+        {
+          "key": "isAreaSecuredDesc",
+          "label": "Actions taken",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "isAreaSecured",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "isAreaSecured",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___1203",
+          "label": "Area secured to prevent future incident: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "isAreaSecured",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___1204",
+          "label": "Area secured to prevent future incident: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "isAreaSecured",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "isVehicleAccident",
+          "label": "Vehicle involved",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1140215"
+            ]
+          }
+        },
+        {
+          "key": "injuryActionRequired",
+          "label": "Action required",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1140215"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "typeOfIncident",
+        "equals": [
+          "1000013___1140215"
+        ]
+      }
+    },
+    {
+      "label": "Theft",
+      "headerKey": "1000101___3348813",
+      "depth": 1,
+      "parent": "typeOfIncident",
+      "fields": [
+        {
+          "key": "theftCustomerProperty",
+          "label": "Tenant property?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1172344"
+            ]
+          }
+        },
+        {
+          "key": "isMassTheft",
+          "label": "Is this related to a mass theft?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": []
+          }
+        },
+        {
+          "key": "theftCompanyProperty",
+          "label": "Company property?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1172344"
+            ]
+          }
+        },
+        {
+          "key": "theftMethodOfEntry",
+          "label": "Method of entry",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "ADHOC",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___491176",
+          "options": [
+            {
+              "value": "1000013___1173864",
+              "label": "Cut lock",
+              "exportValue": "cutLock"
+            },
+            {
+              "value": "1000013___1173865",
+              "label": "Pried door",
+              "exportValue": "priedDoor"
+            },
+            {
+              "value": "1000013___1173866",
+              "label": "Cut hasp",
+              "exportValue": "cutHasp"
+            },
+            {
+              "value": "1000013___1173867",
+              "label": "Interior wall",
+              "exportValue": "interiorWall"
+            },
+            {
+              "value": "1000013___1173868",
+              "label": "Hinges removed",
+              "exportValue": "hingesRemoved"
+            },
+            {
+              "value": "1000013___1289504",
+              "label": "Missing lock",
+              "exportValue": "missingLock"
+            },
+            {
+              "value": "1000013___1289505",
+              "label": "Improperly locked",
+              "exportValue": "improperlyLocked"
+            },
+            {
+              "value": "1000013___1289506",
+              "label": "Unknown",
+              "exportValue": "unknown"
+            },
+            {
+              "value": "1000013___1289507",
+              "label": "No forced entry",
+              "exportValue": "noForcedEntry"
+            },
+            {
+              "value": "1000013___1292104",
+              "label": "Locks replaced",
+              "exportValue": "locksReplaced"
+            },
+            {
+              "value": "1000013___1173869",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1172344"
+            ]
+          }
+        },
+        {
+          "key": "theftDescription",
+          "label": "Describe",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "theftMethodOfEntry",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "theftMethodOfEntry",
+            "equals": [
+              "1000013___1173869"
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___1223",
+          "label": "Method of entry: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "theftMethodOfEntry",
+          "lastGrouper": true
+        },
+        {
+          "key": "theftUnitsImpacted",
+          "label": "Units impacted",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1172344"
+            ]
+          }
+        },
+        {
+          "key": "isCustomerNotified",
+          "label": "Customers notified",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1172344"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "typeOfIncident",
+        "equals": [
+          "1000013___1172344"
+        ]
+      }
+    },
+    {
+      "label": "Vehicle Damage",
+      "headerKey": "1000101___3348818",
+      "depth": 1,
+      "parent": "typeOfIncident",
+      "fields": [
+        {
+          "key": "1000101___3689910",
+          "label": "Type of damage",
+          "type": "multiselect",
+          "rawType": "MULTI_OPTION_LIST/MultiSelectCheckBoxesField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfIncident",
+          "optionListId": "1000012___536336",
+          "options": [
+            {
+              "value": "1000013___1289508",
+              "label": "Vehicle collision"
+            },
+            {
+              "value": "1000013___1289509",
+              "label": "Vehicle Struck by gate"
+            },
+            {
+              "value": "1000013___1289510",
+              "label": "Vehicle struck by object"
+            },
+            {
+              "value": "1000013___1289511",
+              "label": "Theft of vehicle"
+            },
+            {
+              "value": "1000013___1289512",
+              "label": "Damage to company vehicle"
+            },
+            {
+              "value": "1000013___1289513",
+              "label": "Theft of vehicle property"
+            },
+            {
+              "value": "1000013___1289514",
+              "label": "Weather damage"
+            },
+            {
+              "value": "1000013___1289515",
+              "label": "Water damage"
+            },
+            {
+              "value": "1000013___1289516",
+              "label": "Fire damage"
+            },
+            {
+              "value": "1000013___1289517",
+              "label": "Towing-related"
+            },
+            {
+              "value": "1000013___1289518",
+              "label": "Other"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": []
+          }
+        },
+        {
+          "key": "vehicleAccidentLoc",
+          "label": "Location of accident",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173844"
+            ]
+          }
+        },
+        {
+          "key": "vehicleInfo",
+          "label": "Vehicle info",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173844"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "typeOfIncident",
+        "equals": [
+          "1000013___1173844"
+        ]
+      }
+    },
+    {
+      "label": "Facility Damage",
+      "headerKey": "1000101___3348849",
+      "depth": 1,
+      "parent": "typeOfIncident",
+      "fields": [
+        {
+          "key": "facTypeOfDmg",
+          "label": "Type of damage",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "ADHOC",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___491196",
+          "options": [
+            {
+              "value": "1000013___1173884",
+              "label": "Building damage",
+              "exportValue": "buildingDamage",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1173885",
+              "label": "Door damage",
+              "exportValue": "doorDamage",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1173886",
+              "label": "Water damage",
+              "exportValue": "waterIntrusion",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1173887",
+              "label": "Gate",
+              "exportValue": "gate",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1173888",
+              "label": "Theft/Vandalism",
+              "exportValue": "vandalism",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1173889",
+              "label": "Security",
+              "exportValue": "security",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1173890",
+              "label": "Apartment",
+              "exportValue": "apartment",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1176864",
+              "label": "Fire",
+              "exportValue": "fire",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1174024",
+              "label": "Other",
+              "exportValue": "other",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1254964",
+              "label": "Boiler & Machinery",
+              "exportValue": "boilerMachinery",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1254965",
+              "label": "Earthquake",
+              "exportValue": "earthquake",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1254966",
+              "label": "Flood",
+              "exportValue": "flood",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1254984",
+              "label": "Terrorism",
+              "exportValue": "terrorism",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1254967",
+              "label": "Vandalism",
+              "exportValue": "vandalism",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1254968",
+              "label": "Windstorm",
+              "exportValue": "windstorm",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1289724",
+              "label": "Water / Weather",
+              "exportValue": "waterWeather"
+            },
+            {
+              "value": "1000013___1289725",
+              "label": "Fire / Smoke",
+              "exportValue": "fireSmoke"
+            },
+            {
+              "value": "1000013___1289726",
+              "label": "Building / Property Damage",
+              "exportValue": "buildingPropertyDamage"
+            },
+            {
+              "value": "1000013___1289727",
+              "label": "Doors / Access / Security",
+              "exportValue": "doorsAccessSecurity"
+            },
+            {
+              "value": "1000013___1289744",
+              "label": "Equipment / Mechanical",
+              "exportValue": "equipmentMechanical"
+            },
+            {
+              "value": "1000013___1289728",
+              "label": "Other / Major Event",
+              "exportValue": "otherMajorEvent"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "facDmgTypeWater",
+          "label": "Damage Type - Water / Weather",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "facTypeOfDmg",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___536456",
+          "options": [
+            {
+              "value": "1000013___1289768",
+              "label": "Roof/Ceiling Leak",
+              "exportValue": "roofCeilingLeak"
+            },
+            {
+              "value": "1000013___1289769",
+              "label": "Plumbing Leak",
+              "exportValue": "plumbingLeak"
+            },
+            {
+              "value": "1000013___1289770",
+              "label": "Pipe Burst",
+              "exportValue": "pipeBurst"
+            },
+            {
+              "value": "1000013___1289771",
+              "label": "Sprinkler Leak/Discharge",
+              "exportValue": "sprinklerLeakDischarge"
+            },
+            {
+              "value": "1000013___1289772",
+              "label": "Mold/Mildew/Fungus",
+              "exportValue": "moldMildewFungus"
+            },
+            {
+              "value": "1000013___1289773",
+              "label": "Drain/Sewer Backup",
+              "exportValue": "drainSewerBackup"
+            },
+            {
+              "value": "1000013___1289774",
+              "label": "Water Intrusion - Building",
+              "exportValue": "waterIntrusionBuilding"
+            },
+            {
+              "value": "1000013___1289775",
+              "label": "Surface/Ground Water",
+              "exportValue": "surfaceGroundWater"
+            },
+            {
+              "value": "1000013___1289776",
+              "label": "Flood",
+              "exportValue": "flood"
+            },
+            {
+              "value": "1000013___1289777",
+              "label": "Hurricane/Tropical Storm",
+              "exportValue": "hurricaneTropicalStorm"
+            },
+            {
+              "value": "1000013___1289778",
+              "label": "Wind Damage",
+              "exportValue": "windDamage"
+            },
+            {
+              "value": "1000013___1289779",
+              "label": "Lightning",
+              "exportValue": "lightning"
+            },
+            {
+              "value": "1000013___1289780",
+              "label": "Freeze/Frozen Pipe",
+              "exportValue": "freezeFrozenPipe"
+            },
+            {
+              "value": "1000013___1289781",
+              "label": "Snow/Ice",
+              "exportValue": "snowIce"
+            },
+            {
+              "value": "1000013___1289782",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ],
+          "showWhen": {
+            "field": "facTypeOfDmg",
+            "equals": [
+              "1000013___1289724"
+            ]
+          }
+        },
+        {
+          "key": "facDmgTypeFire",
+          "label": "Damage Type - Fire / Smoke",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "facTypeOfDmg",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___536476",
+          "options": [
+            {
+              "value": "1000013___1289784",
+              "label": "Fire",
+              "exportValue": "fire"
+            },
+            {
+              "value": "1000013___1289785",
+              "label": "Smoke Damage",
+              "exportValue": "smokeDamage"
+            },
+            {
+              "value": "1000013___1289786",
+              "label": "Sprinkler Discharge Due to Fire",
+              "exportValue": "sprinklerDischargeDueToFire"
+            },
+            {
+              "value": "1000013___1289787",
+              "label": "Nearby/Adjacent Fire",
+              "exportValue": "nearbyAdjacentFire"
+            },
+            {
+              "value": "1000013___1289788",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ],
+          "showWhen": {
+            "field": "facTypeOfDmg",
+            "equals": [
+              "1000013___1289725"
+            ]
+          }
+        },
+        {
+          "key": "facDmgTypeBuilding",
+          "label": "Damage Type - Building / Property Damage",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "facTypeOfDmg",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___536477",
+          "options": [
+            {
+              "value": "1000013___1289783",
+              "label": "Roof Failure/Damage",
+              "exportValue": "roofFailureDamage"
+            },
+            {
+              "value": "1000013___1289804",
+              "label": "Ceiling Damage/Collapse",
+              "exportValue": "ceilingDamageCollapse"
+            },
+            {
+              "value": "1000013___1289805",
+              "label": "Wall Damage",
+              "exportValue": "wallDamage"
+            },
+            {
+              "value": "1000013___1289806",
+              "label": "Structural Damage",
+              "exportValue": "structuralDamage"
+            },
+            {
+              "value": "1000013___1289807",
+              "label": "Gutter Damage",
+              "exportValue": "gutterDamage"
+            },
+            {
+              "value": "1000013___1289808",
+              "label": "Glass Damage",
+              "exportValue": "glassDamage"
+            },
+            {
+              "value": "1000013___1289809",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ],
+          "showWhen": {
+            "field": "facTypeOfDmg",
+            "equals": [
+              "1000013___1289726"
+            ]
+          }
+        },
+        {
+          "key": "facDmgTypeDoors",
+          "label": "Damage Type - Doors / Access / Security",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "facTypeOfDmg",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___536457",
+          "options": [
+            {
+              "value": "1000013___1289745",
+              "label": "Door Damage",
+              "exportValue": "doorDamage"
+            },
+            {
+              "value": "1000013___1289746",
+              "label": "Roll-Up Door Failure/Damage",
+              "exportValue": "rollUpDoorFailureDamage"
+            },
+            {
+              "value": "1000013___1289747",
+              "label": "Gate Damage",
+              "exportValue": "gateDamage"
+            },
+            {
+              "value": "1000013___1289748",
+              "label": "Keypad Damage",
+              "exportValue": "keypadDamage"
+            },
+            {
+              "value": "1000013___1289749",
+              "label": "Bollard Damage",
+              "exportValue": "bollardDamage"
+            },
+            {
+              "value": "1000013___1289750",
+              "label": "Fence Damage",
+              "exportValue": "fenceDamage"
+            },
+            {
+              "value": "1000013___1289751",
+              "label": "Sign Damage",
+              "exportValue": "signDamage"
+            },
+            {
+              "value": "1000013___1289752",
+              "label": "Security Equipment Damage",
+              "exportValue": "securityEquipmentDamage"
+            },
+            {
+              "value": "1000013___1289753",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ],
+          "showWhen": {
+            "field": "facTypeOfDmg",
+            "equals": [
+              "1000013___1289727"
+            ]
+          }
+        },
+        {
+          "key": "facDmgTypeEquipment",
+          "label": "Damage Type - Equipment / Mechanical",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "facTypeOfDmg",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___536458",
+          "options": [
+            {
+              "value": "1000013___1289764",
+              "label": "Boiler & Machinery",
+              "exportValue": "boilerMachinery"
+            },
+            {
+              "value": "1000013___1289765",
+              "label": "HVAC/Mechanical Equipment",
+              "exportValue": "hvacMechanicalEquipment"
+            },
+            {
+              "value": "1000013___1289766",
+              "label": "Electrical Equipment",
+              "exportValue": "electricalEquipment"
+            },
+            {
+              "value": "1000013___1289767",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ],
+          "showWhen": {
+            "field": "facTypeOfDmg",
+            "equals": [
+              "1000013___1289744"
+            ]
+          }
+        },
+        {
+          "key": "facDmgTypeOther",
+          "label": "Damage Type - Other / Major Event",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "facTypeOfDmg",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___536496",
+          "options": [
+            {
+              "value": "1000013___1289789",
+              "label": "Earthquake",
+              "exportValue": "earthquake"
+            },
+            {
+              "value": "1000013___1289790",
+              "label": "Theft/Vandalism",
+              "exportValue": "theftVandalism"
+            },
+            {
+              "value": "1000013___1289791",
+              "label": "Terrorism",
+              "exportValue": "terrorism"
+            },
+            {
+              "value": "1000013___1289792",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ],
+          "showWhen": {
+            "field": "facTypeOfDmg",
+            "equals": [
+              "1000013___1289728"
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___2783",
+          "label": "Type of damage (facility): end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "facTypeOfDmg",
+          "lastGrouper": true
+        },
+        {
+          "key": "facTypeOfIndividual",
+          "label": "Type of individual that caused damage",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___491096",
+          "options": [
+            {
+              "value": "1000013___1173624",
+              "label": "Employee",
+              "exportValue": "employee"
+            },
+            {
+              "value": "1000013___1173625",
+              "label": "Customer",
+              "exportValue": "customer"
+            },
+            {
+              "value": "1000013___1173626",
+              "label": "Vendor",
+              "exportValue": "vendor"
+            },
+            {
+              "value": "1000013___1173627",
+              "label": "Other",
+              "exportValue": "other"
+            },
+            {
+              "value": "1000013___1261388",
+              "label": "Resident",
+              "exportValue": "resident"
+            },
+            {
+              "value": "1000013___1261404",
+              "label": "Visitor",
+              "exportValue": "visitor"
+            },
+            {
+              "value": "1000013___1261389",
+              "label": "N/A",
+              "exportValue": "notApplicable"
+            },
+            {
+              "value": "1000013___1289844",
+              "label": "Tenant",
+              "exportValue": "tenant"
+            },
+            {
+              "value": "1000013___1289845",
+              "label": "Property",
+              "exportValue": "property"
+            },
+            {
+              "value": "1000013___1289846",
+              "label": "Third Party",
+              "exportValue": "thirdParty"
+            },
+            {
+              "value": "1000013___1289847",
+              "label": "Unknown",
+              "exportValue": "unknown"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "facDmgLoc",
+          "label": "Location",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "facDmgDesc",
+          "label": "Describe damage",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "facDmgVehicle",
+          "label": "Vehicle info",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "facDmgIns",
+          "label": "Responsible party insurance info",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "insCardFacDmg",
+          "label": "Copy of insurance card (facility damage)",
+          "type": "document",
+          "rawType": "DOCUMENT_LINK/DocumentLinkNameField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "stormDmg",
+          "label": "Storm damage",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "potentialLossFacility",
+          "label": "Potential loss of income",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "damageEstimateFacility",
+          "label": "Estimate of physical damage/loss",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "potentialLossFacility",
+          "showWhen": {
+            "field": "potentialLossFacility",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___2263",
+          "label": "Potential loss of income (facility damage) : end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "potentialLossFacility",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___2264",
+          "label": "Potential loss of income (facility damage) : end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "potentialLossFacility",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "facDmgInitialEstimateCost",
+          "label": "Estimate of physical damage/loss",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "facDmgEstimatedDmgCost",
+          "label": "Estimated cost of damage",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "SMART_HIDE"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "facDmgLossIncome",
+          "label": "Potential loss income/revenue",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "SMART_HIDE"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        },
+        {
+          "key": "facDmgFixCost",
+          "label": "Approximate cost to fix",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173848"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "typeOfIncident",
+        "equals": [
+          "1000013___1173848"
+        ]
+      }
+    },
+    {
+      "label": "Tenant Property Incident",
+      "headerKey": "1000101___3348854",
+      "depth": 1,
+      "parent": "typeOfIncident",
+      "fields": [
+        {
+          "key": "custDmgCause",
+          "label": "Cause of damage",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "ADHOC",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___491216",
+          "options": [
+            {
+              "value": "1000013___1173904",
+              "label": "Pest",
+              "exportValue": "rodentPest"
+            },
+            {
+              "value": "1000013___1176865",
+              "label": "Fire",
+              "exportValue": "fire"
+            },
+            {
+              "value": "1000013___1291264",
+              "label": "Flood",
+              "exportValue": "flood"
+            },
+            {
+              "value": "1000013___1291265",
+              "label": "Theft",
+              "exportValue": "theft"
+            },
+            {
+              "value": "1000013___1291266",
+              "label": "Roof",
+              "exportValue": "roof"
+            },
+            {
+              "value": "1000013___1291267",
+              "label": "Parking",
+              "exportValue": "parking"
+            },
+            {
+              "value": "1000013___1173905",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "custIsFood",
+          "label": "Food discovered in unit",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "custDmgCause",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "custDmgCause",
+            "equals": [
+              "1000013___1173904"
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___1263",
+          "label": "Cause of damage: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "custDmgCause",
+          "lastGrouper": true
+        },
+        {
+          "key": "missingLockCustName",
+          "label": "Tenant name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "missingLockUnitNumber",
+          "label": "Unit number",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "tenantPhone",
+          "label": "Tenant Phone",
+          "type": "number",
+          "rawType": "TEXT/PhoneNumberField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "tenantEmail",
+          "label": "Tenant Email",
+          "type": "text",
+          "rawType": "TEXT/EmailAddressField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "tenantRentalAgreementInfo",
+          "label": "Rental agreement/account information",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "tppStatus",
+          "label": "TPP status",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "optionListId": "1000012___536836",
+          "options": [
+            {
+              "value": "1000013___1291285",
+              "label": "Active",
+              "exportValue": "active"
+            },
+            {
+              "value": "1000013___1291286",
+              "label": "Expired",
+              "exportValue": "expired"
+            },
+            {
+              "value": "1000013___1291284",
+              "label": "Pending",
+              "exportValue": "pending"
+            },
+            {
+              "value": "1000013___1291287",
+              "label": "Terminated",
+              "exportValue": "terminated"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "tppCoverageLevel",
+          "label": "TPP coverage level",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "isCustContacted",
+          "label": "Customer contacted",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": []
+          }
+        },
+        {
+          "key": "isLetterSent",
+          "label": "Missing lock letter sent",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": []
+          }
+        },
+        {
+          "key": "isCustInsured",
+          "label": "Customer insured",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": []
+          }
+        },
+        {
+          "key": "isLockMissing",
+          "label": "Missing lock",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "custInsuranceOptions",
+          "label": "Does the customer have insurance",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "ADHOC",
+          "optionListId": "1000012___515196",
+          "options": [
+            {
+              "value": "1000013___1233344",
+              "label": "No Insurance"
+            },
+            {
+              "value": "1000013___1233345",
+              "label": "Company provided tenant insurance"
+            },
+            {
+              "value": "1000013___1233346",
+              "label": "Private Insurance"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": []
+          }
+        },
+        {
+          "key": "grouper:1010101___2103",
+          "label": "Does the customer have insurance: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "custInsuranceOptions",
+          "lastGrouper": true
+        },
+        {
+          "key": "listDmgdItems",
+          "label": "List damaged items",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "custEstimatedDmgCost",
+          "label": "Estimated cost of damage",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        },
+        {
+          "key": "custPotentialLossIncome",
+          "label": "Potential loss income/revenue",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1173849"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "typeOfIncident",
+        "equals": [
+          "1000013___1173849"
+        ]
+      }
+    },
+    {
+      "label": "Wrongful sale",
+      "headerKey": "1000101___3378549",
+      "depth": 1,
+      "parent": "typeOfIncident",
+      "fields": [
+        {
+          "key": "wrongSaleCustNameUnit",
+          "label": "Customer name & unit number",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1184604"
+            ]
+          }
+        },
+        {
+          "key": "wrongSaleDate",
+          "label": "Date of auction",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1184604"
+            ]
+          }
+        },
+        {
+          "key": "wrongSaleIsDmNotified",
+          "label": "DM notified",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1184604"
+            ]
+          }
+        },
+        {
+          "key": "wrongSaleCustContacted",
+          "label": "Customer contacted",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1184604"
+            ]
+          }
+        },
+        {
+          "key": "wrongSaleBuyerContacted",
+          "label": "Buyer contacted",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1184604"
+            ]
+          }
+        },
+        {
+          "key": "wrongSaleDesc",
+          "label": "Describe circumstances that lead to wrongful sale",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1184604"
+            ]
+          }
+        },
+        {
+          "key": "wrongSaleDoc",
+          "label": "Uploaded documents",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1184604"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "typeOfIncident",
+        "equals": [
+          "1000013___1184604"
+        ]
+      }
+    },
+    {
+      "label": "Environmental",
+      "headerKey": "1000101___3576049",
+      "depth": 1,
+      "parent": "typeOfIncident",
+      "fields": [
+        {
+          "key": "environmentalActionRequired",
+          "label": "Action required",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "BOOLEAN",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1255104"
+            ]
+          }
+        },
+        {
+          "key": "envActionDesc",
+          "label": "",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "environmentalActionRequired",
+          "showWhen": {
+            "field": "environmentalActionRequired",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___2283",
+          "label": "Action required: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "environmentalActionRequired",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___2284",
+          "label": "Action required: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "environmentalActionRequired",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "potentialLossEnv",
+          "label": "Potential loss of income",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "grouping": "BOOLEAN",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1255104"
+            ]
+          }
+        },
+        {
+          "key": "damageEstimateEnv",
+          "label": "Estimate of physical damage/loss",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "potentialLossEnv",
+          "showWhen": {
+            "field": "potentialLossEnv",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___2303",
+          "label": "Potential loss of income (environmental) : end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "potentialLossEnv",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___2304",
+          "label": "Potential loss of income (environmental) : end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "potentialLossEnv",
+          "optionName": "false",
+          "lastGrouper": true
+        }
+      ],
+      "showWhen": {
+        "field": "typeOfIncident",
+        "equals": [
+          "1000013___1255104"
+        ]
+      }
+    },
+    {
+      "label": "Media Exposure",
+      "headerKey": "1000101___3576051",
+      "depth": 1,
+      "parent": "typeOfIncident",
+      "fields": [
+        {
+          "key": "reputationalRisk",
+          "label": "Is there potential for reputational risk?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1255484"
+            ]
+          }
+        },
+        {
+          "key": "formalComm",
+          "label": "Is formal communication necessary for this incident?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1255484"
+            ]
+          }
+        },
+        {
+          "key": "mediaType",
+          "label": "Media Incident Type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "optionListId": "1000012___522036",
+          "options": [
+            {
+              "value": "1000013___1255485",
+              "label": "Fines and/or Penalties (Equity)",
+              "exportValue": "fines"
+            },
+            {
+              "value": "1000013___1255486",
+              "label": "Material Destruction of Property (Equity and Debt)",
+              "exportValue": "materialDestruction"
+            },
+            {
+              "value": "1000013___1255487",
+              "label": "Media Attention with Reputational Risk (Equity and Debt)",
+              "exportValue": "mediaRisk"
+            },
+            {
+              "value": "1000013___1255488",
+              "label": "Media Attention, No Reputational Risk (Equity and Debt)",
+              "exportValue": "noMediaRisk"
+            },
+            {
+              "value": "1000013___1255489",
+              "label": "Serious Injury and/or Loss of Life Due to an Incident Occuring at the Property (Equity and Debt)",
+              "exportValue": "seriousInjury"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1255484"
+            ]
+          }
+        },
+        {
+          "key": "invAgency",
+          "label": "Investigative agency",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1255484"
+            ]
+          }
+        },
+        {
+          "key": "risk",
+          "label": "Risk",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1255484"
+            ]
+          }
+        },
+        {
+          "key": "businessInterruption",
+          "label": "Business interruption",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1255484"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "typeOfIncident",
+        "equals": [
+          "1000013___1255484"
+        ]
+      }
+    },
+    {
+      "label": "Pest Control",
+      "headerKey": "1000101__FID_pestControlHeader",
+      "depth": 1,
+      "parent": "typeOfIncident",
+      "fields": [
+        {
+          "key": "pestTypeOfIssue",
+          "label": "Type of Issue",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___536516",
+          "options": [
+            {
+              "value": "1000013___1289824",
+              "label": "Rodent Infestation",
+              "exportValue": "rodentInfestation"
+            },
+            {
+              "value": "1000013___1289825",
+              "label": "Insect Infestation",
+              "exportValue": "insectInfestation"
+            },
+            {
+              "value": "1000013___1289826",
+              "label": "Bed Bugs",
+              "exportValue": "bedBugs"
+            },
+            {
+              "value": "1000013___1289827",
+              "label": "Termites",
+              "exportValue": "termites"
+            },
+            {
+              "value": "1000013___1289828",
+              "label": "Birds / Wildlife",
+              "exportValue": "birdsWildlife"
+            },
+            {
+              "value": "1000013___1289829",
+              "label": "Animal Waste / Droppings",
+              "exportValue": "animalWasteDroppings"
+            },
+            {
+              "value": "1000013___1289830",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1172345"
+            ]
+          }
+        },
+        {
+          "key": "pestImmediateAction",
+          "label": "Immediate action taken",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": null,
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1172345"
+            ]
+          }
+        },
+        {
+          "key": "pestLocationUnit",
+          "label": "Location/unit #",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": null,
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfIncident",
+            "equals": [
+              "1000013___1172345"
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___603",
+          "label": "Type of incident: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfIncident",
+          "lastGrouper": true
+        }
+      ],
+      "showWhen": {
+        "field": "typeOfIncident",
+        "equals": [
+          "1000013___1172345"
+        ]
+      }
+    },
+    {
+      "label": "What happened",
+      "continued": true,
+      "depth": 0,
+      "fields": [
+        {
+          "key": "typeOfIndividual",
+          "label": "Type of individual",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___491096",
+          "options": [
+            {
+              "value": "1000013___1173624",
+              "label": "Employee",
+              "exportValue": "employee"
+            },
+            {
+              "value": "1000013___1173625",
+              "label": "Customer",
+              "exportValue": "customer"
+            },
+            {
+              "value": "1000013___1173626",
+              "label": "Vendor",
+              "exportValue": "vendor"
+            },
+            {
+              "value": "1000013___1173627",
+              "label": "Other",
+              "exportValue": "other"
+            },
+            {
+              "value": "1000013___1261388",
+              "label": "Resident",
+              "exportValue": "resident"
+            },
+            {
+              "value": "1000013___1261404",
+              "label": "Visitor",
+              "exportValue": "visitor"
+            },
+            {
+              "value": "1000013___1261389",
+              "label": "N/A",
+              "exportValue": "notApplicable"
+            },
+            {
+              "value": "1000013___1289844",
+              "label": "Tenant",
+              "exportValue": "tenant"
+            },
+            {
+              "value": "1000013___1289845",
+              "label": "Property",
+              "exportValue": "property"
+            },
+            {
+              "value": "1000013___1289846",
+              "label": "Third Party",
+              "exportValue": "thirdParty"
+            },
+            {
+              "value": "1000013___1289847",
+              "label": "Unknown",
+              "exportValue": "unknown"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Insurance information",
+      "headerKey": "1000101___3689889",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "insuranceInvolvement",
+          "label": "Third party insurance involvement required",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "BOOLEAN"
+        },
+        {
+          "key": "insResponsibleParty",
+          "label": "Responsible Party",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": null,
+            "value": "signed"
+          },
+          "optionListId": "1000012___491096",
+          "options": [
+            {
+              "value": "1000013___1173624",
+              "label": "Employee",
+              "exportValue": "employee"
+            },
+            {
+              "value": "1000013___1173625",
+              "label": "Customer",
+              "exportValue": "customer"
+            },
+            {
+              "value": "1000013___1173626",
+              "label": "Vendor",
+              "exportValue": "vendor"
+            },
+            {
+              "value": "1000013___1173627",
+              "label": "Other",
+              "exportValue": "other"
+            },
+            {
+              "value": "1000013___1261388",
+              "label": "Resident",
+              "exportValue": "resident"
+            },
+            {
+              "value": "1000013___1261404",
+              "label": "Visitor",
+              "exportValue": "visitor"
+            },
+            {
+              "value": "1000013___1261389",
+              "label": "N/A",
+              "exportValue": "notApplicable"
+            },
+            {
+              "value": "1000013___1289844",
+              "label": "Tenant",
+              "exportValue": "tenant"
+            },
+            {
+              "value": "1000013___1289845",
+              "label": "Property",
+              "exportValue": "property"
+            },
+            {
+              "value": "1000013___1289846",
+              "label": "Third Party",
+              "exportValue": "thirdParty"
+            },
+            {
+              "value": "1000013___1289847",
+              "label": "Unknown",
+              "exportValue": "unknown"
+            }
+          ],
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "insuranceCarrier",
+          "label": "Insurance carrier",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "policyNumber",
+          "label": "Policy number",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "insClaimNumber",
+          "label": "Claim Number",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": null,
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "insContactName",
+          "label": "Insurance Contact",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": null,
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "insContactPhoneEmail",
+          "label": "Insurance Phone / Email",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": null,
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "rentalAgreementNum",
+          "label": "Rental/Lease Agreement #",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "insCard",
+          "label": "Insurance Documentation",
+          "type": "document",
+          "rawType": "DOCUMENT_LINK/DocumentLinkNameField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "rentalAgreement",
+          "label": "Rental/Lease Agreement",
+          "type": "document",
+          "rawType": "DOCUMENT_LINK/DocumentLinkNameField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "additionalDoc",
+          "label": "Additional Documentation",
+          "type": "document",
+          "rawType": "DOCUMENT_LINK/DocumentLinkNameField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": null,
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "insInvolvementInsInfo",
+          "label": "Responsible party insurance info",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "showWhen": {
+            "field": "insuranceInvolvement",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___2243",
+          "label": "Insurance involvement required: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___2244",
+          "label": "Insurance involvement required: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "insuranceInvolvement",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "tenantTppActive",
+          "label": "Tenant TPP active",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "label": "Additional Info",
+      "headerKey": "1000101___3348950",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "units",
+          "label": "Building(s)/Unit(s)",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "vehiclesInvolved",
+          "label": "Vehicles involved",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3245813",
+          "label": "Vehicle type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "vehiclesInvolved",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___478697",
+          "options": [
+            {
+              "value": "1000013___1148464",
+              "label": "Customer",
+              "exportValue": "customer"
+            },
+            {
+              "value": "1000013___1140284",
+              "label": "Non-Customer",
+              "exportValue": "nonCustomer"
+            },
+            {
+              "value": "1000013___1140285",
+              "label": "Unknown",
+              "exportValue": "unknown"
+            }
+          ],
+          "showWhen": {
+            "field": "vehiclesInvolved",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3255850",
+          "label": "Vehicle information",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "vehiclesInvolved",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "vehiclesInvolved",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "insuranceInfo",
+          "label": "Insurance information",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "vehiclesInvolved",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "vehiclesInvolved",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___383",
+          "label": "Vehicles involved: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "vehiclesInvolved",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___384",
+          "label": "Vehicles involved: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "vehiclesInvolved",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "emergencyServicesDispatched",
+          "label": "Emergency services dispatched",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "emergencyUnitsInvolved",
+          "label": "Emergency units involved",
+          "type": "multiselect",
+          "rawType": "MULTI_OPTION_LIST/MultiSelectCheckBoxesField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "emergencyServicesDispatched",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "optionListId": "1000012___478698",
+          "options": [
+            {
+              "value": "1000013___1140217",
+              "label": "Police",
+              "exportValue": "police"
+            },
+            {
+              "value": "1000013___1140218",
+              "label": "Medical",
+              "exportValue": "medical"
+            },
+            {
+              "value": "1000013___1142867",
+              "label": "Fire Department",
+              "exportValue": "fireDept"
+            }
+          ],
+          "showWhen": {
+            "field": "emergencyServicesDispatched",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3245869",
+          "label": "Emergency type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "emergencyServicesDispatched",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___478698",
+          "options": [
+            {
+              "value": "1000013___1140217",
+              "label": "Police",
+              "exportValue": "police"
+            },
+            {
+              "value": "1000013___1140218",
+              "label": "Medical",
+              "exportValue": "medical"
+            },
+            {
+              "value": "1000013___1142867",
+              "label": "Fire Department",
+              "exportValue": "fireDept"
+            }
+          ],
+          "showWhen": {
+            "field": "emergencyServicesDispatched",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "emergencyCaseNum",
+          "label": "Case number(s)",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "emergencyServicesDispatched",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "emergencyServicesDispatched",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___404",
+          "label": "Emergency services dispatched: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "emergencyServicesDispatched",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___403",
+          "label": "Emergency services dispatched: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "emergencyServicesDispatched",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "attorneyInvolved",
+          "label": "Attorney involved",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "attorneyOfficeName",
+          "label": "Name of office",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "attorneyInvolved",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "attorneyInvolved",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "attorneyName",
+          "label": "Name of attorney",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "attorneyInvolved",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "attorneyInvolved",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "attorneyPhoneNumber",
+          "label": "Attorney phone number",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "attorneyInvolved",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "attorneyInvolved",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "attorneyEmail",
+          "label": "Attorney email",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "attorneyInvolved",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "attorneyInvolved",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___583",
+          "label": "Attorney involved: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "attorneyInvolved",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___584",
+          "label": "Attorney involved: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "attorneyInvolved",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "isPictureAvail",
+          "label": "Pictures available?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "isVideoAvail",
+          "label": "Videos available?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3245870",
+          "label": "Witness information (old)",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3570769",
+          "label": "Action Items",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalActionItems",
+            "label": "Global Action Items"
+          }
+        },
+        {
+          "key": "1000101___3245692",
+          "label": "Attach photos",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalPhotosMerge",
+            "label": "Global Photos"
+          }
+        },
+        {
+          "key": "1000101___3356589",
+          "label": "Attach documents",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalDocumentsMerge",
+            "label": "Global Documents"
+          }
+        },
+        {
+          "key": "1000101___3361790",
+          "label": "Notes",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_globalFormsMerge",
+            "label": "Global Notes"
+          }
+        },
+        {
+          "key": "1000101___3374850",
+          "label": "Report notes MR",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3361790",
+          "mergeReport": {
+            "id": "530024___2523",
+            "label": "Global Notes Report"
+          }
+        },
+        {
+          "key": "1000101__FID_pendingWith",
+          "label": "Pending approval from",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3361790",
+          "mergeReport": {
+            "id": "530024__FID_pendingApprovalMr",
+            "label": "Pending Approval From"
+          }
+        },
+        {
+          "key": "1000101___3474070",
+          "label": "Pending date",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3361790",
+          "mergeReport": {
+            "id": "530024__FID_pendingDateMr",
+            "label": "Pending Date"
+          }
+        },
+        {
+          "key": "grouper:1010101___1483",
+          "label": "Notes merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3361790",
+          "lastGrouper": true
+        },
+        {
+          "key": "isIncidentNotedCust",
+          "label": "Incident noted in customer account",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "tenantInsurance",
+          "label": "Did the tenant have insurance?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "copyOfLease",
+          "label": "Copy of lease or takeover uploaded?",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "isClientNotified",
+          "label": "Client (owner) notified",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submitSig",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "notifiedUsers",
+          "label": "Notified Users",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "SMART_HIDE"
+          }
+        },
+        {
+          "key": "1000101__FID_incidentCreateRm",
+          "label": "Projects Created",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_incidentRmAdd",
+            "label": "Incident R&M Add"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Submit Report",
+      "headerKey": "1000101___3384529",
+      "depth": 0,
+      "fields": []
+    },
+    {
+      "label": "Complete Report",
+      "headerKey": "1000101___3384549",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "submitSig",
+          "label": "Submit IR",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3406169",
+          "label": "Approval signatures",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_approvalSignaturesMerge",
+            "label": "Approval Signatures"
+          }
+        },
+        {
+          "key": "jobCompleted",
+          "label": "Completed",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "HIDDEN",
+            "field": "submitSig",
+            "value": "unsigned"
+          }
+        },
+        {
+          "key": "creationDate",
+          "label": "Creation date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3399929",
+          "label": "Master Merge",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_incidentReportMasterMerge",
+            "label": "Incident report master merge"
+          }
+        },
+        {
+          "key": "submittedWorkplaceViolence",
+          "label": "Submitted workplace violence",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "irStatus",
+          "label": "Status",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "1000101___3456451",
+          "label": "View Only Merge",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_viewOnlyPermissionsMaster",
+            "label": "View Only Permissions Master Merge"
+          }
+        },
+        {
+          "key": "pendingWith",
+          "label": "Pending with",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "qtrGroup",
+          "label": "Quarter",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "statusTimelineMemoField",
+          "label": "Status timeline",
+          "type": "memo",
+          "rawType": "MEMO/HtmlMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "claimSignOff",
+          "label": "Claim sign-off",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2156490",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2156490",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

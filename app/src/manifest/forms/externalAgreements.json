@@ -1,0 +1,132 @@
+{
+  "name": "externalAgreements",
+  "formId": "1000001__FID_externalAgreements",
+  "reportId": "1000019___215720",
+  "label": "External Agreements",
+  "singleEntry": false,
+  "summaryFields": [
+    "contractorName",
+    "rfpContractName",
+    "documentType",
+    "dateReceived",
+    "bidAmount"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "contractorName",
+          "label": "Contractor",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "rfpContractName",
+          "label": "RFP/Contract name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "documentType",
+          "label": "Type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "optionListId": "1000012___515176",
+          "options": [
+            {
+              "value": "1000013___1233304",
+              "label": "Contract",
+              "exportValue": "contract"
+            },
+            {
+              "value": "1000013___1233305",
+              "label": "RFP",
+              "exportValue": "rfp"
+            }
+          ]
+        },
+        {
+          "key": "bidAmount",
+          "label": "Bid amount",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "dateReceived",
+          "label": "Date received",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3542409",
+          "label": "Document upload",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalDocumentsMerge",
+            "label": "Global Documents"
+          }
+        },
+        {
+          "key": "entryId",
+          "label": "Entry Id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "migratedTo",
+          "label": "Migrated to",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2180550",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2180550",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

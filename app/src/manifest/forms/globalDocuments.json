@@ -1,0 +1,248 @@
+{
+  "name": "globalDocuments",
+  "formId": "1000001__FID_globalDocuments",
+  "reportId": "1000019___208559",
+  "label": "Global Documents",
+  "singleEntry": false,
+  "summaryFields": [
+    "documentName",
+    "documentType",
+    "document",
+    "showInRfp"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "document",
+          "label": "Document",
+          "type": "document",
+          "rawType": "DOCUMENT_LINK/DocumentLinkNameField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "documentName",
+          "label": "Document name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "documentType",
+          "label": "Document type",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "entryId",
+          "label": "Entry ID",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3036289",
+          "label": "Linked item",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalFormsLinkedItemMerge",
+            "label": "Global Forms Linked Item"
+          }
+        },
+        {
+          "key": "1000101__FID_dropZone",
+          "label": "DropZone",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024___161",
+            "label": "Document Upload"
+          }
+        },
+        {
+          "key": "documentLink",
+          "label": "Something",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "typeOfDocument",
+          "label": "Type of document",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___460016",
+          "options": [
+            {
+              "value": "1000013___1084284",
+              "label": "Contract",
+              "exportValue": "contract"
+            },
+            {
+              "value": "1000013___1084285",
+              "label": "Warranty",
+              "exportValue": "warranty"
+            },
+            {
+              "value": "1000013___1084286",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ]
+        },
+        {
+          "key": "creationDate",
+          "label": "Creation date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "showInRfp",
+          "label": "Show on contractor projects",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3465669",
+          "label": "Document View",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_docViewPdf",
+            "label": "Document PDF View"
+          }
+        },
+        {
+          "key": "docContractor",
+          "label": "Contractor",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "warrantyCovers",
+          "label": "Warranty covers",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "warrantyStart",
+          "label": "Warranty start date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "warrantyExpiration",
+          "label": "Warranty expiration date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "lienAmount",
+          "label": "Lien release amount",
+          "type": "number",
+          "rawType": "NUMBER/NumberIntegerField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "lienThroughDate",
+          "label": "Lien release through date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2136770",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2136770",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "name": "changeHistory",
+  "formId": "1000001__FID_changeHistory",
+  "reportId": "1000019___215760",
+  "label": "Change history",
+  "singleEntry": false,
+  "summaryFields": [
+    "changedBy",
+    "changedDate",
+    "previousValue",
+    "newValue",
+    "reason"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "changedBy",
+          "label": "Changed by",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "changedDate",
+          "label": "Changed date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "changedField",
+          "label": "Changed field",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "previousValue",
+          "label": "Previous value",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "newValue",
+          "label": "New value",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "entryId",
+          "label": "Entry ID",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "reason",
+          "label": "Reason",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2181710",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2181710",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

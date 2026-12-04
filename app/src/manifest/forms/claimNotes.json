@@ -1,0 +1,165 @@
+{
+  "name": "claimNotes",
+  "formId": "1000001__FID_claimNotes",
+  "reportId": "1000019__FID_claimNotesAll",
+  "label": "Claim Notes",
+  "singleEntry": false,
+  "summaryFields": [
+    "createdAt",
+    "noteTypeText",
+    "author"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "entryId",
+          "label": "Claim entry id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "noteType",
+          "label": "Note type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true,
+          "optionListId": "1000012___542920",
+          "options": [
+            {
+              "value": "1000013___1308008",
+              "label": "General",
+              "exportValue": "General"
+            },
+            {
+              "value": "1000013___1308009",
+              "label": "Tenant Contact",
+              "exportValue": "Tenant Contact"
+            },
+            {
+              "value": "1000013___1308010",
+              "label": "Vendor Contact",
+              "exportValue": "Vendor Contact"
+            },
+            {
+              "value": "1000013___1308011",
+              "label": "Adjuster",
+              "exportValue": "Adjuster"
+            },
+            {
+              "value": "1000013___1308012",
+              "label": "Payment",
+              "exportValue": "Payment"
+            },
+            {
+              "value": "1000013___1308013",
+              "label": "Legal",
+              "exportValue": "Legal"
+            },
+            {
+              "value": "1000013___1308014",
+              "label": "Closing",
+              "exportValue": "Closing"
+            }
+          ]
+        },
+        {
+          "key": "note",
+          "label": "Note",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "author",
+          "label": "Author",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "authorUserId",
+          "label": "Author user id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "createdAt",
+          "label": "Created",
+          "type": "datetime",
+          "rawType": "DATE/DateTimeField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "noteTypeText",
+          "label": "Note type (old text)",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2214050",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2214050",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

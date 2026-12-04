@@ -1,0 +1,146 @@
+{
+  "name": "buildings",
+  "formId": "1000001__FID_buildings",
+  "reportId": "1000019__FID_buildingsAll",
+  "label": "Buildings",
+  "singleEntry": false,
+  "summaryFields": [
+    "buildingName"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "1000101___3149349",
+          "label": "Building Header",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024___623",
+            "label": "Building Header"
+          }
+        },
+        {
+          "key": "buildingName",
+          "label": "Building name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3034389",
+          "label": "Notes",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalFormsMerge",
+            "label": "Global Notes"
+          }
+        },
+        {
+          "key": "1000101___3127829",
+          "label": "Projects",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024___503",
+            "label": "Building Projects"
+          }
+        },
+        {
+          "key": "buildingAssetList",
+          "label": "Building asset list",
+          "type": "json",
+          "rawType": "MEMO/JsonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "renamedAssets",
+          "label": "Renamed assets",
+          "type": "json",
+          "rawType": "MEMO/JsonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "asset",
+          "label": "Asset",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "archiveBuilding",
+          "label": "Archive building",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "noAssets",
+          "label": "No Assets",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2135771",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2135771",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

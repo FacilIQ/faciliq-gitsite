@@ -1,0 +1,194 @@
+{
+  "name": "witnesses",
+  "formId": "1000001__FID_witnesses",
+  "reportId": "1000019___211040",
+  "label": "Witnesses",
+  "singleEntry": false,
+  "summaryFields": [
+    "typeOfIndividual",
+    "nameOfPerson",
+    "phoneNumber",
+    "email"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "typeOfIndividual",
+          "label": "Type of individual",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "optionListId": "1000012___491096",
+          "options": [
+            {
+              "value": "1000013___1173624",
+              "label": "Employee",
+              "exportValue": "employee"
+            },
+            {
+              "value": "1000013___1173625",
+              "label": "Customer",
+              "exportValue": "customer"
+            },
+            {
+              "value": "1000013___1173626",
+              "label": "Vendor",
+              "exportValue": "vendor"
+            },
+            {
+              "value": "1000013___1173627",
+              "label": "Other",
+              "exportValue": "other"
+            },
+            {
+              "value": "1000013___1261388",
+              "label": "Resident",
+              "exportValue": "resident"
+            },
+            {
+              "value": "1000013___1261404",
+              "label": "Visitor",
+              "exportValue": "visitor"
+            },
+            {
+              "value": "1000013___1261389",
+              "label": "N/A",
+              "exportValue": "notApplicable"
+            },
+            {
+              "value": "1000013___1289844",
+              "label": "Tenant",
+              "exportValue": "tenant"
+            },
+            {
+              "value": "1000013___1289845",
+              "label": "Property",
+              "exportValue": "property"
+            },
+            {
+              "value": "1000013___1289846",
+              "label": "Third Party",
+              "exportValue": "thirdParty"
+            },
+            {
+              "value": "1000013___1289847",
+              "label": "Unknown",
+              "exportValue": "unknown"
+            }
+          ]
+        },
+        {
+          "key": "nameOfPerson",
+          "label": "Name of person",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3348212",
+          "label": "Address",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true
+        },
+        {
+          "key": "1000101___3348213",
+          "label": "City",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true
+        },
+        {
+          "key": "1000101___3348214",
+          "label": "State",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true
+        },
+        {
+          "key": "1000101___3348215",
+          "label": "Zip code",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true
+        },
+        {
+          "key": "1000101___3348216",
+          "label": "Company name, if any",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true
+        },
+        {
+          "key": "phoneNumber",
+          "label": "Phone number",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "entryId",
+          "label": "Entry ID",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2163710",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2163710",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

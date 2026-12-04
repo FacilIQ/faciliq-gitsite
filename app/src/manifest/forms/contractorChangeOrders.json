@@ -1,0 +1,357 @@
+{
+  "name": "contractorChangeOrders",
+  "formId": "1000001__FID_contractorChangeOrders",
+  "reportId": "1000019___211620",
+  "label": "Contractor Change Orders",
+  "singleEntry": false,
+  "summaryFields": [
+    "dow",
+    "submit",
+    "cost"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "cost",
+          "label": "Additional cost",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submit",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "dow",
+          "label": "Description of work",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "submit",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "1000101___3434629",
+          "label": "Documents",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalDocumentsMerge",
+            "label": "Global Documents"
+          }
+        },
+        {
+          "key": "1000101___3442449",
+          "label": "Photos",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalPhotosMerge",
+            "label": "Global Photos"
+          }
+        },
+        {
+          "key": "1000101___3434649",
+          "label": "Notes",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalFormsMerge",
+            "label": "Global Notes"
+          }
+        },
+        {
+          "key": "submit",
+          "label": "Submit change order",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3431649",
+          "label": "Status",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_contractorProjectsMasterMerge",
+            "label": "Contractor Change Orders Master Merge"
+          }
+        },
+        {
+          "key": "entryId",
+          "label": "Entry Id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "changeOrderProjectId",
+          "label": "Change order project Id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3458709",
+          "label": "Post submit lockdown",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_changeOrderLockdown",
+            "label": "Contractor Change Order Submission lockdown"
+          }
+        },
+        {
+          "key": "status",
+          "label": "Change order status",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true,
+          "optionListId": "1000012___539616",
+          "options": [
+            {
+              "value": "1000013___1299304",
+              "label": "Not submitted",
+              "exportValue": "notSubmitted"
+            },
+            {
+              "value": "1000013___1299305",
+              "label": "Awaiting contractor acceptance",
+              "exportValue": "awaitingContractorAcceptance"
+            },
+            {
+              "value": "1000013___1299306",
+              "label": "Awaiting property acknowledgment",
+              "exportValue": "awaitingPropertyAcknowledgment"
+            },
+            {
+              "value": "1000013___1299307",
+              "label": "Pending approval",
+              "exportValue": "pendingApproval"
+            },
+            {
+              "value": "1000013___1299308",
+              "label": "Approved and assigned",
+              "exportValue": "approved"
+            },
+            {
+              "value": "1000013___1299309",
+              "label": "Rejected by contractor",
+              "exportValue": "rejectedByContractor"
+            },
+            {
+              "value": "1000013___1299310",
+              "label": "Rejected by property",
+              "exportValue": "rejectedByProperty"
+            },
+            {
+              "value": "1000013___1299311",
+              "label": "Cancelled",
+              "exportValue": "cancelled"
+            }
+          ]
+        },
+        {
+          "key": "targetContractorId",
+          "label": "Target contractor Id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "targetRfpEntryId",
+          "label": "Target contractor project Id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "contractorTermsSig",
+          "label": "Contract terms and conditions accepted",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "ownerTermsSig",
+          "label": "Owner's acknowledgment",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "rejectionReason",
+          "label": "Rejection reason",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "createdOnContractorSide",
+          "label": "Created on contractor side",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "approvedDate",
+          "label": "Approved date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "submittedCost",
+          "label": "Submitted amount",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "submittedDow",
+          "label": "Submitted description",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "documentIds",
+          "label": "Document ids",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2169950",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2169950",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

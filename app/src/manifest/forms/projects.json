@@ -1,0 +1,3702 @@
+{
+  "name": "projects",
+  "formId": "1000001__FID_projects",
+  "reportId": "1000019___208499",
+  "label": "Projects",
+  "singleEntry": false,
+  "summaryFields": [
+    "descriptionOfWork",
+    "workDate",
+    "costEstimate",
+    "siteVisit",
+    "renewalDate",
+    "status"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "1000101___3118209",
+          "label": "Project header",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "mergeReport": {
+            "id": "530024___481",
+            "label": "Project Header"
+          }
+        },
+        {
+          "key": "1000101___3380009",
+          "label": "Project conversion",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_capexRmProjectConversion",
+            "label": "Capex and R/M project conversion"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Work Details",
+      "headerKey": "1000101___3122769",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "ticketNumber",
+          "label": "Ticket #",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "accountingNumber",
+          "label": "Accounting #",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "jobNumber",
+          "label": "Job #",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "projectRank",
+          "label": "Project Rank",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3624209",
+          "label": "Status",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_viewOnlyCapexProjectStatus",
+            "label": "View only capex project status"
+          }
+        },
+        {
+          "key": "createdBy",
+          "label": "Created by",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "rfpRecipent",
+          "label": "Project Supervisor",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "status",
+            "value": "1000013___1093264"
+          }
+        },
+        {
+          "key": "projectSupervisorText",
+          "label": "Project supervisor",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3075710",
+          "label": "Asset",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalFormsLinkedItemMerge",
+            "label": "Global Forms Linked Item"
+          }
+        },
+        {
+          "key": "priority",
+          "label": "Priority",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "optionListId": "1000012___509136",
+          "options": [
+            {
+              "value": "1000013___1218826",
+              "label": "Low",
+              "exportValue": "low"
+            },
+            {
+              "value": "1000013___1218844",
+              "label": "Medium",
+              "exportValue": "med"
+            },
+            {
+              "value": "1000013___1218845",
+              "label": "High",
+              "exportValue": "high"
+            }
+          ]
+        },
+        {
+          "key": "urgent",
+          "label": "Urgent",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "optionListId": "1000012___509157",
+          "options": [
+            {
+              "value": "1000013___1218846",
+              "label": "CRIT",
+              "exportValue": "critical"
+            },
+            {
+              "value": "1000013___1218827",
+              "label": "SAFE",
+              "exportValue": "safety"
+            },
+            {
+              "value": "1000013___1218847",
+              "label": "VALUE",
+              "exportValue": "valueAdd"
+            },
+            {
+              "value": "1000013___1218828",
+              "label": "BRAND",
+              "exportValue": "brandingAppearance"
+            },
+            {
+              "value": "1000013___1218829",
+              "label": "COMM",
+              "exportValue": "commercial"
+            },
+            {
+              "value": "1000013___1218848",
+              "label": "RESI",
+              "exportValue": "residential"
+            },
+            {
+              "value": "1000013___1218830",
+              "label": "WASH",
+              "exportValue": "carWash"
+            }
+          ]
+        },
+        {
+          "key": "typeOfProject",
+          "label": "Project type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "ADHOC",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "fsmSubmit",
+            "value": "signed"
+          },
+          "optionListId": "1000012___493156",
+          "options": [
+            {
+              "value": "1000013___1178064",
+              "label": "Off Budget Request",
+              "altId": "1000013__FID_obrOli",
+              "exportValue": "offBudgetRequest"
+            },
+            {
+              "value": "1000013___1178066",
+              "label": "Budgeted Capex",
+              "altId": "1000013__FID_forecastedCapexOli",
+              "exportValue": "futureCapexProject"
+            },
+            {
+              "value": "1000013___1230624",
+              "label": "PCA - (Property Condition Assessment)",
+              "altId": "1000013__FID_pcaOli",
+              "exportValue": "pca"
+            },
+            {
+              "value": "1000013___1178065",
+              "label": "Lender Requirement",
+              "altId": "1000013__FID_lenderReqOli",
+              "exportValue": "lenderReq"
+            },
+            {
+              "value": "1000013___1230744",
+              "label": "Insurance",
+              "altId": "1000013__FID_insuranceOli",
+              "exportValue": "insurance"
+            },
+            {
+              "value": "1000013___1230745",
+              "label": "Solar",
+              "altId": "1000013__FID_solarOli",
+              "exportValue": "solar"
+            },
+            {
+              "value": "1000013___1178124",
+              "label": "Revenue Add",
+              "altId": "1000013__FID_valueAddOli",
+              "exportValue": "revenueAdd"
+            }
+          ]
+        },
+        {
+          "key": "1000101___3360489",
+          "label": "Type of project master merge",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfProject",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_typeOfProjectMasterMerge",
+            "label": "Type of project master merge"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178064",
+              "1000013___1178066",
+              "1000013___1230624",
+              "1000013___1178065",
+              "1000013___1230744",
+              "1000013___1230745",
+              "1000013___1178124"
+            ]
+          }
+        },
+        {
+          "key": "obrBoolean",
+          "label": "OBR",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3360489",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "fsmSubmit",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "lenderRequirementsBoolean",
+          "label": "Lender requirements",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3360489",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "fsmSubmit",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "grouper:1010101___1343",
+          "label": "Type of project master merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3360489",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3293049",
+          "label": "Work date",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfProject",
+          "grouping": "MERGE_REPORT",
+          "control": {
+            "type": "CUSTOM",
+            "view": "HIDDEN",
+            "field": "fsmSubmit",
+            "value": "signed"
+          },
+          "mergeReport": {
+            "id": "530024__FID_capexWorkDate",
+            "label": "Capex Work Date"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178064",
+              "1000013___1178066",
+              "1000013___1230624",
+              "1000013___1178065",
+              "1000013___1230744",
+              "1000013___1230745",
+              "1000013___1178124"
+            ]
+          }
+        },
+        {
+          "key": "workDate",
+          "label": "Expected date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3293049",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "fsmSubmit",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "1000101___3446849",
+          "label": "Move project timeline",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "1000101___3293049",
+          "control": {
+            "type": "CUSTOM",
+            "view": "HIDDEN",
+            "field": "approved",
+            "value": "unsigned"
+          },
+          "mergeReport": {
+            "id": "530024__FID_moveProjectTimeline",
+            "label": "Move Project Timeline"
+          }
+        },
+        {
+          "key": "grouper:1010101___783",
+          "label": "Work date merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3293049",
+          "lastGrouper": true
+        },
+        {
+          "key": "obrAmount",
+          "label": "OBR amount",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfProject",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178064"
+            ]
+          }
+        },
+        {
+          "key": "budget",
+          "label": "Budget",
+          "type": "number",
+          "rawType": "NUMBER/NumberIntegerField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfProject",
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178066"
+            ]
+          }
+        },
+        {
+          "key": "lockdownBudget",
+          "label": "Lockdown budget",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfProject",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178066"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3150969",
+          "label": "OBR cost",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfProject",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024___663",
+            "label": "OBR Cost Estimate"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178064"
+            ]
+          }
+        },
+        {
+          "key": "obrUnits",
+          "label": "Units",
+          "type": "number",
+          "rawType": "NUMBER/NumberFloatField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3150969",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "obrMeasurement",
+          "label": "Measurement",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3150969",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          },
+          "optionListId": "1000012___455976",
+          "options": [
+            {
+              "value": "1000013___1073064",
+              "label": "square feet"
+            },
+            {
+              "value": "1000013___1073065",
+              "label": "linear feet"
+            },
+            {
+              "value": "1000013___1073066",
+              "label": "cubic yards"
+            },
+            {
+              "value": "1000013___1073067",
+              "label": "squares"
+            },
+            {
+              "value": "1000013___1073068",
+              "label": "tons"
+            },
+            {
+              "value": "1000013___1073069",
+              "label": "pounds"
+            },
+            {
+              "value": "1000013___1073070",
+              "label": "each"
+            },
+            {
+              "value": "1000013___1073071",
+              "label": "gallons"
+            },
+            {
+              "value": "1000013___1275264",
+              "label": "lot"
+            }
+          ]
+        },
+        {
+          "key": "obrPerUnitCost",
+          "label": "Per Unit Cost",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3150969",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "obrCostEstimate",
+          "label": "OBR $",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3150969",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "grouper:1010101___143",
+          "label": "OBR cost estimate merge : end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3150969",
+          "lastGrouper": true
+        },
+        {
+          "key": "reallocation",
+          "label": "Reallocation",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfProject",
+          "grouping": "BOOLEAN",
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": []
+          }
+        },
+        {
+          "key": "1000101___3360569",
+          "label": "From",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "reallocation",
+          "mergeReport": {
+            "id": "530024__FID_reallocation",
+            "label": "Reallocation"
+          },
+          "showWhen": {
+            "field": "reallocation",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___1363",
+          "label": "Reallocation: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "reallocation",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___1364",
+          "label": "Reallocation: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "reallocation",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3099011",
+          "label": "Cost",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfProject",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024___361",
+            "label": "Cost Estimate"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178066"
+            ]
+          }
+        },
+        {
+          "key": "units",
+          "label": "Units",
+          "type": "number",
+          "rawType": "NUMBER/NumberFloatField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3099011",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "measurement",
+          "label": "Measurement",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3099011",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          },
+          "optionListId": "1000012___455976",
+          "options": [
+            {
+              "value": "1000013___1073064",
+              "label": "square feet"
+            },
+            {
+              "value": "1000013___1073065",
+              "label": "linear feet"
+            },
+            {
+              "value": "1000013___1073066",
+              "label": "cubic yards"
+            },
+            {
+              "value": "1000013___1073067",
+              "label": "squares"
+            },
+            {
+              "value": "1000013___1073068",
+              "label": "tons"
+            },
+            {
+              "value": "1000013___1073069",
+              "label": "pounds"
+            },
+            {
+              "value": "1000013___1073070",
+              "label": "each"
+            },
+            {
+              "value": "1000013___1073071",
+              "label": "gallons"
+            },
+            {
+              "value": "1000013___1275264",
+              "label": "lot"
+            }
+          ]
+        },
+        {
+          "key": "perUnitCost",
+          "label": "Per unit cost",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3099011",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "costEstimate",
+          "label": "Capex $",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3099011",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "grouper:1010101___61",
+          "label": "Cost estimate merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3099011",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3509189",
+          "label": "PCA cost",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfProject",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_pcaCostEstimateMerge",
+            "label": "PCA Cost Estimate"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1230624"
+            ]
+          }
+        },
+        {
+          "key": "pcaUnits",
+          "label": "Units",
+          "type": "number",
+          "rawType": "NUMBER/NumberFloatField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3509189",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "pcaMeasurement",
+          "label": "Measurement",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3509189",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          },
+          "optionListId": "1000012___455976",
+          "options": [
+            {
+              "value": "1000013___1073064",
+              "label": "square feet"
+            },
+            {
+              "value": "1000013___1073065",
+              "label": "linear feet"
+            },
+            {
+              "value": "1000013___1073066",
+              "label": "cubic yards"
+            },
+            {
+              "value": "1000013___1073067",
+              "label": "squares"
+            },
+            {
+              "value": "1000013___1073068",
+              "label": "tons"
+            },
+            {
+              "value": "1000013___1073069",
+              "label": "pounds"
+            },
+            {
+              "value": "1000013___1073070",
+              "label": "each"
+            },
+            {
+              "value": "1000013___1073071",
+              "label": "gallons"
+            },
+            {
+              "value": "1000013___1275264",
+              "label": "lot"
+            }
+          ]
+        },
+        {
+          "key": "pcaPerUnitCost",
+          "label": "Per Unit Cost",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3509189",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "pcaCostEstimate",
+          "label": "PCA $",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3509189",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "grouper:1010101___2023",
+          "label": "PCA cost estimate merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3509189",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3510609",
+          "label": "Solar cost",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfProject",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_solCostEstimateMerge",
+            "label": "Solar Cost Estimate"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1230745"
+            ]
+          }
+        },
+        {
+          "key": "solUnits",
+          "label": "Units",
+          "type": "number",
+          "rawType": "NUMBER/NumberIntegerField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510609",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "solMeasurement",
+          "label": "Measurement",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510609",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          },
+          "optionListId": "1000012___455976",
+          "options": [
+            {
+              "value": "1000013___1073064",
+              "label": "square feet"
+            },
+            {
+              "value": "1000013___1073065",
+              "label": "linear feet"
+            },
+            {
+              "value": "1000013___1073066",
+              "label": "cubic yards"
+            },
+            {
+              "value": "1000013___1073067",
+              "label": "squares"
+            },
+            {
+              "value": "1000013___1073068",
+              "label": "tons"
+            },
+            {
+              "value": "1000013___1073069",
+              "label": "pounds"
+            },
+            {
+              "value": "1000013___1073070",
+              "label": "each"
+            },
+            {
+              "value": "1000013___1073071",
+              "label": "gallons"
+            },
+            {
+              "value": "1000013___1275264",
+              "label": "lot"
+            }
+          ]
+        },
+        {
+          "key": "solPerUnitCost",
+          "label": "Per Unit Cost",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510609",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "solCostEstimate",
+          "label": "Solar $",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510609",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "grouper:1010101___2043",
+          "label": "Solar cost estimate merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510609",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3510610",
+          "label": "Insurance cost",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfProject",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_insCostEstimateMerge",
+            "label": "Insurance Cost Estimate"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1230744"
+            ]
+          }
+        },
+        {
+          "key": "insUnits",
+          "label": "Units",
+          "type": "number",
+          "rawType": "NUMBER/NumberIntegerField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510610",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "insMeasurement",
+          "label": "Measurement",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510610",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          },
+          "optionListId": "1000012___455976",
+          "options": [
+            {
+              "value": "1000013___1073064",
+              "label": "square feet"
+            },
+            {
+              "value": "1000013___1073065",
+              "label": "linear feet"
+            },
+            {
+              "value": "1000013___1073066",
+              "label": "cubic yards"
+            },
+            {
+              "value": "1000013___1073067",
+              "label": "squares"
+            },
+            {
+              "value": "1000013___1073068",
+              "label": "tons"
+            },
+            {
+              "value": "1000013___1073069",
+              "label": "pounds"
+            },
+            {
+              "value": "1000013___1073070",
+              "label": "each"
+            },
+            {
+              "value": "1000013___1073071",
+              "label": "gallons"
+            },
+            {
+              "value": "1000013___1275264",
+              "label": "lot"
+            }
+          ]
+        },
+        {
+          "key": "insPerUnitCost",
+          "label": "Per Unit Cost",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510610",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "insCostEstimate",
+          "label": "Insurance $",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510610",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "grouper:1010101___2063",
+          "label": "Insurance cost estimate merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3510610",
+          "lastGrouper": true
+        },
+        {
+          "key": "lenderRequirementsAmount",
+          "label": "Lender reqs $",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfProject",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "fsmSubmit",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178065"
+            ]
+          }
+        },
+        {
+          "key": "timeToComplete",
+          "label": "Time to complete",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfProject",
+          "optionListId": "1000012___493176",
+          "options": [
+            {
+              "value": "1000013___1178104",
+              "label": "30 days",
+              "exportValue": "thirty"
+            },
+            {
+              "value": "1000013___1178105",
+              "label": "60 days",
+              "exportValue": "sixty"
+            },
+            {
+              "value": "1000013___1178106",
+              "label": "90 days",
+              "exportValue": "ninety"
+            },
+            {
+              "value": "1000013___1178107",
+              "label": "120 days",
+              "exportValue": "oneTwenty"
+            },
+            {
+              "value": "1000013___1225104",
+              "label": "180 days",
+              "exportValue": "oneEighty"
+            },
+            {
+              "value": "1000013___1178108",
+              "label": "365 days",
+              "exportValue": "threeSixtyFive"
+            }
+          ],
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178065"
+            ]
+          }
+        },
+        {
+          "key": "expectedLifeBool",
+          "label": "Expected life",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfProject",
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "fsmSubmit",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178066"
+            ]
+          }
+        },
+        {
+          "key": "perpetuity",
+          "label": "Perpetuity",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "expectedLifeBool",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "fsmSubmit",
+            "value": "signed"
+          },
+          "showWhen": {
+            "field": "expectedLifeBool",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "1000101___3130829",
+          "label": "Expected life",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "noFormulaId": true,
+          "parent": "expectedLifeBool",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_expectedLifeMerge",
+            "label": "Expected Life"
+          },
+          "showWhen": {
+            "field": "expectedLifeBool",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "expectedLife",
+          "label": "Expected life",
+          "type": "number",
+          "rawType": "NUMBER/NumberIntegerField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 3,
+          "parent": "1000101___3130829",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "fsmSubmit",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "expectedLifeOffset",
+          "label": "Defer project start date",
+          "type": "number",
+          "rawType": "NUMBER/NumberIntegerField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 3,
+          "parent": "1000101___3130829"
+        },
+        {
+          "key": "renewalAmount",
+          "label": "Renewal amount",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 3,
+          "parent": "1000101___3130829",
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "renewalDate",
+          "label": "Renewal date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 3,
+          "parent": "1000101___3130829",
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "grouper:1010101___103",
+          "label": "Expected life merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 3,
+          "parent": "1000101___3130829",
+          "lastGrouper": true
+        },
+        {
+          "key": "grouper:1010101___83",
+          "label": "Expected life bool: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "expectedLifeBool",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___84",
+          "label": "Expected life bool: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "expectedLifeBool",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3360689",
+          "label": "Phased project",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfProject",
+          "grouping": "BOOLEAN",
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": []
+          }
+        },
+        {
+          "key": "phasedTimeframe",
+          "label": "Time (In years)",
+          "type": "number",
+          "rawType": "NUMBER/NumberIntegerField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3360689",
+          "showWhen": {
+            "field": "1000101___3360689",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___1383",
+          "label": "Phased project: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3360689",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___1384",
+          "label": "Phased project: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3360689",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3578309",
+          "label": "Revenue cost",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "typeOfProject",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_revCostEstimate",
+            "label": "Revenue Cost Estimate"
+          },
+          "showWhen": {
+            "field": "typeOfProject",
+            "equals": [
+              "1000013___1178124"
+            ]
+          }
+        },
+        {
+          "key": "revUnits",
+          "label": "Units",
+          "type": "number",
+          "rawType": "NUMBER/NumberIntegerField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3578309",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "revMeasurement",
+          "label": "Measurement",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3578309",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          },
+          "optionListId": "1000012___455976",
+          "options": [
+            {
+              "value": "1000013___1073064",
+              "label": "square feet"
+            },
+            {
+              "value": "1000013___1073065",
+              "label": "linear feet"
+            },
+            {
+              "value": "1000013___1073066",
+              "label": "cubic yards"
+            },
+            {
+              "value": "1000013___1073067",
+              "label": "squares"
+            },
+            {
+              "value": "1000013___1073068",
+              "label": "tons"
+            },
+            {
+              "value": "1000013___1073069",
+              "label": "pounds"
+            },
+            {
+              "value": "1000013___1073070",
+              "label": "each"
+            },
+            {
+              "value": "1000013___1073071",
+              "label": "gallons"
+            },
+            {
+              "value": "1000013___1275264",
+              "label": "lot"
+            }
+          ]
+        },
+        {
+          "key": "revPerUnitCost",
+          "label": "Per Unit Cost",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3578309",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "revCostEstimate",
+          "label": "Revenue estimate",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3578309",
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "approved",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "grouper:1010101___2223",
+          "label": "Revenue cost estimate: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3578309",
+          "lastGrouper": true
+        },
+        {
+          "key": "grouper:1010101___1323",
+          "label": "Type of project: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "typeOfProject",
+          "lastGrouper": true
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "descriptionOfWork",
+          "label": "Description",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "CUSTOM",
+            "view": "READONLY",
+            "field": "fsmSubmit",
+            "value": "signed"
+          }
+        },
+        {
+          "key": "1000101___3553449",
+          "label": "Change history",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_changeHistoryCapex",
+            "label": "Change history capex"
+          }
+        },
+        {
+          "key": "1000101___3567389",
+          "label": "Action Items",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalActionItems",
+            "label": "Global Action Items"
+          }
+        },
+        {
+          "key": "1000101___3383429",
+          "label": "Attach Photo",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalPhotosMerge",
+            "label": "Global Photos"
+          }
+        },
+        {
+          "key": "1000101___3028949",
+          "label": "Documents",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalDocumentsMerge",
+            "label": "Global Documents"
+          }
+        },
+        {
+          "key": "1000101___3031829",
+          "label": "Notes",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_globalFormsMerge",
+            "label": "Global Notes"
+          }
+        },
+        {
+          "key": "1000101___3374829",
+          "label": "Notes",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3031829",
+          "mergeReport": {
+            "id": "530024___2523",
+            "label": "Global Notes Report"
+          }
+        },
+        {
+          "key": "grouper:1010101___1463",
+          "label": "Notes: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3031829",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3644509",
+          "label": "External Notes",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_externalNotesMerge",
+            "label": "External Notes"
+          }
+        },
+        {
+          "key": "1000101___3516289",
+          "label": "RFPs and Contracts Buttons",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_contractProjectCapexMerge",
+            "label": "Contract project capex merge"
+          }
+        },
+        {
+          "key": "1000101___3542509",
+          "label": "External Agreements",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "mergeReport": {
+            "id": "530024__FID_GlobalExternalAgreements",
+            "label": "Global External Agreements"
+          }
+        },
+        {
+          "key": "1000101___3555129",
+          "label": "Change orders",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_contractorChangeOrders",
+            "label": "Global Contractor Change Orders"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Work Status",
+      "headerKey": "1000101___3380089",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "ADHOC",
+          "optionListId": "1000012__FID_projectStatusOptList",
+          "options": [
+            {
+              "value": "1000013___1039624",
+              "label": "Proposed not submitted",
+              "exportValue": "proposed"
+            },
+            {
+              "value": "1000013___1040004",
+              "label": "Submitted for approval",
+              "exportValue": "submitted"
+            },
+            {
+              "value": "1000013___1039625",
+              "label": "Approved",
+              "exportValue": "approved"
+            },
+            {
+              "value": "1000013___1039626",
+              "label": "RFP requested",
+              "exportValue": "outToBid"
+            },
+            {
+              "value": "1000013___1296584",
+              "label": "Assignment sent",
+              "exportValue": "assignmentSent"
+            },
+            {
+              "value": "1000013___1255864",
+              "label": "Contract sent",
+              "exportValue": "contractSent"
+            },
+            {
+              "value": "1000013___1296604",
+              "label": "Assigned",
+              "exportValue": "assigned"
+            },
+            {
+              "value": "1000013___1039627",
+              "label": "Contracted",
+              "exportValue": "bidAwarded"
+            },
+            {
+              "value": "1000013___1296585",
+              "label": "Completed, pending verification",
+              "exportValue": "jobDone"
+            },
+            {
+              "value": "1000013___1296624",
+              "label": "Completed, invoiced",
+              "exportValue": "invoiced"
+            },
+            {
+              "value": "1000013___1296605",
+              "label": "Completed, closed",
+              "exportValue": "paid"
+            },
+            {
+              "value": "1000013___1093264",
+              "label": "Completed, pending invoice",
+              "exportValue": "complete"
+            },
+            {
+              "value": "1000013___1093265",
+              "label": "Cancelled",
+              "exportValue": "cancelled"
+            },
+            {
+              "value": "1000013___1227964",
+              "label": "Rejected",
+              "exportValue": "rejected"
+            },
+            {
+              "value": "1000013___1296586",
+              "label": "Converted",
+              "exportValue": "converted"
+            },
+            {
+              "value": "1000013___1174824",
+              "label": "Scheduled",
+              "exportValue": "scheduled",
+              "status": "OBSOLETE",
+              "inactive": true
+            }
+          ]
+        },
+        {
+          "key": "ownershipApproval",
+          "label": "Ownership approval",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "reasonForCancellation",
+          "label": "Reason for cancellation/rejection",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1093265",
+              "1000013___1227964"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3270030",
+          "label": "Approval signatures",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_approvalSignaturesMerge",
+            "label": "Approval Signatures"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1039624",
+              "1000013___1040004",
+              "1000013___1039625",
+              "1000013___1039626",
+              "1000013___1255864",
+              "1000013___1296584",
+              "1000013___1039627",
+              "1000013___1296604",
+              "1000013___1296585",
+              "1000013___1093264",
+              "1000013___1296624",
+              "1000013___1296605",
+              "1000013___1093265",
+              "1000013___1227964",
+              "1000013___1296586",
+              "1000013___1174824"
+            ]
+          }
+        },
+        {
+          "key": "higherupApproval",
+          "label": "Higherup approval",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1040004",
+              "1000013___1039625",
+              "1000013___1039626",
+              "1000013___1255864",
+              "1000013___1296584",
+              "1000013___1039627",
+              "1000013___1296604",
+              "1000013___1296585",
+              "1000013___1093264",
+              "1000013___1296624",
+              "1000013___1296605",
+              "1000013___1093265",
+              "1000013___1296586"
+            ]
+          }
+        },
+        {
+          "key": "sendOutBids",
+          "label": "Send out bids",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1039625",
+              "1000013___1039626",
+              "1000013___1255864",
+              "1000013___1296584",
+              "1000013___1039627",
+              "1000013___1296604",
+              "1000013___1296585",
+              "1000013___1093264",
+              "1000013___1296624",
+              "1000013___1296605",
+              "1000013___1093265",
+              "1000013___1296586"
+            ]
+          }
+        },
+        {
+          "key": "bidAwarded",
+          "label": "Bid awarded",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1039626",
+              "1000013___1255864",
+              "1000013___1296584",
+              "1000013___1039627",
+              "1000013___1296604",
+              "1000013___1296585",
+              "1000013___1093264",
+              "1000013___1296624",
+              "1000013___1296605",
+              "1000013___1093265",
+              "1000013___1296586"
+            ]
+          }
+        },
+        {
+          "key": "scheduled",
+          "label": "Scheduled",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1255864",
+              "1000013___1296584",
+              "1000013___1039627",
+              "1000013___1296604",
+              "1000013___1296585",
+              "1000013___1093264",
+              "1000013___1296624",
+              "1000013___1296605",
+              "1000013___1093265",
+              "1000013___1296586"
+            ]
+          }
+        },
+        {
+          "key": "jobComplete",
+          "label": "Job complete",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1093264",
+              "1000013___1093265"
+            ]
+          }
+        },
+        {
+          "key": "jobCancelled",
+          "label": "Job cancelled",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1039624",
+              "1000013___1040004",
+              "1000013___1039625",
+              "1000013___1039626",
+              "1000013___1255864",
+              "1000013___1296584",
+              "1000013___1039627",
+              "1000013___1296604",
+              "1000013___1296585",
+              "1000013___1093264",
+              "1000013___1296624",
+              "1000013___1296605",
+              "1000013___1296586",
+              "1000013___1174824"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3452069",
+          "label": "Status timeline",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_statusTimelineCapex",
+            "label": "Status timeline - Capex"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "approved",
+          "label": "Approved",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "1000101___3187089",
+          "label": "Contract",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_contractProject",
+            "label": "Contract Project"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "contractProject",
+          "label": "Contract",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3187089"
+        },
+        {
+          "key": "grouper:1010101___223",
+          "label": "Contract project merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3187089",
+          "lastGrouper": true
+        }
+      ]
+    },
+    {
+      "label": "Invoice & Warranty",
+      "headerKey": "1000101___3122771",
+      "depth": 1,
+      "parent": "status",
+      "fields": [
+        {
+          "key": "1000101___3187090",
+          "label": "Invoice",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_uploadInvoice",
+            "label": "Upload Invoice"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1093265",
+              "1000013___1174824"
+            ]
+          }
+        },
+        {
+          "key": "invoice",
+          "label": "Invoice",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3187090"
+        },
+        {
+          "key": "grouper:1010101___243",
+          "label": "Upload invoice merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "1000101___3187090",
+          "lastGrouper": true
+        },
+        {
+          "key": "1000101___3122809",
+          "label": "Contract",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024___501",
+            "label": "Add Contract"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "1000101___3122829",
+          "label": "Warranty",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024___502",
+            "label": "Add Warranty"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "warrantyNotes",
+          "label": "Warranty notes",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "1000101___3478129",
+          "label": "Invoices",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_GlobalInvoices",
+            "label": "Global Invoices"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1039625",
+              "1000013___1039626",
+              "1000013___1255864",
+              "1000013___1296584",
+              "1000013___1039627",
+              "1000013___1296604",
+              "1000013___1296585",
+              "1000013___1093264",
+              "1000013___1296624",
+              "1000013___1296605",
+              "1000013___1093265",
+              "1000013___1296586"
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___2163",
+          "label": "Status: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "lastGrouper": true
+        }
+      ],
+      "showWhen": {
+        "field": "status",
+        "equals": []
+      }
+    },
+    {
+      "label": "Work Status",
+      "continued": true,
+      "depth": 0,
+      "fields": [
+        {
+          "key": "projDateApproved",
+          "label": "Date Approved",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "entryId",
+          "label": "Entry ID",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "siteVisit",
+          "label": "Site visit",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "SMART_HIDE"
+          }
+        },
+        {
+          "key": "renewedUrl",
+          "label": "Renewed project URL",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "creationDate",
+          "label": "Creation date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "importAssetInput",
+          "label": "Import asset input",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "contractorProject",
+          "label": "Contractor projects relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "completionType",
+          "label": "Workflow process",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___490336",
+          "options": [
+            {
+              "value": "1000013___1172225",
+              "label": "Request RFP",
+              "altId": "1000013__FID_reqRfpOptionsListItem",
+              "exportValue": "requestRFP"
+            },
+            {
+              "value": "1000013___1187324",
+              "label": "Assign project",
+              "altId": "1000013__FID_assignProjOptionListItem",
+              "exportValue": "assignProject"
+            },
+            {
+              "value": "1000013___1172224",
+              "label": "Complete outside system",
+              "exportValue": "completeOutsideSystem"
+            }
+          ]
+        },
+        {
+          "key": "1000101___3186989",
+          "label": "Contract project",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_requestForProposal",
+            "label": "Request for Proposal"
+          }
+        },
+        {
+          "key": "assignProject",
+          "label": "Assign project",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3186989"
+        },
+        {
+          "key": "contractProjectSelect",
+          "label": "Contract project select",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectRadioButtonsField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3186989",
+          "optionListId": "1000012___495436",
+          "options": [
+            {
+              "value": "1000013___1187504",
+              "label": "Assign to property",
+              "exportValue": "property"
+            },
+            {
+              "value": "1000013___1187505",
+              "label": "Assign to in-house maintenance team",
+              "exportValue": "inHouse"
+            },
+            {
+              "value": "1000013___1187506",
+              "label": "Assign to contractor",
+              "exportValue": "contractor"
+            }
+          ]
+        },
+        {
+          "key": "assignToProperty",
+          "label": "Assign to property",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3186989"
+        },
+        {
+          "key": "assignInhouse",
+          "label": "Assign to in-house maintenance team",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3186989"
+        },
+        {
+          "key": "assignNteContractor",
+          "label": "Assign to NTE contractor",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3186989"
+        },
+        {
+          "key": "createRFP",
+          "label": "RFP",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3186989",
+          "grouping": "BOOLEAN"
+        },
+        {
+          "key": "rfpSubmissionDateTime",
+          "label": "Submission date/time",
+          "type": "datetime",
+          "rawType": "DATE/DateTimeField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "rfpExpectedStartDate",
+          "label": "Expected start date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "rfpExpectedCompDate",
+          "label": "Expected comp. date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "rfpNotes",
+          "label": "Notes for RFP",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "vendorContractorRel",
+          "label": "Vendor/Contractor",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "contractors",
+          "label": "Contractors",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "rfpSentSig",
+          "label": "RFPs sent sig",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "contractorsSelected",
+          "label": "Contractors selected",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "contracted",
+          "label": "Contracted",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "dateContracted",
+          "label": "Date contracted",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "emailStorage",
+          "label": "Email storage",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "showWhen": {
+            "field": "createRFP",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___803",
+          "label": "RFP boolean: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___804",
+          "label": "RFP boolean: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "createRFP",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "rfp",
+          "label": "RFP",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3186989",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "grouper:1010101___203",
+          "label": "RFP merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3186989",
+          "lastGrouper": true
+        },
+        {
+          "key": "completedOutsideStatus",
+          "label": "Change project status",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectRadioButtonsField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "ADHOC",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___492056",
+          "options": [
+            {
+              "value": "1000013___1175384",
+              "label": "RFP requested",
+              "exportValue": "outToBid",
+              "status": "OBSOLETE",
+              "inactive": true
+            },
+            {
+              "value": "1000013___1175385",
+              "label": "Contracted",
+              "exportValue": "bidAwarded"
+            },
+            {
+              "value": "1000013___1175386",
+              "label": "Completed",
+              "exportValue": "complete"
+            },
+            {
+              "value": "1000013___1176866",
+              "label": "Canceled",
+              "exportValue": "cancelled"
+            }
+          ]
+        },
+        {
+          "key": "uploadInvoiceBool",
+          "label": "Upload invoice",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "completedOutsideStatus",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "completedOutsideStatus",
+            "equals": []
+          }
+        },
+        {
+          "key": "completionDate",
+          "label": "Completion date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "completedOutsideStatus",
+          "showWhen": {
+            "field": "completedOutsideStatus",
+            "equals": [
+              "1000013___1175386"
+            ]
+          }
+        },
+        {
+          "key": "finalCost",
+          "label": "Final $",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "completedOutsideStatus",
+          "control": {
+            "type": "SMART_HIDE"
+          },
+          "showWhen": {
+            "field": "completedOutsideStatus",
+            "equals": [
+              "1000013___1175386"
+            ]
+          }
+        },
+        {
+          "key": "uploadInvoiceDocument",
+          "label": "Upload invoice document",
+          "type": "document",
+          "rawType": "DOCUMENT_LINK/DocumentLinkNameField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "completedOutsideStatus",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "completedOutsideStatus",
+            "equals": [
+              "1000013___1175386"
+            ]
+          }
+        },
+        {
+          "key": "markCompleteSig",
+          "label": "Mark complete",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "completedOutsideStatus",
+          "showWhen": {
+            "field": "completedOutsideStatus",
+            "equals": [
+              "1000013___1175386"
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___1283",
+          "label": "Change project status: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "completedOutsideStatus",
+          "lastGrouper": true
+        }
+      ]
+    },
+    {
+      "label": "Submit for Approval",
+      "headerKey": "1000101___3383569",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "1000101___3151789",
+          "label": "Submit",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "grouping": "MERGE_REPORT",
+          "mergeReport": {
+            "id": "530024__FID_fsmSignature",
+            "label": "FSM Signature"
+          }
+        },
+        {
+          "key": "fsmSubmit",
+          "label": "Submit",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3151789"
+        },
+        {
+          "key": "1000101___3398909",
+          "label": "Assigned contractor",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_assignedContractor",
+            "label": "Assigned Contractor"
+          }
+        },
+        {
+          "key": "1000101___3424789",
+          "label": "Pending approval from",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_pendingApprovalMr",
+            "label": "Pending Approval From"
+          }
+        },
+        {
+          "key": "1000101___3425449",
+          "label": "Date approved",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_approvalDateMr",
+            "label": "Approval Date"
+          }
+        },
+        {
+          "key": "1000101___3427969",
+          "label": "Contracted amount",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_contractedAmountMr",
+            "label": "Contracted Amount"
+          }
+        },
+        {
+          "key": "1000101___3473909",
+          "label": "Pending date",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_pendingDateMr",
+            "label": "Pending Date"
+          }
+        },
+        {
+          "key": "1000101__FID_masterFormat",
+          "label": "Masterformat",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_masterFormatCode",
+            "label": "Masterformat Code"
+          }
+        },
+        {
+          "key": "1000101__FID_projectsPSM",
+          "label": "PSM",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_psmMr",
+            "label": "PSM"
+          }
+        },
+        {
+          "key": "1000101__FID_projectsGLCode",
+          "label": "GL Code",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_projGlCode",
+            "label": "GL Code"
+          }
+        },
+        {
+          "key": "1000101___3536169",
+          "label": "Assigned contractor",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_capexAssignedContractor",
+            "label": "Capex Assigned Contractor"
+          }
+        },
+        {
+          "key": "1000101___3623249",
+          "label": "Change orders",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "1000101___3151789",
+          "mergeReport": {
+            "id": "530024__FID_contractorChangeOrdersReportView",
+            "label": "Global Contractor Change Order - condensed report view"
+          }
+        },
+        {
+          "key": "grouper:1010101___163",
+          "label": "FSM submit merge: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "1000101___3151789",
+          "lastGrouper": true
+        },
+        {
+          "key": "moveProject",
+          "label": "Move project",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "lockdownCompletion",
+          "label": "Lockdown completion type",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "changeOrderBool",
+          "label": "Change order",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "changeOrderMasterId",
+          "label": "Change order master project Id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "changeOrderContractorId",
+          "label": "Change order assigned contractor Id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "skipPostSave",
+          "label": "Skip post-save",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "wdFieldMemo",
+          "label": "Work date memo",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3456449",
+          "label": "View Only Merge",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_viewOnlyPermissionsMaster",
+            "label": "View Only Permissions Master Merge"
+          }
+        },
+        {
+          "key": "1000101___3459309",
+          "label": "Hide Request RFP",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_hideReqRfpMr",
+            "label": "Hide Request RFP"
+          }
+        },
+        {
+          "key": "pendingWith",
+          "label": "Pending with",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "currencyType",
+          "label": "Currency Type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___510556",
+          "options": [
+            {
+              "value": "1000013___1223464",
+              "label": "US Dollar (USD)",
+              "exportValue": "USD"
+            },
+            {
+              "value": "1000013___1223465",
+              "label": "Canadian Dollar (CAD)",
+              "exportValue": "CAD"
+            }
+          ]
+        },
+        {
+          "key": "qtrGroup",
+          "label": "Quarter",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "newImport",
+          "label": "New import",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "assetTextField",
+          "label": "Asset",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "contractedAmountTextField",
+          "label": "Contracted amount",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "assignedContractorMemoField",
+          "label": "Assigned contractor",
+          "type": "memo",
+          "rawType": "MEMO/HtmlMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "pendingWithMemoField",
+          "label": "Pending with",
+          "type": "memo",
+          "rawType": "MEMO/HtmlMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "statusTimelineMemoField",
+          "label": "Status timeline",
+          "type": "memo",
+          "rawType": "MEMO/HtmlMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "importSigsSigned",
+          "label": "Import sigs signed",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "remainingAmount",
+          "label": "Remaining $",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "combinedProjectCostEstimate",
+          "label": "Cost estimate",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3556509",
+          "label": "Complete cancel button",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_projectCompleteCancelButton",
+            "label": "Project complete and cancel button"
+          }
+        },
+        {
+          "key": "contractedAmountNumField",
+          "label": "Contracted amount",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "scheduledEndDate",
+          "label": "Scheduled end date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "preAssignments",
+          "label": "Pre-Assignments (staged)",
+          "type": "json",
+          "rawType": "MEMO/JsonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "forceEdit",
+          "label": "Force Edit",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "rederiveVendorStatus",
+          "label": "Re-derive Vendor Status",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "convertedToUrl",
+          "label": "Converted to",
+          "type": "text",
+          "rawType": "TEXT/UrlField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "SMART_HIDE"
+          }
+        },
+        {
+          "key": "changeOrderCosts",
+          "label": "Change order costs",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "priorityUrgentPending",
+          "label": "Priority urgent pending",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "sourceIncidentId",
+          "label": "Source incident id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "sourceIncident",
+          "label": "Incident report",
+          "type": "memo",
+          "rawType": "MEMO/HtmlMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "SMART_HIDE"
+          }
+        },
+        {
+          "key": "convertedFromId",
+          "label": "Converted from (id)",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "formerTicketNumbers",
+          "label": "Former ticket numbers",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2136010",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2136010",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

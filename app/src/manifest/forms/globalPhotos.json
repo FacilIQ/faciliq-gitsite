@@ -1,0 +1,175 @@
+{
+  "name": "globalPhotos",
+  "formId": "1000001__FID_globalPhotos",
+  "reportId": "1000019___209300",
+  "label": "Global Photos",
+  "singleEntry": false,
+  "summaryFields": [
+    "document",
+    "documentType",
+    "showInRfp"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "document",
+          "label": "Document",
+          "type": "photo",
+          "rawType": "DOCUMENT_LINK/DocumentLinkThumbnailField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "documentType",
+          "label": "Document type",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "entryId",
+          "label": "Entry ID",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "1000101___3189129",
+          "label": "Linked item",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_globalFormsLinkedItemMerge",
+            "label": "Global Forms Linked Item"
+          }
+        },
+        {
+          "key": "1000101__FID_dropZonePhoto",
+          "label": "DropZone",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024___1823",
+            "label": "Photo Upload"
+          }
+        },
+        {
+          "key": "typeOfDocument",
+          "label": "Type of document",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true,
+          "optionListId": "1000012___460016",
+          "options": [
+            {
+              "value": "1000013___1084284",
+              "label": "Contract",
+              "exportValue": "contract"
+            },
+            {
+              "value": "1000013___1084285",
+              "label": "Warranty",
+              "exportValue": "warranty"
+            },
+            {
+              "value": "1000013___1084286",
+              "label": "Other",
+              "exportValue": "other"
+            }
+          ]
+        },
+        {
+          "key": "creationDate",
+          "label": "Creation date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "showInRfp",
+          "label": "Show to vendor/contractor",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "photoType",
+          "label": "Photo type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "optionListId": "1000012___542816",
+          "options": [
+            {
+              "value": "1000013___1307624",
+              "label": "Before",
+              "exportValue": "before"
+            },
+            {
+              "value": "1000013___1307644",
+              "label": "After",
+              "exportValue": "after"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2151130",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2151130",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "name": "personalInfo",
+  "formId": "1000001__FID_personalInfo",
+  "label": "Personal Info",
+  "singleEntry": true,
+  "summaryFields": [
+    "firstName",
+    "lastName",
+    "emailAddress"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "firstName",
+          "label": "First name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "middleName",
+          "label": "Middle name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "lastName",
+          "label": "Last name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "fullName",
+          "label": "Full name",
+          "type": "text",
+          "rawType": "FULL_NAME/FullnameField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "emailAddress",
+          "label": "Email",
+          "type": "text",
+          "rawType": "TEXT/EmailAddressField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "termsandconditions",
+          "label": "Terms and conditions",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101__SID_PERSONALINFO-PICTURE-URL",
+          "label": "Picture Url",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "hiddenFromSupers": true
+        },
+        {
+          "key": "unitHeads",
+          "label": "Unit heads",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "userProfile",
+          "label": "User profile",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3270649",
+          "label": "Approval Signatures Relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3312949",
+          "label": "Projects Relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "topLevelAdmin",
+          "label": "Top level admin",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3321651",
+          "label": "Repair & Maintenance Items Relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3497671",
+          "label": "Action Items Relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3615829",
+          "label": "Property Information Relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3626089",
+          "label": "Property Information Relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "allArchived",
+          "label": "All user profiles archived",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "termsandconditionstextfield",
+          "label": "Terms and conditions",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3660890",
+          "label": "Basic HTML",
+          "type": "other",
+          "rawType": "STATIC_CONTENT/StaticContentField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true
+        },
+        {
+          "key": "1000101___3676089",
+          "label": "Terms and conditions view",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_vendorCodeOfConductView",
+            "label": "Vendor Code of Conduct view"
+          }
+        },
+        {
+          "key": "termsandconditionsSig",
+          "label": "Vendor Code of Confuct",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___1100001",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___1100001",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

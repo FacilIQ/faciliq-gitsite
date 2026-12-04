@@ -1,0 +1,332 @@
+{
+  "name": "contractorContacts",
+  "formId": "1000001__FID_contractorContacts",
+  "reportId": "1000019___210540",
+  "label": "Contractor Contacts",
+  "singleEntry": false,
+  "summaryFields": [
+    "firstName",
+    "lastName",
+    "mobilePhone",
+    "email",
+    "user",
+    "location"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "firstName",
+          "label": "First name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "lastName",
+          "label": "Last name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "title",
+          "label": "Title",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "mobilePhone",
+          "label": "Phone",
+          "type": "number",
+          "rawType": "TEXT/PhoneNumberField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0
+        },
+        {
+          "key": "company",
+          "label": "Company",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "label": "User Account",
+      "headerKey": "1000101___3295349",
+      "depth": 0,
+      "fields": [
+        {
+          "key": "userConnected",
+          "label": "User connected",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "selectedUser",
+          "label": "Selected user",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "userConnected",
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true,
+          "showWhen": {
+            "field": "userConnected",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "resetUser",
+          "label": "Remove user from user profile",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "userConnected",
+          "showWhen": {
+            "field": "userConnected",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___883",
+          "label": "User connected: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "userConnected",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "selectCurUser",
+          "label": "Select current user",
+          "type": "boolean",
+          "rawType": "BOOLEAN/RadioButtonField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "userConnected",
+          "grouping": "BOOLEAN",
+          "showWhen": {
+            "field": "userConnected",
+            "equals": [
+              false
+            ]
+          }
+        },
+        {
+          "key": "user",
+          "label": "User",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "selectCurUser",
+          "showWhen": {
+            "field": "selectCurUser",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___884",
+          "label": "Select current user: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "selectCurUser",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "text",
+          "rawType": "TEXT/EmailAddressField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "selectCurUser",
+          "showWhen": {
+            "field": "selectCurUser",
+            "equals": [
+              false
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___885",
+          "label": "Select current user: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "selectCurUser",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "emailSent",
+          "label": "Email message sent",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "userConnected",
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "userConnected",
+            "equals": [
+              false
+            ]
+          }
+        },
+        {
+          "key": "dateSent",
+          "label": "Date message sent",
+          "type": "datetime",
+          "rawType": "DATE/DateTimeField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "emailSent",
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true,
+          "showWhen": {
+            "field": "emailSent",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "resendMessage",
+          "label": "Resend email message",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "emailSent",
+          "showWhen": {
+            "field": "emailSent",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___886",
+          "label": "Email message sent: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "emailSent",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___887",
+          "label": "Email message sent: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 2,
+          "parent": "emailSent",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "grouper:1010101___888",
+          "label": "User connected: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "userConnected",
+          "optionName": "false",
+          "lastGrouper": true
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2159290",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2159290",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}

@@ -1,0 +1,1337 @@
+{
+  "name": "rfpsAndContracts",
+  "formId": "1000001__FID_rfpsAndContracts",
+  "reportId": "1000019___210440",
+  "label": "RFPs and Contracts",
+  "singleEntry": false,
+  "summaryFields": [
+    "dow",
+    "submissionDate",
+    "projectTitle",
+    "bidAmount"
+  ],
+  "summarySource": "summaryColumns",
+  "sections": [
+    {
+      "label": "",
+      "fields": [
+        {
+          "key": "projectTitle",
+          "label": "Project",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "showNteAmount",
+          "label": "Show NTE",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "BOOLEAN",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "nteAmount",
+          "label": "NTE amount",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "showNteAmount",
+          "control": {
+            "type": "SMART_HIDE"
+          },
+          "showWhen": {
+            "field": "showNteAmount",
+            "equals": [
+              true
+            ]
+          }
+        },
+        {
+          "key": "grouper:1010101___2483",
+          "label": "Show NTE: end true",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "showNteAmount",
+          "optionName": "true",
+          "lastGrouper": false
+        },
+        {
+          "key": "grouper:1010101___2484",
+          "label": "Show NTE: end false",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "showNteAmount",
+          "optionName": "false",
+          "lastGrouper": true
+        },
+        {
+          "key": "asset",
+          "label": "Asset",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true
+        },
+        {
+          "key": "1000101___3395109",
+          "label": "Property name",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_contractorProjectName",
+            "label": "Contractor project name"
+          }
+        },
+        {
+          "key": "1000101___3395089",
+          "label": "Property address",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_contractorProjectAddress",
+            "label": "Contractor project address"
+          }
+        },
+        {
+          "key": "1000101___3543649",
+          "label": "Status",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_contractorNextActionItem",
+            "label": "Contractor next action item"
+          }
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "grouping": "ADHOC",
+          "optionListId": "1000012___496037",
+          "options": [
+            {
+              "value": "1000013___1189764",
+              "label": "RFP requested",
+              "exportValue": "rfpRequested"
+            },
+            {
+              "value": "1000013___1189765",
+              "label": "Bid submitted",
+              "exportValue": "bidSubmitted"
+            },
+            {
+              "value": "1000013___1189766",
+              "label": "Contract sent",
+              "exportValue": "contractAwarded"
+            },
+            {
+              "value": "1000013___1191585",
+              "label": "Assignment sent",
+              "exportValue": "directlyAssigned"
+            },
+            {
+              "value": "1000013___1274864",
+              "label": "NTE exceeded",
+              "exportValue": "nteExceeded"
+            },
+            {
+              "value": "1000013___1189767",
+              "label": "Contracted",
+              "exportValue": "contractSigned"
+            },
+            {
+              "value": "1000013___1191684",
+              "label": "Invoice sent",
+              "exportValue": "invoiceSent"
+            },
+            {
+              "value": "1000013___1189768",
+              "label": "Job completed",
+              "exportValue": "jobCompleted"
+            },
+            {
+              "value": "1000013___1189769",
+              "label": "Invoice paid",
+              "exportValue": "invoicePaid"
+            },
+            {
+              "value": "1000013___1189770",
+              "label": "Contract lost",
+              "exportValue": "contractLost"
+            },
+            {
+              "value": "1000013___1189771",
+              "label": "Contract rejected",
+              "exportValue": "contractRejected"
+            },
+            {
+              "value": "1000013___1290824",
+              "label": "Pending completion verification",
+              "exportValue": "pendingCompletionVerification"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "RFPs and Contracts",
+      "headerKey": "1000101___3385389",
+      "depth": 1,
+      "parent": "status",
+      "fields": [
+        {
+          "key": "1000101___3301229",
+          "label": "View RFP",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "control": {
+            "type": "CUSTOM",
+            "view": "HIDDEN",
+            "field": "noRFP",
+            "value": "true"
+          },
+          "mergeReport": {
+            "id": "530024__FID_viewRfpLink",
+            "label": "View RFP Link - RFPs and Contracts Form"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "submissionDate",
+          "label": "Submission date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "status",
+        "equals": [
+          "1000013___1189764",
+          "1000013___1189765",
+          "1000013___1189766",
+          "1000013___1191585",
+          "1000013___1274864",
+          "1000013___1189767",
+          "1000013___1191684",
+          "1000013___1189768",
+          "1000013___1189769",
+          "1000013___1189770",
+          "1000013___1189771",
+          "1000013___1290824"
+        ]
+      }
+    },
+    {
+      "label": "Job Details",
+      "headerKey": "1000101___3385390",
+      "depth": 1,
+      "parent": "status",
+      "fields": [
+        {
+          "key": "expCompDate",
+          "label": "Expected Completion Date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "SMART_HIDE"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "scheduleDate",
+          "label": "Schedule date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "dateOfCompletion",
+          "label": "Date of completion",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "SMART_HIDE"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "dow",
+          "label": "JOB DESCRIPTION",
+          "type": "memo",
+          "rawType": "MEMO/HtmlMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "READONLY_DEFAULT"
+          },
+          "readOnly": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3390529",
+          "label": "Notes",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_globalFormsMerge",
+            "label": "Global Notes"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3302889",
+          "label": "Documents",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_rfpDocuments",
+            "label": "RFP Documents"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3426709",
+          "label": "Photos",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_rfpPhotos",
+            "label": "RFP Photos"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3527949",
+          "label": "Attached Agreements",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_globalRFPAgreements",
+            "label": "Globlal RFP Agreements"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "status",
+        "equals": [
+          "1000013___1189764",
+          "1000013___1189765",
+          "1000013___1189766",
+          "1000013___1191585",
+          "1000013___1274864",
+          "1000013___1189767",
+          "1000013___1191684",
+          "1000013___1189768",
+          "1000013___1189769",
+          "1000013___1189770",
+          "1000013___1189771",
+          "1000013___1290824"
+        ]
+      }
+    },
+    {
+      "label": "Submit Bid",
+      "headerKey": "1000101__FID_submitBidHeader",
+      "depth": 1,
+      "parent": "status",
+      "fields": [],
+      "showWhen": {
+        "field": "status",
+        "equals": [
+          "1000013___1189764",
+          "1000013___1189765",
+          "1000013___1189770"
+        ]
+      }
+    },
+    {
+      "label": "Accept / Reject",
+      "headerKey": "1000101___3546429",
+      "depth": 1,
+      "parent": "status",
+      "fields": [
+        {
+          "key": "contractorBidAmount",
+          "label": "Bid amount",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "READONLY_WHEN_COMPLETED"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "bidAmount",
+          "label": "Contract amount",
+          "type": "money",
+          "rawType": "NUMBER/NumberMoneyField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "SMART_HIDE"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3538369",
+          "label": "RFP Buttons",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_contractorRfpButtons",
+            "label": "Contractor RFP Buttons"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3428569",
+          "label": "Change orders",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_contractorChangeOrders",
+            "label": "Global Contractor Change Orders"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "1000101___3385351",
+          "label": "Invoices",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_GlobalInvoices",
+            "label": "Global Invoices"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1290824"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "status",
+        "equals": [
+          "1000013___1189766",
+          "1000013___1191585",
+          "1000013___1274864",
+          "1000013___1189767",
+          "1000013___1191684",
+          "1000013___1189768",
+          "1000013___1189769",
+          "1000013___1189771",
+          "1000013___1290824"
+        ]
+      }
+    },
+    {
+      "label": "Project summary",
+      "headerKey": "1000101___3396010",
+      "depth": 1,
+      "parent": "status",
+      "fields": [
+        {
+          "key": "1000101___3548249",
+          "label": "Sign Contract Button merge",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "noFormulaId": true,
+          "parent": "status",
+          "mergeReport": {
+            "id": "530024__FID_signContractsMerge",
+            "label": "Sign Contracts Merge"
+          },
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        }
+      ],
+      "showWhen": {
+        "field": "status",
+        "equals": [
+          "1000013___1189764",
+          "1000013___1189765",
+          "1000013___1189766",
+          "1000013___1191585",
+          "1000013___1274864",
+          "1000013___1189767",
+          "1000013___1191684",
+          "1000013___1189768",
+          "1000013___1189769",
+          "1000013___1189770",
+          "1000013___1189771",
+          "1000013___1290824"
+        ]
+      }
+    },
+    {
+      "label": "Submit Bid (retired)",
+      "headerKey": "1000101___3390849",
+      "depth": 1,
+      "parent": "status",
+      "fields": [
+        {
+          "key": "bidSubmittedSig",
+          "label": "Submit bid",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "bidRejectedSig",
+          "label": "Bid rejected sig",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "showWhen": {
+            "field": "status",
+            "equals": [
+              "1000013___1189764",
+              "1000013___1189765",
+              "1000013___1189766",
+              "1000013___1191585",
+              "1000013___1274864",
+              "1000013___1189767",
+              "1000013___1191684",
+              "1000013___1189768",
+              "1000013___1189769",
+              "1000013___1189770",
+              "1000013___1189771",
+              "1000013___1290824"
+            ]
+          }
+        },
+        {
+          "key": "contractAwardedSig",
+          "label": "Contract awarded sig",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "invoiceSent",
+          "label": "Complete job",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "invoicesPaid",
+          "label": "Invoice(s) paid",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "whichContract",
+          "label": "Which contract",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "optionListId": "1000012___484536",
+          "options": [
+            {
+              "value": "1000013___1156184",
+              "label": "Short Contract",
+              "exportValue": "shortContract"
+            },
+            {
+              "value": "1000013___1156185",
+              "label": "Long Contract",
+              "exportValue": "longContract"
+            }
+          ],
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "contractSignature",
+          "label": "Contract signature",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "contractLost",
+          "label": "Contract lost",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "showWhen": {
+            "field": "status",
+            "equals": []
+          }
+        },
+        {
+          "key": "grouper:1010101___1523",
+          "label": "Status: end",
+          "type": "grouper",
+          "rawType": "GROUPER",
+          "required": false,
+          "columnSpan": null,
+          "depth": 1,
+          "parent": "status",
+          "lastGrouper": true
+        }
+      ],
+      "showWhen": {
+        "field": "status",
+        "equals": [
+          "1000013___1189764",
+          "1000013___1189765",
+          "1000013___1189766",
+          "1000013___1189767",
+          "1000013___1191684",
+          "1000013___1189768",
+          "1000013___1189769",
+          "1000013___1189770",
+          "1000013___1189771",
+          "1000013___1290824"
+        ]
+      }
+    },
+    {
+      "label": "",
+      "continued": true,
+      "depth": 0,
+      "fields": [
+        {
+          "key": "noRFP",
+          "label": "No RFP",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "project",
+          "label": "Project rel",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "rmProject",
+          "label": "Repair & maintenance items relationship",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "creationDate",
+          "label": "Creation date",
+          "type": "date",
+          "rawType": "DATE/DateField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "recurringProject",
+          "label": "Recurring project",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "masterRecurringTicket",
+          "label": "Master recurring ticket #",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "forceEdit",
+          "label": "Force Edit",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "currencyType",
+          "label": "Currency Type",
+          "type": "select",
+          "rawType": "SINGLE_OPTION_LIST/SingleSelectDropDownField",
+          "required": true,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true,
+          "optionListId": "1000012___510556",
+          "options": [
+            {
+              "value": "1000013___1223464",
+              "label": "US Dollar (USD)",
+              "exportValue": "USD"
+            },
+            {
+              "value": "1000013___1223465",
+              "label": "Canadian Dollar (CAD)",
+              "exportValue": "CAD"
+            }
+          ]
+        },
+        {
+          "key": "agreements",
+          "label": "Agreements",
+          "type": "relationship",
+          "rawType": "RELATIONSHIP/RelationshipField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "acceptJobSig",
+          "label": "Accept Job signature",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "1000101___3554709",
+          "label": "Change history",
+          "type": "mergeReport",
+          "rawType": "MERGE_REPORT/MergeReportField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "noFormulaId": true,
+          "mergeReport": {
+            "id": "530024__FID_changeHistoryRfpsContracts",
+            "label": "Change history RFPs and Contracts"
+          }
+        },
+        {
+          "key": "cancellationReason",
+          "label": "Cancellation Reason",
+          "type": "memo",
+          "rawType": "MEMO/PlainTextMemoField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "SMART_HIDE"
+          }
+        },
+        {
+          "key": "jobComplete",
+          "label": "Job complete",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "completionSignedByInvoiceFlow",
+          "label": "Completion signed by invoice flow",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "agreementKind",
+          "label": "Agreement kind",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "agreementSentSig",
+          "label": "Agreement sent",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "agreementAcceptedSig",
+          "label": "Agreement accepted",
+          "type": "signature",
+          "rawType": "SIGNATURE/SignatureSimpleField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "recordedOutside",
+          "label": "Recorded outside FacilIQ",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "externalSourceId",
+          "label": "External source id",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "recordedName",
+          "label": "Recorded contract name",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "bidArchived",
+          "label": "Bid archived",
+          "type": "boolean",
+          "rawType": "BOOLEAN/CheckboxField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "formerTicketNumbers",
+          "label": "Former ticket numbers",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        },
+        {
+          "key": "notifyContactEmails",
+          "label": "Notify contact emails",
+          "type": "text",
+          "rawType": "TEXT/PlainTextField",
+          "required": false,
+          "columnSpan": null,
+          "depth": 0,
+          "control": {
+            "type": "HIDDEN_DEFAULT"
+          },
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "unplacedFields": [
+    {
+      "key": "1000103___2159190",
+      "label": "Creation DateTime",
+      "type": "datetime",
+      "rawType": "CREATE_DATE/DateTimeField",
+      "noFormulaId": true
+    },
+    {
+      "key": "1000104___2159190",
+      "label": "Modified DateTime",
+      "type": "datetime",
+      "rawType": "MODIFIED_DATE/DateTimeField",
+      "noFormulaId": true
+    }
+  ]
+}
