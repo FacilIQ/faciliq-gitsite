@@ -77,7 +77,10 @@ export default function ModuleRoute() {
     fetch(url, { credentials: 'same-origin', redirect: 'manual' })
       .then(async r => {
         if (r.type === 'opaqueredirect' || !r.ok) throw new Error(r.status === 403 ? 'You do not have access to this report.' : 'The report did not load.')
-        const loaded = readModule(await r.text())
+        const text = await r.text()
+        const loaded = readModule(text)
+        // The platform answers 200 with its own refusal page when the caller may not see the module.
+        if (!loaded.table && /do not have permission to view this page/i.test(text)) throw new Error('You do not have access to this report.')
         if (live) setData(loaded)
       })
       .catch((e: unknown) => { if (live) setError(e instanceof Error ? e.message : 'The report did not load.') })
