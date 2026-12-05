@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
@@ -13,6 +13,11 @@ import {
 } from '../../ui'
 
 type Values = Record<string, unknown>
+
+// RFPs / Contracts and Assignments on an existing CapEx project or R&M item (classic widget, lazy:
+// it bundles SweetAlert and the classic page script).
+const ContractingPanel = lazy(() => import('../../ported/project-contracting/ContractingPanel'))
+const CONTRACTING_FORMS = ['projects', 'maintenanceReq']
 
 /** Where Cancel and the back link go: the record, on this form's tab. */
 export function recordTabPath(recordId: string, form: string): string {
@@ -604,6 +609,9 @@ export default function EntryEditorPage() {
   const [named, setNamed] = useState<{ key: string; title: string }>({ key: routeKey, title: '' })
   const entryName = named.key === routeKey ? named.title : ''
   const onTitle = useCallback((title: string) => setNamed({ key: routeKey, title }), [routeKey])
+  // A contracting write changes the entry (status, amounts): read it again, as the classic page reloaded.
+  const [revision, setRevision] = useState(0)
+  const contracting = CONTRACTING_FORMS.includes(form) && entryId !== 'new'
 
   return (
     <>
@@ -613,7 +621,7 @@ export default function EntryEditorPage() {
       />
       <Card>
         <EntryEditor
-          key={`${id}|${form}|${entryId}`}
+          key={`${id}|${form}|${entryId}|${revision}`}
           recordId={id}
           form={form}
           entryId={entryId}
@@ -626,6 +634,18 @@ export default function EntryEditorPage() {
           }}
         />
       </Card>
+      {contracting && (
+        <Card>
+          <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
+            <ContractingPanel
+              recordId={id}
+              form={form as 'projects' | 'maintenanceReq'}
+              entryId={entryId}
+              onChanged={() => setRevision(n => n + 1)}
+            />
+          </Suspense>
+        </Card>
+      )}
     </>
   )
 }

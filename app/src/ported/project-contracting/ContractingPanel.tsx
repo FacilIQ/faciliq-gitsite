@@ -1,0 +1,70 @@
+import { useEffect, useRef, useState } from 'react'
+import { ApiError, maestroGet } from '../../lib/useMaestro'
+import { Button, Spinner } from '../../ui'
+import { mountContracting } from './mount'
+import './styles.css'
+
+interface ContractingData {
+  html: string
+  canEdit: boolean
+}
+
+export interface ContractingPanelProps {
+  recordId: string
+  form: 'projects' | 'maintenanceReq'
+  entryId: string
+  /** After a write (the classic page reloaded): the entry's status and amounts may have changed. */
+  onChanged?: () => void
+}
+
+/**
+ * RFPs / Contracts and Assignments on a CapEx project or an R&M item: the classic contracting
+ * widget (contract-project-capex-merge / -rm-merge), rendered by its own server code in the Maestro
+ * and driven by its own page script. See ./mount.ts.
+ */
+export default function ContractingPanel({ recordId, form, entryId, onChanged }: ContractingPanelProps) {
+  const [data, setData] = useState<ContractingData | null>(null)
+  const [error, setError] = useState<ApiError | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const hostRef = useRef<HTMLDivElement>(null)
+  const changedRef = useRef(onChanged)
+  changedRef.current = onChanged
+
+  useEffect(() => {
+    let live = true
+    setError(null)
+    maestroGet<ContractingData>('projectContracting', { recordId, form, entryId })
+      .then(d => { if (live) setData(d) })
+      .catch((e: unknown) => {
+        if (live) setError(e instanceof ApiError ? e : new ApiError(e instanceof Error ? e.message : 'Request failed.'))
+      })
+    return () => { live = false }
+  }, [recordId, form, entryId, attempt])
+
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host || !data) return
+    return mountContracting(host, data.html, {
+      form,
+      reload: () => {
+        setAttempt(n => n + 1)
+        changedRef.current?.()
+      },
+    })
+  }, [data, form])
+
+  return (
+    <section className="fsection" aria-label="Contracting">
+      <h3 className="fsection__title">Contracting</h3>
+      <div id="ap-root" data-app="contracting">
+        {error && (
+          <div className="pc-state" role="alert">
+            {error.message} <Button variant="ghost" size="sm" onClick={() => setAttempt(n => n + 1)}>Try again</Button>
+          </div>
+        )}
+        {!data && !error && <div className="pc-state"><Spinner /></div>}
+        <div ref={hostRef} />
+      </div>
+    </section>
+  )
+}
