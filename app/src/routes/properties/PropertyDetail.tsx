@@ -10,9 +10,12 @@ import useMaestro from '../../lib/useMaestro'
 import {
   Button, Card, Checkbox, DataTable, EmptyState, ErrorState, PageHeader, Spinner, Tabs, type Column, type TabItem,
 } from '../../ui'
+import AssetsTab from './AssetsTab'
 import { EntryEditor } from './EntryEditor'
 
 const OVERVIEW = 'overview'
+/** The classic Property Summary's asset tree and Property Actions. */
+const ASSETS_TAB = 'asset-summary'
 /** The Maestro's `record.info` is the Property Information entry. */
 const INFO_FORM = 'propertyInformation'
 
@@ -28,7 +31,7 @@ export default function PropertyDetail() {
 
   const forms = data?.forms ?? []
   const requested = params.get('tab') || OVERVIEW
-  const active = requested === OVERVIEW || forms.some(f => f.name === requested) ? requested : OVERVIEW
+  const active = requested === OVERVIEW || requested === ASSETS_TAB || forms.some(f => f.name === requested) ? requested : OVERVIEW
   // Tabs stay mounted once opened, so switching back does not reload them.
   const [visited, setVisited] = useState<Set<string>>(() => new Set([requested]))
   if (!visited.has(active)) setVisited(new Set(visited).add(active))
@@ -65,6 +68,7 @@ export default function PropertyDetail() {
 
   const tabs: TabItem[] = [
     { id: OVERVIEW, label: 'Overview' },
+    { id: ASSETS_TAB, label: 'Assets & buildings' },
     ...forms.map(f => ({ id: f.name, label: formLabel(f.name), count: f.multi ? f.count : undefined })),
   ]
 
@@ -77,6 +81,8 @@ export default function PropertyDetail() {
             <div key={tab} hidden={tab !== active}>
               {tab === OVERVIEW
                 ? <Overview info={data?.info ?? null} />
+                : tab === ASSETS_TAB
+                ? <AssetsTab recordId={id} onChanged={reload} />
                 : <FormTab recordId={id} form={forms.find(f => f.name === tab)} onChanged={reload} />}
             </div>
           ))}
