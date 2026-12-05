@@ -5,8 +5,8 @@
  * Mark Read/Unread. Nothing from that markup is mounted as is: Subject and Date/Time are read as
  * text, Content goes through `safeHtml`, and Link keeps only its href and label.
  *
- * Read-only: Mark read / Mark unread / Mark all read are writes (/b/notifications markRead,
- * markUnread, markAllRead) and are left out, as on the ported Home.
+ * Each row keeps its relation id (the Mark read / Mark unread cell data-notifrelid): the route
+ * posts /b/notifications markRead / markUnread / markAllRead with it, as the classic page does.
  */
 
 export interface NotificationLink {
@@ -22,6 +22,8 @@ export interface NotificationRow {
   link: NotificationLink | null;
   /** The classic row's Mark read / Mark unread state: true when it offered "Mark unread". */
   read: boolean;
+  /** The notification relation row id (what markRead / markUnread take), "" when the page gave none. */
+  relId: string;
 }
 
 export type NotificationsPage =
@@ -92,6 +94,7 @@ export function parseNotificationsHtml(html: string): NotificationsPage {
       contentHtml: safeHtml(cellOf(tr, "Content")),
       link: href && !/^javascript:/i.test(href) ? { href, label: text(anchor) || "Open" } : null,
       read: !!cellOf(tr, "Mark Read/Unread")?.querySelector(".markUnread"),
+      relId: cellOf(tr, "Mark Read/Unread")?.querySelector("[data-notifrelid]")?.getAttribute("data-notifrelid")?.trim() || "",
     });
   }
   return { kind: "table", title: pageTitle, rows };

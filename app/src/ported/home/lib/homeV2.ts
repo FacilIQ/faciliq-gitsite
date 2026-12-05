@@ -12,6 +12,16 @@ import {
   rowAttrs,
   type HomeLink,
 } from "./links";
+import {
+  bindBackHome,
+  initAdminDrawer,
+  initArrangeMode,
+  initQuickCreate,
+  sampleResponse,
+  type FullPageConfig,
+  type WidgetId,
+  type WriteContext,
+} from "./homeWrites";
 
 /*
  * Homepage 2.0 client, ported from faciliq-relate-apps
@@ -22,25 +32,17 @@ import {
  * Differences from the classic client:
  *   - mountHome(root) works inside `root` only (no document lookups) and returns a dispose that
  *     aborts every in-flight read.
- *   - Read-only first pass. Left out on purpose, to be ported later:
- *       * Quick create (the strip is removed from the shell)
- *       * Customize homepage: the admin template drawer and arrange mode (button and drawer removed)
- *       * Approve / Reject on pending rows: rendered as links that open the item, the same as the
- *         classic "openOnly" rows (the decision is made on the item's page)
- *       * Mark read / Mark all read on notifications (not rendered)
- *     Sample (arrange-preview) data is not ported either; it belongs to arrange mode.
+ *   - Writes post to the same classic endpoints as the classic client: Mark read / Mark all read
+ *     here (/b/notifications); Quick create, Customize homepage (template drawer, arrange mode)
+ *     and the sample data of previews in ./homeWrites.ts. Classic reloaded the page after a
+ *     write; here the mount navigates within the SPA and asks Home to fetch the page again.
+ *   - Approve / Reject on pending rows are rendered as links that open the item, the same as the
+ *     classic "openOnly" rows (the decision is made on the item page).
  *   - Links resolve per widget (see ./links.ts): SPA routes carry data-spa, classic pages open
  *     in a new tab.
  */
 
-type WidgetId = "pendingActions" | "notifications" | "reports" | "openIncidents" | "vendorCompliance" | "budgetSnapshot";
-
-interface PageConfig {
-  user: { firstName: string; supervisorName: string };
-  layout: { reports: string[] };
-  links: { projectsSearch: string; capexDashboard: string };
-  endpoints: { homepage: string; projectsSearch: string };
-}
+type PageConfig = FullPageConfig;
 
 interface PendingActions {
   approve: boolean;
@@ -730,7 +732,6 @@ function pendingRowHtml(item: PendingItem): string {
     </div>`;
 }
 
-/** Notifications are read-only here: no Mark read / Mark all read (writes, not ported yet). */
 function notificationRowHtml(n: NotificationRow): string {
   const link = genericLink(n.actionUrl);
   const linked = !!link.href;
@@ -742,7 +743,19 @@ function notificationRowHtml(n: NotificationRow): string {
         ${n.content ? `<div class="fh2NotifContent">${esc(n.content)}</div>` : ""}
         <div class="fh2NotifWhen">${esc(n.date)}${n.time ? ` · ${esc(n.time)}` : ""}</div>
       </div>
+      <button type="button" class="fh2IconBtn fh2NotifMarkRead" data-notif-rel-id="${esc(n.relId)}" title="Mark read" aria-label="Mark read">${CHECK_SVG}</button>
     </div>`;
+}
+
+/** The notification badge cache the classic shell keeps; cleared after a mark read, as classic does. */
+export function clearNotificationCache(): void {
+  try {
+    const cache = JSON.parse(sessionStorage.getItem("bs_notif_cache") || "{}");
+    delete cache.internalNotifications;
+    sessionStorage.setItem("bs_notif_cache", JSON.stringify(cache));
+  } catch {
+    /* ignore */
+  }
 }
 
 function budgetBarHtml(row: BudgetRow): string {
@@ -776,7 +789,14 @@ function budgetRowHtml(row: BudgetRow, total = false): string {
  * every in-flight read and clears timers; listeners live on nodes under `root`, which the
  * caller removes.
  */
-export function mountHomeV2(root: HTMLElement): () => void {
+export interface HomeV2Options {
+  /** The SPA URL's query when the page mounted. */
+  search: string;
+  navigate: (path: string) => void;
+  reload: () => void;
+}
+
+export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void {
   const page = root.querySelector<HTMLElement>("#fh2Root");
   const configNode = root.querySelector<HTMLElement>("#fh2Config");
   if (!page || !configNode) return () => undefined;
@@ -793,15 +813,16 @@ export function mountHomeV2(root: HTMLElement): () => void {
   let disposed = false;
   let builtinYear: BuiltinYear | null = null;
 
-  // Writes left out of this first pass: Quick create, Customize homepage (template drawer and
-  // arrange mode). Their shells are removed so nothing on the page can save.
-  root.querySelectorAll('[data-role="quick-strip"], #fh2ConfigureBtn, #fh2Drawer, [data-role="edit-bar"]').forEach((node) => node.remove());
-  root.querySelectorAll<HTMLElement>(".fh2HeadActions").forEach((node) => {
-    if (!node.children.length) node.remove();
-  });
+  const disposers: Array<() => void> = [];
+  // Template previews and arrange mode: widget reads answer with sample data (admins only, as classic).
+  const sampleMode = !!(config.layout.sample && config.user.canConfigure);
 
-  async function fetchJson<T>(url: string): Promise<T> {
-    const res = await fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" }, signal: abort.signal });
+  async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+    if (sampleMode && (!init || !init.method || init.method === "GET")) {
+      const sample = sampleResponse(url, config.endpoints);
+      if (sample !== undefined) return sample as T;
+    }
+    const res = await fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" }, signal: abort.signal, ...init });
     const text = await res.text();
     let body: any = null;
     try {
@@ -830,10 +851,11 @@ export function mountHomeV2(root: HTMLElement): () => void {
   /** After an await: stop if unmounted (also covers the abort). */
   const gone = () => disposed;
 
-  // ---- Notifications (read-only) ----
+  // ---- Notifications: rows, then Mark read / Mark all read (/b/notifications, as classic) ----
   async function initNotifications(): Promise<void> {
     const host = widget("notifications");
     const list = host?.querySelector<HTMLElement>('[data-role="notif-list"]');
+    const actions = host?.querySelector<HTMLElement>('[data-role="notif-actions"]');
     if (!host || !list) return;
     type Payload = { rows: NotificationRow[]; total: number; wired: boolean };
     let payload: Payload;
@@ -850,8 +872,74 @@ export function mountHomeV2(root: HTMLElement): () => void {
       return;
     }
     const rows = payload.rows || [];
-    setCount("fh2NotifCount", payload.total || rows.length);
+    let remaining = payload.total || rows.length;
+    setCount("fh2NotifCount", remaining);
     list.innerHTML = rows.length ? rows.map(notificationRowHtml).join("") : emptyGood("You're all caught up.");
+    if (actions && rows.length) actions.innerHTML = `<button type="button" class="fh2LinkBtn" id="fh2NotifMarkAll">Mark all read</button>`;
+    const markAll = actions?.querySelector<HTMLButtonElement>("#fh2NotifMarkAll") || null;
+    const notificationsUrl = config.endpoints.notifications || "/b/notifications";
+
+    const refreshEmpty = () => {
+      setCount("fh2NotifCount", Math.max(0, remaining));
+      if (list.querySelectorAll(".fh2NotifRow").length === 0) {
+        list.innerHTML = emptyGood("You're all caught up.");
+        if (markAll) markAll.remove();
+      }
+    };
+    const removeRow = (row: HTMLElement) => {
+      row.classList.add("is-leaving");
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        row.remove();
+        refreshEmpty();
+      }, 180);
+      timers.add(id);
+    };
+    // Sample rows (previews) are not real notifications: nothing is posted for them.
+    const post = (url: string) =>
+      sampleMode ? Promise.resolve(new Response("Success")) : fetch(url, { method: "POST", credentials: "same-origin" });
+
+    list.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".fh2NotifMarkRead");
+      if (!button) return;
+      event.preventDefault();
+      const relId = button.dataset.notifRelId;
+      if (!relId) return;
+      button.disabled = true;
+      const hide = showOverlay(host, "Marking notification read…");
+      post(`${notificationsUrl}?action=markRead&entryId=${encodeURIComponent(relId)}`)
+        .then((res) => {
+          if (!res.ok) throw new Error("markRead failed");
+          clearNotificationCache();
+          remaining -= 1;
+          const row = button.closest<HTMLElement>(".fh2NotifRow");
+          if (row) removeRow(row);
+        })
+        .catch((err) => {
+          console.error("fh2 markRead:", err);
+          button.disabled = false;
+        })
+        .finally(hide);
+    });
+
+    if (markAll) {
+      markAll.addEventListener("click", () => {
+        markAll.disabled = true;
+        const hide = showOverlay(host, "Marking all notifications read…");
+        post(`${notificationsUrl}?action=markAllRead`)
+          .then((res) => {
+            if (!res.ok) throw new Error("markAllRead failed");
+            clearNotificationCache();
+            remaining = 0;
+            list.querySelectorAll<HTMLElement>(".fh2NotifRow").forEach(removeRow);
+          })
+          .catch((err) => {
+            console.error("fh2 markAllRead:", err);
+            markAll.disabled = false;
+          })
+          .finally(hide);
+      });
+    }
   }
 
   // ---- Pending actions (read-only) ----
@@ -1471,10 +1559,115 @@ export function mountHomeV2(root: HTMLElement): () => void {
   void quiet(initVendorCompliance());
   void quiet(initBudgetSnapshot());
 
+  // ---- Writes: template drawer, arrange mode, Quick create (./homeWrites.ts) ----
+  const ctx: WriteContext = {
+    host: root,
+    config,
+    search: opts.search,
+    fetchJson,
+    navigate: opts.navigate,
+    reload: opts.reload,
+    onDispose: (fn) => disposers.push(fn),
+    esc,
+    errorBox,
+    showOverlay,
+    loadSharedReports,
+    initPropertyPicker: (host, choices, initialId, onChange, options) => initPropertyPicker(host, choices, initialId, onChange, options, timers),
+  };
+  bindBackHome(ctx, page);
+  initAdminDrawer(ctx, page);
+  initArrangeMode(ctx, page);
+  initQuickCreate(ctx, page);
+
+  // A template preview's sample rows point nowhere ("#"); keep their clicks on the page.
+  if (sampleMode && !config.layout.editing) {
+    const grid = page.querySelector<HTMLElement>("#fh2Grid");
+    const block = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.closest("a[href], [data-href]") && !target.closest("[data-role='back-home']")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    if (grid) {
+      grid.addEventListener("click", block, true);
+      disposers.push(() => grid.removeEventListener("click", block, true));
+    }
+  }
+
   return () => {
     disposed = true;
     abort.abort();
     for (const id of timers) window.clearTimeout(id);
     timers.clear();
+    for (const fn of disposers.splice(0)) {
+      try {
+        fn();
+      } catch {
+        // keep disposing
+      }
+    }
+  };
+}
+
+/**
+ * The Old Homepage's admin bar (Dynamic Home for an admin): Customize homepage opens the same
+ * template drawer, and preview notes get their "Back to my homepage" link. Returns a dispose.
+ */
+export function mountLegacyAdminBar(root: HTMLElement, opts: HomeV2Options): () => void {
+  const bar = root.querySelector<HTMLElement>("#fh2LegacyRoot");
+  const configNode = bar?.querySelector<HTMLElement>("#fh2Config");
+  if (!bar || !configNode) return () => undefined;
+  let config: PageConfig;
+  try {
+    config = JSON.parse(configNode.textContent || "null");
+  } catch {
+    return () => undefined;
+  }
+  if (!config) return () => undefined;
+  const abort = new AbortController();
+  const timers = new Set<number>();
+  const disposers: Array<() => void> = [];
+  async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+    const res = await fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" }, signal: abort.signal, ...init });
+    const text = await res.text();
+    let body: any = null;
+    try {
+      body = text ? JSON.parse(text) : null;
+    } catch {
+      body = null;
+    }
+    if (!res.ok) throw new Error((body && typeof body.error === "string" ? body.error : `${res.status} ${res.statusText}`) || "Request failed");
+    if (body && typeof body === "object" && typeof body.error === "string" && body.error) throw new Error(body.error);
+    return body as T;
+  }
+  const ctx: WriteContext = {
+    host: root,
+    config,
+    search: opts.search,
+    fetchJson,
+    navigate: opts.navigate,
+    reload: opts.reload,
+    onDispose: (fn) => disposers.push(fn),
+    esc,
+    errorBox,
+    showOverlay,
+    // Reports shared on Projects Search, for the drawer's report picker (as on Homepage 2.0).
+    loadSharedReports: () =>
+      fetchJson<{ reports: any[] }>(`${config.endpoints.projectsSearch}?action=listReports`)
+        .then((p) =>
+          (p.reports || [])
+            .filter((r) => r && r.source === "org" && typeof r.id === "string" && r.snapshot && typeof r.snapshot === "object")
+            .map((r) => ({ id: String(r.id), name: String(r.name || r.id) })),
+        )
+        .catch(() => []),
+    initPropertyPicker: (host, choices, initialId, onChange, options) => initPropertyPicker(host, choices, initialId, onChange, options, timers),
+  };
+  bindBackHome(ctx, bar);
+  initAdminDrawer(ctx, bar);
+  return () => {
+    abort.abort();
+    for (const id of timers) window.clearTimeout(id);
+    for (const fn of disposers.splice(0)) fn();
   };
 }

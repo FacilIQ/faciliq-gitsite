@@ -3547,3 +3547,87 @@
   color: #fff;
   text-decoration: none;
 }
+
+/* ---------- GitSite: the Quick create dialogs (asset picker, evaluation type) ----------
+   Classic opened SweetAlert; the GitSite has no SweetAlert, so this small dialog carries the same
+   content. Above the drawer and the page overlay's level, below nothing else on the page. */
+#ap-root[data-app="home"] .fh2DialogLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(27, 47, 78, 0.45);
+}
+
+#ap-root[data-app="home"] .fh2Dialog {
+  width: min(440px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(27, 47, 78, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+#ap-root[data-app="home"] .fh2DialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 10px;
+}
+
+#ap-root[data-app="home"] .fh2DialogHead h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#ap-root[data-app="home"] .fh2DialogBody {
+  padding: 0 18px;
+}
+
+#ap-root[data-app="home"] .fh2DialogSelect {
+  width: 100%;
+  border: 1px solid var(--fh2-line, #e2e7ec);
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 14px;
+  background: #fff;
+}
+
+#ap-root[data-app="home"] .fh2DialogError {
+  margin: 10px 18px 0;
+  font-size: 13px;
+  color: var(--fh2-red);
+}
+
+#ap-root[data-app="home"] .fh2DialogError[hidden] {
+  display: none;
+}
+
+#ap-root[data-app="home"] .fh2DialogFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 18px 16px;
+}
+
+/* Drawer note for title assignments that no longer match a title (main-branch client). */
+#ap-root[data-app="home"] .fh2Note p {
+  margin: 0 0 6px;
+}
+
+#ap-root[data-app="home"] .fh2Note ul {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+
+#ap-root[data-app="home"] .fh2LinkBtn:focus-visible {
+  outline: 2px solid #0664ba;
+  outline-offset: 2px;
+}

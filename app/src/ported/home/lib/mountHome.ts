@@ -1,4 +1,4 @@
-import { mountHomeV2 } from "./homeV2";
+import { clearNotificationCache, mountHomeV2, mountLegacyAdminBar } from "./homeV2";
 import { absoluteClassic, classicPathFromScript, spaPathOf } from "./links";
 import { CLASSIC_ORIGIN } from "../../../lib/classic";
 
@@ -16,6 +16,10 @@ export interface MountOptions {
   navigate: (path: string) => void;
   /** true = Dynamic Home (old template); false = Homepage 2.0. */
   legacy: boolean;
+  /** The SPA URL query when the page mounted (configure=… opens the template drawer). */
+  search: string;
+  /** Fetch the Home page again (the classic page reloaded after a write). */
+  reload: () => void;
 }
 
 function isPlainClick(event: MouseEvent): boolean {
@@ -68,17 +72,51 @@ function rewriteStatic(root: HTMLElement): void {
   });
 }
 
-/** Dynamic Home (old template): read-only. Mark read / Mark all read are writes, left out for now. */
-function mountLegacy(root: HTMLElement): () => void {
-  root.querySelectorAll<HTMLElement>(".fiqNotifMarkRead, #fiqNotifMarkAll, .fiqNotifMarkAll").forEach((node) => node.remove());
-  // The admin bar above the old template carries Customize homepage (a write): removed, and the
-  // bar too when it has nothing else to say.
-  root.querySelectorAll("#fh2ConfigureBtn, #fh2Drawer").forEach((node) => node.remove());
-  root.querySelectorAll<HTMLElement>(".fh2LegacyBar").forEach((bar) => {
-    if (!(bar.textContent || "").trim()) bar.remove();
-  });
+/**
+ * Dynamic Home (old template), as its classic client (user-homepage-dynamic/static/script.ts):
+ * Mark read posts /b/notifications markRead, Mark all read posts markAllRead, then the page is
+ * fetched again (classic reloaded). An admin also gets the template drawer on the bar above it.
+ */
+function mountLegacy(root: HTMLElement, opts: MountOptions): () => void {
+  let live = true;
+  const post = (url: string, button: HTMLButtonElement, label: string) => {
+    button.disabled = true;
+    fetch(url, { method: "POST", credentials: "same-origin" })
+      .then((res) => {
+        if (!res.ok) return res.text().then((text) => Promise.reject(new Error(text || `${label} failed`)));
+        clearNotificationCache();
+        if (live) opts.reload();
+        return undefined;
+      })
+      .catch((err) => {
+        console.error(`${label} error:`, err);
+        button.disabled = false;
+      });
+  };
+  const onClick = (event: MouseEvent) => {
+    const target = event.target as HTMLElement | null;
+    const one = target?.closest<HTMLButtonElement>(".fiqNotifMarkRead");
+    if (one && root.contains(one)) {
+      event.preventDefault();
+      event.stopPropagation();
+      const entryId = one.dataset.notifRelId;
+      if (entryId) post(`/b/notifications?action=markRead&entryId=${encodeURIComponent(entryId)}`, one, "markRead");
+      return;
+    }
+    const all = target?.closest<HTMLButtonElement>("#fiqNotifMarkAll");
+    if (all && root.contains(all)) {
+      event.preventDefault();
+      post("/b/notifications?action=markAllRead", all, "markAllRead");
+    }
+  };
+  root.addEventListener("click", onClick, true);
+  const disposeBar = mountLegacyAdminBar(root, { search: opts.search, navigate: opts.navigate, reload: opts.reload });
   // The classic page drew [data-lucide] icons with lucide from a CDN; the SPA does not load it.
-  return () => undefined;
+  return () => {
+    live = false;
+    root.removeEventListener("click", onClick, true);
+    disposeBar();
+  };
 }
 
 export function mountHome(root: HTMLElement, opts: MountOptions): () => void {
@@ -123,7 +161,9 @@ export function mountHome(root: HTMLElement, opts: MountOptions): () => void {
   const observer = new MutationObserver(() => rewriteStatic(root));
   observer.observe(root, { childList: true, subtree: true });
 
-  const disposeInner = opts.legacy ? mountLegacy(root) : mountHomeV2(root);
+  const disposeInner = opts.legacy
+    ? mountLegacy(root, opts)
+    : mountHomeV2(root, { search: opts.search, navigate: opts.navigate, reload: opts.reload });
 
   return () => {
     observer.disconnect();

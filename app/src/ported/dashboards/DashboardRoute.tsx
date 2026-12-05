@@ -94,8 +94,8 @@ export function DashboardRoute({ spec }: { spec: DashboardSpec }) {
       if (!alive || !config) return;
       const next = searchFromConfig(spec, config, new URLSearchParams(window.location.search), true);
       const go = () => alive && navigateRef.current(`${spec.path}?${next.toString()}`, { replace: true });
-      if (config.minDate && config.maxDate) persistDateRange(spec, config.minDate, config.maxDate).then(go, go);
-      else go();
+      // Classic restoreLastSearchIfFresh saves the stored range as it is, blank included.
+      persistDateRange(spec, config.minDate || "", config.maxDate || "").then(go, go);
     });
     return () => {
       alive = false;

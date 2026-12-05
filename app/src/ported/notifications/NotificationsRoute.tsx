@@ -11,7 +11,9 @@ import './styles.css'
  * user's notifications, ported from faciliq-relate-apps
  * apps/merge-reports/vanilla/current-user-notifications. The Maestro runs that page's own server
  * code with the same filter params, so the rows, their order and the filters match the classic
- * page. Read-only: Mark read / Mark unread / Mark all read are writes and are left out (like Home).
+ * page. Mark read / Mark unread / Mark all read post the classic endpoint (/b/notifications
+ * markRead, markUnread, markAllRead with entryIds = the unread rows listed, never the whole
+ * inbox), then the list is read again (classic reloaded the page).
  */
 
 const FILTER_KEYS = ['dateFrom', 'dateTo', 'notificationType', 'subject', 'viewRead'] as const
@@ -50,6 +52,32 @@ function rowLink(href: string): HomeLink {
   return /recordsummary\.jsp/i.test(href) ? propertyLink(href) : genericLink(href)
 }
 
+/** Clears the notification badge cache the classic shell keeps, as the classic page does after a mark. */
+function clearNotificationCache(): void {
+  try {
+    const cache = JSON.parse(sessionStorage.getItem('bs_notif_cache') || '{}')
+    delete cache.internalNotifications
+    sessionStorage.setItem('bs_notif_cache', JSON.stringify(cache))
+  } catch {
+    /* ignore */
+  }
+}
+
+async function postNotifications(query: string, body?: URLSearchParams): Promise<void> {
+  const res = await fetch(`/b/notifications?${query}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    ...(body
+      ? { headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: body.toString() }
+      : {}),
+  })
+  if (!res.ok) {
+    console.error('notifications', query, await res.text().catch(() => ''))
+    throw new Error('Something went wrong. Please try again.')
+  }
+  clearNotificationCache()
+}
+
 function isPlainClick(event: MouseEvent): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 }
@@ -60,6 +88,9 @@ export default function NotificationsRoute() {
   const applied = useMemo(() => readFilters(searchParams), [searchParams])
   const [draft, setDraft] = useState<Filters>(applied)
   const [open, setOpen] = useState(false)
+  /** A mark in flight (its message), or the last mark's error. */
+  const [working, setWorking] = useState<string | null>(null)
+  const [markError, setMarkError] = useState<string | null>(null)
   useEffect(() => setDraft(applied), [applied])
 
   const params = useMemo(() => {
@@ -83,6 +114,22 @@ export default function NotificationsRoute() {
       event.preventDefault()
       navigate(link.path)
     }
+  }
+
+  const mark = (message: string, query: string, body?: URLSearchParams) => {
+    if (working) return
+    setWorking(message)
+    setMarkError(null)
+    postNotifications(query, body)
+      .then(() => reload())
+      .catch((e: unknown) => setMarkError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setWorking(null))
+  }
+  const unreadIds = page?.kind === 'table' ? page.rows.filter(r => !r.read && r.relId).map(r => r.relId) : []
+  const markAll = () => {
+    if (!unreadIds.length) return
+    const n = unreadIds.length
+    mark(`Marking ${n} notification${n === 1 ? '' : 's'} as read…`, 'action=markAllRead', new URLSearchParams({ entryIds: JSON.stringify(unreadIds) }))
   }
 
   const title = page?.title || (applied.viewRead === 'true' ? 'All Notifications' : 'Unread Notifications')
@@ -136,7 +183,22 @@ export default function NotificationsRoute() {
         )}
       </Card>
 
-      <Card title={title} flush>
+      <Card
+        title={title}
+        flush
+        actions={
+          unreadIds.length > 0 ? (
+            <Button variant="secondary" size="sm" onClick={markAll} disabled={!!working}>
+              Mark all read
+            </Button>
+          ) : undefined
+        }
+      >
+        {(working || markError) && (
+          <div className={`notif-status${markError ? ' is-error' : ''}`} role="status" aria-live="polite">
+            {markError || working}
+          </div>
+        )}
         {error ? (
           <ErrorState title="Notifications could not load" message={error.message} onRetry={reload} />
         ) : loading || !page ? (
@@ -154,6 +216,7 @@ export default function NotificationsRoute() {
                   <th>Subject</th>
                   <th>Content</th>
                   <th>Link</th>
+                  <th>Mark Read/Unread</th>
                 </tr>
               </thead>
               <tbody>
@@ -175,6 +238,29 @@ export default function NotificationsRoute() {
                           >
                             {row.link.label}
                           </a>
+                        ) : null}
+                      </td>
+                      <td className="notif-mark">
+                        {row.relId ? (
+                          row.read ? (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={!!working}
+                              onClick={() => mark('Marking notification as unread…', `action=markUnread&entryId=${encodeURIComponent(row.relId)}`)}
+                            >
+                              Mark unread
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={!!working}
+                              onClick={() => mark('Marking notification as read…', `action=markRead&entryId=${encodeURIComponent(row.relId)}`)}
+                            >
+                              Mark read
+                            </Button>
+                          )
                         ) : null}
                       </td>
                     </tr>

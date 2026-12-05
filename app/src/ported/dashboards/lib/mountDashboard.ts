@@ -188,12 +188,13 @@ export function mountDashboard(root: HTMLElement, opts: MountOptions): () => voi
     if (myProjects) myProjects.checked = false;
   };
 
-  const applyConfig = (config: DashConfig) => {
+  /** Apply saves the date range only when both ends are set; Load always saves it, blank included (classic). */
+  const applyConfig = (config: DashConfig, alwaysDates = false) => {
     const next = searchFromConfig(spec, config, opts.search, true);
     const nav = () => {
       void persistLastSearch(spec, config).finally(() => go(next));
     };
-    if (config.minDate && config.maxDate) persistDateRange(spec, config.minDate, config.maxDate).then(nav, nav);
+    if (alwaysDates || (config.minDate && config.maxDate)) persistDateRange(spec, config.minDate || "", config.maxDate || "").then(nav, nav);
     else nav();
   };
   const apply = () => {
@@ -288,7 +289,7 @@ export function mountDashboard(root: HTMLElement, opts: MountOptions): () => voi
       } catch {
         return;
       }
-      applyConfig(config);
+      applyConfig(config, true);
     });
     savedUi.deleteBtn.addEventListener("click", () => {
       const name = savedUi.select.value;
