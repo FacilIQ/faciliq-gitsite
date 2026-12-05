@@ -1,0 +1,628 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { ApiError, maestroGet, maestroPost } from '../../api'
+import { Button, Card, EmptyState, ErrorState, Modal, PageHeader, Pill, Spinner } from '../../ui'
+import { CLASSIC_ORIGIN } from '../../lib/classic'
+import {
+  answerTone, childVisible, labelOf, needsPhotoReminder, responseClass, unansweredCount, variance,
+  type AnswerEdit, type Option, type Question, type Section, type SiteEvalPayload,
+} from './rules'
+import './styles.css'
+
+/*
+ * The Site Evaluation wizard, ported from the classic Site Evaluation edit page (merge report
+ * site-audit-merge, version 3 "section by section" and version 2 "All Sections View").
+ *
+ * Reads: Maestro action=siteEval (the same entries and rules as v3.ts / versionTwo.ts).
+ * Writes, in the classic order:
+ *   - Previous / Next / section list: classic /b/siteAudits navigateToSection (creates the section's
+ *     entries from the template and moves the caller's position), then the page is saved
+ *     (Maestro siteEvalSave; the classic page did Save and Refresh), then re-read.
+ *   - All Sections View: classic /b/siteAudits createMissingSections, then siteEvalSave viewAll.
+ *   - Save / Submit: siteEvalSave (Submit signs the Submit signature last, as the checkbox + Save).
+ *   - Add Photo: Maestro siteEvalUpload (document-upload's code; files under the question).
+ *   - Add Action Item: classic /b/notifications getEmails, then /b/propertyAssets createAndNav
+ *     form=actionItem with the classic parameters.
+ * Unsaved answers survive those re-reads; they are sent with the next save.
+ */
+
+const SITE_AUDITS = '/b/siteAudits'
+
+async function classicGet(path: string, params: Record<string, string>): Promise<string> {
+  const res = await fetch(`${path}?${new URLSearchParams(params).toString()}`, { credentials: 'same-origin', cache: 'no-store' })
+  const text = await res.text()
+  if (!res.ok) throw new Error(text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) || `HTTP ${res.status}`)
+  return text
+}
+
+async function siteAuditsCall(action: string, params: Record<string, string>): Promise<{ status?: string; allQuestionsGenerated?: boolean }> {
+  const text = await classicGet(SITE_AUDITS, { action, ...params })
+  let json: { status?: string; allQuestionsGenerated?: boolean } | null = null
+  try {
+    json = JSON.parse(text)
+  } catch {
+    json = null
+  }
+  if (!json || json.status !== 'OK') throw new Error(text.replace(/<[^>]*>/g, ' ').trim().slice(0, 200) || 'The section could not be opened.')
+  return json
+}
+
+async function uploadPhoto(params: Record<string, string>, file: File): Promise<string> {
+  const body = new FormData()
+  body.append('file', file, file.name)
+  let res: Response
+  try {
+    res = await fetch('/b/faciliqMaestro?' + new URLSearchParams({ action: 'siteEvalUpload', documentType: 'photo', ...params }).toString(), {
+      method: 'POST',
+      credentials: 'same-origin',
+      body,
+    })
+  } catch {
+    return 'could not reach the server.'
+  }
+  if (res.ok) return ''
+  const text = await res.text().catch(() => '')
+  try {
+    const j = JSON.parse(text)
+    return String(j.detail || j.error || text).slice(0, 300)
+  } catch {
+    return text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) || `failed (${res.status}).`
+  }
+}
+
+/** Question text from the template: plain text, or the template's financial-data lines (div / span / br only). */
+function QuestionText({ html }: { html: string }) {
+  const clean = useMemo(() => {
+    if (!/[<&]/.test(html)) return null
+    const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html')
+    const out = document.createElement('div')
+    const copy = (from: Node, to: Node) => {
+      from.childNodes.forEach(n => {
+        if (n.nodeType === Node.TEXT_NODE) to.appendChild(document.createTextNode(n.textContent || ''))
+        else if (n.nodeType === Node.ELEMENT_NODE) {
+          const tag = (n as Element).tagName.toLowerCase()
+          if (tag === 'br') to.appendChild(document.createElement('br'))
+          else if (['div', 'span', 'p', 'b', 'strong', 'i', 'em'].includes(tag)) {
+            const el = document.createElement(tag === 'p' ? 'div' : tag)
+            copy(n, el)
+            to.appendChild(el)
+          } else copy(n, to)
+        }
+      })
+    }
+    copy(doc.body.firstChild as Node, out)
+    return out.innerHTML
+  }, [html])
+  if (clean === null) return <>{html}</>
+  return <span className="se-qtext" dangerouslySetInnerHTML={{ __html: clean }} />
+}
+
+function classicEntryUrl(d: SiteEvalPayload): string {
+  return `${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=edit&_id=${encodeURIComponent(d.propertyId)}&_id2=${encodeURIComponent(d.id)}`
+}
+
+interface Ctx {
+  data: SiteEvalPayload
+  editable: boolean
+  edits: Record<string, AnswerEdit>
+  setEdit: (q: Question, patch: AnswerEdit) => void
+  onPhoto: (q: Question) => void
+  onActionItem: (q: Question) => void
+  busy: boolean
+}
+
+function valueOf(ctx: Ctx, q: Question): string {
+  const e = ctx.edits[q.id]
+  return e && e.answer !== undefined ? e.answer : q.answer
+}
+
+function QuestionBlock({ q, level, ctx }: { q: Question; level: number; ctx: Ctx }) {
+  const value = valueOf(ctx, q)
+  const label = labelOf(q, value)
+  const cls = q.input === 'none' ? null : responseClass(label)
+  const edit = ctx.edits[q.id] || {}
+  const flag = edit.flag !== undefined ? edit.flag : q.flag
+  const comments = edit.comments !== undefined ? edit.comments : q.comments
+  const visibleChildren = q.children.filter(c => childVisible(cls, c))
+  const reminder = ctx.editable && needsPhotoReminder(q, label, visibleChildren.length > 0)
+  const name = `se-q-${q.id}`
+  const tone = answerTone(label)
+
+  const budget = q.budget
+  const actual = edit.actual !== undefined ? edit.actual : budget?.actual ?? null
+  const budgetGoal = edit.budgetGoal !== undefined ? edit.budgetGoal : budget?.budgetGoal ?? null
+  const pct = edit.percentageVariance !== undefined ? edit.percentageVariance : budget?.variance ?? null
+  const setBudget = (patch: { actual?: number | null; budgetGoal?: number | null }) => {
+    const a = patch.actual !== undefined ? patch.actual : actual
+    const b = patch.budgetGoal !== undefined ? patch.budgetGoal : budgetGoal
+    ctx.setEdit(q, { ...patch, percentageVariance: variance(a, b) })
+  }
+  const num = (s: string) => (s.trim() === '' || !isFinite(Number(s)) ? null : Number(s))
+
+  return (
+    <div className={`se-q se-q--l${level}${flag ? ' se-q--flagged' : ''}`}>
+      <div className="se-q__head">
+        <div className="se-q__title">
+          <QuestionText html={q.text} />
+          {q.type !== 'commentOnly' && <span className="se-q__pts"> - ({q.weight ?? ''} Pts)</span>}
+          {flag && <span className="se-q__flagged"> *FLAGGED*</span>}
+        </div>
+        {q.tags.length > 0 && <div className="se-q__tags">{q.tags.map(t => <Pill key={t} tone="info">{t}</Pill>)}</div>}
+        {q.hint && <div className="se-q__hint">{q.hint}</div>}
+      </div>
+      <div className="se-q__row">
+        {budget && (
+          <div className="se-budget">
+            <label>Actual
+              <input type="number" step="any" disabled={!ctx.editable} value={actual ?? ''} onChange={e => setBudget({ actual: num(e.target.value) })} />
+            </label>
+            <label>Budget/Goal
+              <input type="number" step="any" disabled={!ctx.editable} value={budgetGoal ?? ''} onChange={e => setBudget({ budgetGoal: num(e.target.value) })} />
+            </label>
+            <div className="se-budget__pct">Percentage Variance: <strong>{pct === null ? 'N/A' : `${pct}%`}</strong></div>
+          </div>
+        )}
+        {q.input === 'radio' && (
+          <div className="se-answers" role="radiogroup" aria-label="Answer">
+            {q.options.map((o: Option) => {
+              const t = answerTone(o.label)
+              return (
+                <label key={o.value} className={`se-answer${value === o.value ? ' se-answer--on' : ''}${value === o.value && t ? ' se-answer--' + t : ''}`}>
+                  <input type="radio" name={name} value={o.value} checked={value === o.value} disabled={!ctx.editable} onChange={() => ctx.setEdit(q, { answer: o.value })} />
+                  {o.label}
+                </label>
+              )
+            })}
+            {ctx.editable && value && (
+              <button type="button" className="se-link" onClick={() => ctx.setEdit(q, { answer: '' })}>Clear</button>
+            )}
+          </div>
+        )}
+        {q.input === 'select' && (
+          <select className={`se-select${tone ? ' se-answer--' + tone : ''}`} aria-label="Answer" value={value} disabled={!ctx.editable} onChange={e => ctx.setEdit(q, { answer: e.target.value })}>
+            <option value="">Select</option>
+            {q.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        )}
+        {ctx.editable && (
+          <label className="se-flag">
+            <input type="checkbox" checked={flag} onChange={e => ctx.setEdit(q, { flag: e.target.checked })} /> Flag
+          </label>
+        )}
+        <textarea
+          className={`se-comments${reminder && !comments.trim() ? ' se-comments--need' : ''}`}
+          placeholder="Comments"
+          rows={3}
+          disabled={!ctx.editable}
+          value={comments}
+          onChange={e => ctx.setEdit(q, { comments: e.target.value })}
+          aria-label="Comments"
+        />
+        <div className="se-q__side">
+          {ctx.editable && (
+            <div className="se-q__buttons">
+              <Button variant="secondary" size="sm" disabled={ctx.busy} onClick={() => ctx.onActionItem(q)}>Add Action Item</Button>
+              <Button variant="secondary" size="sm" className={reminder ? 'se-need' : ''} disabled={ctx.busy} onClick={() => ctx.onPhoto(q)}>Add Photo</Button>
+            </div>
+          )}
+          {reminder && <div className="se-reminder">Include photo and brief comments</div>}
+          {q.photos.length === 0 ? (
+            <div className="se-hint">No Photos Found</div>
+          ) : (
+            <div className="se-photos">
+              {q.photos.map(p => (
+                <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" title={p.name}>
+                  {p.thumb ? <img src={p.thumb} alt={p.name} loading="lazy" width={144} height={108} /> : p.name}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      {q.children.map(c => (childVisible(cls, c) ? <QuestionBlock key={c.id} q={c} level={level + 1} ctx={ctx} /> : null))}
+    </div>
+  )
+}
+
+function SectionBlock({ s, level, ctx }: { s: Section; level: number; ctx: Ctx }) {
+  return (
+    <div className={`se-section se-section--l${level}`}>
+      <div className="se-section__head">
+        <h3>{s.freeform ? s.header : `${s.header} (${s.correct}/${s.possible})`}</h3>
+        {s.subHeader && <div className="se-q__hint">{s.subHeader}</div>}
+      </div>
+      {s.freeform ? (
+        <div className="se-hint">
+          This is a freeform section. Its entries open on the classic site:{' '}
+          <a href={classicEntryUrl(ctx.data)} target="_blank" rel="noopener noreferrer">open this evaluation in classic</a>.
+        </div>
+      ) : (
+        s.questions.map(q => <QuestionBlock key={q.id} q={q} level={1} ctx={ctx} />)
+      )}
+      {s.subSections.map(c => <SectionBlock key={c.id} s={c} level={level + 1} ctx={ctx} />)}
+    </div>
+  )
+}
+
+function NavBar({ data, onGo, onAll, busy }: { data: SiteEvalPayload; onGo: (i: number) => void; onAll: () => void; busy: boolean }) {
+  const nav = data.nav
+  if (!nav) return null
+  return (
+    <div className="se-nav">
+      <Button variant="secondary" disabled={busy || nav.index <= 0} onClick={() => onGo(nav.index - 1)}>Previous</Button>
+      <select className="se-select se-nav__list" aria-label="Section" value={nav.index} disabled={busy} onChange={e => onGo(parseInt(e.target.value, 10))}>
+        {nav.sections.map(s => <option key={s.index} value={s.index}>{s.index + 1}. {s.header}</option>)}
+      </select>
+      <span className="se-nav__count">{nav.index + 1} of {nav.total}</span>
+      <Button variant="secondary" disabled={busy || nav.index >= nav.total - 1} onClick={() => onGo(nav.index + 1)}>Next</Button>
+      <Button variant="secondary" disabled={busy} onClick={onAll}>All Sections View</Button>
+    </div>
+  )
+}
+
+interface ActionItemDraft {
+  q: Question
+  desc: string
+  users: Array<{ userId: string; fullName: string; email: string }>
+  picked: string[]
+  groups: string[]
+  loading: boolean
+  error: string
+}
+
+export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId: string; entryId: string }) {
+  const [data, setData] = useState<SiteEvalPayload | null>(null)
+  const [error, setError] = useState<Error | null>(null)
+  const [version, setVersion] = useState(0)
+  const [edits, setEdits] = useState<Record<string, AnswerEdit>>({})
+  const [header, setHeader] = useState<{ visitDate?: string; siteStaffNames?: string; notes?: string }>({})
+  const [busy, setBusy] = useState('')
+  const [message, setMessage] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
+  const [confirmSubmit, setConfirmSubmit] = useState(false)
+  const [instructions, setInstructions] = useState(false)
+  const [photoFor, setPhotoFor] = useState<Question | null>(null)
+  const [photoFiles, setPhotoFiles] = useState<File[]>([])
+  const [ai, setAi] = useState<ActionItemDraft | null>(null)
+  const autoOpened = useRef(false)
+  const creating = useRef(false)
+
+  const reload = useCallback(() => setVersion(v => v + 1), [])
+
+  useEffect(() => {
+    let live = true
+    maestroGet<SiteEvalPayload>('siteEval', { recordId: propertyId, entryId })
+      .then(d => {
+        if (!live) return
+        setData(d)
+        setError(null)
+        document.title = d.title
+        if (d.showInstructions && d.instructionUrl && !autoOpened.current) {
+          autoOpened.current = true
+          setInstructions(true)
+        }
+      })
+      .catch(e => {
+        if (live) setError(e as Error)
+      })
+    return () => {
+      live = false
+    }
+  }, [propertyId, entryId, version])
+
+  // A section the caller has not opened yet: the classic page asks /b/siteAudits to create it.
+  useEffect(() => {
+    if (!data || !data.needsSection || !data.nav || creating.current || !data.canEdit) return
+    creating.current = true
+    setBusy('Opening the section…')
+    siteAuditsCall('navigateToSection', { propertyId, siteAuditId: data.id, targetSectionIndex: String(data.nav.index) })
+      .then(() => reload())
+      .catch(e => setMessage({ tone: 'err', text: `The section could not be opened: ${(e as Error).message}` }))
+      .finally(() => {
+        creating.current = false
+        setBusy('')
+      })
+  }, [data, propertyId, reload])
+
+  const dirtyCount = Object.keys(edits).length + Object.keys(header).length
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (!dirtyCount) return
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirtyCount])
+
+  const setEdit = useCallback((q: Question, patch: AnswerEdit) => {
+    setEdits(prev => ({ ...prev, [q.id]: { ...(prev[q.id] || {}), ...patch } }))
+  }, [])
+
+  const save = useCallback(
+    async (extra: { submit?: boolean; viewAll?: boolean } = {}) => {
+      await maestroPost('siteEvalSave', { recordId: propertyId, entryId, values: header, answers: edits, ...extra })
+      setEdits({})
+      setHeader({})
+    },
+    [propertyId, entryId, header, edits],
+  )
+
+  const run = async (label: string, fn: () => Promise<void>, done?: string) => {
+    setBusy(label)
+    setMessage(null)
+    try {
+      await fn()
+      if (done) setMessage({ tone: 'ok', text: done })
+      reload()
+    } catch (e) {
+      const err = e as Error
+      setMessage({ tone: 'err', text: err.message || 'That did not work.' })
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const goTo = (index: number) =>
+    run('Opening the section…', async () => {
+      if (!data) return
+      await siteAuditsCall('navigateToSection', { propertyId, siteAuditId: data.id, targetSectionIndex: String(index) })
+      await save()
+    })
+
+  const viewAll = () =>
+    run('Opening every section…', async () => {
+      if (!data) return
+      await siteAuditsCall('createMissingSections', { propertyId, siteAuditId: data.id })
+      await save({ viewAll: true })
+    })
+
+  const openActionItem = async (q: Question) => {
+    if (!data) return
+    const draft: ActionItemDraft = { q, desc: '', users: [], picked: [], groups: [], loading: true, error: '' }
+    setAi(draft)
+    try {
+      const text = await classicGet('/b/notifications', { action: 'getEmails', linkedItemEntryId: data.id, propertyId })
+      const users = JSON.parse(text)
+      setAi(d => (d && d.q.id === q.id ? { ...d, users: Array.isArray(users) ? users : [], loading: false } : d))
+    } catch (e) {
+      setAi(d => (d && d.q.id === q.id ? { ...d, loading: false, error: `People could not load: ${(e as Error).message}` } : d))
+    }
+  }
+
+  const addActionItem = async () => {
+    if (!data || !ai) return
+    const d = ai
+    const assignedUsers = d.users.filter(u => d.picked.includes(String(u.userId)))
+    // The classic page's request (addActionItemSwal): version 3 passes the question's parent entry as
+    // auditTypeId, version 2 the template; values are encoded once more, as classic does.
+    const usp = new URLSearchParams()
+    usp.append('action', 'createAndNav')
+    usp.append('propertyId', propertyId)
+    usp.append('form', 'actionItem')
+    usp.append('entryId', data.id)
+    usp.append('auditTypeId', data.mode === 'v2' ? data.templateAuditId : d.q.parentEntryId)
+    usp.append('dest', encodeURIComponent(window.location.href))
+    usp.append('actionItemDesc', encodeURIComponent(d.desc))
+    usp.append('assignedUsers', encodeURIComponent(JSON.stringify(assignedUsers)))
+    usp.append('actionItemGroups', encodeURIComponent(JSON.stringify(d.groups)))
+    setAi(null)
+    await run('Adding the action item…', async () => {
+      const res = await fetch('/b/propertyAssets?' + usp.toString(), { credentials: 'same-origin', cache: 'no-store' })
+      const text = await res.text()
+      if (!res.ok || !text.trim()) throw new Error(text.replace(/<[^>]*>/g, ' ').trim().slice(0, 200) || 'The action item was not added.')
+    }, 'Action item added.')
+  }
+
+  const uploadPhotos = async () => {
+    if (!data || !photoFor) return
+    const q = photoFor
+    const files = photoFiles
+    setPhotoFor(null)
+    setPhotoFiles([])
+    await run('Uploading…', async () => {
+      const failed: string[] = []
+      for (const f of files) {
+        const err = await uploadPhoto({ curPropertyId: propertyId, siteAuditId: data.id, entryId: q.id }, f)
+        if (err) failed.push(`${f.name}: ${err}`)
+      }
+      if (failed.length) throw new Error(failed.join(' '))
+    }, files.length === 1 ? 'Photo added.' : 'Photos added.')
+  }
+
+  const back = <Link to={`/properties/${encodeURIComponent(propertyId)}`}>Back to the property</Link>
+
+  if (error) {
+    const missing = error instanceof ApiError && (error.status === 404 || error.status === 403)
+    return (
+      <>
+        <PageHeader title="Site Evaluation" subtitle={back} />
+        <Card>
+          {missing ? <EmptyState icon="shield" title="Not available" message={error.message} /> : <ErrorState message={error.message} onRetry={reload} />}
+        </Card>
+      </>
+    )
+  }
+  if (!data) {
+    return (
+      <>
+        <PageHeader title="Site Evaluation" subtitle={back} />
+        <Card><EmptyState icon="list" title="Loading" message="Opening the evaluation." /></Card>
+      </>
+    )
+  }
+
+  const editable = data.canEdit && !busy
+  const ctx: Ctx = { data, editable, edits, setEdit, onPhoto: q => setPhotoFor(q), onActionItem: q => void openActionItem(q), busy: !!busy }
+  const visitDate = header.visitDate !== undefined ? header.visitDate : data.visitDate
+  const staff = header.siteStaffNames !== undefined ? header.siteStaffNames : data.siteStaffNames
+  const notes = header.notes !== undefined ? header.notes : data.notes
+  const unanswered = unansweredCount(data.sections, q => valueOf(ctx, q))
+  let body: ReactNode
+  if (data.mode === 'v1') {
+    body = (
+      <div className="se-hint">
+        This evaluation uses the original question list, which opens on the classic site:{' '}
+        <a href={classicEntryUrl(data)} target="_blank" rel="noopener noreferrer">open it in classic</a>.
+      </div>
+    )
+  } else if (data.needsSection) {
+    body = <div className="se-hint"><Spinner size={16} /> Opening the section…</div>
+  } else {
+    body = data.sections.map(s => <SectionBlock key={s.id} s={s} level={1} ctx={ctx} />)
+  }
+
+  return (
+    <div className="se-page">
+      <PageHeader
+        title={data.title}
+        subtitle={<>{data.propertyName && <>{data.propertyName} · </>}{back}</>}
+        actions={data.instructionUrl ? <Button variant="secondary" onClick={() => setInstructions(true)}>View Instructions</Button> : undefined}
+      />
+      <Card>
+        <dl className="se-meta">
+          <div><dt>Report created by</dt><dd>{data.reportCreatedBy || '—'}</dd></div>
+          <div><dt>Location</dt><dd>{data.location || '—'}</dd></div>
+          <div>
+            <dt><label htmlFor="se-visit">Date</label></dt>
+            <dd><input id="se-visit" type="date" className="se-input" disabled={!editable} value={visitDate} onChange={e => setHeader(h => ({ ...h, visitDate: e.target.value }))} /></dd>
+          </div>
+          <div className="se-meta__wide">
+            <dt><label htmlFor="se-staff">Site staff names</label></dt>
+            <dd><textarea id="se-staff" className="se-input" rows={3} disabled={!editable} value={staff} onChange={e => setHeader(h => ({ ...h, siteStaffNames: e.target.value }))} /></dd>
+          </div>
+          {data.complete.signed && <div className="se-meta__wide"><dt>Notes</dt><dd className="se-pre">{data.notes || 'None'}</dd></div>}
+        </dl>
+        <div className="se-status">
+          {data.complete.signed ? (
+            <Pill tone="good">Completed{data.complete.by ? ` by ${data.complete.by}` : ''}{data.complete.at ? `, ${data.complete.at}` : ''}</Pill>
+          ) : data.submitted.signed ? (
+            <Pill tone="pending">Submitted{data.submitted.by ? ` by ${data.submitted.by}` : ''}{data.submitted.at ? `, ${data.submitted.at}` : ''}; waiting for approval</Pill>
+          ) : (
+            <Pill tone="neutral">In progress</Pill>
+          )}
+          {!data.canEdit && !data.complete.signed && <span className="se-hint">View only</span>}
+        </div>
+      </Card>
+
+      {message && <div className={`se-msg se-msg--${message.tone}`} role={message.tone === 'err' ? 'alert' : 'status'}>{message.text}</div>}
+      {busy && <div className="se-msg" role="status"><Spinner size={14} /> {busy}</div>}
+
+      <Card>
+        {data.mode === 'v3' && <NavBar data={data} onGo={i => void goTo(i)} onAll={() => void viewAll()} busy={!!busy || !data.canEdit} />}
+        <details className="se-ai" open>
+          <summary>Incomplete Action Items</summary>
+          {data.actionItems.rows.length === 0 ? (
+            <div className="se-hint">No Items Found</div>
+          ) : (
+            <table className="se-table">
+              <thead><tr>{data.actionItems.columns.map(c => <th key={c}>{c}</th>)}<th>Edit</th></tr></thead>
+              <tbody>
+                {data.actionItems.rows.map((r, i) => (
+                  <tr key={i}>
+                    {r.map((c, j) => <td key={j}>{c}</td>)}
+                    <td>{data.actionItems.ids?.[i] ? <Link to={`/properties/${propertyId}/actionItemsForm/${data.actionItems.ids[i]}`}>Edit</Link> : null}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </details>
+        {body}
+        {data.mode === 'v3' && <NavBar data={data} onGo={i => void goTo(i)} onAll={() => void viewAll()} busy={!!busy || !data.canEdit} />}
+      </Card>
+
+      {data.allQuestionsGenerated && !data.complete.signed && (
+        <Card title="Complete site evaluation">
+          <label className="se-label" htmlFor="se-notes">Notes</label>
+          <textarea id="se-notes" className="se-input" rows={4} disabled={!editable} value={notes} onChange={e => setHeader(h => ({ ...h, notes: e.target.value }))} />
+          {data.submitted.signed && <p className="se-hint">Submitted{data.submitted.by ? ` by ${data.submitted.by}` : ''}{data.submitted.at ? `, ${data.submitted.at}` : ''}.</p>}
+        </Card>
+      )}
+
+      {data.canEdit && data.mode !== 'v1' && (
+        <div className="se-actions">
+          <Button disabled={!!busy} onClick={() => void run('Saving…', () => save(), 'Saved.')}>Save</Button>
+          {data.canSubmit && <Button variant="approve" disabled={!!busy} onClick={() => setConfirmSubmit(true)}>Submit</Button>}
+          {dirtyCount > 0 && <span className="se-hint">{dirtyCount} unsaved change{dirtyCount === 1 ? '' : 's'}</span>}
+        </div>
+      )}
+
+      <Modal
+        open={confirmSubmit}
+        title="Are you sure you would like to submit?"
+        onClose={() => setConfirmSubmit(false)}
+        footer={<>
+          <Button variant="secondary" onClick={() => setConfirmSubmit(false)}>Cancel</Button>
+          <Button onClick={() => { setConfirmSubmit(false); void run('Submitting…', () => save({ submit: true }), 'Submitted.') }}>Submit</Button>
+        </>}
+      >
+        {unanswered > 0 && <p>{unanswered} question{unanswered === 1 ? ' is' : 's are'} on this page without an answer.</p>}
+        <p>{data.approvalMode === 'noApproval' ? 'The evaluation is marked complete when it is submitted.' : 'The evaluation goes to its approvers when it is submitted.'}</p>
+      </Modal>
+
+      <Modal open={instructions} title="Instructions" width={960} onClose={() => setInstructions(false)}>
+        {instructions && data.instructionUrl && (
+          <iframe className="se-pdf" title="Instructions" src={`/b/inlinepdf${data.instructionUrl}`} />
+        )}
+      </Modal>
+
+      <Modal
+        open={!!photoFor}
+        title="Upload Photos"
+        onClose={() => { setPhotoFor(null); setPhotoFiles([]) }}
+        footer={<>
+          <Button variant="secondary" onClick={() => { setPhotoFor(null); setPhotoFiles([]) }}>Cancel</Button>
+          <Button disabled={!photoFiles.length} onClick={() => void uploadPhotos()}>Upload</Button>
+        </>}
+      >
+        <input type="file" multiple accept="image/*,.heic,.HEIC,application/pdf,.pdf" aria-label="Photos" onChange={e => setPhotoFiles(Array.from(e.target.files || []))} />
+        {photoFiles.length > 1 && <p className="se-hint">{photoFiles.length} files</p>}
+      </Modal>
+
+      <Modal
+        open={!!ai}
+        title="Add Action Item"
+        width={600}
+        onClose={() => setAi(null)}
+        footer={<>
+          <Button variant="secondary" onClick={() => setAi(null)}>Cancel</Button>
+          <Button disabled={!ai || ai.loading} onClick={() => void addActionItem()}>Add Action Item</Button>
+        </>}
+      >
+        {ai && (
+          <div className="se-aiform">
+            <textarea className="se-input" rows={3} placeholder="Description (Optional)" aria-label="Description" value={ai.desc} onChange={e => setAi({ ...ai, desc: e.target.value })} />
+            <label className="se-label">Assign to (Optional)</label>
+            {ai.loading ? <Spinner size={14} /> : (
+              <>
+                <div className="se-chips">
+                  {ai.picked.map(id => {
+                    const u = ai.users.find(x => String(x.userId) === id)
+                    return <span key={id} className="se-chip">{u?.fullName || id} <button type="button" aria-label="Remove" onClick={() => setAi({ ...ai, picked: ai.picked.filter(p => p !== id) })}>×</button></span>
+                  })}
+                </div>
+                <select className="se-select" aria-label="Assign to" value="" onChange={e => e.target.value && !ai.picked.includes(e.target.value) && setAi({ ...ai, picked: [...ai.picked, e.target.value] })}>
+                  <option value="">-- Select a user --</option>
+                  {ai.users.map(u => <option key={u.userId} value={String(u.userId)}>{u.fullName}</option>)}
+                </select>
+              </>
+            )}
+            {ai.error && <p className="se-msg se-msg--err">{ai.error}</p>}
+            {data.actionItemGroups.length > 0 && (
+              <>
+                <label className="se-label">Action Item Group (Optional)</label>
+                <div className="se-chips">
+                  {ai.groups.map(g => <span key={g} className="se-chip">{data.actionItemGroups.find(x => x.value === g)?.label || g} <button type="button" aria-label="Remove" onClick={() => setAi({ ...ai, groups: ai.groups.filter(x => x !== g) })}>×</button></span>)}
+                </div>
+                <select className="se-select" aria-label="Action Item Group" value="" onChange={e => e.target.value && !ai.groups.includes(e.target.value) && setAi({ ...ai, groups: [...ai.groups, e.target.value] })}>
+                  <option value="">-- Select a group --</option>
+                  {data.actionItemGroups.map(g => <option key={g.value} value={g.value}>{g.label}</option>)}
+                </select>
+              </>
+            )}
+          </div>
+        )}
+      </Modal>
+    </div>
+  )
+}

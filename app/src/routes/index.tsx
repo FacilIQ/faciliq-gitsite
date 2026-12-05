@@ -66,6 +66,15 @@ function ClaimRecordView() {
   return <ClaimRecord key={id + '|' + entryId} propertyId={id} claimId={entryId} />
 }
 
+const SiteEvaluation = lazy(() => import('../ported/site-evaluation/SiteEvaluationPage'))
+
+/** One site evaluation: the classic section wizard; key: another evaluation starts fresh. */
+function SiteEvaluationView() {
+  const { id = '', entryId = '' } = useParams()
+  if (entryId === 'new') return <EntryEditorPage />
+  return <SiteEvaluation key={id + '|' + entryId} propertyId={id} entryId={entryId} />
+}
+
 const ContractorRfp = lazy(() => import('../ported/contractor-rfp/ContractorRfpPage'))
 
 const Approvals = ported<{ type: string }>(() =>
@@ -190,6 +199,7 @@ function StaffRoutes({ session }: { session: Session | null }) {
       {!byPath.has('/properties') && <Route path="/properties" element={<PropertiesSearch />} />}
       <Route path="/properties/:id" element={<PropertyDetail />} />
       <Route path="/properties/:id/claims/:entryId" element={<ClaimRecordView />} />
+      <Route path="/properties/:id/siteAuditForm/:entryId" element={<SiteEvaluationView />} />
       <Route path="/properties/:id/:form/:entryId" element={<EntryEditorPage />} />
       <Route path="/contractors/:id" element={<ContractorDetailView />} />
       <Route path="/incidents/:view" element={<IncidentView />} />

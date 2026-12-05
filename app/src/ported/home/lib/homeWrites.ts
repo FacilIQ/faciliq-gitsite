@@ -306,9 +306,8 @@ export function initQuickCreate(ctx: WriteContext, page: ParentNode): void {
       const endpoint = form === "siteAuditNew" ? config.endpoints.siteAudits : config.endpoints.propertyAssets;
       const url = (await fetchText(`${endpoint}?${usp.toString()}`)).trim();
       if (!/^(https?:\/\/|\/)/.test(url)) throw new Error(url || "No record URL came back.");
-      // A new evaluation is answered in the classic section wizard (its questions), which the SPA
-      // editor does not have yet: that one opens on the classic site, as before.
-      const link = form === "siteAuditNew" ? null : entryLink(url, QUICK_ENTRY_FORM[form]);
+      // Every form, the new site evaluation included, opens in the SPA (evaluations: the section wizard).
+      const link = entryLink(url, QUICK_ENTRY_FORM[form]);
       if (link && link.spa) {
         hide();
         ctx.navigate(link.path);
