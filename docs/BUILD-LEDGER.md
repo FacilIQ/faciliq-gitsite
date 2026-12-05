@@ -18,15 +18,24 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Maestro `properties` / `record` / `form` / `probe` | done (read) | non-super staff TLA (53 props, 26 forms); contractor → 403; archived-only profiles → audience none |
 | Maestro `save` | done | super token: set + clear on E2E - Test Property 1, persisted across requests; BAD_FIELDS on unknown key |
 | Maestro `list` (cross-property) | done | super: projects 742 rows 4.4s, maintenanceReq 497 2.9s, approvals 655 0.2s |
+| Non-TLA staff scope | done | Beynon (SWB Test 4): staff, 1 property (matches projectsSearch), other property 404, list scoped |
+| Save gate | done | Beynon → 403 READ_ONLY; approvalSignatureForm → 403; super saves |
+| Manifest-driven Overview/editor | live | super via proxy: sections + labels, noise gone |
 | Property screens (list, record tabs, entry editor) | live | super via local proxy: list 53 rows, record tabs, Assets list, asset editor render |
 | Form manifests (34 forms) | committed | generator `tools/gen-manifest.mjs`; see docs/manifest-notes.md |
 | SPA shell (sign-in gate, nav frame, UI kit) | live | sign-in page renders on gitconfigfaciliq; signed-in UI not yet seen |
 
 ## Next
-1. Manifest-driven Overview/editor (agent running): sections, labels, showWhen, hidden/readOnly, required.
-3. Domain pages on `list`: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
+1. Port Projects Search (CapEx /capex, R&M /rm) on /b/projectsSearch (agent running)
+2. SPA: hide Save/New when session.canEdit is false; show the entry's name in the editor title; SMART_HIDE fields
+3. Maestro: port per-feature permission levels (view-only-permissions-master/permissionsCheck.ts) and lift the admin-only save gate: sections, labels, showWhen, hidden/readOnly, required.
+4. Domain pages: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
 
 ## Decisions
+- **legacyPermissions ON for the Maestro on Config** (Jerem approved 12-04). Without it a non-TLA user's own profiles read as empty and every regular staff user is refused. Every existing endpoint has it on. Consequence: the platform no longer blocks writes, so the Maestro gates them.
+- Save gate until the per-feature levels are ported: only supers and admin-profile users save; no signature fields; no approvalSignatureForm/changeHistory/ticketNumberHistory/claimHistory through the generic save. `session.canEdit` tells the SPA.
+- Hybrid back end: reuse existing JSON endpoints where they exist (projectsSearch etc., ~11 bundled Preact pages, ~30 action endpoints) for identical behavior; the Maestro keeps session, scope, generic forms and the rest. Each domain sits behind its own client module so the back end can be swapped.
+- GitSite build moves to Preact + compat + scoped Tailwind so the bundled Preact pages port nearly verbatim.
 - Save validates every key before writing anything: an endpoint stores changes at script end even after an error response and has no rollback (verified: a BAD_FIELDS save used to write the valid keys).
 - New entries never call `form.newEntry()` speculatively (it would be stored). Blank forms come from the manifests.
 - Signed-in render checks: scratchpad proxy.mjs (127.0.0.1:5181) serves the build and forwards Maestro calls with the token session. Local only, never committed.
