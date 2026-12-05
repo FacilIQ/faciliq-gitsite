@@ -346,7 +346,7 @@ const initContractProjectPage = () => {
         }
         let html = `<select id="agreementSelect" class="form-control">`;
         rfpAgreements.forEach(([key, agreementItem]) => {
-          html += `<option value="${agreementItem.ID}">${agreementItem.Name}</option>`;
+          html += `<option value="${escVendorText(agreementItem.ID)}">${escVendorText(agreementItem.Name)}</option>`;
         });
         html += `</select>`;
         Swal.fire({
@@ -1347,7 +1347,7 @@ const initContractProjectPage = () => {
     }
     let html = `<select id="agreementSelect" class="form-control">`;
     contractAgreements.forEach(([key, agreementItem]) => {
-      html += `<option value="${agreementItem.ID}">${agreementItem.Name}</option>`;
+      html += `<option value="${escVendorText(agreementItem.ID)}">${escVendorText(agreementItem.Name)}</option>`;
     });
     html += `</select>`;
     Swal.fire({

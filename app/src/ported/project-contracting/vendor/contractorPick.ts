@@ -214,11 +214,11 @@ function contactRows(ids, fields, names) {
         const email = values[2]?.valueAsString || "";
         return {
           "Select": `<input type="checkbox" id="${escapePickText(row.id)}" data-email="${escapePickText(email)}" />`,
-          "Name": contactName,
-          "Title": values[3]?.valueAsString || "",
+          "Name": escapePickText(contactName),
+          "Title": escapePickText(values[3]?.valueAsString || ""),
           "Phone": "",
-          "Email": email,
-          "Location": values[4]?.valueAsString || ""
+          "Email": escapePickText(email),
+          "Location": escapePickText(values[4]?.valueAsString || "")
         };
       });
       return [id, { html, contractorName: name }];
