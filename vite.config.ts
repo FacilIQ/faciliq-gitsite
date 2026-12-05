@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import preact from '@preact/preset-vite'
+import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
@@ -18,7 +19,11 @@ const repoRoot = dirname(fileURLToPath(import.meta.url))
 export default defineConfig(({ command }) => ({
   root: 'app',
   base: command === 'build' ? '/spa/' : '/',
-  plugins: [react()],
+  // Preact with compat: the preset aliases react, react-dom and react/jsx-runtime to
+  // preact/compat, so the React-written screens and react-router run on Preact, and the
+  // ported Preact apps (app/src/ported) run natively. Tailwind v4 is used only by those
+  // ported apps, scoped under #ap-root with no preflight (see their styles.css).
+  plugins: [preact(), tailwindcss()],
   build: {
     // Emit the built SPA to the repository root so the zipball root IS the
     // artifact root. `emptyOutDir: false` because outDir is above `root`;

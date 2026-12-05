@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import type { NavItem, Session } from '../api'
 import { ADMIN_ONLY_IDS, STAFF_NAV, flattenNav, isAdmin, navFor } from '../nav'
@@ -9,6 +9,10 @@ import NotFound from './NotFound'
 import EntryEditorPage from './properties/EntryEditor'
 import PropertiesList from './properties/PropertiesList'
 import PropertyDetail from './properties/PropertyDetail'
+import { ProjectsSearchRoute as PreactProjectsSearch, type ProjectsSearchRouteProps } from '../ported/projects-search/ProjectsSearchRoute'
+
+// The ported app is typed with Preact's JSX; at runtime React is preact/compat, so one cast here.
+const ProjectsSearch = PreactProjectsSearch as unknown as ComponentType<ProjectsSearchRouteProps>
 
 /*
  * The route table. Built pages are listed in BUILT by path; every other path from the
@@ -18,6 +22,9 @@ import PropertyDetail from './properties/PropertyDetail'
 const BUILT: Record<string, () => ReactNode> = {
   '/': () => <Home />,
   '/properties': () => <PropertiesList />,
+  // key: /capex and /rm are separate mounts, so switching between them starts fresh.
+  '/capex': () => <ProjectsSearch key="capex" source="capex" />,
+  '/rm': () => <ProjectsSearch key="rm" source="rm" />,
 }
 
 function NotAllowed({ title }: { title: string }) {
