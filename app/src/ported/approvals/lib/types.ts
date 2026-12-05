@@ -4,7 +4,7 @@ import type { ContractorPageData } from "./contractorApprovalCards";
 /**
  * The SPA's approval types (the Maestro's `action=approval&type=<type>`), in tab order, with the
  * classic labels and the card renderer's kind. The kind is also the key the classic pills read
- * from `/b/homepage?action=approvalNav` (`pages.<kind>`).
+ * from the Maestro `approval` tabs answer, mapped to `pages.<kind>`.
  */
 export const APPROVAL_TYPES: ReadonlyArray<{ type: string; label: string; kind: ApprovalKind }> = [
   { type: "capex", label: "CapEx", kind: "capex" },

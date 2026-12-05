@@ -15,7 +15,7 @@ import "./styles.css";
  * #ap-root[data-app="approvals"].
  *
  * Reads: GET /b/faciliqMaestro?action=approval&type=<type> (the page payload) and
- * GET /b/homepage?action=approvalNav (which tabs this user gets, as on the classic pills).
+ * GET /b/faciliqMaestro?action=approval (which tabs this user gets, same rule as the classic pills).
  * Writes: none from this file. The vendored card renderer posts decisions exactly as the classic
  * page did (the payload's own `decide` / `saveNote` / `saveDraft` / `reassign` targets, and
  * /b/contractorNotes action=decide for contractors), only when the user signs in a dialog.

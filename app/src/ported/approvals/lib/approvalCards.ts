@@ -18,6 +18,7 @@
 
 import { runFollowUp } from "./pendingDecisions";
 import { cardLink, classicUrl, type ResolvedLink } from "./spaLinks";
+import { APPROVAL_TYPES } from "./types";
 
 export type ApprovalKind =
   | "capex"
@@ -493,9 +494,13 @@ export interface NavInfo {
   pages: Partial<Record<ApprovalKind, { url: string; visible: boolean }>>;
 }
 
-const NAV_CACHE = "fiq_approval_nav";
+const NAV_CACHE = "fiq_approval_tabs";
 
-/** Pill targets and which pills this user gets, from /b/homepage (cached for the session). */
+/**
+ * Which pills this user gets, from the Maestro (`approval` with no type: same rule as the classic
+ * /b/homepage approvalNav, whose page list comes from the site menu and is empty on the GitSite
+ * host). Cached for 10 minutes per session. `url` is unused in the SPA (tabs are SPA routes).
+ */
 export async function loadNav(): Promise<NavInfo | null> {
   try {
     const cached = JSON.parse(sessionStorage.getItem(NAV_CACHE) || "null");
@@ -504,11 +509,14 @@ export async function loadNav(): Promise<NavInfo | null> {
     /* no cache */
   }
   try {
-    const res = await fetch("/b/homepage?action=approvalNav", { credentials: "same-origin", headers: { Accept: "application/json" } });
+    const res = await fetch("/b/faciliqMaestro?action=approval", { credentials: "same-origin", headers: { Accept: "application/json" } });
     if (!res.ok) return null;
-    const data = (await res.json()) as NavInfo;
-    // A non-nav answer (login page parsed as JSON, error body) is no nav.
-    if (!data || typeof data !== "object" || !data.pages || typeof data.pages !== "object") return null;
+    const body = (await res.json()) as { ok?: boolean; data?: { isAdmin?: boolean; visible?: Record<string, boolean> } };
+    // A non-tabs answer (login page parsed as JSON, error body) is no nav.
+    if (!body || body.ok !== true || !body.data || !body.data.visible || typeof body.data.visible !== "object") return null;
+    const pages: NavInfo["pages"] = {};
+    for (const t of APPROVAL_TYPES) pages[t.kind] = { url: "", visible: !!body.data.visible[t.type] };
+    const data: NavInfo = { isAdmin: !!body.data.isAdmin, pages };
     try {
       sessionStorage.setItem(NAV_CACHE, JSON.stringify({ ts: Date.now(), data }));
     } catch (e) {
