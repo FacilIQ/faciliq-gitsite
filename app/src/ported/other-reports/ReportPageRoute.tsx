@@ -4,6 +4,7 @@ import { ApiError, maestroGet } from '../../lib/useMaestro'
 import { Button, Card, ErrorState, PageHeader, Spinner } from '../../ui'
 import { downloadTableCsv } from './exportCsv'
 import { mapLinks, routeClicks, sanitize, type LinkKind } from './links'
+import { setSafeHtml } from '../../lib/safeHtml'
 import './styles.css'
 
 /*
@@ -91,7 +92,7 @@ export default function ReportPageRoute() {
   useEffect(() => {
     const host = hostRef.current
     if (html === null || !host || !spec) return
-    host.innerHTML = html
+    setSafeHtml(host, html)
     sanitize(host)
     if (name === 'deptScoring') {
       setControls(readScoringControls(host))

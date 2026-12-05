@@ -140,6 +140,8 @@ export function controlLock(f: Field, values: Record<string, unknown>): '' | 'hi
   if (!c) return ''
   if (c.type === 'HIDDEN_DEFAULT') return 'hidden'
   if (c.type === 'READONLY_DEFAULT' || c.type === 'SMART_HIDE') return 'readonly'
+  // Read-only once the stored entry holds a value (the Maestro sets `active`).
+  if (c.type === 'READONLY_WHEN_COMPLETED' && c.active) return 'readonly'
   if (c.type === 'CUSTOM' && c.key && Object.prototype.hasOwnProperty.call(values, c.key) && controlHolds(c, values[c.key])) {
     return c.view === 'HIDDEN' ? 'hidden' : c.view === 'READONLY' ? 'readonly' : ''
   }

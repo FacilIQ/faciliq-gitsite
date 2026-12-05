@@ -17,6 +17,7 @@ import Swal from 'sweetalert2'
 // The package's module entry has no styles (the classic page loads the .all build, which injects them).
 import 'sweetalert2/dist/sweetalert2.min.css'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
+import { setSafeHtml } from '../../lib/safeHtml'
 import { initContracting as initCapex } from './vendor/capex'
 import { initContracting as initRm } from './vendor/rm'
 
@@ -58,7 +59,10 @@ export function closeWait(): void {
   waitEl = null
 }
 
-/** Drops script tags and inline handlers from the server HTML; classic links open on the classic site. */
+/**
+ * After setSafeHtml: drops anything active a caller added since, and points classic links at the
+ * classic site (new tab).
+ */
 export function sanitize(root: HTMLElement): void {
   root.querySelectorAll('script').forEach(s => s.remove())
   root.querySelectorAll('*').forEach(el => {
@@ -109,7 +113,7 @@ export function mountContracting(host: HTMLElement, html: string, opts: MountOpt
   w.Swal = contractingSwal()
   w.popupWait = popupWait
   w.closeWait = closeWait
-  host.innerHTML = html
+  setSafeHtml(host, html)
   sanitize(host)
   wireCollapse(host)
 

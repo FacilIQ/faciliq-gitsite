@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "preact/hooks";
 import { useNavigate } from "react-router-dom";
 import { mountHome } from "./lib/mountHome";
+import { setSafeHtmlWithData } from "../../lib/safeHtml";
 import "./styles.css";
 
 /*
@@ -40,7 +41,7 @@ export function HomeRoute({ html, legacy, revision, search = "", reload }: HomeR
   useEffect(() => {
     const el = mountRef.current;
     if (!el) return;
-    el.innerHTML = html;
+    setSafeHtmlWithData(el, html);
     const dispose = mountHome(el, {
       legacy,
       search,

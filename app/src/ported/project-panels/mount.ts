@@ -16,6 +16,7 @@
 import Swal from 'sweetalert2'
 import 'sweetalert2/dist/sweetalert2.min.css'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
+import { setSafeHtml } from '../../lib/safeHtml'
 import { closeWait, contractingSwal, popupWait, sanitize, wireCollapse } from '../project-contracting/mount'
 import { initCompleteCancel } from './vendor/completeCancel'
 import { initInvoices } from './vendor/invoices'
@@ -54,12 +55,10 @@ function discardGate(): Promise<{ value?: boolean }> {
 }
 
 function prepare(host: HTMLElement, html: string): void {
-  host.innerHTML = html
-  host.querySelectorAll('link').forEach(l => l.remove())
-  // Delete stays on the classic page (its javascript: calls need the classic page).
-  host.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
-    if (/^\s*javascript:/i.test(a.getAttribute('href') || '')) a.remove()
-  })
+  setSafeHtml(host, html)
+  // Delete stays on the classic page (its javascript: calls need the classic page; setSafeHtml
+  // keeps such a call only as data-js-href).
+  host.querySelectorAll('a[data-js-href]').forEach(a => a.remove())
   sanitize(host)
   // + Invoice commits a blank invoice and opens the classic form: send it to the classic site.
   host.querySelectorAll<HTMLAnchorElement>('a.addInvoiceButton[href^="/b/"]').forEach(a => {

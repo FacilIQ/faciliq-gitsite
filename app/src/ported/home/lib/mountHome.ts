@@ -33,9 +33,10 @@ function rewriteStatic(root: HTMLElement): void {
   root.querySelectorAll<HTMLImageElement>('img[src^="/images/"]').forEach((img) => {
     img.src = absoluteClassic(img.getAttribute("src") || "");
   });
-  root.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
+  // A javascript: link arrives without its href (safeHtml keeps the call as data-js-href).
+  root.querySelectorAll<HTMLAnchorElement>("a[href], a[data-js-href]").forEach((a) => {
     if (a.dataset.spa) return;
-    const href = a.getAttribute("href") || "";
+    const href = a.getAttribute("href") || a.getAttribute("data-js-href") || "";
     const spa = spaPathOf(href);
     if (spa) {
       a.dataset.spa = spa;
@@ -43,6 +44,7 @@ function rewriteStatic(root: HTMLElement): void {
     }
     const scripted = /^javascript:/i.test(href) ? classicPathFromScript(href) : null;
     if (scripted || (href.startsWith("/") && !href.startsWith("//"))) {
+      a.removeAttribute("data-js-href");
       a.href = absoluteClassic(scripted || href);
       a.target = "_blank";
       a.rel = "noopener";

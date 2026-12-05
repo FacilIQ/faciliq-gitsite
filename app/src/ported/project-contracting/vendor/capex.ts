@@ -8,6 +8,11 @@ import { selectContractorsAndContacts, withAgreements } from "./contractorPick";
 import { vendorStatusBadge } from "./vendorPickStatus";
 import { initCompletionPanels, initViewContractPopups } from "./completionPanel";
 import { choosePath, NOT_YET_APPROVED, PATHS, pageAllowsOutsideWork, recordExisting, wireArchiveBid, wireCompleteRecordsOnly, wireDeleteRecorded, wireMarkRecordedSigned, wireLogBid, wireUploadContract, setNextBidPreset } from "./recordExisting";
+
+/** Text for an HTML template (names come from records). */
+function escVendorText(value: unknown): string {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c] as string);
+}
 function parseAgreementJson(json) {
   if (json && typeof json === "object") return json;
   const parsed = JSON.parse(String(json || ""));
@@ -359,7 +364,7 @@ const initContractProjectPage = () => {
             const template = parseAgreementJson(selectedAgreement.Json);
             const fieldsHtml = renderContentWithFields(template);
             Swal.fire({
-              title: `Edit RFP: ${template.templateName}`,
+              title: `Edit RFP: ${escVendorText(template.templateName)}`,
               html: fieldsHtml,
               showCancelButton: true,
               confirmButtonText: "Create RFP",
@@ -403,13 +408,13 @@ const initContractProjectPage = () => {
               if (fieldResult.value) {
                 let contractorListHtml = '<table class="table table-striped table-responsive__table"><tbody>';
                 selectedData.forEach((contractor) => {
-                  contractorListHtml += `<tr><td>${contractor.contractorName}</td></tr>`;
+                  contractorListHtml += `<tr><td>${escVendorText(contractor.contractorName)}</td></tr>`;
                 });
                 contractorListHtml += "</tbody></table>";
                 Swal.fire({
                   title: "Review and Send RFP",
                   html: `
-                        <div>Send <em>${template.templateName}</em> to contractor${selectedData.length > 1 ? "s" : ""} selected below:</div>
+                        <div>Send <em>${escVendorText(template.templateName)}</em> to contractor${selectedData.length > 1 ? "s" : ""} selected below:</div>
                         <br>
                         ${contractorListHtml}
                       `,
@@ -534,7 +539,7 @@ const initContractProjectPage = () => {
       const step = (i) => {
         if (i >= results.length) return Promise.resolve(decisions);
         const r = results[i];
-        const who = r.contractorName ? `<strong>${r.contractorName}</strong>` : "This contractor";
+        const who = r.contractorName ? `<strong>${escVendorText(r.contractorName)}</strong>` : "This contractor";
         if (r.error) {
           return Swal.fire("Error", `Could not check ${r.contractorName || "this contractor"}: ${r.error}`, "error").then(() => null);
         }
@@ -574,7 +579,7 @@ const initContractProjectPage = () => {
             const opts = {};
             eligible.forEach((p) => {
               const amt = p.bidAmount ? ` \u2014 $${Number(p.bidAmount).toLocaleString()}` : "";
-              opts[p.rfpEntryId] = `${p.label}${amt} (${p.status || "no status"})`;
+              opts[p.rfpEntryId] = escVendorText(`${p.label}${amt} (${p.status || "no status"})`);
             });
             return Swal.fire({
               title: "Which project?",
@@ -814,12 +819,12 @@ const initContractProjectPage = () => {
       let userOptionsHtml = '<option value="">-- Select a user --</option>';
       if (users && users.length > 0) {
         users.forEach((user) => {
-          userOptionsHtml += `<option value="${user.userId}" data-name="${user.fullName}" data-email="${user.email}">${user.fullName}</option>`;
+          userOptionsHtml += `<option value="${escVendorText(user.userId)}" data-name="${escVendorText(user.fullName)}" data-email="${escVendorText(user.email)}">${escVendorText(user.fullName)}</option>`;
         });
       }
       let groupOptionsHtml = '<option value="">-- Select a group --</option>';
       groups.forEach((g) => {
-        groupOptionsHtml += `<option value="${g.value}">${g.label}</option>`;
+        groupOptionsHtml += `<option value="${escVendorText(g.value)}">${escVendorText(g.label)}</option>`;
       });
       const groupHtml = groups.length > 0 ? `
           <br>
@@ -866,8 +871,8 @@ const initContractProjectPage = () => {
             const chip = document.createElement("div");
             chip.style.cssText = "display: inline-flex; align-items: center; background-color: #e3f2fd; border: 1px solid #90caf9; border-radius: 16px; padding: 4px 8px 4px 12px; font-size: 14px;";
             chip.innerHTML = `
-                <span style="margin-right: 6px;">${userName}</span>
-                <button type="button" data-user-id="${userId}" style="background: none; border: none; color: #1976d2; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; margin: 0; font-weight: bold;">&times;</button>
+                <span style="margin-right: 6px;">${escVendorText(userName)}</span>
+                <button type="button" data-user-id="${escVendorText(userId)}" style="background: none; border: none; color: #1976d2; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; margin: 0; font-weight: bold;">&times;</button>
               `;
             chip.querySelector("button").addEventListener("click", () => {
               selectedUsersMap.delete(userId);
@@ -893,7 +898,7 @@ const initContractProjectPage = () => {
               selectedGroupsMap.set(groupValue, groupLabel);
               const chip = document.createElement("div");
               chip.style.cssText = "display: inline-flex; align-items: center; background-color: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 16px; padding: 4px 8px 4px 12px; font-size: 14px;";
-              chip.innerHTML = `<span style="margin-right: 6px;">${groupLabel}</span><button type="button" style="background: none; border: none; color: #388e3c; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; margin: 0; font-weight: bold;">&times;</button>`;
+              chip.innerHTML = `<span style="margin-right: 6px;">${escVendorText(groupLabel)}</span><button type="button" style="background: none; border: none; color: #388e3c; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; margin: 0; font-weight: bold;">&times;</button>`;
               chip.querySelector("button").addEventListener("click", () => {
                 selectedGroupsMap.delete(groupValue);
                 chip.remove();
@@ -1360,7 +1365,7 @@ const initContractProjectPage = () => {
         const template = parseAgreementJson(selectedAgreement.Json);
         const fieldsHtml = renderContentWithFields(template);
         Swal.fire({
-          title: `Edit Contract: ${template.templateName}`,
+          title: `Edit Contract: ${escVendorText(template.templateName)}`,
           html: fieldsHtml,
           showCancelButton: true,
           confirmButtonText: "Create Contract",
@@ -1404,14 +1409,14 @@ const initContractProjectPage = () => {
           if (fieldResult.value) {
             let contractorListHtml = '<table class="table table-striped table-responsive__table"><tbody>';
             selectedData.forEach((contractor) => {
-              contractorListHtml += `<tr><td>${contractor.contractorName}</td></tr>`;
+              contractorListHtml += `<tr><td>${escVendorText(contractor.contractorName)}</td></tr>`;
             });
             contractorListHtml += "</tbody></table>";
             if (isPreApproval) {
               Swal.fire({
                 title: "Review and Stage Pre-Contract",
                 html: `
-                          <div>Stage <em>${template.templateName}</em> for contractor${selectedData.length > 1 ? "s" : ""} selected below (applied automatically on approval):</div>
+                          <div>Stage <em>${escVendorText(template.templateName)}</em> for contractor${selectedData.length > 1 ? "s" : ""} selected below (applied automatically on approval):</div>
                           <br>
                           ${contractorListHtml}
                           <div style="margin-top: 15px; text-align: left;">
@@ -1515,7 +1520,7 @@ const initContractProjectPage = () => {
               Swal.fire({
                 title: "Review and Send Contract",
                 html: `
-                          <div>Send <em>${template.templateName}</em> to contractor${selectedData.length > 1 ? "s" : ""} selected below:</div>
+                          <div>Send <em>${escVendorText(template.templateName)}</em> to contractor${selectedData.length > 1 ? "s" : ""} selected below:</div>
                           <br>
                           ${contractorListHtml}
                         `,

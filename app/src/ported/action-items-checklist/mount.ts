@@ -16,6 +16,7 @@
 //   card gets a Complete button with the same confirm, which asks the Maestro to sign that signature
 //   (actionItemComplete).
 import { BASENAME } from '../../lib/base'
+import { setSafeHtml } from '../../lib/safeHtml'
 import { ApiError, maestroPost } from '../../lib/useMaestro'
 import { closeWait, popupWait, sanitize, wireCollapse } from '../project-contracting/mount'
 import { PROPERTY_ASSETS, fetchText, pickAsset, showError, swal } from '../incident-widgets/pickAsset'
@@ -178,8 +179,7 @@ async function complete(btn: HTMLButtonElement, reload: () => void): Promise<voi
 /** Injects the checklist HTML and wires it. Returns a dispose function. */
 export function mountChecklist(host: HTMLElement, html: string, opts: ChecklistOptions): () => void {
   const closed = closedHeaders(html)
-  host.innerHTML = html
-  host.querySelectorAll('link').forEach(l => l.remove())
+  setSafeHtml(host, html)
   mapLinks(host)
   sanitize(host)
   wireCollapse(host)

@@ -10,6 +10,7 @@
 //   parameters; the new project opens in the SPA editor. Ticket links open the SPA editor too.
 // Delete stays on the classic page (the delete column is off, as for notes and documents).
 import { BASENAME } from '../../lib/base'
+import { setSafeHtml } from '../../lib/safeHtml'
 import { closeWait, popupWait, sanitize, wireCollapse } from '../project-contracting/mount'
 import { applyStatusBadges } from '../project-contracting/vendor/statusBadge'
 import { entryLink } from '../incident-reports/lib/spaLinks'
@@ -45,8 +46,7 @@ function closedHeaders(html: string): string[] {
 
 function prepare(host: HTMLElement, html: string): void {
   const closed = closedHeaders(html)
-  host.innerHTML = html
-  host.querySelectorAll('link').forEach(l => l.remove())
+  setSafeHtml(host, html)
   sanitize(host)
   wireCollapse(host)
   for (const id of closed) {

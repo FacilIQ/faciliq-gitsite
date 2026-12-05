@@ -32,9 +32,9 @@ const CONTRACTOR_TERMS =
 const REVIEW_MESSAGE = 'Your vendor account is still under review. You cannot accept or bid on projects yet.'
 
 function plain(html: string): string {
-  const div = document.createElement('div')
-  div.innerHTML = html
-  return (div.textContent || '').replace(/\s+/g, ' ').trim()
+  // Parsed inert (DOMParser runs nothing and loads nothing); only the text is used.
+  const doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html')
+  return (doc.body.textContent || '').replace(/\s+/g, ' ').trim()
 }
 
 function classicHref(url: string): string {

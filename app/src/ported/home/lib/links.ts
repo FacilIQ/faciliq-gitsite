@@ -74,7 +74,7 @@ export function spaPathOf(href: string): string | null {
 /** `javascript:pleaseWait('/shared/...')` and friends: the quoted classic path, else null. */
 export function classicPathFromScript(href: string): string | null {
   const m = /^javascript:[^'"]*['"]([^'"]+)['"]/i.exec(href.trim());
-  return m && m[1].startsWith("/") ? m[1] : null;
+  return m && m[1].startsWith("/") && !m[1].startsWith("//") ? m[1] : null;
 }
 
 /** Attributes for an anchor (or a row with data-href) pointing at `link`. */

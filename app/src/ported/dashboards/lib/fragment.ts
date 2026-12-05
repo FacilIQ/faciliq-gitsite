@@ -1,4 +1,5 @@
 import { CLASSIC_ORIGIN } from "../../../lib/classic";
+import { cleanInPlace } from "../../../lib/safeHtml";
 import { STATUS_COLORS, statusStyle, type StatusKind } from "../../projects-search/shared/statusBadge";
 import type { ChartCall, Metric } from "./charts";
 
@@ -193,6 +194,9 @@ export function prepareFragment(html: string): PreparedFragment {
       }
     }
   });
+
+  // Then the shared allow-list cleaner, after the known calls became data-dash-* attributes.
+  cleanInPlace(root);
 
   root.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
     const href = a.getAttribute("href") || "";

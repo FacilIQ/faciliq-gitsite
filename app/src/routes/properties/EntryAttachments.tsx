@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
+import { cleanInPlace } from '../../lib/safeHtml'
 import { Button, Card, Checkbox, DateInput, ErrorState, FormField, Modal, Select, Spinner, TextArea, TextInput } from '../../ui'
 
 /*
@@ -43,6 +44,7 @@ function ClassicList({ html, label }: { html: string; label: string }) {
     el.replaceChildren()
     if (!list) return
     list.querySelectorAll('script, link, style').forEach(n => n.remove())
+    cleanInPlace(list)
     list.querySelectorAll('*').forEach(n => {
       for (const a of Array.from(n.attributes)) if (/^on/i.test(a.name)) n.removeAttribute(a.name)
     })

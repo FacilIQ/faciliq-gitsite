@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { maestroGet } from '../../lib/useMaestro'
 import { Card, EmptyState, ErrorState, PageHeader, Spinner } from '../../ui'
 import { mapLinks, routeClicks, sanitize } from './links'
+import { setSafeHtml } from '../../lib/safeHtml'
 import './styles.css'
 
 /*
@@ -143,7 +144,7 @@ export default function ModuleRoute() {
   useEffect(() => {
     const host = hostRef.current
     if (!host || !data?.table) return
-    host.innerHTML = data.table
+    setSafeHtml(host, data.table)
     sanitize(host)
     host.querySelectorAll<HTMLAnchorElement>('thead a[href], tr:first-child a[href]').forEach(a => {
       const s = headerSort(a.getAttribute('href') || '')

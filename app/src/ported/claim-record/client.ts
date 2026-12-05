@@ -20,6 +20,7 @@
 // - Files and photos open in a new tab (the classic document viewer is not ported).
 import SweetAlert from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
+import { cleanFragment } from "../../lib/safeHtml";
 import { statusBadgeHtml } from "../project-contracting/vendor/statusBadge";
 import {
   PAYMENT_TYPE,
@@ -1706,9 +1707,7 @@ function fillShared(host: HTMLElement, d: ClaimRecord, _first: boolean): void {
       body.innerHTML = `<p class="clRec-empty">This section is not set up on this site yet.</p>`;
       return;
     }
-    const tpl = document.createElement("template");
-    tpl.innerHTML = s.html;
-    const frag = tpl.content;
+    const frag = cleanFragment(s.html);
     frag.querySelectorAll("script, link, style, iframe, object, embed").forEach((el) => el.remove());
     frag.querySelectorAll<HTMLElement>("*").forEach((el) => {
       Array.from(el.attributes).forEach((a) => {

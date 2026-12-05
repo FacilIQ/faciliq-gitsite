@@ -3,6 +3,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { useNavigate } from "react-router-dom";
 import { BASENAME } from "../../lib/base";
 import { mountChooser, prepareChooserHtml } from "./lib/mountChooser";
+import { setSafeHtml } from "../../lib/safeHtml";
 import "./styles.css";
 
 /*
@@ -19,7 +20,7 @@ export function ChooserRoute({ html }: { html: string }) {
   useEffect(() => {
     const el = mountRef.current;
     if (!el) return;
-    el.innerHTML = prepareChooserHtml(html);
+    setSafeHtml(el, prepareChooserHtml(html));
     const dispose = mountChooser(el, BASENAME, { navigate: (path) => navigateRef.current(path) });
     return () => {
       dispose();

@@ -5,6 +5,7 @@ import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
 import { Button, Card, DataTable, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
 import { sanitize } from '../../ported/other-reports/links'
+import { setSafeHtml } from '../../lib/safeHtml'
 import { Back, Gate, classicUrl, useCatalog } from './SettingsPages'
 import './approvalFlow.css'
 import './settingsLists.css'
@@ -349,7 +350,7 @@ export function ApprovalFlowPage() {
  * other classic link open the classic site in a new tab; diagrams are dropped.
  */
 function mountApprovalFlow(host: HTMLElement, html: string, go: (path: string) => void): () => void {
-  host.innerHTML = html
+  setSafeHtml(host, html)
   sanitize(host)
   host.querySelectorAll('.afm-open, #afm-modal, .afm-src, .afm-hero h1').forEach(el => el.remove())
   host.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
