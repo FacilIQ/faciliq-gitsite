@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
+import EntryAttachments, { ATTACHMENT_FORMS } from './EntryAttachments'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { blankEntry, entryTitle, isSmartHide, manifestFor, viewSections, type ViewItem } from '../../lib/manifest'
 import {
@@ -612,6 +613,7 @@ export default function EntryEditorPage() {
   // A contracting write changes the entry (status, amounts): read it again, as the classic page reloaded.
   const [revision, setRevision] = useState(0)
   const contracting = CONTRACTING_FORMS.includes(form) && entryId !== 'new'
+  const attachments = ATTACHMENT_FORMS.includes(form) && entryId !== 'new'
 
   return (
     <>
@@ -646,6 +648,7 @@ export default function EntryEditorPage() {
           </Suspense>
         </Card>
       )}
+      {attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} />}
     </>
   )
 }

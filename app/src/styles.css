@@ -1546,3 +1546,63 @@ textarea:focus-visible,
   margin: 0;
   padding-left: 18px;
 }
+
+/* Entry editor: notes, documents and photos (classic list tables) */
+.eatt {
+  display: grid;
+  gap: 16px;
+}
+
+.eatt__form {
+  display: grid;
+  gap: 12px;
+}
+
+.eatt__list {
+  overflow-x: auto;
+}
+
+.eatt__list .hide {
+  display: none;
+}
+
+.eatt__list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.eatt__list th,
+.eatt__list td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.eatt__list th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.eatt__list .inactive {
+  color: var(--muted);
+}
+
+.eatt__list .cBox {
+  color: var(--muted);
+}
+
+.eatt__list img.svg {
+  width: 16px;
+  height: 16px;
+}
+
+.eatt__list .photoTypeGroupTitle {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
