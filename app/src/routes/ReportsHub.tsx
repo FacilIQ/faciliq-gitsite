@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Card, EmptyState, PageHeader } from '../ui'
+import { maestroGet } from '../lib/useMaestro'
 import { LinkCard, type HubLink } from './LinkHub'
 
 /*
@@ -51,6 +52,29 @@ function useCatalog(): CatalogState {
   return state
 }
 
+interface OtherCatalog {
+  pages: Array<{ name: string; label: string }>
+  modules: Array<{ id: string; label: string }>
+}
+
+/** Reports > Other from the Maestro (staff only): classic report pages and list modules. */
+function useOtherCatalog(): HubLink[] {
+  const [links, setLinks] = useState<HubLink[]>([])
+  useEffect(() => {
+    let live = true
+    maestroGet<OtherCatalog>('otherReports', {})
+      .then(d => {
+        if (!live) return
+        const pages = (d.pages || []).map(p => ({ label: p.label, path: `/reports/other/${encodeURIComponent(p.name)}`, icon: 'chart' as const }))
+        const modules = (d.modules || []).map(m => ({ label: m.label, path: `/reports/module/${encodeURIComponent(m.id)}`, icon: 'list' as const }))
+        setLinks([...pages, ...modules])
+      })
+      .catch(() => {})
+    return () => { live = false }
+  }, [])
+  return links
+}
+
 const DASHBOARDS: HubLink[] = [
   { label: 'CapEx Dashboard', path: '/dashboards/capex', icon: 'chart' },
   { label: 'R&M Dashboard', path: '/dashboards/rm', icon: 'chart' },
@@ -74,6 +98,7 @@ const OTHER: HubLink[] = [
 
 export default function ReportsHub() {
   const catalog = useCatalog()
+  const other = useOtherCatalog()
   const groups: Array<{ title: string; links: HubLink[] }> = []
   if (catalog.status === 'ready') {
     for (const r of catalog.reports) {
@@ -96,7 +121,7 @@ export default function ReportsHub() {
         <Card><EmptyState icon="alert" title="Project reports did not load" message="Open them from CapEx / R&M instead." /></Card>
       )}
       {groups.map(g => <LinkCard key={g.title} title={g.title} links={g.links} />)}
-      <LinkCard title="Other" links={OTHER} />
+      <LinkCard title="Other" links={[...OTHER, ...other].sort((a, b) => a.label.localeCompare(b.label))} />
     </>
   )
 }

@@ -53,6 +53,9 @@ const Financial = ported<{ kind: 'deposits' | 'summaries' }>(() =>
 // route reads the rows out of its markup.
 const Notifications = lazy(() => import("../ported/notifications/NotificationsRoute"))
 
+const OtherReportPage = lazy(() => import("../ported/other-reports/ReportPageRoute"))
+const OtherReportModule = lazy(() => import("../ported/other-reports/ModuleRoute"))
+
 const StaffUserLogins = ported<object>(() =>
   import('../ported/staff-user-logins/StaffUserLoginsRoute').then(m => ({ default: m.StaffUserLoginsRoute })))
 
@@ -224,6 +227,8 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/financial/deposits" element={<Financial key="deposits" kind="deposits" />} />
       <Route path="/reports/staff-user-logins" element={<StaffUserLogins />} />
       <Route path="/reports/action-items" element={<ActionItems />} />
+      <Route path="/reports/other/:name" element={<OtherReportPage />} />
+      <Route path="/reports/module/:id" element={<OtherReportModule />} />
       <Route path="/notifications" element={<Notifications />} />
       <Route path="/financial/summaries" element={<Financial key="summaries" kind="summaries" />} />
       <Route path="*" element={<NotFound />} />
