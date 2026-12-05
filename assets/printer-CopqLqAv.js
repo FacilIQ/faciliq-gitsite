@@ -1,4 +1,4 @@
-import{c as e}from"./x-BUJsKA9h.js";/**
+import{c as e}from"./x-C8-EM4GY.js";/**
  * @license lucide-preact v1.31.0 - ISC
  *
  * This source code is licensed under the ISC license.

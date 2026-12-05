@@ -30,6 +30,9 @@ const Claims = ported<object>(() =>
 const IncidentReports = ported<{ view: string }>(() =>
   import('../ported/incident-reports/IncidentReportsRoute').then(m => ({ default: m.IncidentReportsRoute })))
 
+const CapexDashboard = ported<object>(() =>
+  import('../ported/capex-dashboard/CapexDashboardRoute').then(m => ({ default: m.CapexDashboardRoute })))
+
 const ContractorProjects = ported<{ contractorId: string }>(() =>
   import('../ported/contractor-projects/ContractorProjectsRoute').then(m => ({ default: m.ContractorProjectsRoute })))
 
@@ -61,6 +64,7 @@ const BUILT: Record<string, () => ReactNode> = {
   // key: /capex and /rm are separate mounts, so switching between them starts fresh.
   '/capex': () => <ProjectsSearch key="capex" source="capex" />,
   '/rm': () => <ProjectsSearch key="rm" source="rm" />,
+  '/dashboards/capex': () => <CapexDashboard />,
   '/site-evaluations': () => <SiteEvaluations />,
   '/contractors': () => <Contractors />,
   '/action-items': () => <ActionItems />,

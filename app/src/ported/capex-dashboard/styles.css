@@ -1,0 +1,206 @@
+/*
+ * CapEx Dashboard in the SPA. classic.css is the classic page's own stylesheet, scoped. This file
+ * adds what the classic host page supplied: the site's theme colors, the report background, and
+ * the few Bootstrap 3 rules the dashboard markup leans on (form-control, btn, badge, breadcrumb).
+ */
+@import "./classic.css";
+
+#ap-root[data-app="capex-dashboard"] {
+  /* Site theme colors (classic site styles). */
+  --faciliq-blue: #2470b3;
+  --faciliq-blue-med: #6cace4;
+  --faciliq-blue-light: #c3d5e6;
+  --faciliq-red: #e64717;
+  --faciliq-red-med: #f29579;
+  --faciliq-red-light: #ffd7cc;
+  --faciliq-yellow: #e6b400;
+  --faciliq-yellow-med: #e6cd73;
+  --faciliq-yellow-light: #f2e6b6;
+  --faciliq-green: #00bf9f;
+  --faciliq-gray: #333333;
+  --faciliq-gray-med: #999999;
+  --bs-primaryColor: #6cace4;
+  --bs-primaryColorHigh: #cfdbe6;
+
+  color: #333333;
+  font-size: 14px;
+  line-height: 1.42857;
+}
+
+#ap-root[data-app="capex-dashboard"] *,
+#ap-root[data-app="capex-dashboard"] *::before,
+#ap-root[data-app="capex-dashboard"] *::after {
+  box-sizing: border-box;
+}
+
+#ap-root[data-app="capex-dashboard"] .cdash-page {
+  background: #e4e8ed;
+  border-radius: 12px;
+  padding: 16px;
+  min-height: 60vh;
+}
+
+#ap-root[data-app="capex-dashboard"] .cdash-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+#ap-root[data-app="capex-dashboard"] .cdash-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1b2f4e;
+}
+
+#ap-root[data-app="capex-dashboard"] .cdash-status {
+  font-size: 12px;
+  color: #5b6b7c;
+}
+
+#ap-root[data-app="capex-dashboard"] .cdash-notice {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border: 1px solid #c9e4fd;
+  border-radius: 8px;
+  background: #eff6fe;
+  color: #1b2f4e;
+}
+
+#ap-root[data-app="capex-dashboard"] .cdash-notice--error {
+  border-color: #fecaca;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+#ap-root[data-app="capex-dashboard"] .cdash-body.is-refreshing {
+  opacity: 0.85;
+  transition: opacity 0.2s;
+}
+
+#ap-root[data-app="capex-dashboard"] [role="button"] {
+  cursor: pointer;
+}
+
+#ap-root[data-app="capex-dashboard"] a {
+  color: #0664ba;
+  text-decoration: none;
+}
+
+#ap-root[data-app="capex-dashboard"] a:hover {
+  text-decoration: underline;
+}
+
+/* ---- Bootstrap 3 subset the markup uses ---- */
+#ap-root[data-app="capex-dashboard"] .form-control {
+  display: block;
+  width: 100%;
+  height: 34px;
+  padding: 6px 12px;
+  font-size: 14px;
+  line-height: 1.42857;
+  color: #555555;
+  background-color: #ffffff;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+}
+
+#ap-root[data-app="capex-dashboard"] .form-control:focus {
+  border-color: #66afe9;
+  outline: 0;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6);
+}
+
+#ap-root[data-app="capex-dashboard"] .input-sm {
+  height: 30px;
+  padding: 5px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  border-radius: 3px;
+}
+
+#ap-root[data-app="capex-dashboard"] .btn {
+  display: inline-block;
+  padding: 6px 12px;
+  margin-bottom: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.42857;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+#ap-root[data-app="capex-dashboard"] .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+#ap-root[data-app="capex-dashboard"] .btn-default {
+  color: #333333;
+  background-color: #ffffff;
+  border-color: #cccccc;
+}
+
+#ap-root[data-app="capex-dashboard"] .btn-default:hover:not(:disabled) {
+  background-color: #e6e6e6;
+  border-color: #adadad;
+}
+
+#ap-root[data-app="capex-dashboard"] .btn-link {
+  color: #0664ba;
+  background: transparent;
+  border-color: transparent;
+}
+
+#ap-root[data-app="capex-dashboard"] .btn-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+#ap-root[data-app="capex-dashboard"] .badge {
+  display: inline-block;
+  min-width: 10px;
+  padding: 3px 7px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  background-color: #777777;
+  border-radius: 10px;
+}
+
+#ap-root[data-app="capex-dashboard"] ol.breadcrumb {
+  list-style: none;
+}
+
+#ap-root[data-app="capex-dashboard"] .breadcrumb > li {
+  display: inline-block;
+}
+
+#ap-root[data-app="capex-dashboard"] .breadcrumb > li + li::before {
+  padding: 0 5px;
+  color: #cccccc;
+  content: "/\00a0";
+}
+
+#ap-root[data-app="capex-dashboard"] .breadcrumb > .active {
+  color: #777777;
+}
+
+#ap-root[data-app="capex-dashboard"] h2 {
+  margin-top: 0;
+}
+
+#ap-root[data-app="capex-dashboard"] table {
+  border-spacing: 0;
+}
