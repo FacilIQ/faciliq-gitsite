@@ -233,6 +233,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
   const [saving, setSaving] = useState(false)
   const [banner, setBanner] = useState<{ tone: 'good' | 'alert'; text: string } | null>(flash ? { tone: 'good', text: flash } : null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [viewOnly, setViewOnly] = useState(false)
   const seq = useRef(0)
 
   const adopt = useCallback((source: Entry, blank: boolean, creating = false) => {
@@ -257,14 +258,19 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
     const mine = ++seq.current
     setLoad({ state: 'loading' })
     const manifest = manifestFor(form)
+    // The Maestro says per form whether the caller may save; the UI follows it (the server re-checks).
+    let readOnly = false
     const run = async (): Promise<Found> => {
       if (entryId && !isNew) {
         const data = await maestroGet<FormData>('form', { recordId, form, entryId })
+        readOnly = data.canEdit === false
         const entry = data.entries[0]
         return entry ? { entry, blank: false } : { none: 'This entry was not found.' }
       }
       const list = await maestroGet<FormData>('form', { recordId, form })
+      readOnly = list.canEdit === false
       const first = list.entries[0]
+      if (isNew && readOnly) return { none: 'You have view-only access to this form.' }
       if (!isNew) {
         if (first) return { entry: first, blank: false }
         // Single-entry form with no entry yet: the blank form comes from the manifest.
@@ -285,6 +291,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
     run()
       .then(r => {
         if (mine !== seq.current) return
+        setViewOnly(readOnly)
         if ('none' in r) setLoad({ state: 'none', reason: r.none })
         else adopt(r.entry, r.blank, !!r.creating)
       })
@@ -311,7 +318,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
   // Manifest sections, evaluated against the live draft so showWhen follows the user's edits.
   const sections = viewSections(form, entry, draft)
   const items = sections.flatMap(s => s.items)
-  const editable = (item: ViewItem) => canEdit(item, entry.fields[item.field.key])
+  const editable = (item: ViewItem) => !viewOnly && canEdit(item, entry.fields[item.field.key])
   const anyWritable = items.some(editable)
 
   /**

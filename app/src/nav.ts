@@ -15,7 +15,7 @@ export const STAFF_NAV: NavItem[] = [
   { id: 'incidents', label: 'Incidents', path: '/incidents', icon: 'alert' },
   { id: 'claims', label: 'Claims', path: '/claims', icon: 'shield' },
   { id: 'action-items', label: 'Action Items', path: '/action-items', icon: 'list' },
-  { id: 'audits', label: 'Audits', path: '/audits', icon: 'clipboard' },
+  { id: 'site-evaluations', label: 'Site Evaluations', path: '/site-evaluations', icon: 'clipboard' },
   { id: 'financial', label: 'Financial', path: '/financial', icon: 'dollar' },
   { id: 'reports', label: 'Reports', path: '/reports', icon: 'chart' },
   { id: 'settings', label: 'Settings', path: '/settings', icon: 'settings' },

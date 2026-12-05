@@ -35,6 +35,8 @@ export interface RecordForm {
   name: string
   multi: boolean
   count: number
+  /** False when the caller may only view this form (Maestro save gate). */
+  canEdit?: boolean
 }
 
 export interface RecordData {
@@ -46,6 +48,8 @@ export interface RecordData {
 export interface FormData {
   multi: boolean
   entries: Entry[]
+  /** False when the caller may only view this form (Maestro save gate). */
+  canEdit?: boolean
 }
 
 // ------------------------------------------------------------------ field kinds

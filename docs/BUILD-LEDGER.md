@@ -26,9 +26,14 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Routes under /spa/ | live | proxy: / → /spa/, reload on a record keeps working; live /spa/* deep links 200 |
 | Form manifests (34 forms) | committed | generator `tools/gen-manifest.mjs`; see docs/manifest-notes.md |
 | SPA shell (sign-in gate, nav frame, UI kit) | live | sign-in page renders on gitconfigfaciliq; signed-in UI not yet seen |
+| Maestro `report` (page reports run in the Maestro) | done | siteEvaluations, actionItems, contractors, incidentReports: whole payload equal to the classic page for non-TLA + TLA, ids equal for super, contractor 403 |
+| Ported pages: Properties (search), Site Evaluations, Contractors, Incidents (4 views), Claims, Action Items | live | super via proxy: each renders real rows; Properties + Site Evaluations rows open the SPA record/editor; incident views switch; no console errors. Each loads lazily |
+| View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next
-2. SPA: hide Save/New from per-form `canEdit` (record.forms[].canEdit, form.canEdit); show the entry's name in the editor title; SMART_HIDE fields
+1. Persona pass of the ported pages through the proxy (non-TLA Beynon) and a View Only CapEx user.
+2. SPA: entry name in the editor title; SMART_HIDE fields; hide the connected-users JSON memo
+5. Approvals (pending-approvals endpoint), Home, then the contractor surface.
 3. Maestro: edit rules for non-level forms (notes/docs/photos adds on CapEx/R&M are allowed for View Only today: allowViewOnlyAdds): sections, labels, showWhen, hidden/readOnly, required.
 4. Domain pages: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
 
@@ -46,7 +51,16 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Persona checks use `impersonateViaLoginForm` with Config users: E2E Shared Links (staff), Test Contract (contractor), Bertram Weeks (archived profiles). The e2e matrix personas exist only on Postbot.
 - Shell: provider logos are inline SVG (no third-party requests); StatusBadge colors only the documented vendor statuses.
 
+- **Page reports on the GitSite host:** that host's site has no FacilIQ menu, so `B.net.siteNavigation` lookups come back empty. The Maestro bundle shims it: the SPA names the incident view (`view=<altId>&_id=spa`), other altIds fall through to the real menu. No Config page ids in the SPA.
+- Properties nav item = the ported Properties search (classic behaviour); the earlier generic list is gone.
+- Ported pages each scope their CSS under `#ap-root[data-app=<name>]`; print rules apply only when that page is open (`@page` landscape stays global).
+- Contractors: Invite opens the classic wizard in a new tab (the Records-only dialog needs the classic page's SweetAlert). Claims/Incidents/Contractors CSV links point at the classic host (`lib/classic.ts`, Config).
+- Removed a customer-named status alias from the ported status badge (public repo); that one label gets the default pill.
+
 ## Monday (needs Jerem)
+- **Invite Contractor link is blank on the SPA** (it comes from the classic menu, which the GitSite host does not have). Fix options: a Maestro menu lookup against the main site, or a per-org setting.
+- **Classic links point at Config** (`app/src/lib/classic.ts`). Per-org hosts are needed before any other org gets the SPA.
+- One-property users: the classic Properties page jumped straight to the property; the SPA shows the one-row list. Port it?
 - Ask BlueStep (Brandon) for a GitSite root-path fallback if you want URLs without /spa/.
 - Look at the signed-in SPA (I can't type passwords). Sign in at https://gitconfigfaciliq.bluestep.net/.
 - Still unverified: a property-scoped (non-TLA) staff user sees only their properties. Scope code is the vendored getAllowedPropertyIds.

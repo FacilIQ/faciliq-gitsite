@@ -1,5 +1,5 @@
-import type { ComponentType, ReactNode } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Suspense, lazy, type ComponentType, type ReactNode } from 'react'
+import { Route, Routes, useParams } from 'react-router-dom'
 import type { NavItem, Session } from '../api'
 import { ADMIN_ONLY_IDS, STAFF_NAV, flattenNav, isAdmin, navFor } from '../nav'
 import { Card, EmptyState, PageHeader } from '../ui'
@@ -7,12 +7,36 @@ import ComingSoon from './ComingSoon'
 import Home from './Home'
 import NotFound from './NotFound'
 import EntryEditorPage from './properties/EntryEditor'
-import PropertiesList from './properties/PropertiesList'
 import PropertyDetail from './properties/PropertyDetail'
-import { ProjectsSearchRoute as PreactProjectsSearch, type ProjectsSearchRouteProps } from '../ported/projects-search/ProjectsSearchRoute'
 
-// The ported app is typed with Preact's JSX; at runtime React is preact/compat, so one cast here.
-const ProjectsSearch = PreactProjectsSearch as unknown as ComponentType<ProjectsSearchRouteProps>
+// Ported apps are typed with Preact's JSX; at runtime React is preact/compat, so each is cast once.
+// Each loads on first visit, so the shell stays small.
+function ported<P>(load: () => Promise<{ default: unknown }>): ComponentType<P> {
+  return lazy(load as () => Promise<{ default: ComponentType<P> }>) as unknown as ComponentType<P>
+}
+const ProjectsSearch = ported<{ source: 'capex' | 'rm' }>(() =>
+  import('../ported/projects-search/ProjectsSearchRoute').then(m => ({ default: m.ProjectsSearchRoute })))
+const PropertiesSearch = ported<object>(() =>
+  import('../ported/properties-search/PropertiesSearchRoute').then(m => ({ default: m.PropertiesSearchRoute })))
+const SiteEvaluations = ported<object>(() =>
+  import('../ported/site-evaluations/SiteEvaluationsRoute').then(m => ({ default: m.SiteEvaluationsRoute })))
+const Contractors = ported<object>(() =>
+  import('../ported/contractors/ContractorsRoute').then(m => ({ default: m.ContractorsRoute })))
+const ActionItems = ported<object>(() =>
+  import('../ported/action-items/ActionItemsRoute').then(m => ({ default: m.ActionItemsRoute })))
+const Claims = ported<object>(() =>
+  import('../ported/claims/ClaimsRoute').then(m => ({ default: m.ClaimsRoute })))
+const IncidentReports = ported<{ view: string }>(() =>
+  import('../ported/incident-reports/IncidentReportsRoute').then(m => ({ default: m.IncidentReportsRoute })))
+
+function Loading() {
+  return <Card><EmptyState icon="list" title="Loading" message="Opening the page." /></Card>
+}
+
+function IncidentView() {
+  const { view = '' } = useParams()
+  return <IncidentReports key={view} view={view} />
+}
 
 /*
  * The route table. Built pages are listed in BUILT by path; every other path from the
@@ -21,10 +45,15 @@ const ProjectsSearch = PreactProjectsSearch as unknown as ComponentType<Projects
  */
 const BUILT: Record<string, () => ReactNode> = {
   '/': () => <Home />,
-  '/properties': () => <PropertiesList />,
+  '/properties': () => <PropertiesSearch />,
   // key: /capex and /rm are separate mounts, so switching between them starts fresh.
   '/capex': () => <ProjectsSearch key="capex" source="capex" />,
   '/rm': () => <ProjectsSearch key="rm" source="rm" />,
+  '/site-evaluations': () => <SiteEvaluations />,
+  '/contractors': () => <Contractors />,
+  '/action-items': () => <ActionItems />,
+  '/claims': () => <Claims />,
+  '/incidents': () => <IncidentReports key="" view="" />,
 }
 
 function NotAllowed({ title }: { title: string }) {
@@ -57,6 +86,7 @@ export default function AppRoutes({ session }: { session: Session | null }) {
   const visiblePaths = new Set(flattenNav(visible).map(i => normalize(i.path)))
 
   return (
+    <Suspense fallback={<Loading />}>
     <Routes>
       {[...byPath.entries()].map(([path, item]) => {
         // Admin-only static items stay guarded unless the server's nav grants them.
@@ -67,10 +97,12 @@ export default function AppRoutes({ session }: { session: Session | null }) {
         return <Route key={path} path={path} element={element} />
       })}
       {!byPath.has('/') && <Route path="/" element={<Home />} />}
-      {!byPath.has('/properties') && <Route path="/properties" element={<PropertiesList />} />}
+      {!byPath.has('/properties') && <Route path="/properties" element={<PropertiesSearch />} />}
       <Route path="/properties/:id" element={<PropertyDetail />} />
       <Route path="/properties/:id/:form/:entryId" element={<EntryEditorPage />} />
+      <Route path="/incidents/:view" element={<IncidentView />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
   )
 }

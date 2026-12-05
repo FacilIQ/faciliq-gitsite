@@ -159,7 +159,9 @@ function MultiFormTab({ recordId, form }: { recordId: string; form: RecordForm }
   return (
     <>
       <div className="tabtools tabpad tabpad--tools">
-        <Button size="sm" onClick={() => navigate(`${base}/new`)}>New entry</Button>
+        {data?.canEdit !== false && form.canEdit !== false && (
+          <Button size="sm" onClick={() => navigate(`${base}/new`)}>New entry</Button>
+        )}
       </div>
       <DataTable
         caption={formLabel(form.name)}

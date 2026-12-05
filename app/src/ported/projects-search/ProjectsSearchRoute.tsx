@@ -51,7 +51,7 @@ export function ProjectsSearchRoute({ source }: ProjectsSearchRouteProps) {
   }, [navigate]);
 
   return (
-    <div id="ap-root" ref={rootRef} data-endpoint={ENDPOINT} data-source={source}>
+    <div id="ap-root" data-app="projects-search" ref={rootRef} data-endpoint={ENDPOINT} data-source={source}>
       <App
         projects={[]}
         error={null}

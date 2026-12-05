@@ -111,7 +111,7 @@ const CLAIM: Record<string, StatusStyle> = keyed([
   [["Adjuster Review"], "submitted", "Adjuster Review"],
   [["Approved – Payment Pending"], "invoice", "Approved – Payment Pending"],
   [["Legal Review"], "converted", "Legal Review"],
-  [["Damage to Company Property", "Damage to SROA"], "cancelled", "Damage to Company Property"],
+  [["Damage to Company Property"], "cancelled", "Damage to Company Property"],
   [["Reopened"], "converted", "Reopened"],
   [["Paid"], "paid", "Paid"],
   [["Denied"], "rejected", "Denied"],

@@ -6,7 +6,7 @@
 @source "../table-preact/**/*.{tsx,ts}";
 
 @layer utilities {
-  #ap-root {
+  #ap-root[data-app="projects-search"] {
     @tailwind utilities;
   }
 }
@@ -24,7 +24,7 @@
   --radius-lg: 8px;
 }
 
-#ap-root {
+#ap-root[data-app="projects-search"] {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -37,25 +37,25 @@
   --ap-head-height: 64px;
 }
 
-#ap-root,
-#ap-root * {
+#ap-root[data-app="projects-search"],
+#ap-root[data-app="projects-search"] * {
   box-sizing: border-box;
 }
 
 /* Relate shell wrapper rules (.pageletDiv, #contentArea) dropped: not present in the SPA. */
 
-#ap-root .ap-wrap,
-#ap-root .ap-table {
+#ap-root[data-app="projects-search"] .ap-wrap,
+#ap-root[data-app="projects-search"] .ap-table {
   width: 100%;
   max-width: 100%;
   min-width: 0;
 }
 
-#ap-root .ap-table:not(.ap-table--mobile-cards) {
+#ap-root[data-app="projects-search"] .ap-table:not(.ap-table--mobile-cards) {
   overflow: hidden;
 }
 
-#ap-root .ap-table-viewport {
+#ap-root[data-app="projects-search"] .ap-table-viewport {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -66,30 +66,30 @@
   overflow-anchor: none;
 }
 
-#ap-root .ap-table-scroll-sizer {
+#ap-root[data-app="projects-search"] .ap-table-scroll-sizer {
   position: relative;
   min-width: max(100%, var(--ap-table-min-width, 0px));
 }
 
-#ap-root .ap-table-body-row {
+#ap-root[data-app="projects-search"] .ap-table-body-row {
   height: var(--ap-row-height);
   max-height: var(--ap-row-height);
   box-sizing: border-box;
 }
 
-#ap-root .ap-table-body-row--striped {
+#ap-root[data-app="projects-search"] .ap-table-body-row--striped {
   background: #fbfcfd;
 }
 
-#ap-root .ap-table-body-row--clickable {
+#ap-root[data-app="projects-search"] .ap-table-body-row--clickable {
   cursor: pointer;
 }
 
-#ap-root .ap-table-body-row:hover {
+#ap-root[data-app="projects-search"] .ap-table-body-row:hover {
   background: #f6f8fa;
 }
 
-#ap-root .ap-table-body-cell {
+#ap-root[data-app="projects-search"] .ap-table-body-cell {
   height: var(--ap-row-height);
   max-height: var(--ap-row-height);
   box-sizing: border-box;
@@ -99,7 +99,7 @@
   box-shadow: inset 0 -1px 0 rgba(226, 232, 240, 0.7);
 }
 
-#ap-root .ap-table-grid tbody tr.ap-table-spacer-row td {
+#ap-root[data-app="projects-search"] .ap-table-grid tbody tr.ap-table-spacer-row td {
   height: auto;
   max-height: none;
   padding: 0 !important;
@@ -110,36 +110,36 @@
   pointer-events: none;
 }
 
-#ap-root .ap-table-empty {
+#ap-root[data-app="projects-search"] .ap-table-empty {
   min-height: min(32rem, calc(100vh - 24rem));
 }
 
-#ap-root .ap-table-grid {
+#ap-root[data-app="projects-search"] .ap-table-grid {
   table-layout: fixed !important;
   width: max(100%, var(--ap-table-min-width, 0px));
   min-width: max(100%, var(--ap-table-min-width, 0px));
 }
 
 /* Fixed widths for every column except the last, which grows to fill the viewport. */
-#ap-root .ap-table-grid col:not(:last-child),
-#ap-root .ap-table-grid th[data-col]:not(:last-child),
-#ap-root .ap-table-grid td[data-col]:not(:last-child) {
+#ap-root[data-app="projects-search"] .ap-table-grid col:not(:last-child),
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col]:not(:last-child),
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col]:not(:last-child) {
   width: var(--ap-col-width) !important;
   min-width: var(--ap-col-width) !important;
   max-width: var(--ap-col-width) !important;
   overflow: hidden !important;
 }
 
-#ap-root .ap-table-grid col:last-child,
-#ap-root .ap-table-grid th[data-col]:last-child,
-#ap-root .ap-table-grid td[data-col]:last-child {
+#ap-root[data-app="projects-search"] .ap-table-grid col:last-child,
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col]:last-child,
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col]:last-child {
   width: auto !important;
   min-width: var(--ap-col-width) !important;
   max-width: none !important;
   overflow: hidden !important;
 }
 
-#ap-root .ap-cell-ellipsis {
+#ap-root[data-app="projects-search"] .ap-cell-ellipsis {
   display: block;
   min-width: 0;
   max-width: 100%;
@@ -148,24 +148,24 @@
   white-space: nowrap;
 }
 
-#ap-root .ap-forecast-zero {
+#ap-root[data-app="projects-search"] .ap-forecast-zero {
   color: #94a3b8 !important;
   -webkit-text-fill-color: #94a3b8 !important;
 }
 
-#ap-root .ap-forecast-property {
+#ap-root[data-app="projects-search"] .ap-forecast-property {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
 }
 
-#ap-root .ap-forecast-property .ap-ticket-link {
+#ap-root[data-app="projects-search"] .ap-forecast-property .ap-ticket-link {
   flex: 1;
   min-width: 0;
 }
 
-#ap-root .ap-forecast-toggle {
+#ap-root[data-app="projects-search"] .ap-forecast-toggle {
   display: inline-flex;
   flex: none;
   width: 22px;
@@ -182,26 +182,26 @@
   cursor: pointer;
 }
 
-#ap-root .ap-forecast-toggle:hover {
+#ap-root[data-app="projects-search"] .ap-forecast-toggle:hover {
   background: #f1f5f9 !important;
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
 }
 
-#ap-root .ap-forecast-toggle--spacer {
+#ap-root[data-app="projects-search"] .ap-forecast-toggle--spacer {
   visibility: hidden;
 }
 
-#ap-root .ap-forecast-toggle__icon {
+#ap-root[data-app="projects-search"] .ap-forecast-toggle__icon {
   transition: transform 120ms ease;
 }
 
-#ap-root .ap-forecast-toggle__icon--open {
+#ap-root[data-app="projects-search"] .ap-forecast-toggle__icon--open {
   transform: rotate(90deg);
 }
 
 /* Forecast CapEx Report */
-#ap-root .ap-fc-select,
+#ap-root[data-app="projects-search"] .ap-fc-select,
 .ap-filters-popover-portal .ap-fc-select {
   height: 40px;
   width: 100%;
@@ -213,7 +213,7 @@
   color: #1b2f4e;
 }
 
-#ap-root .ap-fc-hint,
+#ap-root[data-app="projects-search"] .ap-fc-hint,
 .ap-filters-popover-portal .ap-fc-hint {
   display: block;
   margin-top: 4px;
@@ -223,12 +223,12 @@
 
 /* The forecast panel only: Scope takes what Year basis needs on one line, and Project gives it up. */
 @media (min-width: 1101px) {
-  #ap-root .ap-filters-inline .ap-filter-groups:has(.ap-fc-basis) {
+  #ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-groups:has(.ap-fc-basis) {
     grid-template-columns: minmax(min-content, 1.15fr) minmax(0, 1.05fr) minmax(0, 0.9fr) minmax(0, 1.9fr);
   }
 }
 
-#ap-root .ap-fc-basis,
+#ap-root[data-app="projects-search"] .ap-fc-basis,
 .ap-filters-popover-portal .ap-fc-basis {
   display: grid;
   grid-auto-columns: auto;
@@ -241,7 +241,7 @@
 }
 
 /* !important beats the host's Bootstrap button rules. */
-#ap-root .ap-fc-basis__option,
+#ap-root[data-app="projects-search"] .ap-fc-basis__option,
 .ap-filters-popover-portal .ap-fc-basis__option {
   min-width: 0;
   border: 0 !important;
@@ -256,33 +256,33 @@
   cursor: pointer;
 }
 
-#ap-root .ap-fc-basis__option--on,
+#ap-root[data-app="projects-search"] .ap-fc-basis__option--on,
 .ap-filters-popover-portal .ap-fc-basis__option--on {
   background: #eff6fe !important;
   color: #0664ba !important;
   -webkit-text-fill-color: #0664ba !important;
 }
 
-#ap-root .ap-fc-basis__option:focus-visible,
+#ap-root[data-app="projects-search"] .ap-fc-basis__option:focus-visible,
 .ap-filters-popover-portal .ap-fc-basis__option:focus-visible {
   outline: 2px solid #0664ba;
   outline-offset: 1px;
 }
 
-#ap-root .ap-fc-summary {
+#ap-root[data-app="projects-search"] .ap-fc-summary {
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
   gap: 12px;
 }
 
-#ap-root .ap-fc-kpis {
+#ap-root[data-app="projects-search"] .ap-fc-kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
-#ap-root .ap-fc-kpi,
-#ap-root .ap-fc-chart {
+#ap-root[data-app="projects-search"] .ap-fc-kpi,
+#ap-root[data-app="projects-search"] .ap-fc-chart {
   margin: 0;
   border: 1px solid #e2e7ec;
   border-radius: 10px;
@@ -291,34 +291,34 @@
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 
-#ap-root .ap-fc-kpi p {
+#ap-root[data-app="projects-search"] .ap-fc-kpi p {
   margin: 0;
 }
 
-#ap-root .ap-fc-kpi__label,
-#ap-root .ap-fc-kpi__note {
+#ap-root[data-app="projects-search"] .ap-fc-kpi__label,
+#ap-root[data-app="projects-search"] .ap-fc-kpi__note {
   font-size: 12px;
   color: #5b6b7c;
 }
 
-#ap-root .ap-fc-kpi__label {
+#ap-root[data-app="projects-search"] .ap-fc-kpi__label {
   font-weight: 600;
 }
 
 /* !important beats the host's Bootstrap paragraph margin. */
-#ap-root .ap-fc-kpi__value {
+#ap-root[data-app="projects-search"] .ap-fc-kpi__value {
   margin: 6px 0 2px !important;
   font-size: 24px;
   font-weight: 700;
   color: #1b2f4e;
 }
 
-#ap-root .ap-fc-chart {
+#ap-root[data-app="projects-search"] .ap-fc-chart {
   min-width: 0;
   overflow-x: auto;
 }
 
-#ap-root .ap-fc-chart__head {
+#ap-root[data-app="projects-search"] .ap-fc-chart__head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -326,38 +326,38 @@
   margin-bottom: 8px;
 }
 
-#ap-root .ap-fc-chart__title {
+#ap-root[data-app="projects-search"] .ap-fc-chart__title {
   font-size: 14px;
   font-weight: 700;
   color: #1b2f4e;
 }
 
-#ap-root .ap-fc-chart__hint {
+#ap-root[data-app="projects-search"] .ap-fc-chart__hint {
   font-size: 12px;
   color: #5b6b7c;
 }
 
-#ap-root .ap-fc-chart__plot {
+#ap-root[data-app="projects-search"] .ap-fc-chart__plot {
   display: grid;
   grid-template-rows: 170px auto;
   column-gap: 12px;
   row-gap: 8px;
 }
 
-#ap-root .ap-fc-chart__track {
+#ap-root[data-app="projects-search"] .ap-fc-chart__track {
   position: relative;
   border-top: 1px solid #e2e7ec;
 }
 
 /* Crosses the column gap, from where this year's bar ends to where the next one starts. */
-#ap-root .ap-fc-chart__connector {
+#ap-root[data-app="projects-search"] .ap-fc-chart__connector {
   position: absolute;
   left: 100%;
   width: 12px;
   border-top: 1px dashed #8a97a5;
 }
 
-#ap-root .ap-fc-chart__bar {
+#ap-root[data-app="projects-search"] .ap-fc-chart__bar {
   position: absolute;
   left: 0;
   right: 0;
@@ -366,11 +366,11 @@
   background: #59adfa;
 }
 
-#ap-root .ap-fc-chart__bar--total {
+#ap-root[data-app="projects-search"] .ap-fc-chart__bar--total {
   background: #0664ba;
 }
 
-#ap-root .ap-fc-chart__label {
+#ap-root[data-app="projects-search"] .ap-fc-chart__label {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -379,11 +379,11 @@
   color: #5b6b7c;
 }
 
-#ap-root .ap-fc-chart__label strong {
+#ap-root[data-app="projects-search"] .ap-fc-chart__label strong {
   color: #1b2f4e;
 }
 
-#ap-root .ap-fc-bar {
+#ap-root[data-app="projects-search"] .ap-fc-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -391,15 +391,15 @@
   gap: 8px 16px;
 }
 
-#ap-root .ap-fc-bar__count {
+#ap-root[data-app="projects-search"] .ap-fc-bar__count {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
   color: #1b2f4e;
 }
 
-#ap-root .ap-fc-bar__actions,
-#ap-root .ap-fc-bar__sort {
+#ap-root[data-app="projects-search"] .ap-fc-bar__actions,
+#ap-root[data-app="projects-search"] .ap-fc-bar__sort {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -408,16 +408,16 @@
   color: #5b6b7c;
 }
 
-#ap-root .ap-fc-bar__sort {
+#ap-root[data-app="projects-search"] .ap-fc-bar__sort {
   gap: 0;
 }
 
-#ap-root .ap-fc-bar__sort > span {
+#ap-root[data-app="projects-search"] .ap-fc-bar__sort > span {
   margin: 0 8px;
 }
 
 /* !important beats the host's Bootstrap button rules. */
-#ap-root .ap-fc-link {
+#ap-root[data-app="projects-search"] .ap-fc-link {
   border: 0 !important;
   background: transparent !important;
   padding: 2px 4px;
@@ -428,13 +428,13 @@
   cursor: pointer;
 }
 
-#ap-root .ap-fc-link:hover {
+#ap-root[data-app="projects-search"] .ap-fc-link:hover {
   color: #033d72 !important;
   -webkit-text-fill-color: #033d72 !important;
 }
 
 /* !important beats the host's Bootstrap button rules. */
-#ap-root .ap-fc-seg {
+#ap-root[data-app="projects-search"] .ap-fc-seg {
   border: 1px solid #e2e7ec !important;
   background: #fff !important;
   padding: 6px 12px;
@@ -445,44 +445,44 @@
   cursor: pointer;
 }
 
-#ap-root .ap-fc-seg--on {
+#ap-root[data-app="projects-search"] .ap-fc-seg--on {
   border-color: #c9e4fd !important;
   background: #eff6fe !important;
   color: #0664ba !important;
   -webkit-text-fill-color: #0664ba !important;
 }
 
-#ap-root .ap-fc-link:focus-visible,
-#ap-root .ap-fc-seg:focus-visible,
-#ap-root .ap-forecast-toggle:focus-visible,
-#ap-root .ap-fc-select:focus-visible {
+#ap-root[data-app="projects-search"] .ap-fc-link:focus-visible,
+#ap-root[data-app="projects-search"] .ap-fc-seg:focus-visible,
+#ap-root[data-app="projects-search"] .ap-forecast-toggle:focus-visible,
+#ap-root[data-app="projects-search"] .ap-fc-select:focus-visible {
   outline: 2px solid #0664ba;
   outline-offset: 1px;
 }
 
-#ap-root .ap-fc-table-wrap {
+#ap-root[data-app="projects-search"] .ap-fc-table-wrap {
   overflow-x: auto;
   border: 1px solid #e2e7ec;
   border-radius: 10px;
   background: #fff;
 }
 
-#ap-root .ap-fc-table {
+#ap-root[data-app="projects-search"] .ap-fc-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
   color: #1b2f4e;
 }
 
-#ap-root .ap-fc-table th,
-#ap-root .ap-fc-table td {
+#ap-root[data-app="projects-search"] .ap-fc-table th,
+#ap-root[data-app="projects-search"] .ap-fc-table td {
   border-bottom: 1px solid #e2e7ec;
   padding: 10px 12px;
   text-align: left;
   vertical-align: middle;
 }
 
-#ap-root .ap-fc-table thead th {
+#ap-root[data-app="projects-search"] .ap-fc-table thead th {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -491,14 +491,14 @@
   color: #5b6b7c;
 }
 
-#ap-root .ap-fc-table .ap-fc-money {
+#ap-root[data-app="projects-search"] .ap-fc-table .ap-fc-money {
   min-width: 96px;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-#ap-root .ap-fc-spend {
+#ap-root[data-app="projects-search"] .ap-fc-spend {
   display: block;
   border-radius: 6px;
   background: #c9e4fd;
@@ -507,57 +507,57 @@
   color: #033d72;
 }
 
-#ap-root .ap-fc-table__nowrap {
+#ap-root[data-app="projects-search"] .ap-fc-table__nowrap {
   white-space: nowrap;
 }
 
-#ap-root .ap-fc-table__description {
+#ap-root[data-app="projects-search"] .ap-fc-table__description {
   min-width: 220px;
 }
 
-#ap-root .ap-fc-table__group th,
-#ap-root .ap-fc-table__group td {
+#ap-root[data-app="projects-search"] .ap-fc-table__group th,
+#ap-root[data-app="projects-search"] .ap-fc-table__group td {
   background: #eff6fe;
   font-weight: 700;
 }
 
-#ap-root .ap-fc-table__subtotal th,
-#ap-root .ap-fc-table__subtotal td {
+#ap-root[data-app="projects-search"] .ap-fc-table__subtotal th,
+#ap-root[data-app="projects-search"] .ap-fc-table__subtotal td {
   background: #f2f1ee;
   font-weight: 600;
 }
 
-#ap-root .ap-fc-table__subtotal th,
-#ap-root .ap-fc-table__grand th,
-#ap-root .ap-fc-table__cumulative th {
+#ap-root[data-app="projects-search"] .ap-fc-table__subtotal th,
+#ap-root[data-app="projects-search"] .ap-fc-table__grand th,
+#ap-root[data-app="projects-search"] .ap-fc-table__cumulative th {
   text-align: right;
 }
 
-#ap-root .ap-fc-table__grand th,
-#ap-root .ap-fc-table__grand td {
+#ap-root[data-app="projects-search"] .ap-fc-table__grand th,
+#ap-root[data-app="projects-search"] .ap-fc-table__grand td {
   border-top: 2px solid #1b2f4e;
   font-weight: 700;
 }
 
-#ap-root .ap-fc-table__cumulative th,
-#ap-root .ap-fc-table__cumulative td {
+#ap-root[data-app="projects-search"] .ap-fc-table__cumulative th,
+#ap-root[data-app="projects-search"] .ap-fc-table__cumulative td {
   border-bottom: 0;
   font-weight: 600;
   color: #0664ba;
 }
 
-#ap-root .ap-fc-group {
+#ap-root[data-app="projects-search"] .ap-fc-group {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
 }
 
-#ap-root .ap-fc-group__name {
+#ap-root[data-app="projects-search"] .ap-fc-group__name {
   font-weight: 700;
 }
 
-#ap-root .ap-fc-group__number {
+#ap-root[data-app="projects-search"] .ap-fc-group__number {
   border: 1px solid #c9e4fd;
   border-radius: 999px;
   background: #fff;
@@ -566,13 +566,13 @@
   font-weight: 600;
 }
 
-#ap-root .ap-fc-group__meta {
+#ap-root[data-app="projects-search"] .ap-fc-group__meta {
   font-size: 12px;
   font-weight: 400;
   color: #5b6b7c;
 }
 
-#ap-root .ap-fc-mobile__group {
+#ap-root[data-app="projects-search"] .ap-fc-mobile__group {
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -632,77 +632,77 @@
 }
 
 @media (max-width: 1023px) {
-  #ap-root .ap-fc-summary {
+  #ap-root[data-app="projects-search"] .ap-fc-summary {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media print {
-  #ap-root .ap-fc-bar__actions,
-  #ap-root .ap-forecast-toggle {
+  #ap-root[data-app="projects-search"] .ap-fc-bar__actions,
+  #ap-root[data-app="projects-search"] .ap-forecast-toggle {
     display: none !important;
   }
 
-  #ap-root .ap-fc-summary {
+  #ap-root[data-app="projects-search"] .ap-fc-summary {
     grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr);
     break-inside: avoid;
   }
 
-  #ap-root .ap-fc-chart,
-  #ap-root .ap-fc-table-wrap {
+  #ap-root[data-app="projects-search"] .ap-fc-chart,
+  #ap-root[data-app="projects-search"] .ap-fc-table-wrap {
     overflow: visible !important;
   }
 
-  #ap-root .ap-fc-table {
+  #ap-root[data-app="projects-search"] .ap-fc-table {
     font-size: 8pt;
   }
 
-  #ap-root .ap-fc-table th,
-  #ap-root .ap-fc-table td {
+  #ap-root[data-app="projects-search"] .ap-fc-table th,
+  #ap-root[data-app="projects-search"] .ap-fc-table td {
     padding: 3pt 4pt;
   }
 
-  #ap-root .ap-fc-table .ap-fc-money {
+  #ap-root[data-app="projects-search"] .ap-fc-table .ap-fc-money {
     min-width: 0;
   }
 
   /* !important beats Bootstrap's print rule, which clears every background and sets all text black. */
-  #ap-root .ap-fc-spend {
+  #ap-root[data-app="projects-search"] .ap-fc-spend {
     background: #c9e4fd !important;
     padding: 1pt 3pt;
     color: #033d72 !important;
   }
 
-  #ap-root .ap-fc-chart__bar {
+  #ap-root[data-app="projects-search"] .ap-fc-chart__bar {
     background: #59adfa !important;
   }
 
-  #ap-root .ap-fc-chart__bar--total {
+  #ap-root[data-app="projects-search"] .ap-fc-chart__bar--total {
     background: #0664ba !important;
   }
 
-  #ap-root .ap-fc-table__group th,
-  #ap-root .ap-fc-table__group td {
+  #ap-root[data-app="projects-search"] .ap-fc-table__group th,
+  #ap-root[data-app="projects-search"] .ap-fc-table__group td {
     background: #eff6fe !important;
   }
 
-  #ap-root .ap-fc-table__subtotal th,
-  #ap-root .ap-fc-table__subtotal td {
+  #ap-root[data-app="projects-search"] .ap-fc-table__subtotal th,
+  #ap-root[data-app="projects-search"] .ap-fc-table__subtotal td {
     background: #f2f1ee !important;
   }
 
-  #ap-root .ap-fc-table tr {
+  #ap-root[data-app="projects-search"] .ap-fc-table tr {
     break-inside: avoid;
   }
 }
 
 
-#ap-root .ap-table-grid .ap-table-head tr {
+#ap-root[data-app="projects-search"] .ap-table-grid .ap-table-head tr {
   height: var(--ap-head-height, 64px) !important;
   max-height: var(--ap-head-height, 64px) !important;
 }
 
-#ap-root .ap-table-grid .ap-table-head .ap-table-head-cell {
+#ap-root[data-app="projects-search"] .ap-table-grid .ap-table-head .ap-table-head-cell {
   position: sticky;
   top: 0;
   z-index: 3;
@@ -717,7 +717,7 @@
   box-shadow: inset 0 -1px 0 rgba(226, 232, 240, 0.7);
 }
 
-#ap-root .ap-table-head-sort {
+#ap-root[data-app="projects-search"] .ap-table-head-sort {
   display: flex !important;
   align-items: center;
   gap: 4px;
@@ -733,35 +733,35 @@
   cursor: pointer;
 }
 
-#ap-root .ap-table-head-sort__label {
+#ap-root[data-app="projects-search"] .ap-table-head-sort__label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#ap-root .ap-table-head-sort__icon {
+#ap-root[data-app="projects-search"] .ap-table-head-sort__icon {
   flex-shrink: 0;
 }
 
 /* Beat FacilIQ host th/td resets inside merge-report tables. */
-#ap-root .ap-table-grid thead th {
+#ap-root[data-app="projects-search"] .ap-table-grid thead th {
   height: var(--ap-head-height, 64px) !important;
   min-height: var(--ap-head-height, 64px) !important;
   padding-top: 18px !important;
   padding-bottom: 18px !important;
 }
 
-#ap-root .ap-table-viewport table td {
+#ap-root[data-app="projects-search"] .ap-table-viewport table td {
   vertical-align: middle;
 }
 
-#ap-root .ap-table-grid td {
+#ap-root[data-app="projects-search"] .ap-table-grid td {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-#ap-root .ap-table-footer td {
+#ap-root[data-app="projects-search"] .ap-table-footer td {
   height: 44px !important;
   min-height: 44px !important;
   max-height: 44px !important;
@@ -774,25 +774,25 @@
   vertical-align: middle;
 }
 
-#ap-root .ap-table-footer td.ap-table-footer__label {
+#ap-root[data-app="projects-search"] .ap-table-footer td.ap-table-footer__label {
   color: #64748b;
   font-size: 13px;
 }
 
-#ap-root .ap-table-footer td.ap-table-footer__pending {
+#ap-root[data-app="projects-search"] .ap-table-footer td.ap-table-footer__pending {
   color: #94a3b8;
   font-weight: 500;
 }
 
-#ap-root .ap-table-grid td[data-col="ticketNumber"],
-#ap-root .ap-table-grid th[data-col="ticketNumber"] {
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="ticketNumber"],
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col="ticketNumber"] {
   overflow: hidden !important;
   text-overflow: ellipsis;
 }
 
-#ap-root .ap-table-grid col[data-col="photoThumbnailUrl"],
-#ap-root .ap-table-grid th[data-col="photoThumbnailUrl"],
-#ap-root .ap-table-grid td[data-col="photoThumbnailUrl"] {
+#ap-root[data-app="projects-search"] .ap-table-grid col[data-col="photoThumbnailUrl"],
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col="photoThumbnailUrl"],
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="photoThumbnailUrl"] {
   width: 112px !important;
   min-width: 112px !important;
   max-width: 112px !important;
@@ -802,84 +802,84 @@
   text-overflow: clip;
 }
 
-#ap-root .ap-table-grid th[data-col="photoThumbnailUrl"] {
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col="photoThumbnailUrl"] {
   text-align: left;
 }
 
-#ap-root .ap-table-grid td[data-col="photoThumbnailUrl"] {
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="photoThumbnailUrl"] {
   text-align: center;
 }
 
-#ap-root .ap-table-grid td[data-col="photoThumbnailUrl"] .propertyImage,
-#ap-root .ap-table-grid td[data-col="photoThumbnailUrl"] .propertyImage--placeholder,
-#ap-root .ap-table-grid td[data-col="photoThumbnailUrl"] .ap-table-skeleton--photo {
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="photoThumbnailUrl"] .propertyImage,
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="photoThumbnailUrl"] .propertyImage--placeholder,
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="photoThumbnailUrl"] .ap-table-skeleton--photo {
   width: 100%;
   max-width: 96px;
   height: 64px;
   margin-inline: auto;
 }
 
-#ap-root .ap-table-grid col[data-col="name"],
-#ap-root .ap-table-grid th[data-col="name"],
-#ap-root .ap-table-grid td[data-col="name"] {
+#ap-root[data-app="projects-search"] .ap-table-grid col[data-col="name"],
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col="name"],
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="name"] {
   width: 260px !important;
   min-width: 260px !important;
 }
 
-#ap-root .ap-table-grid col[data-col="propertyNumber"],
-#ap-root .ap-table-grid th[data-col="propertyNumber"],
-#ap-root .ap-table-grid td[data-col="propertyNumber"] {
+#ap-root[data-app="projects-search"] .ap-table-grid col[data-col="propertyNumber"],
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col="propertyNumber"],
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="propertyNumber"] {
   width: 120px !important;
   min-width: 120px !important;
 }
 
-#ap-root .ap-table-grid col[data-col="address"],
-#ap-root .ap-table-grid th[data-col="address"],
-#ap-root .ap-table-grid td[data-col="address"] {
+#ap-root[data-app="projects-search"] .ap-table-grid col[data-col="address"],
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col="address"],
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="address"] {
   width: 200px !important;
   min-width: 200px !important;
 }
 
-#ap-root .ap-table-grid col[data-col="city"],
-#ap-root .ap-table-grid th[data-col="city"],
-#ap-root .ap-table-grid td[data-col="city"] {
+#ap-root[data-app="projects-search"] .ap-table-grid col[data-col="city"],
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col="city"],
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="city"] {
   width: 200px !important;
   min-width: 200px !important;
 }
 
-#ap-root .ap-table-grid col[data-col="propertyContact"],
-#ap-root .ap-table-grid th[data-col="propertyContact"],
-#ap-root .ap-table-grid td[data-col="propertyContact"] {
+#ap-root[data-app="projects-search"] .ap-table-grid col[data-col="propertyContact"],
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col="propertyContact"],
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="propertyContact"] {
   width: 200px !important;
   min-width: 200px !important;
 }
 
-#ap-root .ap-table-grid col[data-col="ownershipEntity"],
-#ap-root .ap-table-grid th[data-col="ownershipEntity"],
-#ap-root .ap-table-grid td[data-col="ownershipEntity"] {
+#ap-root[data-app="projects-search"] .ap-table-grid col[data-col="ownershipEntity"],
+#ap-root[data-app="projects-search"] .ap-table-grid th[data-col="ownershipEntity"],
+#ap-root[data-app="projects-search"] .ap-table-grid td[data-col="ownershipEntity"] {
   width: 200px !important;
   min-width: 200px !important;
 }
 
-#ap-root .ap-table-spacer-row td {
+#ap-root[data-app="projects-search"] .ap-table-spacer-row td {
   padding: 0 !important;
   border: 0 !important;
   background: transparent !important;
   pointer-events: none;
 }
 
-#ap-root nav ul {
+#ap-root[data-app="projects-search"] nav ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-#ap-root nav li {
+#ap-root[data-app="projects-search"] nav li {
   list-style: none;
 }
 
 /* Beat FacilIQ host button styles for table sort controls. */
-#ap-root .ap-table thead button {
+#ap-root[data-app="projects-search"] .ap-table thead button {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -890,21 +890,21 @@
   cursor: pointer;
 }
 
-#ap-root .ap-wrap > nav:not(.ap-desktop-tabs) button,
-#ap-root .ap-wrap button[class*="rounded-md"] {
+#ap-root[data-app="projects-search"] .ap-wrap > nav:not(.ap-desktop-tabs) button,
+#ap-root[data-app="projects-search"] .ap-wrap button[class*="rounded-md"] {
   background: #ffffff !important;
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
 }
 
-#ap-root .ap-wrap button.text-\[\#2563eb\] {
+#ap-root[data-app="projects-search"] .ap-wrap button.text-\[\#2563eb\] {
   background: transparent !important;
   color: #2563eb !important;
   -webkit-text-fill-color: #2563eb !important;
   border: 0 !important;
 }
 
-#ap-root nav button[class*="border-\[\#0f172a\]"] {
+#ap-root[data-app="projects-search"] nav button[class*="border-\[\#0f172a\]"] {
   background: transparent !important;
   border: 0 !important;
   border-bottom: 2px solid #0f172a !important;
@@ -913,7 +913,7 @@
   -webkit-text-fill-color: #0f172a !important;
 }
 
-#ap-root nav button[class*="border-transparent"] {
+#ap-root[data-app="projects-search"] nav button[class*="border-transparent"] {
   background: transparent !important;
   border: 0 !important;
   border-bottom: 2px solid transparent !important;
@@ -952,19 +952,19 @@
 }
 
 /* Mobile card list (phone, ≤767px) */
-#ap-root .ap-mobile-toolbar__search-row {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__search-row {
   display: flex;
   align-items: stretch;
   gap: 10px;
 }
 
-#ap-root .ap-mobile-toolbar__search {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__search {
   position: relative;
   flex: 1;
   min-width: 0;
 }
 
-#ap-root .ap-mobile-toolbar__search-icon {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__search-icon {
   pointer-events: none;
   position: absolute;
   left: 14px;
@@ -975,7 +975,7 @@
   color: #64748b;
 }
 
-#ap-root .ap-mobile-toolbar__search-input {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__search-input {
   width: 100%;
   height: 44px;
   border: 1px solid #e2e8f0;
@@ -987,12 +987,12 @@
   outline: none;
 }
 
-#ap-root .ap-mobile-toolbar__search-input:focus {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__search-input:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-#ap-root .ap-mobile-toolbar__filters {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__filters {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1009,18 +1009,18 @@
   cursor: pointer;
 }
 
-#ap-root .ap-mobile-toolbar__filters svg,
-#ap-root .ap-mobile-toolbar__filters .lucide {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__filters svg,
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__filters .lucide {
   flex-shrink: 0;
   color: #64748b;
 }
 
-#ap-root .ap-mobile-toolbar__filters--active {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__filters--active {
   border-color: #bfdbfe;
   background: #eff6ff !important;
 }
 
-#ap-root .ap-mobile-toolbar__filters-badge {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar__filters-badge {
   display: inline-flex;
   min-width: 18px;
   align-items: center;
@@ -1035,7 +1035,7 @@
   -webkit-text-fill-color: #fff !important;
 }
 
-#ap-root .ap-tab-pills {
+#ap-root[data-app="projects-search"] .ap-tab-pills {
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -1044,11 +1044,11 @@
   scrollbar-width: none;
 }
 
-#ap-root .ap-tab-pills::-webkit-scrollbar {
+#ap-root[data-app="projects-search"] .ap-tab-pills::-webkit-scrollbar {
   display: none;
 }
 
-#ap-root .ap-tab-pill {
+#ap-root[data-app="projects-search"] .ap-tab-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1065,19 +1065,19 @@
   white-space: nowrap;
 }
 
-#ap-root .ap-tab-pill__icon {
+#ap-root[data-app="projects-search"] .ap-tab-pill__icon {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
 }
 
-#ap-root .ap-tab-pill__count {
+#ap-root[data-app="projects-search"] .ap-tab-pill__count {
   font-size: 12px;
   font-weight: 600;
   color: inherit;
 }
 
-#ap-root .ap-count-skeleton {
+#ap-root[data-app="projects-search"] .ap-count-skeleton {
   display: inline-block;
   min-width: 2.5rem;
   min-height: 0.875rem;
@@ -1088,30 +1088,30 @@
   vertical-align: middle;
 }
 
-#ap-root .ap-tab-pill--active .ap-count-skeleton {
+#ap-root[data-app="projects-search"] .ap-tab-pill--active .ap-count-skeleton {
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.34) 50%, rgba(255, 255, 255, 0.18) 100%);
   background-size: 200% 100%;
 }
 
-#ap-root .ap-tab-pill--active {
+#ap-root[data-app="projects-search"] .ap-tab-pill--active {
   border-color: #1e3a5f;
   background: #1e3a5f !important;
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
 }
 
-#ap-root .ap-tab-pill--active .ap-tab-pill__icon {
+#ap-root[data-app="projects-search"] .ap-tab-pill--active .ap-tab-pill__icon {
   color: #fff;
 }
 
-#ap-root .ap-table.ap-table--mobile-cards {
+#ap-root[data-app="projects-search"] .ap-table.ap-table--mobile-cards {
   border: 0;
   border-radius: 0;
   background: transparent;
   overflow: visible;
 }
 
-#ap-root .ap-table.ap-table--mobile-cards .ap-mobile-list-meta {
+#ap-root[data-app="projects-search"] .ap-table.ap-table--mobile-cards .ap-mobile-list-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1119,14 +1119,14 @@
   padding: 4px 2px 12px;
 }
 
-#ap-root .ap-mobile-list-count {
+#ap-root[data-app="projects-search"] .ap-mobile-list-count {
   margin: 0;
   font-size: 14px;
   font-weight: 500;
   color: #0f172a;
 }
 
-#ap-root .ap-mobile-sort {
+#ap-root[data-app="projects-search"] .ap-mobile-sort {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1135,13 +1135,13 @@
   color: #64748b;
 }
 
-#ap-root .ap-mobile-sort__control {
+#ap-root[data-app="projects-search"] .ap-mobile-sort__control {
   position: relative;
   display: inline-flex;
   align-items: center;
 }
 
-#ap-root .ap-mobile-sort__select {
+#ap-root[data-app="projects-search"] .ap-mobile-sort__select {
   appearance: none;
   border: 0;
   background: transparent;
@@ -1152,7 +1152,7 @@
   cursor: pointer;
 }
 
-#ap-root .ap-mobile-sort__chevron {
+#ap-root[data-app="projects-search"] .ap-mobile-sort__chevron {
   pointer-events: none;
   position: absolute;
   right: 0;
@@ -1161,23 +1161,23 @@
   color: #64748b;
 }
 
-#ap-root .ap-mobile-list {
+#ap-root[data-app="projects-search"] .ap-mobile-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding-bottom: 16px;
 }
 
-#ap-root .ap-mobile-list-item--clickable {
+#ap-root[data-app="projects-search"] .ap-mobile-list-item--clickable {
   cursor: pointer;
 }
 
-#ap-root .ap-mobile-list-item--clickable .property-mobile-card:hover {
+#ap-root[data-app="projects-search"] .ap-mobile-list-item--clickable .property-mobile-card:hover {
   border-color: #cbd5e1;
   background: #f8fafc;
 }
 
-#ap-root .property-mobile-card {
+#ap-root[data-app="projects-search"] .property-mobile-card {
   display: grid;
   grid-template-columns: 108px minmax(0, 1fr) auto;
   align-items: center;
@@ -1189,19 +1189,19 @@
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
-#ap-root .property-mobile-card__photo {
+#ap-root[data-app="projects-search"] .property-mobile-card__photo {
   align-self: start;
 }
 
-#ap-root .property-mobile-card__photo .propertyImage,
-#ap-root .property-mobile-card__photo .propertyImage--placeholder {
+#ap-root[data-app="projects-search"] .property-mobile-card__photo .propertyImage,
+#ap-root[data-app="projects-search"] .property-mobile-card__photo .propertyImage--placeholder {
   width: 108px;
   height: 72px;
   max-width: none;
   border-radius: 10px;
 }
 
-#ap-root .property-mobile-card__body {
+#ap-root[data-app="projects-search"] .property-mobile-card__body {
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1209,7 +1209,7 @@
   gap: 4px;
 }
 
-#ap-root .property-mobile-card__name {
+#ap-root[data-app="projects-search"] .property-mobile-card__name {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
@@ -1217,7 +1217,7 @@
   color: #0f172a;
 }
 
-#ap-root .property-mobile-card__badge {
+#ap-root[data-app="projects-search"] .property-mobile-card__badge {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
@@ -1229,7 +1229,7 @@
   color: #1d4ed8;
 }
 
-#ap-root .property-mobile-card__meta {
+#ap-root[data-app="projects-search"] .property-mobile-card__meta {
   display: flex;
   align-items: flex-start;
   gap: 6px;
@@ -1239,13 +1239,13 @@
   color: #475569;
 }
 
-#ap-root .property-mobile-card__meta--address span {
+#ap-root[data-app="projects-search"] .property-mobile-card__meta--address span {
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
 
-#ap-root .property-mobile-card__icon {
+#ap-root[data-app="projects-search"] .property-mobile-card__icon {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
@@ -1253,12 +1253,12 @@
   color: #94a3b8;
 }
 
-#ap-root .property-mobile-card__chevron {
+#ap-root[data-app="projects-search"] .property-mobile-card__chevron {
   flex-shrink: 0;
   color: #cbd5e1;
 }
 
-#ap-root .ap-table.ap-table--mobile-cards .ap-table-empty {
+#ap-root[data-app="projects-search"] .ap-table.ap-table--mobile-cards .ap-table-empty {
   min-height: 12rem;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
@@ -1266,12 +1266,12 @@
 }
 
 /* Shared search field */
-#ap-root .ap-search-field {
+#ap-root[data-app="projects-search"] .ap-search-field {
   position: relative;
   min-width: 0;
 }
 
-#ap-root .ap-search-field__icon {
+#ap-root[data-app="projects-search"] .ap-search-field__icon {
   pointer-events: none;
   position: absolute;
   left: 12px;
@@ -1280,7 +1280,7 @@
   color: #64748b;
 }
 
-#ap-root .ap-search-field__input {
+#ap-root[data-app="projects-search"] .ap-search-field__input {
   width: 100%;
   height: 40px;
   border: 1px solid #e2e8f0;
@@ -1292,16 +1292,16 @@
   outline: none;
 }
 
-#ap-root .ap-search-field__input:focus {
+#ap-root[data-app="projects-search"] .ap-search-field__input:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-#ap-root .ap-search-field:has(.ap-search-field__toggle) .ap-search-field__input {
+#ap-root[data-app="projects-search"] .ap-search-field:has(.ap-search-field__toggle) .ap-search-field__input {
   padding-right: 44px;
 }
 
-#ap-root .ap-search-field__toggle {
+#ap-root[data-app="projects-search"] .ap-search-field__toggle {
   position: absolute;
   right: 6px;
   top: 50%;
@@ -1318,27 +1318,27 @@
   cursor: pointer;
 }
 
-#ap-root .ap-search-field__toggle:hover {
+#ap-root[data-app="projects-search"] .ap-search-field__toggle:hover {
   background: #f1f5f9;
   color: #475569;
 }
 
-#ap-root .ap-search-field__toggle--on {
+#ap-root[data-app="projects-search"] .ap-search-field__toggle--on {
   background: #fef3c7;
   color: #b45309;
 }
 
-#ap-root .ap-search-field__toggle--on:hover {
+#ap-root[data-app="projects-search"] .ap-search-field__toggle--on:hover {
   background: #fde68a;
   color: #92400e;
 }
 
-#ap-root .ap-search-field__toggle:focus-visible {
+#ap-root[data-app="projects-search"] .ap-search-field__toggle:focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: 1px;
 }
 
-#ap-root mark.ap-search-mark {
+#ap-root[data-app="projects-search"] mark.ap-search-mark {
   margin: 0;
   padding: 0;
   border: 0;
@@ -1350,7 +1350,7 @@
   box-shadow: 0 0 0 1px #fde68a;
 }
 
-#ap-root .ap-match-note {
+#ap-root[data-app="projects-search"] .ap-match-note {
   display: block;
   margin-top: 3px;
   overflow: hidden;
@@ -1363,11 +1363,11 @@
 }
 
 /* Desktop tabs */
-#ap-root .ap-desktop-tabs {
+#ap-root[data-app="projects-search"] .ap-desktop-tabs {
   border-bottom: 1px solid #e2e8f0;
 }
 
-#ap-root .ap-desktop-tabs__list {
+#ap-root[data-app="projects-search"] .ap-desktop-tabs__list {
   display: flex;
   flex-wrap: wrap;
   gap: 0;
@@ -1376,7 +1376,7 @@
   padding: 0;
 }
 
-#ap-root .ap-desktop-tabs__tab {
+#ap-root[data-app="projects-search"] .ap-desktop-tabs__tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1395,30 +1395,30 @@
   box-shadow: none !important;
 }
 
-#ap-root .ap-desktop-tabs__tab--active {
+#ap-root[data-app="projects-search"] .ap-desktop-tabs__tab--active {
   border-bottom-color: #2563eb !important;
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
 }
 
-#ap-root .ap-desktop-tabs__count {
+#ap-root[data-app="projects-search"] .ap-desktop-tabs__count {
   font-size: 12px;
   font-weight: 400;
   color: #94a3b8;
 }
 
-#ap-root .ap-mobile-list-item--skeleton {
+#ap-root[data-app="projects-search"] .ap-mobile-list-item--skeleton {
   display: flex;
   flex-direction: column;
   gap: 8px;
   pointer-events: none;
 }
 
-#ap-root .ap-desktop-toolbar__search {
+#ap-root[data-app="projects-search"] .ap-desktop-toolbar__search {
   width: 220px;
 }
 
-#ap-root .ap-filter-bar__filters-btn {
+#ap-root[data-app="projects-search"] .ap-filter-bar__filters-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1434,17 +1434,17 @@
   cursor: pointer;
 }
 
-#ap-root .ap-filter-bar__filters-btn--active {
+#ap-root[data-app="projects-search"] .ap-filter-bar__filters-btn--active {
   border-color: #bfdbfe;
   background: #eff6ff !important;
 }
 
-#ap-root .ap-date-range {
+#ap-root[data-app="projects-search"] .ap-date-range {
   position: relative;
   flex-shrink: 0;
 }
 
-#ap-root .ap-date-range__trigger {
+#ap-root[data-app="projects-search"] .ap-date-range__trigger {
   display: inline-flex;
   max-width: 280px;
   align-items: center;
@@ -1461,21 +1461,21 @@
   cursor: pointer;
 }
 
-#ap-root .ap-mobile-toolbar .ap-date-range__trigger {
+#ap-root[data-app="projects-search"] .ap-mobile-toolbar .ap-date-range__trigger {
   height: 44px;
 }
 
-#ap-root .ap-date-range__trigger--active {
+#ap-root[data-app="projects-search"] .ap-date-range__trigger--active {
   border-color: #bfdbfe;
   background: #eff6ff !important;
 }
 
-#ap-root .ap-date-range__trigger svg {
+#ap-root[data-app="projects-search"] .ap-date-range__trigger svg {
   flex-shrink: 0;
   color: #64748b;
 }
 
-#ap-root .ap-date-range__label {
+#ap-root[data-app="projects-search"] .ap-date-range__label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1543,7 +1543,7 @@
   background: #f8fafc;
 }
 
-#ap-root .ap-filter-bar__filters-badge {
+#ap-root[data-app="projects-search"] .ap-filter-bar__filters-badge {
   display: inline-flex;
   min-width: 20px;
   align-items: center;
@@ -1558,7 +1558,7 @@
   -webkit-text-fill-color: #fff !important;
 }
 
-#ap-root .ap-filter-chip {
+#ap-root[data-app="projects-search"] .ap-filter-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1571,7 +1571,7 @@
   color: #334155;
 }
 
-#ap-root .ap-filter-chip__remove {
+#ap-root[data-app="projects-search"] .ap-filter-chip__remove {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1583,7 +1583,7 @@
   cursor: pointer;
 }
 
-#ap-root .ap-filter-bar__clear {
+#ap-root[data-app="projects-search"] .ap-filter-bar__clear {
   border: 0;
   background: transparent !important;
   padding: 0 4px;
@@ -1595,7 +1595,7 @@
   white-space: nowrap;
 }
 
-#ap-root .ap-toolbar-btn {
+#ap-root[data-app="projects-search"] .ap-toolbar-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1611,16 +1611,16 @@
   cursor: pointer;
 }
 
-#ap-root .ap-toolbar-btn:disabled {
+#ap-root[data-app="projects-search"] .ap-toolbar-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-#ap-root .ap-columns-menu {
+#ap-root[data-app="projects-search"] .ap-columns-menu {
   position: relative;
 }
 
-#ap-root .ap-columns-menu__panel,
+#ap-root[data-app="projects-search"] .ap-columns-menu__panel,
 .ap-columns-menu__panel--portal {
   z-index: 30;
   min-width: 200px;
@@ -1632,7 +1632,7 @@
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
 
-#ap-root .ap-columns-menu__panel {
+#ap-root[data-app="projects-search"] .ap-columns-menu__panel {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -1647,7 +1647,7 @@
   color: #0f172a;
 }
 
-#ap-root .ap-columns-menu__option,
+#ap-root[data-app="projects-search"] .ap-columns-menu__option,
 .ap-columns-menu__panel--portal .ap-columns-menu__option {
   display: flex;
   align-items: center;
@@ -1659,12 +1659,12 @@
   cursor: pointer;
 }
 
-#ap-root .ap-columns-menu__option:hover,
+#ap-root[data-app="projects-search"] .ap-columns-menu__option:hover,
 .ap-columns-menu__panel--portal .ap-columns-menu__option:hover {
   background: #f8fafc;
 }
 
-#ap-root .ap-columns-menu__option input,
+#ap-root[data-app="projects-search"] .ap-columns-menu__option input,
 .ap-columns-menu__panel--portal .ap-columns-menu__option input {
   width: 16px;
   height: 16px;
@@ -1673,7 +1673,7 @@
   cursor: pointer;
 }
 
-#ap-root .ap-export-menu {
+#ap-root[data-app="projects-search"] .ap-export-menu {
   position: relative;
 }
 
@@ -1747,14 +1747,14 @@
 }
 
 /* Filter panel (desktop): applied chips in the bar, grouped fields when expanded */
-#ap-root .ap-filter-panel {
+#ap-root[data-app="projects-search"] .ap-filter-panel {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   background: #fff;
   min-width: 0;
 }
 
-#ap-root .ap-filter-panel__bar {
+#ap-root[data-app="projects-search"] .ap-filter-panel__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1763,24 +1763,24 @@
   min-width: 0;
 }
 
-#ap-root .ap-filter-panel--open .ap-filter-panel__bar {
+#ap-root[data-app="projects-search"] .ap-filter-panel--open .ap-filter-panel__bar {
   border-bottom: 1px solid #e2e8f0;
 }
 
-#ap-root .ap-filter-panel__toggle {
+#ap-root[data-app="projects-search"] .ap-filter-panel__toggle {
   flex-shrink: 0;
 }
 
-#ap-root .ap-filter-panel__chevron {
+#ap-root[data-app="projects-search"] .ap-filter-panel__chevron {
   color: #64748b;
   transition: transform 0.15s ease;
 }
 
-#ap-root .ap-filter-panel--open .ap-filter-panel__chevron {
+#ap-root[data-app="projects-search"] .ap-filter-panel--open .ap-filter-panel__chevron {
   transform: rotate(180deg);
 }
 
-#ap-root .ap-filter-panel__chips {
+#ap-root[data-app="projects-search"] .ap-filter-panel__chips {
   display: flex;
   flex: 1 1 240px;
   flex-wrap: wrap;
@@ -1789,18 +1789,18 @@
   min-width: 0;
 }
 
-#ap-root .ap-filter-panel__chips .ap-filter-chip {
+#ap-root[data-app="projects-search"] .ap-filter-panel__chips .ap-filter-chip {
   height: 32px;
   border-radius: 8px;
   background: #f8fafc;
 }
 
-#ap-root .ap-filter-panel__empty {
+#ap-root[data-app="projects-search"] .ap-filter-panel__empty {
   font-size: 13px;
   color: #94a3b8;
 }
 
-#ap-root .ap-filter-panel__controls {
+#ap-root[data-app="projects-search"] .ap-filter-panel__controls {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -1809,79 +1809,79 @@
   min-width: 0;
 }
 
-#ap-root .ap-filters-inline {
+#ap-root[data-app="projects-search"] .ap-filters-inline {
   border-radius: 0 0 12px 12px;
   background: #f8fafc;
   padding: 16px;
 }
 
-#ap-root .ap-filters-inline .ap-filter-groups {
+#ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-groups {
   display: grid;
   /* Scope, Location, People, Project. Project holds the paired dropdowns and the text filters. */
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.05fr) minmax(0, 0.9fr) minmax(0, 2.4fr);
   gap: 16px 0;
 }
 
-#ap-root .ap-filters-inline .ap-filter-group {
+#ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-group {
   padding: 0 16px;
   border-left: 1px solid #e2e8f0;
 }
 
-#ap-root .ap-filters-inline .ap-filter-group:first-child {
+#ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-group:first-child {
   padding-left: 0;
   border-left: 0;
 }
 
-#ap-root .ap-filters-inline .ap-filter-group:last-child {
+#ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-group:last-child {
   padding-right: 0;
 }
 
-#ap-root .ap-filters-inline .ap-filter-pair {
+#ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   min-width: 0;
 }
 
-#ap-root .ap-filters-inline .ap-filter-pair > * {
+#ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-pair > * {
   min-width: 0;
 }
 
 @media (max-width: 1100px) {
-  #ap-root .ap-filters-inline .ap-filter-groups {
+  #ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  #ap-root .ap-filters-inline .ap-filter-group:nth-child(odd) {
+  #ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-group:nth-child(odd) {
     padding-left: 0;
     border-left: 0;
   }
 
-  #ap-root .ap-filters-inline .ap-filter-group:nth-child(even) {
+  #ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-group:nth-child(even) {
     padding-right: 0;
   }
 }
 
 @media (max-width: 720px) {
-  #ap-root .ap-filters-inline .ap-filter-pair {
+  #ap-root[data-app="projects-search"] .ap-filters-inline .ap-filter-pair {
     grid-template-columns: 1fr;
   }
 }
 
 /* Filter groups (shared by the desktop panel and the mobile sheet) */
-#ap-root .ap-filter-groups,
+#ap-root[data-app="projects-search"] .ap-filter-groups,
 .ap-filters-popover-portal .ap-filter-groups {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-#ap-root .ap-filter-group,
+#ap-root[data-app="projects-search"] .ap-filter-group,
 .ap-filters-popover-portal .ap-filter-group {
   min-width: 0;
 }
 
-#ap-root .ap-filter-group__title,
+#ap-root[data-app="projects-search"] .ap-filter-group__title,
 .ap-filters-popover-portal .ap-filter-group__title {
   margin: 0 0 10px;
   font-size: 11px;
@@ -1892,7 +1892,7 @@
   color: #64748b;
 }
 
-#ap-root .ap-filter-group__fields,
+#ap-root[data-app="projects-search"] .ap-filter-group__fields,
 .ap-filters-popover-portal .ap-filter-group__fields {
   display: flex;
   flex-direction: column;
@@ -1900,7 +1900,7 @@
   min-width: 0;
 }
 
-#ap-root .ap-filter-field,
+#ap-root[data-app="projects-search"] .ap-filter-field,
 .ap-filters-popover-portal .ap-filter-field {
   display: flex;
   flex-direction: column;
@@ -1908,43 +1908,43 @@
   min-width: 0;
 }
 
-#ap-root .ap-filter-group .ap-source-field,
+#ap-root[data-app="projects-search"] .ap-filter-group .ap-source-field,
 .ap-filters-popover-portal .ap-filter-group .ap-source-field {
   gap: 8px;
 }
 
-#ap-root .ap-filter-group .ap-source-field__label,
+#ap-root[data-app="projects-search"] .ap-filter-group .ap-source-field__label,
 .ap-filters-popover-portal .ap-filter-group .ap-source-field__label {
   font-size: 13px;
   color: #0f172a;
 }
 
-#ap-root .ap-filter-group .ap-segmented,
+#ap-root[data-app="projects-search"] .ap-filter-group .ap-segmented,
 .ap-filters-popover-portal .ap-filter-group .ap-segmented {
   display: flex;
   width: 100%;
   background: #fff;
 }
 
-#ap-root .ap-filter-group .ap-segmented__option--active,
+#ap-root[data-app="projects-search"] .ap-filter-group .ap-segmented__option--active,
 .ap-filters-popover-portal .ap-filter-group .ap-segmented__option--active {
   background: #eff6ff !important;
   color: #1d4ed8 !important;
   -webkit-text-fill-color: #1d4ed8 !important;
 }
 
-#ap-root .ap-filter-group .ap-date-range__trigger {
+#ap-root[data-app="projects-search"] .ap-filter-group .ap-date-range__trigger {
   width: 100%;
   max-width: none;
 }
 
-#ap-root .ap-filter-group .ap-date-range__label {
+#ap-root[data-app="projects-search"] .ap-filter-group .ap-date-range__label {
   flex: 1;
   text-align: left;
 }
 
 /* Filters popover */
-#ap-root .ap-filters-popover,
+#ap-root[data-app="projects-search"] .ap-filters-popover,
 .ap-filters-popover-portal {
   position: relative;
   flex-shrink: 0;
@@ -1968,11 +1968,11 @@
 }
 
 .ap-filters-popover-portal *,
-#ap-root .ap-filters-popover * {
+#ap-root[data-app="projects-search"] .ap-filters-popover * {
   box-sizing: border-box;
 }
 
-#ap-root .ap-filters-popover__panel,
+#ap-root[data-app="projects-search"] .ap-filters-popover__panel,
 .ap-filters-popover-portal .ap-filters-popover__panel {
   position: absolute;
   top: calc(100% + 6px);
@@ -1999,7 +1999,7 @@
   box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
 }
 
-#ap-root .ap-filters-popover__header,
+#ap-root[data-app="projects-search"] .ap-filters-popover__header,
 .ap-filters-popover-portal .ap-filters-popover__header {
   display: flex;
   align-items: center;
@@ -2009,7 +2009,7 @@
   padding: 14px 16px;
 }
 
-#ap-root .ap-filters-popover__title,
+#ap-root[data-app="projects-search"] .ap-filters-popover__title,
 .ap-filters-popover-portal .ap-filters-popover__title {
   margin: 0;
   font-size: 16px;
@@ -2017,7 +2017,7 @@
   color: #0f172a;
 }
 
-#ap-root .ap-filters-popover__close,
+#ap-root[data-app="projects-search"] .ap-filters-popover__close,
 .ap-filters-popover-portal .ap-filters-popover__close {
   display: inline-flex;
   align-items: center;
@@ -2032,14 +2032,14 @@
   cursor: pointer;
 }
 
-#ap-root .ap-filters-popover__body,
+#ap-root[data-app="projects-search"] .ap-filters-popover__body,
 .ap-filters-popover-portal .ap-filters-popover__body {
   overflow: auto;
   padding: 16px;
   min-height: 0;
 }
 
-#ap-root .ap-filters-popover__field,
+#ap-root[data-app="projects-search"] .ap-filters-popover__field,
 .ap-filters-popover-portal .ap-filters-popover__field {
   display: flex;
   flex-direction: column;
@@ -2047,14 +2047,14 @@
   min-width: 0;
 }
 
-#ap-root .ap-filters-popover__label,
+#ap-root[data-app="projects-search"] .ap-filters-popover__label,
 .ap-filters-popover-portal .ap-filters-popover__label {
   font-size: 13px;
   font-weight: 600;
   color: #0f172a;
 }
 
-#ap-root .ap-filters-popover__input,
+#ap-root[data-app="projects-search"] .ap-filters-popover__input,
 .ap-filters-popover-portal .ap-filters-popover__input {
   display: block;
   width: 100%;
@@ -2068,12 +2068,12 @@
   outline: none;
 }
 
-#ap-root .ap-filters-popover__input::placeholder,
+#ap-root[data-app="projects-search"] .ap-filters-popover__input::placeholder,
 .ap-filters-popover-portal .ap-filters-popover__input::placeholder {
   color: #94a3b8;
 }
 
-#ap-root .ap-filters-popover__input:focus,
+#ap-root[data-app="projects-search"] .ap-filters-popover__input:focus,
 .ap-filters-popover-portal .ap-filters-popover__input:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
@@ -2107,7 +2107,7 @@
   order: 7;
 }
 
-#ap-root .ap-filters-popover__radio,
+#ap-root[data-app="projects-search"] .ap-filters-popover__radio,
 .ap-filters-popover-portal .ap-filters-popover__radio {
   display: flex;
   align-items: center;
@@ -2118,14 +2118,14 @@
   cursor: pointer;
 }
 
-#ap-root .ap-filters-popover__radios,
+#ap-root[data-app="projects-search"] .ap-filters-popover__radios,
 .ap-filters-popover-portal .ap-filters-popover__radios {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 18px;
 }
 
-#ap-root .ap-filters-popover__footer,
+#ap-root[data-app="projects-search"] .ap-filters-popover__footer,
 .ap-filters-popover-portal .ap-filters-popover__footer {
   display: flex;
   flex-wrap: wrap;
@@ -2141,7 +2141,7 @@
   align-items: stretch;
 }
 
-#ap-root .ap-filters-popover__footer-actions,
+#ap-root[data-app="projects-search"] .ap-filters-popover__footer-actions,
 .ap-filters-popover-portal .ap-filters-popover__footer-actions {
   display: flex;
   gap: 8px;
@@ -2156,7 +2156,7 @@
   min-width: 0;
 }
 
-#ap-root .ap-filters-popover__btn,
+#ap-root[data-app="projects-search"] .ap-filters-popover__btn,
 .ap-filters-popover-portal .ap-filters-popover__btn {
   display: inline-flex;
   align-items: center;
@@ -2169,7 +2169,7 @@
   cursor: pointer;
 }
 
-#ap-root .ap-filters-popover__btn--ghost,
+#ap-root[data-app="projects-search"] .ap-filters-popover__btn--ghost,
 .ap-filters-popover-portal .ap-filters-popover__btn--ghost {
   border: 0;
   background: transparent !important;
@@ -2177,7 +2177,7 @@
   -webkit-text-fill-color: #64748b !important;
 }
 
-#ap-root .ap-filters-popover__btn--secondary,
+#ap-root[data-app="projects-search"] .ap-filters-popover__btn--secondary,
 .ap-filters-popover-portal .ap-filters-popover__btn--secondary {
   border: 1px solid #e2e8f0;
   background: #fff !important;
@@ -2185,7 +2185,7 @@
   -webkit-text-fill-color: #0f172a !important;
 }
 
-#ap-root .ap-filters-popover__btn--primary,
+#ap-root[data-app="projects-search"] .ap-filters-popover__btn--primary,
 .ap-filters-popover-portal .ap-filters-popover__btn--primary {
   border: 1px solid #1e3a5f;
   background: #1e3a5f !important;
@@ -2193,14 +2193,14 @@
   -webkit-text-fill-color: #fff !important;
 }
 
-#ap-root .ap-checkbox-dropdown,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown,
 .ap-filters-popover-portal .ap-checkbox-dropdown {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-#ap-root .ap-checkbox-dropdown__trigger,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__trigger,
 .ap-filters-popover-portal .ap-checkbox-dropdown__trigger {
   display: flex;
   align-items: center;
@@ -2219,13 +2219,13 @@
   text-align: left;
 }
 
-#ap-root .ap-checkbox-dropdown__trigger--active,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__trigger--active,
 .ap-filters-popover-portal .ap-checkbox-dropdown__trigger--active {
   border-color: #bfdbfe;
   background: #eff6ff !important;
 }
 
-#ap-root .ap-checkbox-dropdown__value,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__value,
 .ap-filters-popover-portal .ap-checkbox-dropdown__value {
   min-width: 0;
   overflow: hidden;
@@ -2233,13 +2233,13 @@
   white-space: nowrap;
 }
 
-#ap-root .ap-checkbox-dropdown__trigger svg,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__trigger svg,
 .ap-filters-popover-portal .ap-checkbox-dropdown__trigger svg {
   flex-shrink: 0;
   color: #64748b;
 }
 
-#ap-root .ap-checkbox-dropdown__panel,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__panel,
 .ap-filters-popover-portal .ap-checkbox-dropdown__panel {
   z-index: 50;
   max-height: 220px;
@@ -2256,7 +2256,7 @@
 }
 
 .ap-checkbox-dropdown__search,
-#ap-root .ap-checkbox-dropdown__search,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__search,
 .ap-filters-popover-portal .ap-checkbox-dropdown__search {
   position: sticky;
   top: 0;
@@ -2277,7 +2277,7 @@
 }
 
 .ap-checkbox-dropdown__search:focus,
-#ap-root .ap-checkbox-dropdown__search:focus,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__search:focus,
 .ap-filters-popover-portal .ap-checkbox-dropdown__search:focus {
   outline: none;
   border-color: #93c5fd;
@@ -2380,7 +2380,7 @@
   text-decoration: line-through;
 }
 
-#ap-root .ap-checkbox-dropdown__option,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__option,
 .ap-filters-popover-portal .ap-checkbox-dropdown__option {
   display: flex;
   align-items: center;
@@ -2392,12 +2392,12 @@
   cursor: pointer;
 }
 
-#ap-root .ap-checkbox-dropdown__option:hover,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__option:hover,
 .ap-filters-popover-portal .ap-checkbox-dropdown__option:hover {
   background: #f8fafc;
 }
 
-#ap-root .ap-checkbox-dropdown__option input,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__option input,
 .ap-filters-popover-portal .ap-checkbox-dropdown__option input {
   width: 16px;
   height: 16px;
@@ -2406,7 +2406,7 @@
   cursor: pointer;
 }
 
-#ap-root .ap-checkbox-dropdown__empty,
+#ap-root[data-app="projects-search"] .ap-checkbox-dropdown__empty,
 .ap-filters-popover-portal .ap-checkbox-dropdown__empty {
   margin: 0;
   padding: 8px 10px;
@@ -2414,14 +2414,14 @@
   color: #94a3b8;
 }
 
-#ap-root a.ap-ticket-link {
+#ap-root[data-app="projects-search"] a.ap-ticket-link {
   color: #1d4ed8 !important;
   -webkit-text-fill-color: #1d4ed8 !important;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-#ap-root .ap-notes-btn {
+#ap-root[data-app="projects-search"] .ap-notes-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2440,12 +2440,12 @@
   cursor: pointer;
 }
 
-#ap-root .ap-notes-btn:hover {
+#ap-root[data-app="projects-search"] .ap-notes-btn:hover {
   border-color: #cbd5e1 !important;
   background: #f1f5f9 !important;
 }
 
-#ap-root .ap-notes-btn--active {
+#ap-root[data-app="projects-search"] .ap-notes-btn--active {
   border-color: #bfdbfe !important;
   background: #eff6ff !important;
   color: #1d4ed8 !important;
@@ -2453,21 +2453,21 @@
   cursor: pointer;
 }
 
-#ap-root .ap-notes-btn--active:hover {
+#ap-root[data-app="projects-search"] .ap-notes-btn--active:hover {
   border-color: #93c5fd !important;
   background: #dbeafe !important;
 }
 
-#ap-root .ap-notes-btn--active:focus-visible {
+#ap-root[data-app="projects-search"] .ap-notes-btn--active:focus-visible {
   outline: 2px solid #1d4ed8;
   outline-offset: 2px;
 }
 
-#ap-root .ap-notes-btn--active {
+#ap-root[data-app="projects-search"] .ap-notes-btn--active {
   position: relative;
 }
 
-#ap-root .ap-notes-btn__match {
+#ap-root[data-app="projects-search"] .ap-notes-btn__match {
   position: absolute;
   top: -3px;
   right: -3px;
@@ -2478,7 +2478,7 @@
   box-shadow: 0 0 0 2px #ffffff;
 }
 
-#ap-root .ap-source-badge {
+#ap-root[data-app="projects-search"] .ap-source-badge {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
@@ -2488,17 +2488,17 @@
   line-height: 1.4;
 }
 
-#ap-root .ap-source-badge--capex {
+#ap-root[data-app="projects-search"] .ap-source-badge--capex {
   background: #eff6ff;
   color: #2563eb;
 }
 
-#ap-root .ap-source-badge--rm {
+#ap-root[data-app="projects-search"] .ap-source-badge--rm {
   background: #fff7ed;
   color: #cc5500;
 }
 
-#ap-root .ap-status-chip {
+#ap-root[data-app="projects-search"] .ap-status-chip {
   display: inline-block;
   vertical-align: middle;
   max-width: 100%;
@@ -2514,91 +2514,91 @@
 }
 
 /* Spec colors, same as shared/statusBadge.ts STATUS_COLORS. Light = waiting, solid = done. */
-#ap-root .ap-status-chip--proposed {
+#ap-root[data-app="projects-search"] .ap-status-chip--proposed {
   background: #F1F5F9 !important;
   border: 1px solid #CBD5E1 !important;
   color: #64748B !important;
   -webkit-text-fill-color: #64748B !important;
 }
 
-#ap-root .ap-status-chip--submitted {
+#ap-root[data-app="projects-search"] .ap-status-chip--submitted {
   background: #DBEAFE !important;
   border: 1px solid #BFDBFE !important;
   color: #1D4ED8 !important;
   -webkit-text-fill-color: #1D4ED8 !important;
 }
 
-#ap-root .ap-status-chip--approved {
+#ap-root[data-app="projects-search"] .ap-status-chip--approved {
   background: #1D4ED8 !important;
   border: 1px solid #1D4ED8 !important;
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
 }
 
-#ap-root .ap-status-chip--engagement {
+#ap-root[data-app="projects-search"] .ap-status-chip--engagement {
   background: #F3E8FF !important;
   border: 1px solid #E9D5FF !important;
   color: #7E22CE !important;
   -webkit-text-fill-color: #7E22CE !important;
 }
 
-#ap-root .ap-status-chip--engaged {
+#ap-root[data-app="projects-search"] .ap-status-chip--engaged {
   background: #7E22CE !important;
   border: 1px solid #7E22CE !important;
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
 }
 
-#ap-root .ap-status-chip--verification {
+#ap-root[data-app="projects-search"] .ap-status-chip--verification {
   background: #DCFCE7 !important;
   border: 1px solid #BBF7D0 !important;
   color: #15803D !important;
   -webkit-text-fill-color: #15803D !important;
 }
 
-#ap-root .ap-status-chip--workComplete {
+#ap-root[data-app="projects-search"] .ap-status-chip--workComplete {
   background: #15803D !important;
   border: 1px solid #15803D !important;
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
 }
 
-#ap-root .ap-status-chip--invoice {
+#ap-root[data-app="projects-search"] .ap-status-chip--invoice {
   background: #AAC0E2 !important;
   border: 1px solid #628AC9 !important;
   color: #1B2F4E !important;
   -webkit-text-fill-color: #1B2F4E !important;
 }
 
-#ap-root .ap-status-chip--paid {
+#ap-root[data-app="projects-search"] .ap-status-chip--paid {
   background: #1B2F4E !important;
   border: 1px solid #1B2F4E !important;
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
 }
 
-#ap-root .ap-status-chip--rejected {
+#ap-root[data-app="projects-search"] .ap-status-chip--rejected {
   background: #FEE2E2 !important;
   border: 1px solid #FECACA !important;
   color: #DC2626 !important;
   -webkit-text-fill-color: #DC2626 !important;
 }
 
-#ap-root .ap-status-chip--cancelled {
+#ap-root[data-app="projects-search"] .ap-status-chip--cancelled {
   background: #FFEDD5 !important;
   border: 1px solid #FED7AA !important;
   color: #EA580C !important;
   -webkit-text-fill-color: #EA580C !important;
 }
 
-#ap-root .ap-status-chip--converted {
+#ap-root[data-app="projects-search"] .ap-status-chip--converted {
   background: #FEF9C3 !important;
   border: 1px solid #FEF08A !important;
   color: #CA8A04 !important;
   -webkit-text-fill-color: #CA8A04 !important;
 }
 
-#ap-root .ap-status-chip--other {
+#ap-root[data-app="projects-search"] .ap-status-chip--other {
   background: #F1F5F9 !important;
   border: 1px solid #CBD5E1 !important;
   color: #334155 !important;
@@ -2606,7 +2606,7 @@
 }
 
 /* Page titles, breadcrumb, and the report header. */
-#ap-root .ap-page-title {
+#ap-root[data-app="projects-search"] .ap-page-title {
   margin: 0;
   font-size: 28px;
   font-weight: 700;
@@ -2614,7 +2614,7 @@
   color: #0f172a;
 }
 
-#ap-root .ap-breadcrumb {
+#ap-root[data-app="projects-search"] .ap-breadcrumb {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2622,7 +2622,7 @@
   font-size: 13px;
 }
 
-#ap-root .ap-breadcrumb__link {
+#ap-root[data-app="projects-search"] .ap-breadcrumb__link {
   border: 0 !important;
   background: transparent !important;
   padding: 0;
@@ -2633,17 +2633,17 @@
   cursor: pointer;
 }
 
-#ap-root .ap-breadcrumb__link:hover {
+#ap-root[data-app="projects-search"] .ap-breadcrumb__link:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-#ap-root .ap-breadcrumb__sep {
+#ap-root[data-app="projects-search"] .ap-breadcrumb__sep {
   flex-shrink: 0;
   color: #94a3b8;
 }
 
-#ap-root .ap-breadcrumb__current {
+#ap-root[data-app="projects-search"] .ap-breadcrumb__current {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2651,13 +2651,13 @@
   color: #64748b;
 }
 
-#ap-root .ap-report-header {
+#ap-root[data-app="projects-search"] .ap-report-header {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-#ap-root .ap-report-header__row {
+#ap-root[data-app="projects-search"] .ap-report-header__row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -2665,7 +2665,7 @@
   gap: 12px 24px;
 }
 
-#ap-root .ap-report-header__titles {
+#ap-root[data-app="projects-search"] .ap-report-header__titles {
   display: flex;
   min-width: 0;
   flex: 1 1 320px;
@@ -2673,33 +2673,33 @@
   gap: 4px;
 }
 
-#ap-root .ap-report-header__title-line {
+#ap-root[data-app="projects-search"] .ap-report-header__title-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
 }
 
-#ap-root .ap-report-header__description {
+#ap-root[data-app="projects-search"] .ap-report-header__description {
   margin: 0;
   font-size: 14px;
   color: #64748b;
 }
 
-#ap-root .ap-report-header__dirty {
+#ap-root[data-app="projects-search"] .ap-report-header__dirty {
   font-size: 12px;
   font-weight: 600;
   color: #d97706;
 }
 
-#ap-root .ap-report-header__actions {
+#ap-root[data-app="projects-search"] .ap-report-header__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-#ap-root .ap-icon-btn {
+#ap-root[data-app="projects-search"] .ap-icon-btn {
   display: inline-flex;
   width: 32px;
   height: 32px;
@@ -2714,17 +2714,17 @@
   cursor: pointer;
 }
 
-#ap-root .ap-icon-btn:hover {
+#ap-root[data-app="projects-search"] .ap-icon-btn:hover {
   background: #f1f5f9 !important;
   color: #0f172a !important;
 }
 
-#ap-root .ap-toolbar-btn--danger {
+#ap-root[data-app="projects-search"] .ap-toolbar-btn--danger {
   color: #b91c1c !important;
   -webkit-text-fill-color: #b91c1c !important;
 }
 
-#ap-root .ap-primary-btn {
+#ap-root[data-app="projects-search"] .ap-primary-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2740,11 +2740,11 @@
   cursor: pointer;
 }
 
-#ap-root .ap-primary-btn:hover:not(:disabled) {
+#ap-root[data-app="projects-search"] .ap-primary-btn:hover:not(:disabled) {
   background: #1e40af !important;
 }
 
-#ap-root .ap-primary-btn:disabled {
+#ap-root[data-app="projects-search"] .ap-primary-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -2793,13 +2793,13 @@
 }
 
 /* Reports overview. */
-#ap-root .ap-overview {
+#ap-root[data-app="projects-search"] .ap-overview {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-#ap-root .ap-overview__header {
+#ap-root[data-app="projects-search"] .ap-overview__header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -2807,23 +2807,23 @@
   gap: 12px 16px;
 }
 
-#ap-root .ap-overview__subtitle {
+#ap-root[data-app="projects-search"] .ap-overview__subtitle {
   margin: 4px 0 0;
   font-size: 14px;
   color: #64748b;
 }
 
-#ap-root .ap-overview__actions {
+#ap-root[data-app="projects-search"] .ap-overview__actions {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-#ap-root .ap-overview__search {
+#ap-root[data-app="projects-search"] .ap-overview__search {
   width: 260px;
 }
 
-#ap-root .ap-overview__new {
+#ap-root[data-app="projects-search"] .ap-overview__new {
   display: inline-flex;
   height: 36px;
   align-items: center;
@@ -2841,18 +2841,18 @@
   cursor: pointer;
 }
 
-#ap-root .ap-overview__new:hover {
+#ap-root[data-app="projects-search"] .ap-overview__new:hover {
   border-color: #1d4ed8 !important;
   background: #1d4ed8 !important;
 }
 
-#ap-root .ap-overview__section {
+#ap-root[data-app="projects-search"] .ap-overview__section {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-#ap-root .ap-presets {
+#ap-root[data-app="projects-search"] .ap-presets {
   gap: 14px;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
@@ -2860,51 +2860,51 @@
   padding: 16px 16px 20px;
 }
 
-#ap-root .ap-presets .ap-overview__count {
+#ap-root[data-app="projects-search"] .ap-presets .ap-overview__count {
   border: 1px solid #e2e8f0;
   background: #fff;
 }
 
-#ap-root .ap-preset-groups {
+#ap-root[data-app="projects-search"] .ap-preset-groups {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-#ap-root .ap-preset-group {
+#ap-root[data-app="projects-search"] .ap-preset-group {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 10px;
 }
 
-#ap-root .ap-preset-group__head {
+#ap-root[data-app="projects-search"] .ap-preset-group__head {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-#ap-root .ap-preset-group__title {
+#ap-root[data-app="projects-search"] .ap-preset-group__title {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
   color: #334155;
 }
 
-#ap-root .ap-overview__section-label {
+#ap-root[data-app="projects-search"] .ap-overview__section-label {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-#ap-root .ap-overview__section-title {
+#ap-root[data-app="projects-search"] .ap-overview__section-title {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
   color: #0f172a;
 }
 
-#ap-root .ap-overview__count {
+#ap-root[data-app="projects-search"] .ap-overview__count {
   border-radius: 999px;
   background: #f1f5f9;
   padding: 0 8px;
@@ -2914,13 +2914,13 @@
   color: #64748b;
 }
 
-#ap-root .ap-overview__empty {
+#ap-root[data-app="projects-search"] .ap-overview__empty {
   margin: 0;
   font-size: 14px;
   color: #64748b;
 }
 
-#ap-root .ap-overview-tile {
+#ap-root[data-app="projects-search"] .ap-overview-tile {
   display: inline-grid;
   width: 36px;
   height: 36px;
@@ -2929,49 +2929,49 @@
   border-radius: 10px;
 }
 
-#ap-root .ap-overview-tile--sm {
+#ap-root[data-app="projects-search"] .ap-overview-tile--sm {
   width: 28px;
   height: 28px;
   border-radius: 8px;
 }
 
-#ap-root .ap-overview-tile--capex {
+#ap-root[data-app="projects-search"] .ap-overview-tile--capex {
   background: #dbeafe;
   color: #2563eb;
 }
 
-#ap-root .ap-overview-tile--rm {
+#ap-root[data-app="projects-search"] .ap-overview-tile--rm {
   background: #ffedd5;
   color: #cc5500;
 }
 
-#ap-root .ap-overview-tile--misc {
+#ap-root[data-app="projects-search"] .ap-overview-tile--misc {
   background: #ede9fe;
   color: #6d28d9;
 }
 
-#ap-root .ap-overview-tile--all {
+#ap-root[data-app="projects-search"] .ap-overview-tile--all {
   background: #e0f2fe;
   color: #0369a1;
 }
 
-#ap-root .ap-overview-tile--shared {
+#ap-root[data-app="projects-search"] .ap-overview-tile--shared {
   background: #dcfce7;
   color: #15803d;
 }
 
-#ap-root .ap-overview-tile--new {
+#ap-root[data-app="projects-search"] .ap-overview-tile--new {
   border: 1px solid #e2e8f0;
   background: #fff;
   color: #2563eb;
 }
 
-#ap-root .ap-report-card:hover {
+#ap-root[data-app="projects-search"] .ap-report-card:hover {
   border-color: #93c5fd !important;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
 }
 
-#ap-root .ap-preset-card .ap-report-card__name {
+#ap-root[data-app="projects-search"] .ap-preset-card .ap-report-card__name {
   display: -webkit-box;
   min-height: 45px;
   white-space: normal;
@@ -2979,28 +2979,28 @@
   -webkit-line-clamp: 2;
 }
 
-#ap-root .ap-preset-card .ap-report-card__top {
+#ap-root[data-app="projects-search"] .ap-preset-card .ap-report-card__top {
   align-items: flex-start;
 }
 
-#ap-root .ap-report-card__chevron {
+#ap-root[data-app="projects-search"] .ap-report-card__chevron {
   flex-shrink: 0;
   margin-top: 2px;
   color: #cbd5e1;
   transition: color 120ms ease;
 }
 
-#ap-root .ap-report-card:hover .ap-report-card__chevron {
+#ap-root[data-app="projects-search"] .ap-report-card:hover .ap-report-card__chevron {
   color: #2563eb;
 }
 
-#ap-root .ap-report-grid {
+#ap-root[data-app="projects-search"] .ap-report-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 16px;
 }
 
-#ap-root .ap-report-card {
+#ap-root[data-app="projects-search"] .ap-report-card {
   display: flex;
   width: 100%;
   min-width: 0;
@@ -3021,13 +3021,13 @@
     box-shadow 120ms ease;
 }
 
-#ap-root .ap-report-card__top {
+#ap-root[data-app="projects-search"] .ap-report-card__top {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-#ap-root .ap-report-card__name {
+#ap-root[data-app="projects-search"] .ap-report-card__name {
   min-width: 0;
   flex: 1;
   overflow: hidden;
@@ -3037,13 +3037,13 @@
   font-weight: 700;
 }
 
-#ap-root .ap-report-card__chips {
+#ap-root[data-app="projects-search"] .ap-report-card__chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-#ap-root .ap-report-card__chip {
+#ap-root[data-app="projects-search"] .ap-report-card__chip {
   max-width: 100%;
   overflow: hidden;
   border: 1px solid #e2e8f0;
@@ -3058,7 +3058,7 @@
   -webkit-text-fill-color: #475569;
 }
 
-#ap-root .ap-source-pill {
+#ap-root[data-app="projects-search"] .ap-source-pill {
   border-radius: 999px;
   padding: 0 8px;
   font-size: 12px;
@@ -3067,25 +3067,25 @@
   white-space: nowrap;
 }
 
-#ap-root .ap-source-pill--capex {
+#ap-root[data-app="projects-search"] .ap-source-pill--capex {
   background: #eff6ff;
   color: #2563eb;
   -webkit-text-fill-color: #2563eb;
 }
 
-#ap-root .ap-source-pill--rm {
+#ap-root[data-app="projects-search"] .ap-source-pill--rm {
   background: #fff7ed;
   color: #cc5500;
   -webkit-text-fill-color: #cc5500;
 }
 
-#ap-root .ap-source-pill--all {
+#ap-root[data-app="projects-search"] .ap-source-pill--all {
   background: #f1f5f9;
   color: #475569;
   -webkit-text-fill-color: #475569;
 }
 
-#ap-root .ap-report-card__foot {
+#ap-root[data-app="projects-search"] .ap-report-card__foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3098,13 +3098,13 @@
   -webkit-text-fill-color: #64748b;
 }
 
-#ap-root .ap-report-card__visibility {
+#ap-root[data-app="projects-search"] .ap-report-card__visibility {
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
 
-#ap-root .ap-report-card--new {
+#ap-root[data-app="projects-search"] .ap-report-card--new {
   min-height: 132px;
   align-items: center;
   justify-content: center;
@@ -3116,7 +3116,7 @@
   box-shadow: none;
 }
 
-#ap-root .ap-report-card__badge {
+#ap-root[data-app="projects-search"] .ap-report-card__badge {
   flex-shrink: 0;
   border-radius: 999px;
   background: #dbeafe;
@@ -3129,36 +3129,36 @@
   -webkit-text-fill-color: #1d4ed8;
 }
 
-#ap-root .ap-report-missing {
+#ap-root[data-app="projects-search"] .ap-report-missing {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
 @media screen and (max-width: 767px) {
-  #ap-root .ap-page-title {
+  #ap-root[data-app="projects-search"] .ap-page-title {
     font-size: 22px;
   }
 
-  #ap-root .ap-overview__actions {
+  #ap-root[data-app="projects-search"] .ap-overview__actions {
     width: 100%;
   }
 
-  #ap-root .ap-overview__search {
+  #ap-root[data-app="projects-search"] .ap-overview__search {
     flex: 1;
     width: auto;
   }
 
-  #ap-root .ap-report-grid {
+  #ap-root[data-app="projects-search"] .ap-report-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  #ap-root .ap-report-header__actions {
+  #ap-root[data-app="projects-search"] .ap-report-header__actions {
     width: 100%;
   }
 }
 
-/* Report dialog (portaled to <body>, outside #ap-root). */
+/* Report dialog (portaled to <body>, outside #ap-root[data-app="projects-search"]). */
 .ap-dialog-backdrop {
   position: fixed;
   inset: 0;
@@ -3855,9 +3855,9 @@
 
 /* These nodes are mounted before the print dialog opens. They belong to the
    printed page; the print rules below turn them back on. */
-#ap-root .ap-print-meta,
-#ap-root .ap-table-print-count,
-#ap-root .ap-table-print-totals {
+#ap-root[data-app="projects-search"] .ap-print-meta,
+#ap-root[data-app="projects-search"] .ap-table-print-count,
+#ap-root[data-app="projects-search"] .ap-table-print-totals {
   display: none;
 }
 
@@ -3869,13 +3869,13 @@
   }
 
   /* Drop the Relate page around the report (Edit Mode, Feedback, nav) and flatten its wrappers. */
-  body:has(#ap-root) *:not(:has(#ap-root)):not(#ap-root):not(#ap-root *) {
+  body:has(#ap-root[data-app="projects-search"]) *:not(:has(#ap-root[data-app="projects-search"])):not(#ap-root[data-app="projects-search"]):not(#ap-root[data-app="projects-search"] *) {
     display: none !important;
   }
 
-  html:has(#ap-root),
-  body:has(#ap-root),
-  body *:has(#ap-root) {
+  html:has(#ap-root[data-app="projects-search"]),
+  body:has(#ap-root[data-app="projects-search"]),
+  body *:has(#ap-root[data-app="projects-search"]) {
     position: static !important;
     width: auto !important;
     min-width: 0 !important;
@@ -3892,12 +3892,12 @@
     transform: none !important;
   }
 
-  body table:has(#ap-root) {
+  body table:has(#ap-root[data-app="projects-search"]) {
     width: 100% !important;
     table-layout: auto !important;
   }
 
-  #ap-root {
+  #ap-root[data-app="projects-search"] {
     overflow: visible !important;
     min-height: 0 !important;
     font-size: 10pt;
@@ -3905,39 +3905,39 @@
     print-color-adjust: exact;
   }
 
-  #ap-root .ap-wrap {
+  #ap-root[data-app="projects-search"] .ap-wrap {
     gap: 8pt !important;
   }
 
-  #ap-root .ap-breadcrumb,
-  #ap-root .ap-report-header__actions,
-  #ap-root .ap-report-header__title-line .ap-icon-btn,
-  #ap-root .ap-report-header__dirty,
-  #ap-root .ap-mobile-toolbar,
-  #ap-root .ap-table-footer,
-  #ap-root .ap-table-vbar,
-  #ap-root .ap-table-hbar,
-  #ap-root .ap-table-scroll-corner,
-  #ap-root .ap-filter-panel,
-  #ap-root .ap-table-search-bar,
-  #ap-root .ap-overview__actions {
+  #ap-root[data-app="projects-search"] .ap-breadcrumb,
+  #ap-root[data-app="projects-search"] .ap-report-header__actions,
+  #ap-root[data-app="projects-search"] .ap-report-header__title-line .ap-icon-btn,
+  #ap-root[data-app="projects-search"] .ap-report-header__dirty,
+  #ap-root[data-app="projects-search"] .ap-mobile-toolbar,
+  #ap-root[data-app="projects-search"] .ap-table-footer,
+  #ap-root[data-app="projects-search"] .ap-table-vbar,
+  #ap-root[data-app="projects-search"] .ap-table-hbar,
+  #ap-root[data-app="projects-search"] .ap-table-scroll-corner,
+  #ap-root[data-app="projects-search"] .ap-filter-panel,
+  #ap-root[data-app="projects-search"] .ap-table-search-bar,
+  #ap-root[data-app="projects-search"] .ap-overview__actions {
     display: none !important;
   }
 
-  #ap-root .ap-page-title {
+  #ap-root[data-app="projects-search"] .ap-page-title {
     font-size: 16pt;
   }
 
-  #ap-root .ap-report-header {
+  #ap-root[data-app="projects-search"] .ap-report-header {
     gap: 2pt;
   }
 
-  #ap-root .ap-report-header__description {
+  #ap-root[data-app="projects-search"] .ap-report-header__description {
     font-size: 9pt;
     color: #475569;
   }
 
-  #ap-root .ap-print-meta {
+  #ap-root[data-app="projects-search"] .ap-print-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 2pt 16pt;
@@ -3948,25 +3948,25 @@
     color: #334155;
   }
 
-  #ap-root .ap-print-meta__item {
+  #ap-root[data-app="projects-search"] .ap-print-meta__item {
     display: flex;
     gap: 4pt;
   }
 
-  #ap-root .ap-print-meta dt {
+  #ap-root[data-app="projects-search"] .ap-print-meta dt {
     font-weight: 700;
     color: #64748b;
   }
 
-  #ap-root .ap-print-meta dd {
+  #ap-root[data-app="projects-search"] .ap-print-meta dd {
     margin: 0;
   }
 
-  #ap-root .ap-table-row-count {
+  #ap-root[data-app="projects-search"] .ap-table-row-count {
     display: none !important;
   }
 
-  #ap-root .ap-table-print-count {
+  #ap-root[data-app="projects-search"] .ap-table-print-count {
     display: block;
     margin: 0 0 4pt;
     font-size: 8.5pt;
@@ -3974,33 +3974,33 @@
     color: #475569;
   }
 
-  #ap-root .ap-table.ap-table--print {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print {
     overflow: visible !important;
     border: 0 !important;
     border-radius: 0 !important;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-scroll-shell {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-scroll-shell {
     display: block;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-viewport {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-viewport {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-scroll-sizer {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-scroll-sizer {
     height: auto !important;
     min-width: 0 !important;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-empty {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-empty {
     min-height: 0;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-grid {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-grid {
     table-layout: auto !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -4008,7 +4008,7 @@
     line-height: 1.3;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-grid :is(col, th, td)[data-col] {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-grid :is(col, th, td)[data-col] {
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -4018,18 +4018,18 @@
     overflow: visible !important;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-grid tr {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-grid tr {
     height: auto !important;
     max-height: none !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-grid thead {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-grid thead {
     display: table-header-group;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-grid th[data-col] {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-grid th[data-col] {
     position: static !important;
     padding: 5pt 6pt !important;
     border-bottom: 1pt solid #94a3b8 !important;
@@ -4044,23 +4044,23 @@
     color: #334155 !important;
   }
 
-  #ap-root .ap-table.ap-table--print thead button {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print thead button {
     text-align: left;
     text-transform: inherit;
     white-space: normal;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-head-sort__label {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-head-sort__label {
     overflow: visible;
     text-overflow: clip;
     white-space: normal;
   }
 
-  #ap-root .ap-table.ap-table--print thead button .opacity-40 {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print thead button .opacity-40 {
     display: none;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-grid td[data-col] {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-grid td[data-col] {
     padding: 4pt 6pt !important;
     border-bottom: 0.5pt solid #e2e8f0 !important;
     box-shadow: none !important;
@@ -4070,47 +4070,47 @@
     color: #0f172a;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-body-row--striped {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-body-row--striped {
     background: #f8fafc !important;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-cell-ellipsis {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-cell-ellipsis {
     display: inline;
     overflow: visible;
     text-overflow: clip;
     white-space: normal;
   }
 
-  #ap-root .ap-table.ap-table--print a.ap-ticket-link {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print a.ap-ticket-link {
     font-weight: 600;
     text-decoration: none;
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
   }
 
-  #ap-root .ap-table.ap-table--print mark.ap-search-mark {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print mark.ap-search-mark {
     background: transparent;
     box-shadow: none;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-match-note,
-  #ap-root .ap-table.ap-table--print .ap-notes-btn__match {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-match-note,
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-notes-btn__match {
     display: none;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-status-chip,
-  #ap-root .ap-table.ap-table--print .ap-source-badge {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-status-chip,
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-source-badge {
     padding: 0 5pt;
     font-size: 7.5pt;
     white-space: nowrap;
     overflow: visible;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-print-totals {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-print-totals {
     display: table-row-group;
   }
 
-  #ap-root .ap-table.ap-table--print .ap-table-print-totals td[data-col] {
+  #ap-root[data-app="projects-search"] .ap-table.ap-table--print .ap-table-print-totals td[data-col] {
     border-top: 1pt solid #94a3b8 !important;
     border-bottom: 0 !important;
     background: #f1f5f9 !important;
@@ -4118,8 +4118,8 @@
     white-space: nowrap !important;
   }
 
-  #ap-root .ap-report-card,
-  #ap-root .ap-overview-tile {
+  #ap-root[data-app="projects-search"] .ap-report-card,
+  #ap-root[data-app="projects-search"] .ap-overview-tile {
     break-inside: avoid;
   }
 }
