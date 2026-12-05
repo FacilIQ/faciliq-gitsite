@@ -262,11 +262,12 @@ const isBlankValue = (v: unknown) =>
 /**
  * Whether the user can change this field here: the server says writable, the kind has an
  * input, the manifest does not mark it read-only (readOnly, or SMART_HIDE: view-only when set),
- * and the value is not an HTML snippet (a computed field; showing it stripped and saving that
+ * the Maestro does not list it in the form's readOnlyKeys (workflow steps), and the value is not an HTML snippet (a computed field; showing it stripped and saving that
  * back would corrupt it).
  */
-function canEdit(item: ViewItem, server: Field | undefined, stored: Values): boolean {
+function canEdit(item: ViewItem, server: Field | undefined, stored: Values, locked: string[]): boolean {
   const f = item.field
+  if (locked.includes(f.key)) return false
   if (!f.writable || !isEditableKind(fieldKind(f.type), f) || item.mf?.readOnly || isSmartHide(item.mf)) return false
   // The tenant's field control, as the classic edit page applies it (CUSTOM on the stored values).
   if (controlLock(f, stored)) return false
@@ -307,6 +308,8 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   const [banner, setBanner] = useState<{ tone: 'good' | 'alert'; text: string } | null>(flash ? { tone: 'good', text: flash } : null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [viewOnly, setViewOnly] = useState(false)
+  /** Workflow fields this caller may not change here (Maestro `readOnlyKeys`). */
+  const [lockedKeys, setLockedKeys] = useState<string[]>([])
   /** The Submit signature this entry may still be signed through (projects, R&M), and why not. */
   const [submitInfo, setSubmitInfo] = useState<{ key: string; blocked: string } | null>(null)
   const [confirmSubmit, setConfirmSubmit] = useState(false)
@@ -360,17 +363,20 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
     const manifest = manifestFor(form)
     // The Maestro says per form whether the caller may save; the UI follows it (the server re-checks).
     let readOnly = false
+    let locked: string[] = []
     let submit: { key: string; blocked: string } | null = null
     const run = async (): Promise<Found> => {
       if (entryId && !isNew) {
         const data = await maestroGet<FormData>('form', { recordId, form, entryId })
         readOnly = data.canEdit === false
+        locked = data.readOnlyKeys ?? []
         submit = data.submit ?? null
         const entry = data.entries[0]
         return entry ? { entry, blank: false } : { none: 'This entry was not found.' }
       }
       const list = await maestroGet<FormData>('form', { recordId, form })
       readOnly = list.canEdit === false
+      locked = list.readOnlyKeys ?? []
       const first = list.entries[0]
       if (isNew && readOnly) return { none: 'You have view-only access to this form.' }
       if (!isNew) {
@@ -396,6 +402,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
       .then(r => {
         if (mine !== seq.current) return
         setViewOnly(readOnly)
+        setLockedKeys(locked)
         setSubmitInfo(readOnly ? null : submit)
         if ('none' in r) setLoad({ state: 'none', reason: r.none })
         else adopt(r.entry, r.blank, !!r.creating)
@@ -431,7 +438,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
     .map(s => ({ ...s, items: s.items.filter(i => controlLock(i.field, base) !== 'hidden') }))
     .filter(s => s.items.length > 0)
   const items = sections.flatMap(s => s.items)
-  const editable = (item: ViewItem) => !viewOnly && canEdit(item, entry.fields[item.field.key], base)
+  const editable = (item: ViewItem) => !viewOnly && canEdit(item, entry.fields[item.field.key], base, lockedKeys)
   const submitKey = submitInfo?.key ?? SUBMIT_SIGNATURES[form]
   const submitSigned = !!(entry.fields[submitKey]?.value as SignatureValue | undefined)?.signed
   const canSubmit = !!submitInfo && !viewOnly && !submitSigned

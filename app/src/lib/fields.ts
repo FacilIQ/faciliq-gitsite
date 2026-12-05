@@ -71,6 +71,8 @@ export interface FormData {
   submit?: { key: string; blocked: string } | null
   /** False when the caller may only view this form (Maestro save gate). */
   canEdit?: boolean
+  /** Fields this caller may not change here (workflow steps); they render read-only. */
+  readOnlyKeys?: string[]
 }
 
 // ------------------------------------------------------------------ field kinds
