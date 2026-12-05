@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { maestroGet } from '../../lib/useMaestro'
 import { Card, EmptyState, ErrorState, PageHeader, Spinner } from '../../ui'
 import { mapLinks, routeClicks, sanitize } from './links'
-import { setSafeHtml } from '../../lib/safeHtml'
+import { scriptedHref, setSafeHtml } from '../../lib/safeHtml'
 import './styles.css'
 
 /*
@@ -146,12 +146,16 @@ export default function ModuleRoute() {
     if (!host || !data?.table) return
     setSafeHtml(host, data.table)
     sanitize(host)
-    host.querySelectorAll<HTMLAnchorElement>('thead a[href], tr:first-child a[href]').forEach(a => {
-      const s = headerSort(a.getAttribute('href') || '')
+    // A javascript: sort link arrives without its href (safeHtml keeps the call as data-js-href).
+    host.querySelectorAll<HTMLAnchorElement>(
+      'thead a[href], thead a[data-js-href], tr:first-child a[href], tr:first-child a[data-js-href]',
+    ).forEach(a => {
+      const s = headerSort(a.getAttribute('href') || scriptedHref(a))
       if (s) {
         a.dataset.sortField = s.field
         a.dataset.sortDir = s.dir
         a.setAttribute('href', '#')
+        a.removeAttribute('data-js-href')
       }
     })
     mapLinks(host, 'none')

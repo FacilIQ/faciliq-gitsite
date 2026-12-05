@@ -29,7 +29,7 @@ function riskyCss(raw: string): boolean {
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_m, hex: string) => String.fromCodePoint(Math.min(parseInt(hex, 16) || 0xfffd, 0x10ffff)))
     .replace(/\\([\s\S])/g, "$1");
-  if (/@import|expression\s*\(|behavior\s*:|-moz-binding|javascript:/i.test(css)) return true;
+  if (/@import|expression\s*\(|(?<![\w-])behavior\s*:|-moz-binding|javascript:/i.test(css)) return true;
   // These load a bare string as well as a url().
   if (/(?:image-set|cross-fade|element|image)\s*\(/i.test(css)) return true;
   const urls = css.match(/url\s*\(\s*(['"]?)([^'")]*)\1\s*\)/gi) || [];
