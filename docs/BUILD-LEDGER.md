@@ -44,12 +44,18 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Notifications `/notifications` (Maestro `notifications` runs the classic page's code; SPA reads rows out of its HTML) | live | Beynon: equal to classic row for row (default 41, viewRead 41, type capex 0, subject "approv" 37); super gets the classic "non super user" message. Home "View all" opens it. Mark read / unread / all left out (writes) |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
-## Next
-1. View Only CapEx persona (no Config fixture with only View Only found yet). Nav still lists Claims for users the claims endpoint refuses (the classic menu does too).
-5. Contractor surface: Home + Projects done; next Contractor Dashboard (record widget, also the staff view of a contractor record), Vendor Legal Onboarding + Claim Document Upload (writes: classic links for now).
-6. Approvals: a decision test on the e2e fixture property only; red-dot badges (classic used sessionStorage bs_notif_cache).
-3. Maestro: edit rules for non-level forms (notes/docs/photos adds on CapEx/R&M are allowed for View Only today: allowViewOnlyAdds): sections, labels, showWhen, hidden/readOnly, required.
-4. Domain pages: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
+## Next (Jerem 12-04 evening: port ALL writes now; the manage site is to be deprecated)
+1. Staff contractor record view (in progress).
+2. Writes, tested on Config (fixture records first; Jerem allows approve/reject, adding projects etc.):
+   a. Approval decisions from the SPA (approve / reject / notes / drafts / reassign) — exercise every type the fixture can produce.
+   b. Generic editor: save + new entry on CapEx / R&M / assets / incidents (Maestro save exists; exercise it from the UI).
+   c. Home: Mark read, Customize homepage, Quick create; Notifications mark read/unread/all.
+   d. Saved searches / Apply on Projects Search and dashboards (/b/reportsEndpoint).
+   e. Contractor writes: legal signing, vendor packet uploads, not-onboarded homepage, invoices, change orders, bids, accept job, claim document upload.
+3. Evaluations dashboard, org-portable: rebuild its data step on the standard query API in the Maestro (no named SQL, no Fixed ID), equal to classic on Config.
+4. Remaining classic functions inventory: walk the manage nav (visible items only) and list anything with no SPA equivalent.
+5. View Only CapEx persona. Nav lists Claims for users the claims endpoint refuses (classic does too).
+6. Maestro: edit rules for non-level forms (notes/docs/photos adds; allowViewOnlyAdds), sections, showWhen, required.
 
 ## Decisions
 - **Routes live under `/spa/`, not the host root.** The platform serves the index only at `/` and `/spa/*`; root deep links 404 even signed in (CFC too). `/` redirects to `/spa/`. Revisit if BlueStep adds a root fallback.
@@ -85,16 +91,13 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Dashboards: a no-access redirect comes back as `{ redirect }` and the SPA follows it (classic does the same). A unit click does not make the classic `setLocation` write. Incident tiles / pie types open the unfiltered /incidents list (classic saved a status that list never reads).
 - Maestro wiring: `allPropertiesTopDown/contractorInvoices` (R&M page) is NOT wired: the same report is already wired there as `propertyInvoices` and a group holds one formulaId per form; the R&M code reads invoices from `allActiveProperties`. (Adding it briefly replaced `propertyInvoices` on Config; restored and read back.)
 - Maestro shims: `B.net.pageContent` is a no-op (header scripts can't travel in JSON); a field's `mergeTag()` returns only a placeholder from an endpoint, so the build swaps the notifications page's `timestamp.mergeTag()` for the same formatted text.
+- **Jerem 12-04 evening:** goal is to deprecate most/all of the manage site, so every classic function, writes included, moves to the GitSite now. Write tests on Config are allowed (approve/reject, adding projects…). Evaluations fix must transfer org to org. Only the newest classic reports matter; reports hidden in the manage side nav are not needed. Not-onboarded contractor card is OK for now, move it when possible.
+- **Evaluations is not portable as built:** the classic Audits Dashboard targets Config only and uses BlueStep-registered named SQL (`FACILIQ_*`) plus a Fixed ID. Plan: rebuild its data step on the query API in the Maestro.
 - Local proxies are GET-only (subagents drive them in a browser with real sessions).
 - Approval decisions post to the same endpoints as the classic page (/b/homepage decide/saveNote/saveDraft/reassign, /b/changeOrders, /b/contractorNotes, follow-ups like /b/agreements assignPendingRecurring). Invoice, change order, completion, contractor and photo links open the classic page (new tab): their payload does not say which form the entry is on.
 
 ## Monday (needs Jerem)
-- **Evaluations Dashboard is blocked on a Fixed ID.** Its first step runs custom SQL (`executeQuery ... cannot be run without a fixed id`); the classic report has Fixed ID 33360, the Maestro has none. Merge-tagging the classic report from the endpoint returns only its placeholder. Options: give the Maestro a Fixed ID (it is callable by every registered user, with legacyPermissions), or a small separate endpoint with a Fixed ID that serves only this dashboard. Its Home tile keeps opening /spa/site-evaluations until then.
-- **Classic reports not in the SPA yet** (report modules / queries): CapEx aging, by quarter, completion status, paid/pending invoices, contract status, lender req, OBR, PCA, pending approvals, rejected, 1-year and 5-year forecasts, edit CapEx projects; R&M aging, break/fix, preventive maintenance, completion status; incident High Priority / Insurance / Pending modules (partly covered by the incident views); Evaluation Department Scoring; All Notifications; Contractor Detail Report; Yardi exports; All Projects Master Data. Which matter?
 - **Calculated (SMART_HIDE) fields can't be typed in the SPA**, as on the classic form (70 on Config, 53 of them on Assets, e.g. Final cost, Converted to, NTE amount): read-only when set, hidden when empty, so a new asset shows none of them. If people do type any of these on the classic site, name them and they get a different rule.
-- **Contractors not yet onboarded see "Continue on the FacilIQ site"** in the SPA. Their classic homepage (vendor packet, tabs) gets its data from a header script the page builds as JavaScript text; the SPA would have to run server-built script to use it, or the page's server code would need a data-only mode (an edit to the existing app). Everything they do there is signing and uploads anyway. OK to leave it classic until the onboarding flow is rebuilt?
-- **Home writes left out:** Quick create, Customize homepage, notification Mark read, Approve/Reject from Home (opens the classic item). Port them, or keep them classic-only?
-- **Approval decisions not exercised yet** from the SPA (each signs a real approval row and can send email). Want me to run one on the E2E fixture property, or will you click one?
 - **Classic CapEx + Revenue Add approval pages are blank for the E2E Shared Links TLA** on Config. The approval report does not render on those pages for that user at all (only the badge script, Pending Tasks Universal Check, is in the page); it is not an `out` crash. The report ACL is Reader for registered users, and a non-TLA user does get the classic CapEx cards, so the cause is unknown (pagelet or page setup?). The SPA shows that user 13 and 2 cards, the same as a super, like the other admin approval pages. If the classic page is hiding them on purpose, the SPA needs the same gate.
 - **Contractors list status differs from the classic page on purpose:** the classic report wires Contractor Contacts by form id, which the platform excludes for a multi-entry form, so its "invited → Pending" rule never sees the contacts (153 Config rows show a blank status). The Maestro wires the form through its report, so those rows read "Pending", as the code intends. Say if you want the classic (blank) behaviour instead.
 - **Invite Contractor link is blank on the SPA** (it comes from the classic menu, which the GitSite host does not have). Fix options: a Maestro menu lookup against the main site, or a per-org setting.
