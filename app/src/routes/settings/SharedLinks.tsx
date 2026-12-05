@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
+import { safeHref } from '../../lib/safeHref'
 import { Button, Card, DataTable, EmptyState, ErrorState, Modal, PageHeader, Spinner, type Column } from '../../ui'
 import { Back, Gate, classicUrl, useCatalog } from './SettingsPages'
 import './sharedLinks.css'
@@ -267,7 +268,7 @@ function PageEditor({ pageId }: { pageId: string }) {
   const fileColumns: Column<FileRow>[] = [
     {
       key: 'name', header: 'Name', sortable: true,
-      render: f => f.url && f.url !== '#' ? <a href={f.url} target="_blank" rel="noopener noreferrer">{f.name}</a> : f.name,
+      render: f => safeHref(f.url) ? <a href={safeHref(f.url)} target="_blank" rel="noopener noreferrer">{f.name}</a> : f.name,
     },
     { key: 'type', header: 'Type', sortable: true, render: f => (f.type === 'webLink' ? 'Web link' : f.type === 'document' ? 'Document' : f.type) },
     { key: 'date', header: 'Modified', sortable: false },

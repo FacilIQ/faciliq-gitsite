@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 're
 import { NavLink } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import { ApiError } from '../../lib/useMaestro'
+import { safeHref } from '../../lib/safeHref'
 import { rememberCompany } from '../../lib/contractorCompany'
 import { displayText, fieldKind, isEditableKind, type Entry, type Field } from '../../lib/fields'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
@@ -325,8 +326,9 @@ function folderChildren(folders: TrainingFolder[], parent: string | null): Train
 }
 
 function FileLink({ file }: { file: TrainingFile }) {
-  if (!file.url || file.url === '#') return <span>{file.name}</span>
-  return <a href={file.url} target="_blank" rel="noopener noreferrer">{file.name}</a>
+  const href = safeHref(file.url)
+  if (!href) return <span>{file.name}</span>
+  return <a href={href} target="_blank" rel="noopener noreferrer">{file.name}</a>
 }
 
 function FolderBlock({ folder, all, files, depth }: { folder: TrainingFolder; all: TrainingFolder[]; files: Record<string, TrainingFile[]>; depth: number }) {
