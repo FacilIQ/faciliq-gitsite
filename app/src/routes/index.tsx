@@ -255,6 +255,8 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/settings/approval-flow" element={<ApprovalFlowPage />} />
       <Route path="/settings/shared-links" element={<SharedLinksPagesPage />} />
       <Route path="/settings/shared-links/:pageId" element={<SharedLinksPagePage />} />
+      {/* Settings > Homepage layouts = classic Home 2.0 with configure=1: Home opens the ported template drawer (homeWrites.ts). */}
+      <Route path="/settings/homepage-layouts" element={<Navigate to="/?configure=1" replace />} />
       <Route path="/financial/summaries" element={<Financial key="summaries" kind="summaries" />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
