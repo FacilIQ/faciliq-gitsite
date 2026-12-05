@@ -22,6 +22,8 @@ interface ProjectFilterPanelProps extends ProjectFilterFieldOptions {
   onChange: (filters: ProjectFilters) => void;
   dateRange: ComponentChildren;
   controls: ComponentChildren;
+  rememberFilters?: boolean;
+  onRememberFiltersChange?: (on: boolean) => void;
 }
 
 export function ProjectFilterPanel({
@@ -35,10 +37,20 @@ export function ProjectFilterPanel({
   onChange,
   dateRange,
   controls,
+  rememberFilters,
+  onRememberFiltersChange,
   ...options
 }: ProjectFilterPanelProps) {
   return (
-    <FilterPanel open={open} onOpenChange={onOpenChange} chips={chips} onClearAll={onClearAll} controls={controls}>
+    <FilterPanel
+      open={open}
+      onOpenChange={onOpenChange}
+      chips={chips}
+      onClearAll={onClearAll}
+      controls={controls}
+      rememberFilters={rememberFilters}
+      onRememberFiltersChange={onRememberFiltersChange}
+    >
       <ProjectFilterFields
         idPrefix="project-filter-inline"
         source={source}

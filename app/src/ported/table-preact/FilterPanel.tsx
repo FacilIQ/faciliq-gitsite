@@ -17,6 +17,12 @@ interface FilterPanelProps {
   onClearAll: () => void;
   controls?: ComponentChildren;
   children?: ComponentChildren;
+  /**
+   * Shows the Remember my filters switch, as the last line of the open filter area, when
+   * `onRememberFiltersChange` is given.
+   */
+  rememberFilters?: boolean;
+  onRememberFiltersChange?: (on: boolean) => void;
 }
 
 /** The reports filter bar: Filters, applied chips, Clear all, and the right-hand controls. */
@@ -27,6 +33,8 @@ export function FilterPanel({
   onClearAll,
   controls,
   children,
+  rememberFilters = false,
+  onRememberFiltersChange,
 }: FilterPanelProps) {
   return (
     <section class={"ap-filter-panel" + (open ? " ap-filter-panel--open" : "")} aria-label="Filters">
@@ -83,8 +91,29 @@ export function FilterPanel({
       {open && children ? (
         <div id={BODY_ID} class="ap-filters-inline">
           {children}
+          {onRememberFiltersChange ? (
+            <div class="ap-filters-inline__footer">
+              <RememberFiltersToggle checked={rememberFilters} onChange={onRememberFiltersChange} />
+            </div>
+          ) : null}
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** "Remember my filters": off by default; when on, the applied filters return on the next visit. */
+export function RememberFiltersToggle({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label class="ap-remember-filters">
+      <input
+        type="checkbox"
+        role="switch"
+        aria-checked={checked}
+        checked={checked}
+        onChange={(event) => onChange((event.currentTarget as HTMLInputElement).checked)}
+      />
+      <span>Remember my filters</span>
+    </label>
   );
 }

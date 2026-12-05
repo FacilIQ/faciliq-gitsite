@@ -14,7 +14,11 @@ import {
   downloadCsv,
   exportFilename,
   filterVisibleColumns,
-  toggleColumnKey,
+  NO_TABLE_PREFS,
+  TablePrefsGate,
+  useRememberedColumns,
+  useRememberedFilters,
+  type TablePrefsApi,
 } from "../table-preact/report";
 import { CLASSIC_ORIGIN } from "../../lib/classic";
 import type { ContractorRow, ContractorStatus } from "./types";
@@ -31,6 +35,7 @@ import {
   distinctValues,
   filterChips,
   filterContractors,
+  restoreContractorFilters,
   sortContractors,
   type ContractorFilters,
 } from "./lib/contractorView";
@@ -128,20 +133,11 @@ interface AppProps {
   rows: ContractorRow[];
   inviteHref: string;
   error?: string | null;
+  prefs?: TablePrefsApi;
 }
 
 /** Contractors: every contractor that is not archived, in the CapEx project report's table. */
-export function App({ rows, inviteHref, error }: AppProps) {
-  const [filters, setFilters] = useState<ContractorFilters>(EMPTY_FILTERS);
-  const [search, setSearch] = useState("");
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [columnsOpen, setColumnsOpen] = useState(false);
-  const [visibleKeys, setVisibleKeys] = useState<Set<string>>(() => new Set(TOGGLEABLE_KEYS));
-  const [sortKey, setSortKey] = useState<string | null>("company");
-  const [sortDir, setSortDir] = useState(1);
-
-  const filtered = useMemo(() => filterContractors(rows, filters, search), [rows, filters, search]);
-  const columns = useMemo(() => filterVisibleColumns(TABLE_COLUMNS, TOGGLEABLE_KEYS, visibleKeys), [visibleKeys]);
+export function App({ rows, inviteHref, error, prefs = NO_TABLE_PREFS }: AppProps) {
   const choices = useMemo(
     () => ({
       vendorCodes: distinctValues(rows, (row) => row.vendorCode),
@@ -151,6 +147,19 @@ export function App({ rows, inviteHref, error }: AppProps) {
     }),
     [rows],
   );
+  const [filters, setFilters] = useState<ContractorFilters>(() =>
+    prefs.rememberFilters ? restoreContractorFilters(prefs.initial.filters, { statuses: STATUS_OPTIONS, types: TYPE_OPTIONS, ...choices }) : EMPTY_FILTERS,
+  );
+  useRememberedFilters(prefs, filters);
+  const [search, setSearch] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [columnsOpen, setColumnsOpen] = useState(false);
+  const { visibleKeys, toggle: toggleColumn, reset: resetColumns } = useRememberedColumns(prefs, TOGGLEABLE_KEYS, TOGGLEABLE_KEYS);
+  const [sortKey, setSortKey] = useState<string | null>("company");
+  const [sortDir, setSortDir] = useState(1);
+
+  const filtered = useMemo(() => filterContractors(rows, filters, search), [rows, filters, search]);
+  const columns = useMemo(() => filterVisibleColumns(TABLE_COLUMNS, TOGGLEABLE_KEYS, visibleKeys), [visibleKeys]);
   function choice(field: (typeof FILTER_FIELDS)[number]) {
     return {
       selected: filters[field.include],
@@ -222,6 +231,8 @@ export function App({ rows, inviteHref, error }: AppProps) {
         onOpenChange={setFiltersOpen}
         chips={chips}
         onClearAll={() => setFilters(EMPTY_FILTERS)}
+        rememberFilters={prefs.rememberFilters}
+        onRememberFiltersChange={(on) => prefs.setRememberFilters(on, filters)}
         controls={
           <>
             <SearchField value={search} onChange={setSearch} placeholder="Search contractors" />
@@ -231,7 +242,8 @@ export function App({ rows, inviteHref, error }: AppProps) {
               visibleKeys={visibleKeys}
               open={columnsOpen}
               onOpenChange={setColumnsOpen}
-              onToggle={(key) => setVisibleKeys((current) => toggleColumnKey(current, key))}
+              onToggle={toggleColumn}
+              onReset={resetColumns}
             />
             <ExportMenu
               disabled={filtered.length === 0}
@@ -320,4 +332,9 @@ export function App({ rows, inviteHref, error }: AppProps) {
       />
     </div>
   );
+}
+
+/** The page as mounted: waits for this user's remembered columns and filters first. */
+export function ContractorsPage(props: Omit<AppProps, "prefs">) {
+  return <TablePrefsGate tableId="contractors">{(prefs) => <App {...props} prefs={prefs} />}</TablePrefsGate>;
 }

@@ -1,10 +1,18 @@
 /** @jsxImportSource preact */
-import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Search } from "lucide-preact";
 import { FilterPanel, VirtualDataTable, RowCache, type FilterChip } from "../table-preact";
 import {
+  NO_TABLE_PREFS,
+  useRememberedColumns,
+  useRememberedFilters,
+  type TablePrefsApi,
+} from "../table-preact/report";
+import {
   ColumnVisibilityMenu,
+  DEFAULT_VISIBLE_COLUMN_KEYS,
   filterVisibleColumns,
+  TOGGLEABLE_COLUMN_KEYS,
   type ToggleableColumnKey,
 } from "./components/ColumnVisibilityMenu";
 import { PropertyFiltersInline } from "./components/PropertyFiltersInline";
@@ -26,7 +34,10 @@ import {
   readFiltersFromUrl,
   readVisibleColumnsFromUrl,
   writeFiltersAndColumnsToParams,
+  urlHasColumnState,
+  urlHasFilterState,
 } from "./lib/propertyUrlState";
+import { dropStaleFilterValues, restorePropertyFilters } from "./lib/propertyTablePrefs";
 import { stripBase } from "../../lib/base";
 import { spaNavigate, spaPropertyPath } from "./lib/spaLinks";
 import { usePropertyPages } from "./lib/usePropertyPages";
@@ -43,6 +54,8 @@ interface AppProps {
   countsLoading?: boolean;
   /** Deferred shell: the table asks /b/propertiesSearch for one page at a time. */
   remote?: boolean;
+  /** This user's remembered columns and filters (/b/tablePrefs). */
+  prefs?: TablePrefsApi;
 }
 
 const EMPTY_OPTIONS: PropertyFilterOptions = {
@@ -97,15 +110,37 @@ export function App({
   tabCounts: prefetchedTabCounts = null,
   countsLoading: _countsLoading = false,
   remote = false,
+  prefs = NO_TABLE_PREFS,
 }: AppProps) {
-  const [activeTab, setActiveTab] = useState<PropertyPageTab>(() => readPropertyTab(window.location.search));
+  // State in the link wins over remembered state, as it already wins over the defaults.
+  const [fromUrl] = useState(() => ({ filters: urlHasFilterState(), columns: urlHasColumnState() }));
+  const [remembered] = useState(() =>
+    prefs.rememberFilters && !fromUrl.filters ? restorePropertyFilters(prefs.initial.filters) : null,
+  );
+  const [activeTab, setActiveTab] = useState<PropertyPageTab>(
+    () => remembered?.tab ?? readPropertyTab(window.location.search),
+  );
   const [searchQuery, setSearchQuery] = useState("");
-  const [appliedFilters, setAppliedFilters] = useState<PropertyFilters>(() => readFiltersFromUrl());
+  const [appliedFilters, setAppliedFilters] = useState<PropertyFilters>(
+    () => remembered?.filters ?? readFiltersFromUrl(),
+  );
+  const rememberedValue = useMemo(() => ({ ...appliedFilters, tab: activeTab }), [appliedFilters, activeTab]);
+  useRememberedFilters(prefs, rememberedValue);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [columnsMenuOpen, setColumnsMenuOpen] = useState(false);
-  const [visibleColumnKeys, setVisibleColumnKeys] = useState<Set<ToggleableColumnKey>>(
-    () => readVisibleColumnsFromUrl(),
+  const columnPrefs = useMemo<TablePrefsApi>(
+    () =>
+      fromUrl.columns
+        ? { ...prefs, initial: { ...prefs.initial, columns: { visible: [...readVisibleColumnsFromUrl()], known: [] } } }
+        : prefs,
+    [prefs, fromUrl],
   );
+  const {
+    visibleKeys,
+    setVisibleKeys,
+    reset: resetVisibleKeys,
+  } = useRememberedColumns(columnPrefs, TOGGLEABLE_COLUMN_KEYS, DEFAULT_VISIBLE_COLUMN_KEYS);
+  const visibleColumnKeys = visibleKeys as Set<ToggleableColumnKey>;
   const [sortKey, setSortKey] = useState<(keyof PropertyTableRow & string) | null>("name");
   const [sortDir, setSortDir] = useState(1);
   const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
@@ -149,6 +184,18 @@ export function App({
     if (!remote) return fromRows;
     return mergeOptions(remoteOptions, fromRows);
   }, [filtersOpen, remote, remoteOptions, tabScopedRows, tableRows]);
+
+  // Remembered list values that are no longer options are dropped once the options are known.
+  const pruneRemembered = useRef(remembered !== null);
+  useEffect(() => {
+    if (!pruneRemembered.current || (remote && remoteOptions === EMPTY_OPTIONS)) return;
+    pruneRemembered.current = false;
+    const options = remote ? filterOptions : collectFilterOptions(tabScopedRows);
+    setAppliedFilters((current) => {
+      const next = dropStaleFilterValues(current, options);
+      return JSON.stringify(next) === JSON.stringify(current) ? current : next;
+    });
+  }, [remote, remoteOptions, filterOptions, tabScopedRows]);
 
   const filterChips = useMemo(() => buildPropertyFilterChips(appliedFilters), [appliedFilters]);
   const appliedChips = useMemo<FilterChip[]>(() => {
@@ -229,20 +276,26 @@ export function App({
   }, [previewPhotoUrl]);
 
   function toggleVisibleColumn(key: ToggleableColumnKey) {
-    setVisibleColumnKeys((current) => {
-      const next = new Set(current);
-      if (next.has(key)) {
-        if (next.size <= 1) return current;
-        next.delete(key);
-        if (sortKey === key) {
-          setSortKey(null);
-          setSortDir(1);
-        }
-      } else {
-        next.add(key);
+    const next = new Set(visibleColumnKeys);
+    if (next.has(key)) {
+      if (next.size <= 1) return;
+      next.delete(key);
+      if (sortKey === key) {
+        setSortKey(null);
+        setSortDir(1);
       }
-      return next;
-    });
+    } else {
+      next.add(key);
+    }
+    setVisibleKeys(next);
+  }
+
+  function resetColumns() {
+    resetVisibleKeys();
+    if (sortKey && !(DEFAULT_VISIBLE_COLUMN_KEYS as string[]).includes(sortKey)) {
+      setSortKey(null);
+      setSortDir(1);
+    }
   }
 
   function clearAllFilters() {
@@ -273,6 +326,8 @@ export function App({
         onOpenChange={setFiltersOpen}
         chips={appliedChips}
         onClearAll={clearAllFilters}
+        rememberFilters={prefs.rememberFilters}
+        onRememberFiltersChange={(on) => prefs.setRememberFilters(on, rememberedValue)}
         controls={
           <>
             <div class="ap-search-field">
@@ -291,6 +346,7 @@ export function App({
               open={columnsMenuOpen}
               onOpenChange={setColumnsMenuOpen}
               onToggle={toggleVisibleColumn}
+              onReset={resetColumns}
             />
           </>
         }

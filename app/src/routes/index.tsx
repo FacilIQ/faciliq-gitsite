@@ -72,6 +72,8 @@ const PropertyTypesPage = lazy(() => import('./settings/SettingsLists').then(m =
 const OwnershipEntitiesPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.OwnershipEntitiesPage })))
 const OwnershipEntityPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.OwnershipEntityPage })))
 const ApprovalFlowPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.ApprovalFlowPage })))
+const SharedLinksPagesPage = lazy(() => import('./settings/SharedLinks').then(m => ({ default: m.SharedLinksPagesPage })))
+const SharedLinksPagePage = lazy(() => import('./settings/SharedLinks').then(m => ({ default: m.SharedLinksPagePage })))
 
 const ClaimRecord = lazy(() => import('../ported/claim-record/ClaimRecordPage'))
 
@@ -251,6 +253,8 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/settings/ownership-entities" element={<OwnershipEntitiesPage />} />
       <Route path="/settings/ownership-entities/:recordId" element={<OwnershipEntityPage />} />
       <Route path="/settings/approval-flow" element={<ApprovalFlowPage />} />
+      <Route path="/settings/shared-links" element={<SharedLinksPagesPage />} />
+      <Route path="/settings/shared-links/:pageId" element={<SharedLinksPagePage />} />
       <Route path="/financial/summaries" element={<Financial key="summaries" kind="summaries" />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

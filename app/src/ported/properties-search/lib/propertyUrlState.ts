@@ -152,3 +152,14 @@ export function filtersMatchDefault(filters: PropertyFilters): boolean {
     filters.hasContact === EMPTY_PROPERTY_FILTERS.hasContact
   );
 }
+
+/** The link carries filter or Category state, so it wins over remembered filters. */
+export function urlHasFilterState(search = window.location.search): boolean {
+  const params = new URLSearchParams(search);
+  return params.has("tab") || Object.values(URL_KEYS).some((key) => key !== URL_KEYS.cols && params.has(key));
+}
+
+/** The link carries a column layout, so it wins over remembered columns. */
+export function urlHasColumnState(search = window.location.search): boolean {
+  return new URLSearchParams(search).has(URL_KEYS.cols);
+}

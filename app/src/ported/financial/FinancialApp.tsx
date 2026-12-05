@@ -14,8 +14,10 @@ import {
   exportFilename,
   filterVisibleColumns,
   formatDateRangeLabel,
-  toggleColumnKey,
+  NO_TABLE_PREFS,
+  useRememberedColumns,
   usableDisplayText,
+  type TablePrefsApi,
   type CsvColumn,
 } from "../table-preact/report";
 import { CLASSIC_ORIGIN } from "../../lib/classic";
@@ -51,6 +53,8 @@ export interface FinancialConfig<R extends FinancialRow> {
   many: string;
   linkLabel: string;
   groupId: string;
+  /** Table id for /b/tablePrefs, the same key as the classic report (`deposits`, `mimo`). */
+  tableId: string;
   columns: Array<{ key: string; label: string }>;
   toggleableKeys: readonly string[];
   widths: Partial<Record<string, string>>;
@@ -102,11 +106,13 @@ export function FinancialApp<R extends FinancialRow>({
   config,
   payload,
   onRange,
+  prefs = NO_TABLE_PREFS,
 }: {
   config: FinancialConfig<R>;
   payload: FinancialPayload<R>;
   /** A new date range: the route reloads the report with it (the server saves it, as before). */
   onRange: (from: string, to: string) => void;
+  prefs?: TablePrefsApi;
 }) {
   const { rows, from, to, error } = payload;
   const tableColumns = useMemo(() => {
@@ -134,7 +140,8 @@ export function FinancialApp<R extends FinancialRow>({
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
-  const [visibleKeys, setVisibleKeys] = useState<Set<string>>(() => new Set(config.toggleableKeys));
+  // Remembered per user (/b/tablePrefs), as classic. The Creation Date range stays the server's (userData), so there is no filter toggle.
+  const { visibleKeys, toggle: toggleColumn, reset: resetColumns } = useRememberedColumns(prefs, config.toggleableKeys, config.toggleableKeys);
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState(1);
   const [range, setRange] = useState({ from, to });
@@ -204,7 +211,8 @@ export function FinancialApp<R extends FinancialRow>({
               visibleKeys={visibleKeys}
               open={columnsOpen}
               onOpenChange={setColumnsOpen}
-              onToggle={(key) => setVisibleKeys((current) => toggleColumnKey(current, key))}
+              onToggle={toggleColumn}
+              onReset={resetColumns}
             />
             <ExportMenu disabled={filtered.length === 0} title={`Export the ${config.many} in this list`} linkLabel={config.linkLabel} onExport={exportList} />
           </>

@@ -5,48 +5,81 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { ChevronDown, Columns2 } from "lucide-preact";
 import type { TableColumn } from "../../table-preact";
 import type { ProjectTableRow } from "../types";
+import { TITLE_COLUMN_PREFIX } from "../lib/filterCatalog";
 
+/**
+ * The master column order (product owner, 2026-11). Unit head title columns sit right after `unit`.
+ * Master #10 "Title" is left out: report rows carry no project title.
+ */
 export const TOGGLEABLE_COLUMN_KEYS = [
   "ticketNumber",
-  "propertyName",
-  "propertyNumber",
-  "source",
-  "description",
-  "asset",
-  "internalNoteCount",
-  "status",
   "type",
-  "priority",
-  "supervisor",
-  "assignedContractor",
-  "expectedDate",
-  "budget",
-  "estimate",
-  "contractedAmount",
-  "finalCost",
-  "pendingWith",
   "createdDate",
   "createdBy",
+  "propertyName",
+  "propertyNumber",
+  "unit",
+  "supervisor",
+  "asset",
+  "description",
+  "priority",
+  "status",
+  "expectedDate",
+  "internalNoteCount",
+  "budget",
+  "estimate",
+  "assignedContractor",
+  "contractedAmount",
+  "pendingWith",
+  "finalCost",
   "completionDate",
+  "source",
 ] as const satisfies readonly (keyof ProjectTableRow & string)[];
 
-export type ToggleableColumnKey = (typeof TOGGLEABLE_COLUMN_KEYS)[number];
+/** A unit head title column: `title:<Unit Heads entry id>`. Which exist depends on the org. */
+export type TitleColumnKey = `title:${string}`;
+
+export type ToggleableColumnKey = (typeof TOGGLEABLE_COLUMN_KEYS)[number] | TitleColumnKey;
+
+export function isTitleColumnKey(value: string): value is TitleColumnKey {
+  return value.startsWith(TITLE_COLUMN_PREFIX) && value.length > TITLE_COLUMN_PREFIX.length;
+}
+
+export function isToggleableColumnKey(value: unknown): value is ToggleableColumnKey {
+  return (
+    typeof value === "string" &&
+    ((TOGGLEABLE_COLUMN_KEYS as readonly string[]).includes(value) || isTitleColumnKey(value))
+  );
+}
+
+/** Visible keys in the master order, with title columns right after `unit`. */
+export function orderedColumnKeys(visible: Set<ToggleableColumnKey>): ToggleableColumnKey[] {
+  const titles = [...visible].filter((key): key is TitleColumnKey => isTitleColumnKey(key)).sort();
+  const ordered: ToggleableColumnKey[] = [];
+  for (const key of TOGGLEABLE_COLUMN_KEYS) {
+    if (visible.has(key)) ordered.push(key);
+    if (key === "unit") ordered.push(...titles);
+  }
+  return ordered;
+}
 
 export const DEFAULT_VISIBLE_COLUMN_KEYS: ToggleableColumnKey[] = [
   "ticketNumber",
-  "propertyName",
-  "source",
-  "description",
-  "asset",
-  "internalNoteCount",
-  "status",
   "type",
+  "propertyName",
+  "propertyNumber",
   "supervisor",
+  "asset",
+  "description",
+  "status",
   "expectedDate",
-  "budget",
+  "internalNoteCount",
   "estimate",
+  "assignedContractor",
   "contractedAmount",
   "finalCost",
+  "completionDate",
+  "source",
 ];
 
 interface ColumnVisibilityMenuProps {
@@ -72,7 +105,11 @@ export function filterVisibleColumns(
   columns: TableColumn<ProjectTableRow>[],
   visibleKeys: Set<ToggleableColumnKey>,
 ): TableColumn<ProjectTableRow>[] {
-  return columns.filter((column) => visibleKeys.has(column.key as ToggleableColumnKey));
+  const visible = columns.filter((column) => visibleKeys.has(column.key as ToggleableColumnKey));
+  if (visible.length > 0) return visible;
+  // Every saved column was a title that is no longer a report column.
+  const defaults = new Set<string>(DEFAULT_VISIBLE_COLUMN_KEYS);
+  return columns.filter((column) => defaults.has(column.key));
 }
 
 export function ColumnVisibilityMenu({
@@ -158,9 +195,7 @@ export function ColumnVisibilityMenu({
     };
   }, [open, onOpenChange]);
 
-  const toggleableColumns = columns.filter((column) =>
-    TOGGLEABLE_COLUMN_KEYS.includes(column.key as ToggleableColumnKey),
-  );
+  const toggleableColumns = columns.filter((column) => isToggleableColumnKey(column.key));
 
   const panel =
     open && panelStyle ? (

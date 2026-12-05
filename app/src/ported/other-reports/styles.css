@@ -19,3 +19,6 @@
 .orp-search { margin-left: auto; }
 .orp-search__row { display: flex; gap: 8px; }
 .orp-error { margin: 8px 0 0; color: var(--red-700); font-size: 13px; }
+.orp-pager { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 8px 0; font-size: 13px; color: var(--muted); }
+.orp-pager select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--white); color: var(--ink); font: inherit; }
+.orp-pager select:focus { outline: none; box-shadow: var(--focus); border-color: var(--brand-500); }

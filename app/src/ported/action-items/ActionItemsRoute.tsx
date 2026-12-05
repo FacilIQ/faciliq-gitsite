@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 import { useEffect, useRef, useState } from "preact/hooks";
 import { useNavigate } from "react-router-dom";
-import { App } from "./app";
+import { AppPage } from "./app";
 import { fetchActionItems, PayloadError } from "./lib/fetchPayload";
 import { isPlainClick, setSpaNavigate } from "./lib/spaLinks";
 import type { ActionItemsPayload } from "./types";
@@ -88,7 +88,7 @@ export function ActionItemsRoute() {
           </div>
         </div>
       ) : (
-        <App
+        <AppPage
           items={state.payload.items}
           people={state.payload.people ?? []}
           properties={state.payload.properties ?? []}

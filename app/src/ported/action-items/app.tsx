@@ -2,8 +2,25 @@
 import { useMemo, useState } from "preact/hooks";
 import { Printer, Search } from "lucide-preact";
 import type { ActionItem, ColumnKey, Filters, GroupBy, Sort, SortKey } from "./types";
-import { DEFAULT_FILTERS, DEFAULT_GROUP_BY, DEFAULT_HIDDEN_COLUMNS, GROUP_BY_OPTIONS } from "./lib/filterOptions";
-import { applyFilters, clearAll, distinct, filterChips, groupRows, sortRows, summarize } from "./lib/actionItemsView";
+import { COLUMNS, DEFAULT_FILTERS, DEFAULT_GROUP_BY, DEFAULT_HIDDEN_COLUMNS, GROUP_BY_OPTIONS } from "./lib/filterOptions";
+import {
+  applyFilters,
+  clearAll,
+  distinct,
+  filterChips,
+  filtersToRemember,
+  groupRows,
+  restoreActionItemFilters,
+  sortRows,
+  summarize,
+} from "./lib/actionItemsView";
+import {
+  NO_TABLE_PREFS,
+  TablePrefsGate,
+  useRememberedColumns,
+  useRememberedFilters,
+  type TablePrefsApi,
+} from "../table-preact/report";
 import { FilterPanel } from "./components/FilterPanel";
 import { ColumnsMenu, ExportMenu, type ExportFormat } from "./components/Menus";
 import { buildExportTable, download, exportFilename, toCsv, toXlsx } from "./lib/exportItems";
@@ -14,6 +31,11 @@ import { CLASSIC_ORIGIN } from "../../lib/classic";
 
 const TITLE = "Action Items";
 const SUBTITLE = "Every action item you can see, with time open and time to resolve.";
+/** Table id for /b/tablePrefs. */
+const TABLE_ID = "actionItems";
+// Ticket # is always shown.
+const TOGGLEABLE: ColumnKey[] = COLUMNS.map((column) => column.key).filter((key) => key !== "ticket");
+const DEFAULT_VISIBLE = TOGGLEABLE.filter((key) => !DEFAULT_HIDDEN_COLUMNS.includes(key));
 
 interface AppProps {
   items: ActionItem[];
@@ -22,19 +44,11 @@ interface AppProps {
   /** Property options from the server; rows add anyone missing. */
   properties: string[];
   now: Date;
+  prefs?: TablePrefsApi;
 }
 
 /** Reports › Action Items: one report page, opening with no filters, no grouping and the filters closed. */
-export function App({ items, people, properties, now }: AppProps) {
-  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
-  const [panelOpen, setPanelOpen] = useState(false);
-  const [groupBy, setGroupBy] = useState<GroupBy>(DEFAULT_GROUP_BY);
-  const [hidden, setHidden] = useState<ColumnKey[]>(DEFAULT_HIDDEN_COLUMNS);
-  const [sort, setSort] = useState<Sort>({ key: "ticket", dir: "asc" });
-  const [notesFor, setNotesFor] = useState<ActionItem | null>(null);
-
-  const patch = (partial: Partial<Filters>) => setFilters((current) => ({ ...current, ...partial }));
-
+export function App({ items, people, properties, now, prefs = NO_TABLE_PREFS }: AppProps) {
   const choices = useMemo(
     () => ({
       people: distinct(items, (item) => item.assignedTo, people),
@@ -43,6 +57,20 @@ export function App({ items, people, properties, now }: AppProps) {
     }),
     [items, people, properties],
   );
+  const [filters, setFilters] = useState<Filters>(() =>
+    prefs.rememberFilters ? restoreActionItemFilters(prefs.initial.filters, choices) : DEFAULT_FILTERS,
+  );
+  const remembered = useMemo(() => filtersToRemember(filters, now), [filters, now]);
+  useRememberedFilters(prefs, remembered);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [groupBy, setGroupBy] = useState<GroupBy>(DEFAULT_GROUP_BY);
+  const { visibleKeys, setVisibleKeys, reset: resetColumns } = useRememberedColumns(prefs, TOGGLEABLE, DEFAULT_VISIBLE);
+  const hidden = useMemo(() => TOGGLEABLE.filter((key) => !visibleKeys.has(key)), [visibleKeys]);
+  const setHidden = (next: ColumnKey[]) => setVisibleKeys(new Set(TOGGLEABLE.filter((key) => !next.includes(key))));
+  const [sort, setSort] = useState<Sort>({ key: "ticket", dir: "asc" });
+  const [notesFor, setNotesFor] = useState<ActionItem | null>(null);
+
+  const patch = (partial: Partial<Filters>) => setFilters((current) => ({ ...current, ...partial }));
 
   const rows = useMemo(() => sortRows(applyFilters(items, filters, now), sort, now), [items, filters, now, sort]);
   // Clicking the sorted column flips its direction; another column starts ascending.
@@ -97,6 +125,8 @@ export function App({ items, people, properties, now }: AppProps) {
         onPatch={patch}
         chips={chips}
         onClearAll={() => setFilters(clearAll(filters))}
+        rememberFilters={prefs.rememberFilters}
+        onRememberFiltersChange={(on) => prefs.setRememberFilters(on, remembered)}
         choices={choices}
         today={now}
         controls={
@@ -112,7 +142,7 @@ export function App({ items, people, properties, now }: AppProps) {
                 onInput={(event) => patch({ search: (event.currentTarget as HTMLInputElement).value })}
               />
             </label>
-            <ColumnsMenu hidden={hidden} onChange={setHidden} />
+            <ColumnsMenu hidden={hidden} onChange={setHidden} onReset={resetColumns} />
             <ExportMenu rowCount={rows.length} onExport={exportAs} />
           </>
         }
@@ -158,4 +188,9 @@ export function App({ items, people, properties, now }: AppProps) {
       {notesFor ? <NotesDialog item={notesFor} onClose={() => setNotesFor(null)} /> : null}
     </div>
   );
+}
+
+/** The report as mounted on the page: waits for this user's remembered columns and filters first. */
+export function AppPage(props: Omit<AppProps, "prefs">) {
+  return <TablePrefsGate tableId={TABLE_ID}>{(prefs) => <App {...props} prefs={prefs} />}</TablePrefsGate>;
 }

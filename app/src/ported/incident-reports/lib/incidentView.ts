@@ -1,7 +1,7 @@
-import { matchesSearch, type CsvColumn } from "../../table-preact/report";
+import { keepKnown, matchesSearch, type CsvColumn } from "../../table-preact/report";
 import type { IrView } from "./irViews";
 import type { IncidentRow } from "../types";
-import { INCIDENT_TYPES } from "./incidentTypes";
+import { INCIDENT_STATUSES, INCIDENT_TYPES } from "./incidentTypes";
 
 type ColumnKey = keyof IncidentRow & string;
 
@@ -54,6 +54,26 @@ export const EMPTY_FILTERS: IncidentFilters = {
   ownership: [],
   excludedOwnership: [],
 };
+
+/** Remembered filters (Remember my filters): types, statuses and users that no longer exist are dropped. */
+export function restoreIncidentFilters(saved: unknown, options: { users: readonly string[] }): IncidentFilters {
+  if (!saved || typeof saved !== "object") return EMPTY_FILTERS;
+  const record = saved as Partial<Record<keyof IncidentFilters, unknown>>;
+  const types = INCIDENT_TYPES.map((type) => type.value as string);
+  const keep = (key: keyof IncidentFilters, allowed: readonly string[]) => keepKnown(record[key] as string[], allowed);
+  const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
+  return {
+    types: keep("types", types),
+    excludedTypes: keep("excludedTypes", types),
+    statuses: keep("statuses", INCIDENT_STATUSES),
+    excludedStatuses: keep("excludedStatuses", INCIDENT_STATUSES),
+    users: keep("users", options.users),
+    excludedUsers: keep("excludedUsers", options.users),
+    // Ownership options come from the rows in today's date range; a value with no rows in range still exists.
+    ownership: strings(record.ownership),
+    excludedOwnership: strings(record.excludedOwnership),
+  };
+}
 
 /** Include/exclude on one value list: some included value must match, no excluded one may. */
 function passes(values: readonly string[], selected: readonly string[], excluded: readonly string[]): boolean {

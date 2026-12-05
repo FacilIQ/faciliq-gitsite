@@ -4,6 +4,7 @@ import { isPlainClick, spaNavigate, spaProjectPath } from "./spaLinks";
 import type { TableColumn } from "../../table-preact";
 import type { ProjectTableRow } from "../types";
 import { usableDisplayText } from "./displayText";
+import { TITLE_COLUMN_PREFIX, type ReportTitle } from "./filterCatalog";
 import { HighlightText, NoteMatchDot } from "./searchMatch";
 import { statusLabel, statusTone } from "./statusChip";
 
@@ -46,6 +47,7 @@ export const PROJECT_COLUMN_WIDTHS = {
   ownershipEntity: "180px",
   propertyName: "220px",
   propertyNumber: "120px",
+  unit: "180px",
   category: "180px",
   supervisor: "180px",
   description: "280px",
@@ -138,6 +140,21 @@ function notesCell(row: ProjectTableRow, onViewNotes?: (row: ProjectTableRow) =>
 
 export interface ProjectColumnOptions {
   onViewNotes?: (row: ProjectTableRow) => void;
+  /** Unit head titles shown as columns, from the filter catalog. */
+  titles?: ReportTitle[];
+}
+
+const TITLE_COLUMN_WIDTH = "190px";
+
+function titleColumn(title: ReportTitle): TableColumn<ProjectTableRow> {
+  const key = `${TITLE_COLUMN_PREFIX}${title.id}` as const;
+  return {
+    key,
+    label: title.name,
+    width: TITLE_COLUMN_WIDTH,
+    minWidth: TITLE_COLUMN_WIDTH,
+    render: (row) => displayValue(row[key]),
+  };
 }
 
 export function buildProjectColumns(options: ProjectColumnOptions = {}): TableColumn<ProjectTableRow>[] {
@@ -145,6 +162,10 @@ export function buildProjectColumns(options: ProjectColumnOptions = {}): TableCo
     fixedColumn("ticketNumber", {
       label: "Ticket #",
       render: (row) => ticketCell(row),
+    }),
+    fixedColumn("type", {
+      label: "Project type",
+      render: (row) => displayValue(row.type),
     }),
     fixedColumn("createdDate", {
       label: "Creation Date",
@@ -154,10 +175,6 @@ export function buildProjectColumns(options: ProjectColumnOptions = {}): TableCo
       label: "Created by",
       render: (row) => displayValue(row.createdBy),
     }),
-    fixedColumn("ownershipEntity", {
-      label: "Ownership Entity",
-      render: (row) => displayValue(row.ownershipEntity),
-    }),
     fixedColumn("propertyName", {
       label: "Property",
       render: (row) => displayValue(row.propertyName),
@@ -166,25 +183,38 @@ export function buildProjectColumns(options: ProjectColumnOptions = {}): TableCo
       label: "Property #",
       render: (row) => displayValue(row.propertyNumber),
     }),
+    fixedColumn("ownershipEntity", {
+      label: "Ownership Entity",
+      render: (row) => displayValue(row.ownershipEntity),
+    }),
     fixedColumn("category", {
       label: "Category",
       render: (row) => displayValue(row.category),
     }),
+    fixedColumn("unit", {
+      label: "Unit",
+      render: (row) => displayValue(row.unit),
+    }),
+    ...(options.titles ?? []).map(titleColumn),
     fixedColumn("supervisor", {
       label: "Project Supervisor",
       render: (row) => displayValue(row.supervisor),
     }),
-    fixedColumn("description", {
-      label: "Description",
-      render: (row) => displayValue(row.description),
+    fixedColumn("title", {
+      label: "Title",
+      render: (row) => displayValue(row.title),
     }),
     fixedColumn("asset", {
       label: "Asset",
       render: (row) => displayValue(row.asset),
     }),
-    fixedColumn("internalNoteCount", {
-      label: "Internal Notes",
-      render: (row) => notesCell(row, options.onViewNotes),
+    fixedColumn("description", {
+      label: "Description",
+      render: (row) => displayValue(row.description),
+    }),
+    fixedColumn("priority", {
+      label: "Priority",
+      render: (row) => displayValue(row.priority),
     }),
     fixedColumn("status", {
       label: "Status",
@@ -198,13 +228,13 @@ export function buildProjectColumns(options: ProjectColumnOptions = {}): TableCo
         );
       },
     }),
-    fixedColumn("assignedContractor", {
-      label: "Assigned/Contracted Contractor",
-      render: (row) => displayValue(row.assignedContractor),
-    }),
     fixedColumn("expectedDate", {
       label: "Expected Date",
       render: (row) => displayValue(row.expectedDate),
+    }),
+    fixedColumn("internalNoteCount", {
+      label: "Internal Notes",
+      render: (row) => notesCell(row, options.onViewNotes),
     }),
     fixedColumn("budget", {
       label: "Budget",
@@ -214,9 +244,17 @@ export function buildProjectColumns(options: ProjectColumnOptions = {}): TableCo
       label: "Cost",
       ...moneyColumn("estimate"),
     }),
+    fixedColumn("assignedContractor", {
+      label: "Assigned/Contracted Contractor",
+      render: (row) => displayValue(row.assignedContractor),
+    }),
     fixedColumn("contractedAmount", {
       label: "Contracted Amount",
       ...moneyColumn("contractedAmount"),
+    }),
+    fixedColumn("pendingWith", {
+      label: "Pending approval with",
+      render: (row) => displayValue(row.pendingWith),
     }),
     fixedColumn("finalCost", {
       label: "Final",
@@ -226,31 +264,15 @@ export function buildProjectColumns(options: ProjectColumnOptions = {}): TableCo
       label: "Remaining",
       render: (row) => displayMoney(row.remaining),
     }),
-    fixedColumn("type", {
-      label: "Project type",
-      render: (row) => displayValue(row.type),
-    }),
     fixedColumn("completionDate", {
       label: "Completed Date",
       render: (row) => displayValue(row.completionDate),
-    }),
-    fixedColumn("title", {
-      label: "Title",
-      render: (row) => displayValue(row.title),
-    }),
-    fixedColumn("pendingWith", {
-      label: "Pending approval with",
-      render: (row) => displayValue(row.pendingWith),
     }),
     fixedColumn("source", {
       label: "Source",
       render: (row) => (
         <span class={"ap-source-badge ap-source-badge--" + row.source}>{sourceLabel(row.source)}</span>
       ),
-    }),
-    fixedColumn("priority", {
-      label: "Priority",
-      render: (row) => displayValue(row.priority),
     }),
   ];
 }

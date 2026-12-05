@@ -15,7 +15,11 @@ import {
   exportFilename,
   filterVisibleColumns,
   formatDateRangeLabel,
-  toggleColumnKey,
+  NO_TABLE_PREFS,
+  TablePrefsGate,
+  useRememberedColumns,
+  useRememberedFilters,
+  type TablePrefsApi,
 } from "../table-preact/report";
 import type { IncidentReportsPayload, IncidentRow } from "./types";
 import { statusStyle } from "../projects-search/shared/statusBadge";
@@ -29,6 +33,7 @@ import {
   csvColumns,
   filterChips,
   filterIncidents,
+  restoreIncidentFilters,
   sortIncidents,
   viewColumns,
   type IncidentFilters,
@@ -84,10 +89,11 @@ export interface AppProps {
   onScope: (params: Partial<ScopeParams>) => void;
   /** The SPA URL carries a date range or location. */
   hasScopeParams: boolean;
+  prefs?: TablePrefsApi;
 }
 
 /** One Incident Reports page (All, High Priority, Insurance Related or Pending Approvals) in the CapEx report's table. */
-export function App({ payload, navigate, onScope, hasScopeParams }: AppProps) {
+export function App({ payload, navigate, onScope, hasScopeParams, prefs = NO_TABLE_PREFS }: AppProps) {
   const { rows, view, title, units, unit, from, to, users, error } = payload;
   const pageColumns = useMemo(() => viewColumns(view), [view]);
   // The ticket is never cut: it takes what its longest value needs, and Description gives way.
@@ -115,21 +121,25 @@ export function App({ payload, navigate, onScope, hasScopeParams }: AppProps) {
   );
   const toggleable = useMemo(() => pageColumns.slice(1).map((column) => column.key as string), [pageColumns]);
 
-  const [filters, setFilters] = useState<IncidentFilters>(EMPTY_FILTERS);
+  const ownershipOptions = useMemo(
+    () => [...new Set(rows.map((row) => row.ownershipEntity).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
+  // Date and Location are in the URL and read on the server; only these client filters are remembered.
+  const [filters, setFilters] = useState<IncidentFilters>(() =>
+    prefs.rememberFilters ? restoreIncidentFilters(prefs.initial.filters, { users }) : EMPTY_FILTERS,
+  );
+  useRememberedFilters(prefs, filters);
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
-  const [visibleKeys, setVisibleKeys] = useState<Set<string>>(() => new Set(toggleable));
+  const { visibleKeys, toggle: toggleColumn, reset: resetColumns } = useRememberedColumns(prefs, toggleable, toggleable);
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState(1);
   const [range, setRange] = useState({ from, to });
 
   const filtered = useMemo(() => filterIncidents(rows, filters, search, pageColumns), [rows, filters, search, pageColumns]);
   const columns = useMemo(() => filterVisibleColumns(tableColumns, toggleable, visibleKeys), [tableColumns, toggleable, visibleKeys]);
-  const ownershipOptions = useMemo(
-    () => [...new Set(rows.map((row) => row.ownershipEntity).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
-    [rows],
-  );
   const unitName = units.find((u) => u.id === unit)?.name ?? "";
 
   const chips = [
@@ -203,6 +213,8 @@ export function App({ payload, navigate, onScope, hasScopeParams }: AppProps) {
           setFilters(EMPTY_FILTERS);
           if (hasScopeParams) onScope({ from: "", to: "", setlocation: "" });
         }}
+        rememberFilters={prefs.rememberFilters}
+        onRememberFiltersChange={(on) => prefs.setRememberFilters(on, filters)}
         controls={
           <>
             <SearchField value={search} onChange={setSearch} placeholder="Search incident reports" />
@@ -212,7 +224,8 @@ export function App({ payload, navigate, onScope, hasScopeParams }: AppProps) {
               visibleKeys={visibleKeys}
               open={columnsOpen}
               onOpenChange={setColumnsOpen}
-              onToggle={(key) => setVisibleKeys((current) => toggleColumnKey(current, key))}
+              onToggle={toggleColumn}
+              onReset={resetColumns}
             />
             <ExportMenu
               disabled={filtered.length === 0}
@@ -316,4 +329,9 @@ export function App({ payload, navigate, onScope, hasScopeParams }: AppProps) {
       />
     </div>
   );
+}
+
+/** The page as mounted: waits for this user's remembered columns and filters for this list (the page's `_altId`). */
+export function IncidentReportsPage(props: Omit<AppProps, "prefs">) {
+  return <TablePrefsGate tableId={`incidentReports:${props.payload.view}`}>{(prefs) => <App {...props} prefs={prefs} />}</TablePrefsGate>;
 }

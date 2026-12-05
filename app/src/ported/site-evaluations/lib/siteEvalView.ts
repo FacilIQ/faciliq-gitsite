@@ -1,4 +1,4 @@
-import { matchesSearch, type CsvColumn } from "../../table-preact/report";
+import { keepKnown, matchesSearch, type CsvColumn } from "../../table-preact/report";
 import type { SiteEvalRow } from "../types";
 
 type ColumnKey = keyof SiteEvalRow & string;
@@ -43,6 +43,29 @@ export const EMPTY_FILTERS: SiteEvalFilters = {
   submitted: "",
   completed: "",
 };
+
+/** Remembered filters (Remember my filters): users, categories and ownership entities that no longer exist are dropped. */
+export function restoreSiteEvalFilters(
+  saved: unknown,
+  options: { users: readonly string[] },
+): SiteEvalFilters {
+  if (!saved || typeof saved !== "object") return EMPTY_FILTERS;
+  const record = saved as Partial<Record<keyof SiteEvalFilters, unknown>>;
+  const yesNo = (value: unknown): YesNo => (value === "yes" || value === "no" ? value : "");
+  // Category and ownership options come from the rows in today's date range, so a value with no rows
+  // in range still exists: keep it as saved.
+  const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
+  return {
+    users: keepKnown(record.users as string[], options.users),
+    excludedUsers: keepKnown(record.excludedUsers as string[], options.users),
+    ownership: strings(record.ownership),
+    excludedOwnership: strings(record.excludedOwnership),
+    categories: strings(record.categories),
+    excludedCategories: strings(record.excludedCategories),
+    submitted: yesNo(record.submitted),
+    completed: yesNo(record.completed),
+  };
+}
 
 function passes(values: readonly string[], selected: readonly string[], excluded: readonly string[]): boolean {
   if (selected.length > 0 && !selected.some((value) => values.includes(value))) return false;

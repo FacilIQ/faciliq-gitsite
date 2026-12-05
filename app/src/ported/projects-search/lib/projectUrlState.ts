@@ -1,6 +1,7 @@
 import {
   DEFAULT_VISIBLE_COLUMN_KEYS,
-  TOGGLEABLE_COLUMN_KEYS,
+  isToggleableColumnKey,
+  orderedColumnKeys,
   type ToggleableColumnKey,
 } from "../components/ColumnVisibilityMenu";
 import {
@@ -90,9 +91,6 @@ function readIsoDate(params: URLSearchParams, key: string): string {
   return readExpectedDate(params.get(key));
 }
 
-function isToggleableColumnKey(value: string): value is ToggleableColumnKey {
-  return (TOGGLEABLE_COLUMN_KEYS as readonly string[]).includes(value);
-}
 
 function defaultVisibleColumnSet(): Set<ToggleableColumnKey> {
   return new Set(DEFAULT_VISIBLE_COLUMN_KEYS);
@@ -208,7 +206,7 @@ export function syncFiltersAndColumnsToUrl(
   }
 
   if (!columnSetsEqual(visibleColumnKeys, defaultVisibleColumnSet())) {
-    const ordered = TOGGLEABLE_COLUMN_KEYS.filter((key) => visibleColumnKeys.has(key));
+    const ordered = orderedColumnKeys(visibleColumnKeys);
     params.set(URL_KEYS.cols, ordered.join(","));
   }
 

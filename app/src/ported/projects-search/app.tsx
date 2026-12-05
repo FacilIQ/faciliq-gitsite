@@ -8,6 +8,8 @@ import { findReportPreset } from "./lib/reportPresets";
 import { NEW_REPORT_ID, useReportRoute } from "./lib/reportRoute";
 import { emptySnapshot } from "./lib/savedReports";
 import { useSavedReports, type SavedReportsApi } from "./lib/useSavedReports";
+import { reportTableId } from "./lib/rememberedView";
+import { TablePrefsGate } from "../table-preact/report";
 
 interface AppProps extends ReportDataProps {
   budgetYear?: BudgetYearSettings;
@@ -109,15 +111,20 @@ export function App({ budgetYear = CALENDAR_BUDGET_YEAR, defaultReportId, ...dat
     );
   }
 
+  // Each built-in report remembers its own columns and filters; a named saved report keeps its own.
   return (
-    <ReportPage
-      key={visit}
-      {...data}
-      doc={doc}
-      savedReports={savedReports}
-      onBack={goToOverview}
-      onSavedAs={replaceReportId}
-      onRemoved={goToOverview}
-    />
+    <TablePrefsGate key={visit} tableId={reportTableId(doc)}>
+      {(prefs) => (
+        <ReportPage
+          {...data}
+          doc={doc}
+          prefs={prefs}
+          savedReports={savedReports}
+          onBack={goToOverview}
+          onSavedAs={replaceReportId}
+          onRemoved={goToOverview}
+        />
+      )}
+    </TablePrefsGate>
   );
 }

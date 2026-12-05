@@ -12,6 +12,8 @@ interface ColumnVisibilityMenuProps<T extends Record<string, unknown>> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onToggle: (key: string) => void;
+  /** Shows "Reset columns" at the foot of the menu. */
+  onReset?: () => void;
 }
 
 interface PanelStyle {
@@ -45,6 +47,7 @@ export function ColumnVisibilityMenu<T extends Record<string, unknown>>({
   open,
   onOpenChange,
   onToggle,
+  onReset,
 }: ColumnVisibilityMenuProps<T>) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -152,6 +155,7 @@ export function ColumnVisibilityMenu<T extends Record<string, unknown>>({
             </label>
           );
         })}
+        {onReset ? <ColumnResetLink onReset={onReset} /> : null}
       </div>
     ) : null;
 
@@ -171,5 +175,14 @@ export function ColumnVisibilityMenu<T extends Record<string, unknown>>({
       </button>
       {panel ? createPortal(panel, document.body) : null}
     </div>
+  );
+}
+
+/** "Reset columns": returns the table to its default columns. Shared with the app-local column menus. */
+export function ColumnResetLink({ onReset }: { onReset: () => void }) {
+  return (
+    <button type="button" class="ap-columns-menu__reset" onClick={onReset}>
+      Reset columns
+    </button>
   );
 }

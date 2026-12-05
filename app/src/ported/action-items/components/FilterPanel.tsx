@@ -6,6 +6,7 @@ import type { Filters } from "../types";
 import { formatRange, resolveRange, type FilterChip } from "../lib/actionItemsView";
 import { AGING_OPTIONS, CATEGORY_OPTIONS, DATE_BASIS_OPTIONS, RANGE_OPTIONS, STATUS_OPTIONS } from "../lib/filterOptions";
 import { MultiSelect, SingleSelect } from "./Dropdown";
+import { RememberFiltersToggle } from "../../table-preact";
 
 export interface FilterChoices {
   people: string[];
@@ -23,6 +24,8 @@ interface FilterPanelProps {
   choices: FilterChoices;
   today: Date;
   controls: ComponentChildren;
+  rememberFilters: boolean;
+  onRememberFiltersChange: (on: boolean) => void;
 }
 
 const BODY_ID = "air-filter-body";
@@ -82,6 +85,8 @@ export function FilterPanel({
   choices,
   today,
   controls,
+  rememberFilters,
+  onRememberFiltersChange,
 }: FilterPanelProps) {
   const resolved = resolveRange(filters, today);
   return (
@@ -221,6 +226,9 @@ export function FilterPanel({
                 </div>
               </div>
             </Group>
+          </div>
+          <div class="air-filters-inline__footer">
+            <RememberFiltersToggle checked={rememberFilters} onChange={onRememberFiltersChange} />
           </div>
         </div>
       ) : null}

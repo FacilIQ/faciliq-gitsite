@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { App } from "./app";
+import { IncidentReportsPage } from "./app";
 import { fetchIncidentReports, PayloadError, type ScopeParams } from "./lib/fetchReport";
 import { isPlainClick, spaLink } from "./lib/spaLinks";
 import type { IncidentReportsPayload } from "./types";
@@ -132,7 +132,7 @@ export function IncidentReportsRoute({ view }: { view: string }) {
                 Showing “{state.payload.title}” instead of “{def.label}”: the server did not recognise this view.
               </div>
             ) : null}
-            <App payload={state.payload} navigate={go} onScope={onScope} hasScopeParams={hasScopeParams} />
+            <IncidentReportsPage payload={state.payload} navigate={go} onScope={onScope} hasScopeParams={hasScopeParams} />
           </>
         )}
       </div>

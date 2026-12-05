@@ -4,7 +4,7 @@ import type { ComponentChildren } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { ChevronDown, Columns2, Download } from "lucide-preact";
 import type { ColumnKey } from "../types";
-import { COLUMNS, DEFAULT_HIDDEN_COLUMNS } from "../lib/filterOptions";
+import { COLUMNS } from "../lib/filterOptions";
 import { useDismiss } from "../lib/useDismiss";
 
 function MenuButton({
@@ -33,9 +33,12 @@ function MenuButton({
 export function ColumnsMenu({
   hidden,
   onChange,
+  onReset,
 }: {
   hidden: ColumnKey[];
   onChange: (hidden: ColumnKey[]) => void;
+  /** Back to the default columns, and forget this user's saved layout. */
+  onReset: () => void;
 }) {
   return (
     <MenuButton
@@ -80,7 +83,7 @@ export function ColumnsMenu({
             )}
           </div>
           <div class="air-columns__foot">
-            <button type="button" class="air-btn" onClick={() => onChange(DEFAULT_HIDDEN_COLUMNS)}>
+            <button type="button" class="air-btn" onClick={onReset}>
               Reset
             </button>
             <button type="button" class="air-btn air-btn--primary" onClick={close}>

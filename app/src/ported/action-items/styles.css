@@ -411,6 +411,54 @@
 /* ---------- Dropdowns ---------- */
 #ap-root[data-app="action-items"] .air-dd,
 #ap-root[data-app="action-items"] .air-menu {
+/* Remember my filters (the kit's RememberFiltersToggle), in this report's checkbox look. */
+#air-root .ap-remember-filters {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--air-text-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Drawn as a switch: the knob is a gradient so it needs no pseudo-element on the input. */
+#air-root .ap-remember-filters input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
+  width: 28px;
+  height: 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 8px 50%, #ffffff 5px, transparent 5.5px) #8a97a5;
+  cursor: pointer;
+}
+
+#air-root .ap-remember-filters input:checked {
+  background: radial-gradient(circle at 20px 50%, #ffffff 5px, transparent 5.5px) var(--air-accent);
+}
+
+#air-root .ap-remember-filters input:focus-visible {
+  outline: 2px solid var(--air-accent);
+  outline-offset: 2px;
+}
+
+/* The switch is the last line of the open filter area. */
+#air-root .air-filters-inline__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 16px;
+  border-top: 1px solid var(--air-border);
+  padding-top: 12px;
+}
+
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1201,6 +1249,7 @@
   }
   #ap-root[data-app="action-items"] .air-table-wrap {
     overflow: visible;
+  #air-root .ap-remember-filters,
     max-height: none !important; /* beats the inline 10-row height set by ItemsTable */
     border: 0;
   }

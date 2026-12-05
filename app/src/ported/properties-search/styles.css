@@ -1021,6 +1021,79 @@ body.property-photo-modal-open {
   cursor: pointer;
 }
 
+/* Reset columns (foot of the Columns menu) and Remember my filters (filter area), as in the kit's report.css. */
+#ap-root .ap-columns-menu__reset {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  border: 0;
+  border-top: 1px solid #e2e7ec;
+  border-radius: 0;
+  /* Bootstrap 3 gives buttons a background and text color. */
+  background: transparent !important;
+  padding: 8px 10px 4px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0664ba !important;
+  -webkit-text-fill-color: #0664ba !important;
+  cursor: pointer;
+}
+
+#ap-root .ap-columns-menu__reset:hover {
+  color: #033d72 !important;
+  -webkit-text-fill-color: #033d72 !important;
+  text-decoration: underline;
+}
+
+#ap-root .ap-columns-menu__reset:focus-visible,
+#ap-root .ap-remember-filters input:focus-visible {
+  outline: 2px solid #0664ba;
+  outline-offset: 2px;
+}
+
+#ap-root .ap-remember-filters {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b6b7c;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Drawn as a switch: the knob is a gradient so it needs no pseudo-element on the input. */
+#ap-root .ap-remember-filters input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
+  width: 28px;
+  height: 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 8px 50%, #ffffff 5px, transparent 5.5px) #8a97a5;
+  cursor: pointer;
+}
+
+#ap-root .ap-remember-filters input:checked {
+  background: radial-gradient(circle at 20px 50%, #ffffff 5px, transparent 5.5px) #0664ba;
+}
+
+/* The switch is the last line of the open filter area. */
+#ap-root .ap-filters-inline__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 16px;
+  border-top: 1px solid #e2e7ec;
+  padding-top: 12px;
+}
+
+
 /* Inline filters (desktop) */
 #ap-root[data-app="properties-search"] .ap-filters-inline {
   border: 1px solid #e2e8f0;

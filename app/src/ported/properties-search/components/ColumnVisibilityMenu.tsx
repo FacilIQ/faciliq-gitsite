@@ -1,6 +1,7 @@
 /** @jsxImportSource preact */
 import { useEffect, useRef } from "preact/hooks";
 import { ChevronDown, Columns2 } from "lucide-preact";
+import { ColumnResetLink } from "../../table-preact/report";
 import type { TableColumn } from "../../table-preact";
 import type { PropertyTableRow } from "../types";
 
@@ -26,6 +27,8 @@ interface ColumnVisibilityMenuProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onToggle: (key: ToggleableColumnKey) => void;
+  /** Shows "Reset columns" at the foot of the menu. */
+  onReset?: () => void;
 }
 
 export function filterVisibleColumns(
@@ -45,6 +48,7 @@ export function ColumnVisibilityMenu({
   open,
   onOpenChange,
   onToggle,
+  onReset,
 }: ColumnVisibilityMenuProps) {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -102,6 +106,7 @@ export function ColumnVisibilityMenu({
               </label>
             );
           })}
+          {onReset ? <ColumnResetLink onReset={onReset} /> : null}
         </div>
       ) : null}
     </div>

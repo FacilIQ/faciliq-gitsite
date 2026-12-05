@@ -9,6 +9,15 @@ export interface PropertyPage {
   viewUrl: string;
 }
 
+/** A Unit Heads title checked "Include as a report column". */
+export interface ReportTitle {
+  /** Unit Heads entry id. The column key is `title:<id>`. */
+  id: string;
+  name: string;
+}
+
+export const TITLE_COLUMN_PREFIX = "title:";
+
 export interface FilterCatalog {
   properties: string[];
   ownershipEntities: string[];
@@ -18,6 +27,8 @@ export interface FilterCatalog {
   people: PersonOption[];
   /** Property summary URLs, keyed by the same name as `properties`. */
   propertyPages: PropertyPage[];
+  /** Titles shown as report columns. Absent from an endpoint older than this field. */
+  reportTitles?: ReportTitle[];
 }
 
 export interface CatalogProperty {
@@ -168,7 +179,21 @@ export function parseFilterCatalog(value: unknown): FilterCatalog {
     supervisors,
     people,
     propertyPages: propertyPageList(raw.propertyPages),
+    reportTitles: reportTitleList(raw.reportTitles),
   };
+}
+
+function reportTitleList(value: unknown): ReportTitle[] {
+  if (!Array.isArray(value)) return [];
+  const titles: ReportTitle[] = [];
+  for (const item of value) {
+    const title = item as { id?: unknown; name?: unknown } | null;
+    if (typeof title?.id !== "string" || typeof title.name !== "string") continue;
+    const id = title.id.trim();
+    const name = title.name.trim();
+    if (id && name) titles.push({ id, name });
+  }
+  return titles;
 }
 
 function propertyPageList(value: unknown): PropertyPage[] {

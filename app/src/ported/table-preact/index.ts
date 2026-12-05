@@ -1,5 +1,5 @@
 export { DataTable } from "./DataTable";
-export { FilterPanel, type FilterChip } from "./FilterPanel";
+export { FilterPanel, RememberFiltersToggle, type FilterChip } from "./FilterPanel";
 export { VirtualDataTable } from "./VirtualDataTable";
 export { DEFAULT_PAGE_SIZE_OPTIONS } from "./constants";
 export {

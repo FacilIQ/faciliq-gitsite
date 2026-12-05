@@ -4,6 +4,7 @@ import { spaNavigate, spaProjectPath } from "./lib/spaLinks";
 import { Highlighter, Search } from "lucide-preact";
 import {
   fitTicketColumn,
+  RememberFiltersToggle,
   printPage,
   setPrintShortcutGuard,
   VirtualDataTable,
@@ -15,9 +16,16 @@ import {
 import {
   ColumnVisibilityMenu,
   filterVisibleColumns,
-  TOGGLEABLE_COLUMN_KEYS,
+  isToggleableColumnKey,
+  orderedColumnKeys,
   type ToggleableColumnKey,
 } from "./components/ColumnVisibilityMenu";
+import {
+  ColumnResetLink,
+  NO_TABLE_PREFS,
+  useRememberedFilters,
+  type TablePrefsApi,
+} from "../table-preact/report";
 import { ExportMenu } from "./components/ExportMenu";
 import { ProjectFilterPanel, type AppliedFilterChip } from "./components/ProjectFilterPanel";
 import { ProjectFiltersPopover } from "./components/ProjectFiltersPopover";
@@ -59,6 +67,7 @@ import {
 } from "./lib/savedReports";
 import type { SavedReportsApi } from "./lib/useSavedReports";
 import { useMediaQuery } from "./lib/useMediaQuery";
+import { applyRemembered, dropStaleFilters, type RememberedFilters } from "./lib/rememberedView";
 import { PROJECT_PAGE_SIZE } from "./lib/projectPageParams";
 import { sparseProjectRows } from "./lib/projectPages";
 import {
@@ -123,9 +132,10 @@ function projectCountLabel(total: number): string {
   return `${total.toLocaleString()} ${total === 1 ? "project" : "projects"}`;
 }
 
-function initialView(doc: ReportDoc): SavedReportSnapshot {
+function initialView(doc: ReportDoc, prefs: TablePrefsApi): SavedReportSnapshot {
   const base = cloneSnapshot(doc.snapshot);
-  if (!hasReportStateInUrl()) return base;
+  // The URL wins (a reload keeps unsaved edits); otherwise the user's remembered columns and filters.
+  if (!hasReportStateInUrl()) return applyRemembered(base, prefs.initial);
   // Reload keeps unsaved edits: the URL carries filters/columns; source and sort come from the report.
   const fromUrl = readFiltersFromUrl(window.location.search, { defaultDates: false });
   const visible = readVisibleColumnsFromUrl();
@@ -136,7 +146,7 @@ function initialView(doc: ReportDoc): SavedReportSnapshot {
       unitLabels: { ...base.filters.unitLabels },
       peopleLabels: { ...base.filters.peopleLabels },
     },
-    columns: TOGGLEABLE_COLUMN_KEYS.filter((key) => visible.has(key)),
+    columns: orderedColumnKeys(visible),
   };
 }
 
@@ -164,6 +174,8 @@ interface ReportPageProps extends ReportDataProps {
   onBack: () => void;
   onSavedAs: (id: string) => void;
   onRemoved: () => void;
+  /** This report's remembered columns and filters; a saved report gets none. */
+  prefs?: TablePrefsApi;
 }
 
 export function ReportPage({
@@ -172,6 +184,7 @@ export function ReportPage({
   onBack,
   onSavedAs,
   onRemoved,
+  prefs = NO_TABLE_PREFS,
   projects: initialProjects = [],
   error: initialError = null,
   loading: initialLoading = false,
@@ -182,7 +195,7 @@ export function ReportPage({
   const [searchQuery, setSearchQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [columnsMenuOpen, setColumnsMenuOpen] = useState(false);
-  const [view, setView] = useState<SavedReportSnapshot>(() => initialView(doc));
+  const [view, setView] = useState<SavedReportSnapshot>(() => initialView(doc, prefs));
   const [notesProject, setNotesProject] = useState<ProjectTableRow | null>(null);
   const [noteOverrides, setNoteOverrides] = useState<Map<string, { count: number; searchText: string }>>(
     () => new Map(),
@@ -211,11 +224,28 @@ export function ReportPage({
     setView((current) => ({ ...current, ...partial }));
   }
 
-  const columns = useMemo(() => buildProjectColumns({ onViewNotes: setNotesProject }), []);
+  const filterCatalog = useFilterCatalog(initialComplete ? initialProjects : null);
+  const catalog = filterCatalog.catalog;
+  const reportTitles = catalog?.reportTitles;
+  const columns = useMemo(
+    () => buildProjectColumns({ onViewNotes: setNotesProject, titles: reportTitles }),
+    [reportTitles],
+  );
   const visibleColumns = useMemo(
     () => filterVisibleColumns(columns, visibleColumnKeys),
     [columns, visibleColumnKeys],
   );
+  const toggleableKeys = useMemo(
+    () => columns.map((column) => column.key).filter(isToggleableColumnKey),
+    [columns],
+  );
+
+  // Remember my filters: every change is saved, Clear all included.
+  const rememberedFilters = useMemo<RememberedFilters>(
+    () => ({ tab: activeTab, filters: appliedFilters }),
+    [activeTab, appliedFilters],
+  );
+  useRememberedFilters(prefs, rememberedFilters);
 
   // Search covers every column, so hiding one never changes which projects match. The note
   // column holds a count; notes are searched by their text instead.
@@ -361,8 +391,6 @@ export function ReportPage({
   // Status, type, and priority are the form picklists. Property, ownership, unit, asset,
   // and user lists come from the property tree and user profiles. Supervisors start as
   // profile names, then add every name stored on a loaded project.
-  const filterCatalog = useFilterCatalog(initialComplete ? initialProjects : null);
-  const catalog = filterCatalog.catalog;
   // Names on projects the page has not loaded join the list once the full set is read.
   const supervisorsStillArriving = !initialComplete && !dataset.complete && !dataset.error && fullSetRequested;
 
@@ -407,6 +435,25 @@ export function ReportPage({
     return rowCache.get(cacheKey, () => applyProjectFilters(tabScopedRows, appliedFilters));
   }, [activeTab, appliedFilters, rowCache, tabScopedRows]);
   const datasetReady = initialComplete || dataset.complete;
+  // Remembered values that no longer exist are dropped once the org's filter lists and the whole tab have loaded
+  // (supervisor options include the supervisors on rows).
+  const staleChecked = useRef(!prefs.rememberFilters);
+  useEffect(() => {
+    if (staleChecked.current || !catalog || !datasetReady) return;
+    staleChecked.current = true;
+    const next = dropStaleFilters(appliedFilters, {
+      statuses: STATUS_OPTIONS,
+      types: TYPE_OPTIONS,
+      priorities: PRIORITY_OPTIONS,
+      properties: catalog.properties,
+      supervisors: supervisorFilterOptions(catalog.supervisors, tabScopedRows),
+      assets: catalog.assets,
+      ownershipEntities: catalog.ownershipEntities,
+      unitIds: catalog.units.map((unit) => unit.id),
+      peopleIds: catalog.people.map((person) => person.id),
+    });
+    if (next) setView((current) => ({ ...current, filters: next }));
+  }, [appliedFilters, catalog, datasetReady, tabScopedRows]);
   const virtualRowCount = usePages
     ? pages.total ?? pages.slots.length
     : localRows
@@ -505,24 +552,27 @@ export function ReportPage({
   }, [appliedFilters, catalog, discoveredLabels, doc.id, doc.kind, labelRows.length, rememberLabels]);
 
   function toggleVisibleColumn(key: ToggleableColumnKey) {
-    setView((current) => {
-      const next = new Set(current.columns);
-      if (next.has(key)) {
-        if (next.size <= 1) return current;
-        next.delete(key);
-        return {
-          ...current,
-          columns: TOGGLEABLE_COLUMN_KEYS.filter((column) => next.has(column)),
-          sortKey: current.sortKey === key ? null : current.sortKey,
-          sortDir: current.sortKey === key ? 1 : current.sortDir,
-        };
-      }
+    const next = new Set(view.columns);
+    const hiding = next.has(key);
+    if (hiding) {
+      if (next.size <= 1) return;
+      next.delete(key);
+    } else {
       next.add(key);
-      return {
-        ...current,
-        columns: TOGGLEABLE_COLUMN_KEYS.filter((column) => next.has(column)),
-      };
-    });
+    }
+    setView((current) => ({
+      ...current,
+      columns: orderedColumnKeys(next),
+      sortKey: hiding && current.sortKey === key ? null : current.sortKey,
+      sortDir: hiding && current.sortKey === key ? 1 : current.sortDir,
+    }));
+    prefs.saveColumns(toggleableKeys, next);
+  }
+
+  /** Back to this report's default columns, and forget the remembered ones. */
+  function resetColumns() {
+    setView((current) => ({ ...current, columns: [...doc.snapshot.columns] }));
+    prefs.resetColumns();
   }
 
   function exportReport(includeProjectLink: boolean) {
@@ -690,7 +740,10 @@ export function ReportPage({
         printLoading={pendingAction?.kind === "print"}
         savedReports={savedReports}
         onBack={onBack}
-        onReset={() => setView(cloneSnapshot(doc.snapshot))}
+        onReset={() => {
+          setView(cloneSnapshot(doc.snapshot));
+          prefs.resetColumns();
+        }}
         onSavedAs={onSavedAs}
         onRemoved={onRemoved}
       />
@@ -730,6 +783,12 @@ export function ReportPage({
             />
             {dateRangePicker}
           </div>
+          {doc.kind === "preset" ? (
+            <RememberFiltersToggle
+              checked={prefs.rememberFilters}
+              onChange={(on) => prefs.setRememberFilters(on, rememberedFilters)}
+            />
+          ) : null}
         </div>
       ) : (
         <ProjectFilterPanel
@@ -737,6 +796,8 @@ export function ReportPage({
           onOpenChange={setFiltersOpen}
           chips={appliedChips}
           onClearAll={() => patchView({ filters: EMPTY_PROJECT_FILTERS, tab: "all" })}
+          rememberFilters={prefs.rememberFilters}
+          onRememberFiltersChange={doc.kind === "preset" ? (on) => prefs.setRememberFilters(on, rememberedFilters) : undefined}
           source={activeTab}
           onSourceChange={(tab) => patchView({ tab })}
           filters={appliedFilters}
@@ -763,6 +824,7 @@ export function ReportPage({
                 open={columnsMenuOpen}
                 onOpenChange={setColumnsMenuOpen}
                 onToggle={toggleVisibleColumn}
+                trailing={doc.kind === "preset" ? <ColumnResetLink onReset={resetColumns} /> : undefined}
               />
               <ExportMenu
                 disabled={pendingAction != null}

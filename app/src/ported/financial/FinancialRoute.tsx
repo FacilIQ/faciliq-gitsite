@@ -1,6 +1,7 @@
 /** @jsxImportSource preact */
 import { useEffect, useState } from "preact/hooks";
 import { useSearchParams } from "react-router-dom";
+import { TablePrefsGate } from "../table-preact/report";
 import { FinancialApp, type FinancialConfig, type FinancialPayload, type FinancialRow } from "./FinancialApp";
 import { fetchReport, reportUrl, type ReportResult } from "../site-evaluations/lib/fetchReport";
 import * as deposits from "./lib/depositsView";
@@ -24,6 +25,7 @@ const DEPOSITS: FinancialConfig<DepositRow> = {
   many: "deposits",
   linkLabel: "Deposit link",
   groupId: "dep-group-date",
+  tableId: "deposits",
   columns: deposits.COLUMNS,
   toggleableKeys: deposits.TOGGLEABLE_KEYS,
   widths: {
@@ -51,6 +53,7 @@ const SUMMARIES: FinancialConfig<SummaryRow> = {
   many: "MIMO graphs",
   linkLabel: "Summary link",
   groupId: "mimo-group-date",
+  tableId: "mimo",
   columns: summaries.COLUMNS,
   toggleableKeys: summaries.TOGGLEABLE_KEYS,
   widths: {
@@ -136,7 +139,9 @@ export function FinancialRoute({ kind }: { kind: FinancialKind }) {
         </div>
       ) : (
         // A new payload (new range) starts the app fresh, as the classic reload did.
-        <FinancialApp key={requestUrl} config={config} payload={state.payload} onRange={onRange} />
+        <TablePrefsGate key={requestUrl} tableId={config.tableId}>
+          {(prefs) => <FinancialApp config={config} payload={state.payload} onRange={onRange} prefs={prefs} />}
+        </TablePrefsGate>
       )}
     </div>
   );

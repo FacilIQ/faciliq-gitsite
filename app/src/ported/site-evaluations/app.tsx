@@ -15,7 +15,11 @@ import {
   exportFilename,
   filterVisibleColumns,
   formatDateRangeLabel,
-  toggleColumnKey,
+  NO_TABLE_PREFS,
+  TablePrefsGate,
+  useRememberedColumns,
+  useRememberedFilters,
+  type TablePrefsApi,
   usableDisplayText,
 } from "../table-preact/report";
 import { CLASSIC_ORIGIN } from "../../lib/classic";
@@ -29,6 +33,7 @@ import {
   csvColumns,
   filterChips,
   filterSiteEvals,
+  restoreSiteEvalFilters,
   sortSiteEvals,
   type SiteEvalFilters,
   type YesNo,
@@ -159,27 +164,17 @@ export interface AppProps {
   hasServerParams: boolean;
   /** Router navigation, for row clicks that open an evaluation in the SPA. */
   navigate: (path: string) => void;
+  prefs?: TablePrefsApi;
 }
 
 /** Reports > Site Evaluations, in the CapEx report's table. */
-export function App({ payload, onServerParams, hasServerParams, navigate }: AppProps) {
+export function App({ payload, onServerParams, hasServerParams, navigate, prefs = NO_TABLE_PREFS }: AppProps) {
   const { rows, units, unit, from, to, users, error } = payload;
   const title = "Site Evaluations";
   const tableColumns = TABLE_COLUMNS;
   const toggleable = TOGGLEABLE_KEYS;
   const reloadWith = onServerParams;
 
-  const [filters, setFilters] = useState<SiteEvalFilters>(EMPTY_FILTERS);
-  const [search, setSearch] = useState("");
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [columnsOpen, setColumnsOpen] = useState(false);
-  const [visibleKeys, setVisibleKeys] = useState<Set<string>>(() => new Set(toggleable));
-  const [sortKey, setSortKey] = useState<string | null>(null);
-  const [sortDir, setSortDir] = useState(1);
-  const [range, setRange] = useState({ from, to });
-
-  const filtered = useMemo(() => filterSiteEvals(rows, filters, search), [rows, filters, search]);
-  const columns = useMemo(() => filterVisibleColumns(tableColumns, toggleable, visibleKeys), [tableColumns, toggleable, visibleKeys]);
   const categoryOptions = useMemo(
     () => [...new Set(rows.map((row) => row.propertyCategory).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [rows],
@@ -188,6 +183,23 @@ export function App({ payload, onServerParams, hasServerParams, navigate }: AppP
     () => [...new Set(rows.map((row) => row.ownershipEntity).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [rows],
   );
+  // Date and Location are in the URL and read on the server; only these client filters are remembered.
+  const [filters, setFilters] = useState<SiteEvalFilters>(() =>
+    prefs.rememberFilters
+      ? restoreSiteEvalFilters(prefs.initial.filters, { users })
+      : EMPTY_FILTERS,
+  );
+  useRememberedFilters(prefs, filters);
+  const [search, setSearch] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [columnsOpen, setColumnsOpen] = useState(false);
+  const { visibleKeys, toggle: toggleColumn, reset: resetColumns } = useRememberedColumns(prefs, toggleable, toggleable);
+  const [sortKey, setSortKey] = useState<string | null>(null);
+  const [sortDir, setSortDir] = useState(1);
+  const [range, setRange] = useState({ from, to });
+
+  const filtered = useMemo(() => filterSiteEvals(rows, filters, search), [rows, filters, search]);
+  const columns = useMemo(() => filterVisibleColumns(tableColumns, toggleable, visibleKeys), [tableColumns, toggleable, visibleKeys]);
   const unitName = units.find((u) => u.id === unit)?.name ?? "";
 
   const chips = [
@@ -262,6 +274,8 @@ export function App({ payload, onServerParams, hasServerParams, navigate }: AppP
           setFilters(EMPTY_FILTERS);
           if (hasServerParams) reloadWith({ from: "", to: "", setlocation: "" });
         }}
+        rememberFilters={prefs.rememberFilters}
+        onRememberFiltersChange={(on) => prefs.setRememberFilters(on, filters)}
         controls={
           <>
             <SearchField value={search} onChange={setSearch} placeholder="Search site evaluations" />
@@ -271,7 +285,8 @@ export function App({ payload, onServerParams, hasServerParams, navigate }: AppP
               visibleKeys={visibleKeys}
               open={columnsOpen}
               onOpenChange={setColumnsOpen}
-              onToggle={(key) => setVisibleKeys((current) => toggleColumnKey(current, key))}
+              onToggle={toggleColumn}
+              onReset={resetColumns}
             />
             <ExportMenu
               disabled={filtered.length === 0}
@@ -371,4 +386,9 @@ export function App({ payload, onServerParams, hasServerParams, navigate }: AppP
       />
     </div>
   );
+}
+
+/** The page as mounted: waits for this user's remembered columns and filters first. */
+export function SiteEvaluationsPage(props: Omit<AppProps, "prefs">) {
+  return <TablePrefsGate tableId="siteEvaluations">{(prefs) => <App {...props} prefs={prefs} />}</TablePrefsGate>;
 }

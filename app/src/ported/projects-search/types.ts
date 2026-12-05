@@ -83,7 +83,11 @@ export type Project = {
   /** Newest first. */
   internalNotes?: ProjectNote[];
   unitPath: UnitRef[];
+  /** Lowest unit in `unitPath`; blank when the property sits at the org. */
+  unit?: string;
   people: ProjectPerson[];
+  /** Holders of each report-column unit head title, keyed `title:<Unit Heads entry id>`. */
+  [titleKey: `title:${string}`]: string | undefined;
   /** Sent by the endpoint and shown by optional columns; missing from the original type. */
   category?: string;
   title?: string;

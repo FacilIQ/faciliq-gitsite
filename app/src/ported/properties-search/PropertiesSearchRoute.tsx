@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { useNavigate } from "react-router-dom";
 import { stripBase } from "../../lib/base";
 import { App } from "./app";
+import { TablePrefsGate } from "../table-preact/report";
+import { PROPERTIES_TABLE_ID } from "./lib/propertyTablePrefs";
 import { fetchTabCounts, isAccessDenied } from "./lib/fetchPayload";
 import { isPlainClick, setSpaNavigate } from "./lib/spaLinks";
 import type { PropertyTabCounts } from "./types";
@@ -89,16 +91,21 @@ export function PropertiesSearchRoute() {
           </div>
         </div>
       ) : (
-        <App
-          remote={true}
-          properties={[]}
-          levelLabels={[]}
-          unitTree={[]}
-          error={error}
-          loading={false}
-          tabCounts={tabCounts}
-          countsLoading={countsLoading}
-        />
+        <TablePrefsGate tableId={PROPERTIES_TABLE_ID}>
+          {(prefs) => (
+            <App
+              remote={true}
+              properties={[]}
+              levelLabels={[]}
+              unitTree={[]}
+              error={error}
+              loading={false}
+              tabCounts={tabCounts}
+              countsLoading={countsLoading}
+              prefs={prefs}
+            />
+          )}
+        </TablePrefsGate>
       )}
     </div>
   );

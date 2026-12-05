@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 import { useEffect, useState } from "preact/hooks";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { App } from "./app";
+import { SiteEvaluationsPage } from "./app";
 import { fetchReport, reportUrl, type ReportResult } from "./lib/fetchReport";
 import { setSpaNavigate } from "./lib/spaLinks";
 import type { SiteEvalsPayload } from "./types";
@@ -85,7 +85,7 @@ export function SiteEvaluationsRoute() {
           </button>
         </div>
       ) : (
-        <App
+        <SiteEvaluationsPage
           // A new payload (new range or location) starts the app fresh, as the classic reload did.
           key={requestUrl}
           payload={state.payload}

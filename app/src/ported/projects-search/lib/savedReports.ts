@@ -1,6 +1,6 @@
 import {
   DEFAULT_VISIBLE_COLUMN_KEYS,
-  TOGGLEABLE_COLUMN_KEYS,
+  isToggleableColumnKey,
   type ToggleableColumnKey,
 } from "../components/ColumnVisibilityMenu";
 import {
@@ -194,9 +194,6 @@ function isTab(value: unknown): value is ProjectTabId {
   return typeof value === "string" && (TABS as string[]).includes(value);
 }
 
-function isColumnKey(value: unknown): value is ToggleableColumnKey {
-  return typeof value === "string" && (TOGGLEABLE_COLUMN_KEYS as readonly string[]).includes(value);
-}
 
 function asStringList(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -237,7 +234,7 @@ export function parseSavedReport(raw: unknown): SavedReport | null {
   const filtersObj =
     filtersRaw && typeof filtersRaw === "object" ? (filtersRaw as Record<string, unknown>) : {};
   const columns = Array.isArray(snapshot.columns)
-    ? snapshot.columns.filter(isColumnKey)
+    ? snapshot.columns.filter(isToggleableColumnKey)
     : [...DEFAULT_VISIBLE_COLUMN_KEYS];
   if (columns.length === 0) return null;
   const sortDir = snapshot.sortDir === -1 ? -1 : 1;

@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 import { useEffect, useState } from "preact/hooks";
 import { useNavigate } from "react-router-dom";
-import { App } from "./app";
+import { ContractorsPage } from "./app";
 import { setSpaNavigate } from "./lib/classicLinks";
 import { fetchReport, reportUrl, type ReportResult } from "./lib/fetchReport";
 import type { ContractorsPayload } from "./types";
@@ -65,7 +65,7 @@ export function ContractorsRoute() {
           </button>
         </div>
       ) : (
-        <App rows={state.payload.rows} inviteHref={state.payload.inviteHref ?? ""} error={state.payload.error} />
+        <ContractorsPage rows={state.payload.rows} inviteHref={state.payload.inviteHref ?? ""} error={state.payload.error} />
       )}
     </div>
   );

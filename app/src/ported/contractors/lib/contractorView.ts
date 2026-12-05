@@ -1,4 +1,4 @@
-import { matchesSearch, type CsvColumn } from "../../table-preact/report";
+import { keepKnown, matchesSearch, type CsvColumn } from "../../table-preact/report";
 import { sortByStatusRank } from "./contractorStatusSort";
 import { coversProperty } from "./vendorPropertyScope";
 import type { ContractorRow } from "../types";
@@ -147,6 +147,21 @@ export const FILTER_FIELDS = [
   { include: "properties", exclude: "excludedProperties", name: "Property" },
   { include: "types", exclude: "excludedTypes", name: "Type" },
 ] as const satisfies ReadonlyArray<{ include: keyof ContractorFilters; exclude: keyof ContractorFilters; name: string }>;
+
+/** Remembered filters (Remember my filters): each list keeps only values its filter still offers. */
+export function restoreContractorFilters(
+  saved: unknown,
+  options: Record<(typeof FILTER_FIELDS)[number]["include"], readonly string[]>,
+): ContractorFilters {
+  if (!saved || typeof saved !== "object") return EMPTY_FILTERS;
+  const record = saved as Partial<Record<keyof ContractorFilters, unknown>>;
+  const restored = { ...EMPTY_FILTERS };
+  for (const field of FILTER_FIELDS) {
+    restored[field.include] = keepKnown(record[field.include] as string[], options[field.include]);
+    restored[field.exclude] = keepKnown(record[field.exclude] as string[], options[field.include]);
+  }
+  return restored;
+}
 
 /** One chip per filter's included values and one per its excluded values. */
 export function filterChips(filters: ContractorFilters): Chip[] {

@@ -1,5 +1,6 @@
 import type { ActionItem, Filters, GroupBy, Sort, SortKey } from "../types";
-import { AGING_OPTIONS, CLEARED_FILTERS, RANGE_OPTIONS, STATUS_OPTIONS } from "./filterOptions";
+import { AGING_OPTIONS, CATEGORY_OPTIONS, CLEARED_FILTERS, DATE_BASIS_OPTIONS, DEFAULT_FILTERS, RANGE_OPTIONS, STATUS_OPTIONS } from "./filterOptions";
+import { keepKnown } from "../../table-preact/report";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -285,6 +286,41 @@ export function filterChips(filters: Filters, today: Date): FilterChip[] {
     });
   }
   return chips;
+}
+
+/** What Remember my filters stores: a preset date range as its fixed dates today, and no search text. */
+export function filtersToRemember(filters: Filters, today: Date): Filters {
+  if (filters.range === "all" || filters.range === "custom") return { ...filters, search: "" };
+  const { from, to } = resolveRange(filters, today);
+  return { ...filters, range: "custom", customFrom: from ?? "", customTo: to ?? "", search: "" };
+}
+
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Remembered filters, with options that no longer exist (people, properties, categories, picklist values) dropped. */
+export function restoreActionItemFilters(
+  saved: unknown,
+  choices: { people: readonly string[]; creators: readonly string[]; properties: readonly string[] },
+): Filters {
+  if (!saved || typeof saved !== "object") return DEFAULT_FILTERS;
+  const record = saved as Partial<Record<keyof Filters, unknown>>;
+  const pick = <T>(value: unknown, options: ReadonlyArray<{ value: T }>, fallback: T): T =>
+    options.some((option) => option.value === value) ? (value as T) : fallback;
+  const day = (value: unknown) => (typeof value === "string" && DAY_KEY.test(value) ? value : "");
+  return {
+    status: pick(record.status, STATUS_OPTIONS, DEFAULT_FILTERS.status),
+    dateBasis: pick(record.dateBasis, DATE_BASIS_OPTIONS, DEFAULT_FILTERS.dateBasis),
+    range: pick(record.range, RANGE_OPTIONS, DEFAULT_FILTERS.range),
+    customFrom: day(record.customFrom),
+    customTo: day(record.customTo),
+    assignedTo: keepKnown(record.assignedTo as string[], choices.people),
+    createdBy: keepKnown(record.createdBy as string[], choices.creators),
+    property: keepKnown(record.property as string[], choices.properties),
+    category: keepKnown(record.category as string[], CATEGORY_OPTIONS),
+    agingOn: record.agingOn === true,
+    agingHours: pick(record.agingHours, AGING_OPTIONS, DEFAULT_FILTERS.agingHours),
+    search: "",
+  };
 }
 
 /** Clear all keeps the free-text search the user typed; the chips reset. */
