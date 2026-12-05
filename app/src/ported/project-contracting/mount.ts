@@ -33,7 +33,7 @@ function withContainerClass(args: unknown[]): SwalParams {
 }
 
 /** The Swal global the classic code expects: SweetAlert2 with our container class on every dialog. */
-function contractingSwal(): unknown {
+export function contractingSwal(): unknown {
   const s = Object.create(Swal)
   s.fire = (...args: unknown[]) => Swal.fire(withContainerClass(args) as never)
   return s
@@ -41,7 +41,7 @@ function contractingSwal(): unknown {
 
 let waitEl: HTMLDivElement | null = null
 
-function popupWait(message?: string): void {
+export function popupWait(message?: string): void {
   if (!waitEl) {
     waitEl = document.createElement('div')
     waitEl.className = 'pc-wait'
@@ -53,13 +53,13 @@ function popupWait(message?: string): void {
   if (text) text.textContent = message || 'Please wait…'
 }
 
-function closeWait(): void {
+export function closeWait(): void {
   waitEl?.remove()
   waitEl = null
 }
 
 /** Drops script tags and inline handlers from the server HTML; classic links open on the classic site. */
-function sanitize(root: HTMLElement): void {
+export function sanitize(root: HTMLElement): void {
   root.querySelectorAll('script').forEach(s => s.remove())
   root.querySelectorAll('*').forEach(el => {
     for (const a of Array.from(el.attributes)) {
@@ -74,7 +74,7 @@ function sanitize(root: HTMLElement): void {
 }
 
 /** Section collapse (the classic page's groups.clickHeader): the title toggles its .groupedRow. */
-function wireCollapse(root: HTMLElement): void {
+export function wireCollapse(root: HTMLElement): void {
   root.querySelectorAll<HTMLElement>('.sectionTitle').forEach(title => {
     const id = title.querySelector('img[id]')?.id
     if (!id) return

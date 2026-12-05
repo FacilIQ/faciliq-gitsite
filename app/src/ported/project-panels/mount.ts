@@ -1,0 +1,109 @@
+// Mounts the classic project panels in the SPA entry editor: Change Orders, Invoices, and the
+// Complete / Cancel buttons. The Maestro runs each widget's own server code on the entry
+// (action=projectPanels) and returns its HTML; this injects it and runs the classic page scripts,
+// vendored in ./vendor. Every write still posts to the classic endpoint with the classic body
+// (/b/agreements, /b/changeOrders, /b/invoice), and change order documents upload through the
+// Maestro's staffCoUpload, so the rules stay in classic code.
+//
+// Port changes, all here or in the vendoring script:
+// - Server <script>, <link> and inline handlers are dropped; section collapse is wired here.
+// - Delete links (classic javascript: calls) are removed: deleting an invoice stays on the classic page.
+// - + Invoice and the invoice pencils open the classic form in a new tab; when that tab closes,
+//   the SPA reads the entry and the panels again.
+// - Unsaved edits are the SPA editor's: the classic "discard?" gates ask the editor.
+// - Change order documents use a plain file input (no Dropzone).
+// - Document-level listeners the classic code adds are removed when the panels unmount.
+import Swal from 'sweetalert2'
+import 'sweetalert2/dist/sweetalert2.min.css'
+import { CLASSIC_ORIGIN } from '../../lib/classic'
+import { closeWait, contractingSwal, popupWait, sanitize, wireCollapse } from '../project-contracting/mount'
+import { initCompleteCancel } from './vendor/completeCancel'
+import { initInvoices } from './vendor/invoices'
+import { initChangeOrders } from './vendor/changeOrders'
+
+export interface PanelHosts {
+  changeOrders: HTMLElement
+  invoices: HTMLElement
+  completeCancel: HTMLElement
+}
+
+export interface PanelHtml {
+  changeOrders: string
+  invoices: string
+  completeCancel: string
+}
+
+export interface PanelOptions {
+  /** Read the entry and the panels again after a write. */
+  reload: () => void
+  /** Whether the entry editor has unsaved edits. */
+  isDirty: () => boolean
+}
+
+const classicUrl = (u: string): string => (u.startsWith('/') ? CLASSIC_ORIGIN + u : u)
+
+/** "Unsaved changes" before a classic tab opens: the SPA reads the entry again when it closes. */
+function discardGate(): Promise<{ value?: boolean }> {
+  return (window as unknown as { Swal: { fire: (p: object) => Promise<{ value?: boolean }> } }).Swal.fire({
+    title: 'Unsaved changes',
+    text: 'This entry has changes that have not been saved. They will be lost when the invoice form closes. Continue?',
+    showCancelButton: true,
+    confirmButtonText: 'Continue anyway',
+    cancelButtonText: 'Cancel',
+  })
+}
+
+function prepare(host: HTMLElement, html: string): void {
+  host.innerHTML = html
+  host.querySelectorAll('link').forEach(l => l.remove())
+  // Delete stays on the classic page (its javascript: calls need the classic page).
+  host.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
+    if (/^\s*javascript:/i.test(a.getAttribute('href') || '')) a.remove()
+  })
+  sanitize(host)
+  // + Invoice commits a blank invoice and opens the classic form: send it to the classic site.
+  host.querySelectorAll<HTMLAnchorElement>('a.addInvoiceButton[href^="/b/"]').forEach(a => {
+    a.href = CLASSIC_ORIGIN + a.getAttribute('href')
+  })
+  wireCollapse(host)
+}
+
+/** Injects the panels' HTML and runs the classic page scripts. Returns a dispose function. */
+export function mountPanels(hosts: PanelHosts, html: PanelHtml, opts: PanelOptions): () => void {
+  const w = window as unknown as Record<string, unknown>
+  w.Swal = contractingSwal()
+  w.popupWait = popupWait
+  w.closeWait = closeWait
+  prepare(hosts.completeCancel, html.completeCancel)
+  prepare(hosts.invoices, html.invoices)
+  prepare(hosts.changeOrders, html.changeOrders)
+
+  const spa = { reload: opts.reload, isDirty: opts.isDirty, discardGate, classicUrl }
+  const added: Array<[string, EventListenerOrEventListenerObject, boolean | AddEventListenerOptions | undefined]> = []
+  const orig = document.addEventListener
+  document.addEventListener = function (this: Document, type: string, fn: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions) {
+    added.push([type, fn, o])
+    return orig.call(this, type, fn, o)
+  } as typeof document.addEventListener
+  try {
+    // Complete / Cancel first, so the change order completion gate finds its button.
+    for (const [name, init] of [['complete/cancel', initCompleteCancel], ['invoices', initInvoices], ['change orders', initChangeOrders]] as const) {
+      try {
+        init(spa)
+      } catch (e) {
+        console.warn(`${name} panel init failed`, e)
+      }
+    }
+  } finally {
+    document.addEventListener = orig
+  }
+  return () => {
+    for (const [type, fn, o] of added) document.removeEventListener(type, fn, o)
+    document.querySelectorAll('.co-status-overlay').forEach(el => el.remove())
+    closeWait()
+    if (Swal.isVisible()) Swal.close()
+    hosts.changeOrders.innerHTML = ''
+    hosts.invoices.innerHTML = ''
+    hosts.completeCancel.innerHTML = ''
+  }
+}

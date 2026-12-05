@@ -18,6 +18,8 @@ type Values = Record<string, unknown>
 // RFPs / Contracts and Assignments on an existing CapEx project or R&M item (classic widget, lazy:
 // it bundles SweetAlert and the classic page script).
 const ContractingPanel = lazy(() => import('../../ported/project-contracting/ContractingPanel'))
+// Change Orders, Invoices and Complete / Cancel on the same entries (classic widgets, lazy).
+const ProjectPanels = lazy(() => import('../../ported/project-panels/ProjectPanels'))
 const CONTRACTING_FORMS = ['projects', 'maintenanceReq']
 
 /** Where Cancel and the back link go: the record, on this form's tab. */
@@ -288,9 +290,11 @@ export interface EntryEditorProps {
   initialAsset?: string
   /** Called with the entry's display name (entryTitle) once it loads and after each save; '' for a blank entry. */
   onTitle?: (title: string) => void
+  /** Called when the entry gains or loses unsaved edits. */
+  onDirtyChange?: (dirty: boolean) => void
 }
 
-export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle, initialAsset }: EntryEditorProps) {
+export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, initialAsset }: EntryEditorProps) {
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -399,6 +403,11 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
       })
     return () => { if (mine === seq.current) seq.current++ }
   }, [recordId, form, entryId, isNew, attempt, adopt])
+
+  const dirty = Object.keys(draft).some(k => !same(draft[k], base[k]))
+  const dirtyRef = useRef(onDirtyChange)
+  dirtyRef.current = onDirtyChange
+  useEffect(() => { dirtyRef.current?.(dirty) }, [dirty])
 
   if (load.state === 'loading') return <div className="dt__state"><Spinner /></div>
   if (load.state === 'error') {
@@ -612,6 +621,8 @@ export default function EntryEditorPage() {
   const onTitle = useCallback((title: string) => setNamed({ key: routeKey, title }), [routeKey])
   // A contracting write changes the entry (status, amounts): read it again, as the classic page reloaded.
   const [revision, setRevision] = useState(0)
+  const dirtyRef = useRef(false)
+  const isDirty = useCallback(() => dirtyRef.current, [])
   const contracting = CONTRACTING_FORMS.includes(form) && entryId !== 'new'
   const attachments = ATTACHMENT_FORMS.includes(form) && entryId !== 'new'
 
@@ -630,6 +641,7 @@ export default function EntryEditorPage() {
           flash={flash}
           onCancel={() => navigate(back)}
           onTitle={onTitle}
+          onDirtyChange={d => { dirtyRef.current = d }}
           initialAsset={new URLSearchParams(location.search).get('asset') ?? undefined}
           onSaved={(saved, created) => {
             if (created) navigate(entryPath(id, form, saved.id), { replace: true, state: { flash: 'Created.' } })
@@ -648,7 +660,19 @@ export default function EntryEditorPage() {
           </Suspense>
         </Card>
       )}
-      {attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} />}
+      {contracting ? (
+        <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
+          <ProjectPanels
+            recordId={id}
+            form={form as 'projects' | 'maintenanceReq'}
+            entryId={entryId}
+            isDirty={isDirty}
+            onChanged={() => setRevision(n => n + 1)}
+          >
+            {attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} />}
+          </ProjectPanels>
+        </Suspense>
+      ) : attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} />}
     </>
   )
 }
