@@ -60,7 +60,7 @@ function isGeneratedRelationship(f: ManifestField): boolean {
  * Field controls: HIDDEN_DEFAULT / READONLY_DEFAULT come through as `hidden` / `readOnly`.
  * CUSTOM (view READONLY/HIDDEN when another field has a value) is ignored for now: which way
  * the condition applies is unverified (docs/manifest-notes.md). SMART_HIDE ("Calculated") is
- * applied per entry in viewSections (see isSmartHide). READONLY_WHEN_COMPLETED is not applied.
+ * applied per entry in viewSections (see isSmartHide). READONLY_WHEN_COMPLETED is applied per entry from the Maestro's control.active (lib/fields.ts controlLock).
  */
 export function isRenderable(f: ManifestField): boolean {
   return !NOT_RENDERED.includes(f.type) && !isGeneratedRelationship(f)
