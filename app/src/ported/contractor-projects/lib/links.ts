@@ -1,4 +1,5 @@
 import { CLASSIC_ORIGIN } from "../../../lib/classic";
+import { BASENAME, stripBase } from "../../../lib/base";
 
 /*
  * GitSite port: a row's `viewUrl` is a classic editdatarecord.jsp link whose `_dest` points back at
@@ -30,4 +31,23 @@ export function classicRecordUrl(href: string | null | undefined): string {
 /** Opens a classic page in a new tab (row clicks). */
 export function openClassic(url: string): void {
   if (url) window.open(url, "_blank", "noopener");
+}
+
+/** SPA href of one of the company's projects (the contractor project page). */
+export function projectHref(contractorId: string, entryId: string): string {
+  return contractorId && entryId ? `${BASENAME}/contractor/${encodeURIComponent(contractorId)}/projects/${encodeURIComponent(entryId)}` : "";
+}
+
+/** In-app navigation for row links, set by the route (react-router's navigate). */
+let navigateTo: ((path: string) => void) | null = null;
+export function setNavigator(fn: ((path: string) => void) | null): void {
+  navigateTo = fn;
+}
+
+/** Opens a row: an SPA href in the app, anything else in a new tab. */
+export function openRow(url: string): void {
+  if (!url) return;
+  if (navigateTo && url.startsWith(BASENAME + "/")) navigateTo(stripBase(url));
+  else if (navigateTo && !/^https?:/.test(url)) navigateTo(url);
+  else window.open(url, "_blank", "noopener");
 }

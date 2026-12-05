@@ -53,6 +53,8 @@ const StaffUserLogins = ported<object>(() =>
 const ContractorProjects = ported<{ contractorId: string }>(() =>
   import('../ported/contractor-projects/ContractorProjectsRoute').then(m => ({ default: m.ContractorProjectsRoute })))
 
+const ContractorRfp = lazy(() => import('../ported/contractor-rfp/ContractorRfpPage'))
+
 const Approvals = ported<{ type: string }>(() =>
   import('../ported/approvals/ApprovalsRoute').then(m => ({ default: m.ApprovalsRoute })))
 
@@ -121,13 +123,20 @@ function ContractorProjectsView() {
   return <ContractorProjects key={contractorId} contractorId={contractorId} />
 }
 
-/** A contractor contact's routes: their Home and a company's Projects. Every staff path goes Home. */
+/** One of a company's projects (an RFP or contract); key: another row starts fresh. */
+function ContractorRfpView() {
+  const { contractorId = '', entryId = '' } = useParams()
+  return <ContractorRfp key={contractorId + '|' + entryId} contractorId={contractorId} entryId={entryId} />
+}
+
+/** A contractor contact's routes: their Home, a company's Projects and one project. Every staff path goes Home. */
 function ContractorRoutes() {
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
         <Route path="/" element={<ContractorHome />} />
         <Route path="/contractor/:contractorId/projects" element={<ContractorProjectsView />} />
+        <Route path="/contractor/:contractorId/projects/:entryId" element={<ContractorRfpView />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

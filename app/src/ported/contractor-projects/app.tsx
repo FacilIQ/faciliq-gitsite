@@ -20,7 +20,7 @@ import {
 import type { ContractorProjectRow } from "./types";
 import { statusStyle } from "../projects-search/shared/statusBadge";
 import { statusBadgeStyle } from "../incident-reports/lib/statusPill";
-import { openClassic } from "./lib/links";
+import { openRow } from "./lib/links";
 import {
   COLUMNS,
   EMPTY_FILTERS,
@@ -73,10 +73,7 @@ function StatusPill({ row, text }: { row: ContractorProjectRow; text: string }) 
   return <span class="fqStatusBadge" style={statusBadgeStyle(style.tone)}>{style.label}</span>;
 }
 
-/**
- * GitSite port of TicketLink: the RFP entry lives on the classic site (no SPA route), so the link is
- * the absolute classic URL (rows arrive with it already rewritten) and opens in a new tab.
- */
+/** GitSite port of TicketLink: opens the contractor project page in the app (new tab on a modified click). */
 function ClassicLink({ text, href }: { text: string; href: string }) {
   if (!href || !usableDisplayText(text)) return <CellText value={text} className="font-medium" />;
   const label = text.trim();
@@ -84,10 +81,13 @@ function ClassicLink({ text, href }: { text: string; href: string }) {
     <a
       class="font-medium ap-ticket-link ap-cell-ellipsis"
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
       title={label}
-      onClick={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openRow(href);
+      }}
     >
       {label}
     </a>
@@ -344,7 +344,7 @@ export function App({ rows, error }: AppProps) {
         viewKey={`${view}\0${sortKey ?? ""}\0${sortDir}`}
         emptyMessage="No projects match these filters or search."
         countLabel={(total) => `${total.toLocaleString()} ${total === 1 ? "project" : "projects"}`}
-        onRowClick={(row) => openClassic(row.viewUrl)}
+        onRowClick={(row) => openRow(row.viewUrl)}
       />
     </div>
   );
