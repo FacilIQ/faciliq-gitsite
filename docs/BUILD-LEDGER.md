@@ -32,12 +32,14 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Approvals UI `/approvals/<type>` (13 tabs, classic card renderer vendored) | live | super via proxy: tabs from /b/homepage approvalNav, Mine / View all, R&M + CapEx + Contractors cards render; no decisions clicked (they sign real rows) |
 | Maestro `home` (Homepage 2.0 + Dynamic Home server code) | done | super: 2.0 widgets equal to classic; Beynon + TLA: Dynamic Home (legacy, as on classic). GitSite host: menu links resolve to /spa/ paths; pages with no SPA route (Notifications, list modules) keep classic hrefs |
 | Home `/` (ported Homepage 2.0 + Dynamic Home client) | live | super via proxy: all 2.0 widgets load real data, View all + rows open SPA routes, legacy template via read-only preview renders; 403 falls back to quick links. Read-only first pass: Quick create, Customize, Mark read, Approve/Reject decisions left out (Approve/Reject open the classic item) |
+| Home as a real non-TLA (Beynon, persona proxy on the GitSite host) | live | Dynamic Home renders, no console errors; tiles open SPA routes; record links built on the GitSite host now open on the classic site |
+| Maestro `contractorHome` / `contractorProjects` | done | Test Contract: Projects payload equal to the classic Projects tab (1261 rows; only the `_dest` return target differs); another contractor's id → 404; staff actions → 403; super → 403 on contractor actions. Approvals (13) + reports re-checked after the bundle change: unchanged |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next
 1. Persona pass of the ported pages through the proxy (non-TLA Beynon) and a View Only CapEx user.
 2. SPA: entry name in the editor title; SMART_HIDE fields; hide the connected-users JSON memo
-5. Contractor surface (Home is done, read-only).
+5. Contractor surface: SPA screens (contractor Home, Projects) in progress; then Contractor Dashboard (record widget, also the staff view of a contractor record), Vendor Legal Onboarding + Claim Document Upload (writes: classic links for now).
 6. Approvals: a decision test on the e2e fixture property only; red-dot badges (classic used sessionStorage bs_notif_cache).
 3. Maestro: edit rules for non-level forms (notes/docs/photos adds on CapEx/R&M are allowed for View Only today: allowViewOnlyAdds): sections, labels, showWhen, hidden/readOnly, required.
 4. Domain pages: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
@@ -67,6 +69,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Checked from the GitSite host as well as the classic host: approval and report payloads are the same except card links lack the classic `_destId` return target (the SPA does not use it) and property order inside a contractor row.
 - Approval tabs come from the Maestro (`approval` with no type, same rule as /b/homepage approvalNav). approvalNav lists its pages from the site menu, so on the GitSite host it returns none and non-admins would get no tabs. Matched approvalNav for super, Beynon and TLA.
 - Home = the classic Home page's own server code (Homepage 2.0, which merge-tags Dynamic Home for users on the old template), run in the Maestro `home` action; the SPA mounts its HTML and runs the ported client. Homepage deps are wired on the Maestro (contractorInfo on allUsersTopDown through its report `1000019___210560`).
+- Contractor actions gate in the Maestro (legacyPermissions means the platform will not): caller must be a Contractor Contact, a contact of the contractor it reads (lib/contractor-access `isContactOf`), and for record pages "Contractor activated" (the classic Secure Area group). Unknown or someone else's contractor → 404. The contractor homepage's own redirects (legal gate, onboarded → Projects) come back as `redirectTo` for the SPA to map.
 - Approval decisions post to the same endpoints as the classic page (/b/homepage decide/saveNote/saveDraft/reassign, /b/changeOrders, /b/contractorNotes, follow-ups like /b/agreements assignPendingRecurring). Invoice, change order, completion, contractor and photo links open the classic page (new tab): their payload does not say which form the entry is on.
 
 ## Monday (needs Jerem)
