@@ -3,11 +3,11 @@
 // this report and Add claim. The classic /b/claims endpoint decides what the viewer gets (same
 // requests and bodies): without the claims permission it sends no claims and nothing is drawn, and
 // nothing shows until the report is submitted.
-// Port changes: a claim's number opens the classic claim page in a new tab (the claim record is not
-// in the SPA yet); after Add claim the new claim opens there too and this list reads again. The
+// Port changes: a claim's number opens the SPA claim page (classic in a new tab when its link cannot
+// be read); after Add claim the new claim opens there too. The
 // "completed by Claims" sign-off is a line under the section (the SPA has no approvals table to
 // add a row to).
-import { classicUrl } from '../incident-reports/lib/spaLinks'
+import { entryLink, isPlainClick, openLink } from '../incident-reports/lib/spaLinks'
 import { statusBadgeHtml } from '../project-contracting/vendor/statusBadge'
 
 /** From faciliq-relate-apps lib/claims/rules.ts. */
@@ -78,11 +78,12 @@ function addClaim(propertyId: string, incidentId: string): Promise<{ claim?: Inc
 }
 
 function claimRow(claim: IncidentClaim): string {
-  const href = claim.viewUrl ? classicUrl(claim.viewUrl) : ''
+  const link = entryLink(claim.viewUrl, 'claims')
+  const href = link ? link.href : ''
   const number = esc(claim.claimNumber || 'Claim')
   const next = formatDate(claim.nextActionDate)
   return `<tr>
-    <td>${href ? `<a class="irClaims-link" href="${esc(href)}" target="_blank" rel="noopener">${number}</a>` : number}</td>
+    <td>${href ? `<a class="irClaims-link" href="${esc(href)}"${link && link.spa ? ` data-path="${esc(link.path)}"` : ' target="_blank" rel="noopener"'}>${number}</a>` : number}</td>
     <td>${statusBadgeHtml('claim', claim.claimStatus)}</td>
     <td>${esc(claim.assignedToName || UNASSIGNED_LABEL)}</td>
     <td>${claim.overdue ? `<span class="irClaims-overdue">${esc(next)} <span class="irClaims-tag">Overdue</span></span>` : esc(next)}</td>
@@ -119,7 +120,7 @@ function signOffLine(text: string): string {
  * Draws the section into `mount` (left empty when the viewer gets nothing) and calls `shown` with
  * whether anything was drawn. Returns a dispose function.
  */
-export function mountIncidentClaims(mount: HTMLElement, propertyId: string, incidentId: string, shown: (on: boolean) => void): () => void {
+export function mountIncidentClaims(mount: HTMLElement, propertyId: string, incidentId: string, shown: (on: boolean) => void, navigate: (path: string) => void): () => void {
   let live = true
   const show = (data: IncidentClaims, message = '') => {
     if (!live) return
@@ -139,6 +140,14 @@ export function mountIncidentClaims(mount: HTMLElement, propertyId: string, inci
   const refresh = (message = '') => load(propertyId, incidentId).then(data => show(data, message))
 
   const onClick = (event: MouseEvent) => {
+    const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a.irClaims-link[data-path]')
+    if (anchor) {
+      if (isPlainClick(event)) {
+        event.preventDefault()
+        navigate(anchor.dataset.path || '')
+      }
+      return
+    }
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-add-claim]')
     if (!button || button.disabled) return
     if (!window.confirm('Open a new claim on this incident report?')) return
@@ -146,7 +155,11 @@ export function mountIncidentClaims(mount: HTMLElement, propertyId: string, inci
     addClaim(propertyId, incidentId)
       .then(created => {
         const href = created.claim && created.claim.viewUrl
-        if (href) window.open(classicUrl(href), '_blank', 'noopener')
+        const link = href ? entryLink(href, 'claims') : null
+        if (link) {
+          openLink(link, navigate)
+          if (link.spa) return
+        }
         return refresh()
       })
       .catch(error => refresh(error instanceof Error ? error.message : String(error)).catch(() => (button.disabled = false)))

@@ -58,6 +58,14 @@ const StaffUserLogins = ported<object>(() =>
 const ContractorProjects = ported<{ contractorId: string }>(() =>
   import('../ported/contractor-projects/ContractorProjectsRoute').then(m => ({ default: m.ContractorProjectsRoute })))
 
+const ClaimRecord = lazy(() => import('../ported/claim-record/ClaimRecordPage'))
+
+/** One claim (the classic claim record page); key: another claim starts fresh. */
+function ClaimRecordView() {
+  const { id = '', entryId = '' } = useParams()
+  return <ClaimRecord key={id + '|' + entryId} propertyId={id} claimId={entryId} />
+}
+
 const ContractorRfp = lazy(() => import('../ported/contractor-rfp/ContractorRfpPage'))
 
 const Approvals = ported<{ type: string }>(() =>
@@ -181,6 +189,7 @@ function StaffRoutes({ session }: { session: Session | null }) {
       {!byPath.has('/') && <Route path="/" element={<Home />} />}
       {!byPath.has('/properties') && <Route path="/properties" element={<PropertiesSearch />} />}
       <Route path="/properties/:id" element={<PropertyDetail />} />
+      <Route path="/properties/:id/claims/:entryId" element={<ClaimRecordView />} />
       <Route path="/properties/:id/:form/:entryId" element={<EntryEditorPage />} />
       <Route path="/contractors/:id" element={<ContractorDetailView />} />
       <Route path="/incidents/:view" element={<IncidentView />} />

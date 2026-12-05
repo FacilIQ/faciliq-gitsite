@@ -71,7 +71,7 @@ export default function IncidentPanels({ recordId, entryId, isDirty }: IncidentP
 
   useEffect(() => {
     if (!claimsRef.current) return
-    return mountIncidentClaims(claimsRef.current, recordId, entryId, setClaimsOn)
+    return mountIncidentClaims(claimsRef.current, recordId, entryId, setClaimsOn, p => navRef.current(p))
   }, [recordId, entryId])
 
   const state = error ? (
