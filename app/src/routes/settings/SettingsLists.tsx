@@ -16,7 +16,7 @@ import './settingsLists.css'
  *  - Property Types: list, add, rename, delete an unused type (`propertyTypes`, `propertyTypeSave`,
  *    `propertyTypeDelete`). A type in use is deleted on classic.
  *  - Ownership Entities: list + the entity's Name (`ownershipEntities`, `ownershipEntity`,
- *    `ownershipEntitySave`). Owned properties and a new entity (wizard) stay on classic.
+ *    `ownershipEntitySave`). Owned properties stay on classic; adding an entity is not offered.
  *  - Approval Flow (Details): the classic page's markup (`approvalFlow`), read-only, without diagrams.
  */
 
@@ -267,7 +267,7 @@ function OwnershipEntities() {
           />
         </Card>
       )}
-      <p className="muted">Adding an ownership entity stays on the classic site (its wizard). {classic}</p>
+      <p className="muted">Adding an ownership entity is not available here. {classic}</p>
     </>
   )
 }
@@ -344,7 +344,10 @@ export function ApprovalFlowPage() {
   return <Gate title="Approval Flow (Details)"><ApprovalFlow /></Gate>
 }
 
-/** Profile links → the SPA profile editor; other classic links open the classic site; diagrams are dropped. */
+/**
+ * Person links (`a.afm-person`, User Profiles rows) → the SPA profile editor; Unit Head links and any
+ * other classic link open the classic site in a new tab; diagrams are dropped.
+ */
 function mountApprovalFlow(host: HTMLElement, html: string, go: (path: string) => void): () => void {
   host.innerHTML = html
   sanitize(host)
@@ -354,7 +357,7 @@ function mountApprovalFlow(host: HTMLElement, html: string, go: (path: string) =
     if (/^\s*javascript:/i.test(href)) { a.removeAttribute('href'); return }
     let id2 = ''
     try { id2 = new URL(href, 'https://spa.local').searchParams.get('_id2') || '' } catch { id2 = '' }
-    if (/editdatarecord\.jsp/.test(href) && /^1000201___\d+_\d+$/.test(id2)) {
+    if (a.classList.contains('afm-person') && /editdatarecord\.jsp/.test(href) && /^1000201___\d+_\d+$/.test(id2)) {
       const path = `/settings/user-profiles/${encodeURIComponent(id2)}`
       a.setAttribute('href', BASENAME + path)
       a.dataset.spaPath = path
