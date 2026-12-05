@@ -8,6 +8,7 @@ import ContractorHome from './ContractorHome'
 import Home from './Home'
 import NotFound from './NotFound'
 import EntryEditorPage from './properties/EntryEditor'
+import FinancialHub from './FinancialHub'
 import PropertyDetail from './properties/PropertyDetail'
 
 // Ported apps are typed with Preact's JSX; at runtime React is preact/compat, so each is cast once.
@@ -36,6 +37,9 @@ const RmDashboard = ported<object>(() =>
   import('../ported/rm-dashboard/RmDashboardRoute').then(m => ({ default: m.RmDashboardRoute })))
 const IncidentsDashboard = ported<object>(() =>
   import('../ported/ir-dashboard/IncidentsDashboardRoute').then(m => ({ default: m.IncidentsDashboardRoute })))
+
+const Financial = ported<{ kind: 'deposits' | 'summaries' }>(() =>
+  import('../ported/financial/FinancialRoute').then(m => ({ default: m.FinancialRoute })))
 
 const ContractorProjects = ported<{ contractorId: string }>(() =>
   import('../ported/contractor-projects/ContractorProjectsRoute').then(m => ({ default: m.ContractorProjectsRoute })))
@@ -77,6 +81,7 @@ const BUILT: Record<string, () => ReactNode> = {
   '/claims': () => <Claims />,
   '/incidents': () => <IncidentReports key="" view="" />,
   '/approvals': () => <Approvals key="" type="" />,
+  '/financial': () => <FinancialHub />,
 }
 
 function NotAllowed({ title }: { title: string }) {
@@ -148,6 +153,8 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/properties/:id/:form/:entryId" element={<EntryEditorPage />} />
       <Route path="/incidents/:view" element={<IncidentView />} />
       <Route path="/approvals/:type" element={<ApprovalsView />} />
+      <Route path="/financial/deposits" element={<Financial key="deposits" kind="deposits" />} />
+      <Route path="/financial/summaries" element={<Financial key="summaries" kind="summaries" />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
     </Suspense>
