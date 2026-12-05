@@ -28,6 +28,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | SPA shell (sign-in gate, nav frame, UI kit) | live | sign-in page renders on gitconfigfaciliq; signed-in UI not yet seen |
 | Maestro `report` (page reports run in the Maestro) | done | siteEvaluations, actionItems, contractors, incidentReports: whole payload equal to the classic page for non-TLA + TLA, ids equal for super, contractor 403 |
 | Ported pages: Properties (search), Site Evaluations, Contractors, Incidents (4 views), Claims, Action Items | live | super via proxy: each renders real rows; Properties + Site Evaluations rows open the SPA record/editor; incident views switch; no console errors. Each loads lazily |
+| Maestro `approval` (13 classic approval pages run in the Maestro) | done | card JSON equal to the classic pages for super, non-TLA (Beynon: 3 CapEx) and TLA on all 13 types (one classic gap below); contractor 403 |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next
@@ -57,7 +58,10 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Contractors: Invite opens the classic wizard in a new tab (the Records-only dialog needs the classic page's SweetAlert). Claims/Incidents/Contractors CSV links point at the classic host (`lib/classic.ts`, Config).
 - Removed a customer-named status alias from the ported status badge (public repo); that one label gets the default pill.
 
+- Approval pages' queries are wired on the Maestro like the pages wire them; multi-entry forms go through their MEFR (a multi-entry form wired by form id is dropped when the group is saved again). `allUsersTopDown/userProfiles` is not wired on the Maestro (it collides with `contractorInfo`); the approval helpers read profiles through `personalInfo.userProfile`.
+
 ## Monday (needs Jerem)
+- **Classic CapEx + Revenue Add approval pages are blank for the E2E Shared Links TLA** on Config (the report prints nothing; most likely it crashes on a field that user can't read). The SPA shows that user 13 and 2 cards, the same as a super, which matches the other admin approval pages. Pre-existing; not touched.
 - **Invite Contractor link is blank on the SPA** (it comes from the classic menu, which the GitSite host does not have). Fix options: a Maestro menu lookup against the main site, or a per-org setting.
 - **Classic links point at Config** (`app/src/lib/classic.ts`). Per-org hosts are needed before any other org gets the SPA.
 - One-property users: the classic Properties page jumped straight to the property; the SPA shows the one-row list. Port it?
