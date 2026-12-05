@@ -9,12 +9,13 @@ import { mountDashboard } from "./lib/mountDashboard";
 import type { DashboardSpec } from "./spec";
 
 /*
- * GitSite mount for a classic dashboard page (CapEx, R&M, Incidents; see spec.ts). The server
+ * GitSite mount for a classic dashboard page (CapEx, R&M, Incidents, Evaluations; see spec.ts). The server
  * renders it:
  *   GET /b/faciliqMaestro?action=dashboard&name=<spec.name>&dashFrag=1&<filters> -> { html }
  * runs the page's own server code (same numbers and scope as the classic page). This route keeps
  * the filters in its URL, prepares the HTML (fragment.ts: scripts and inline handlers removed,
- * chart calls read as data) and runs the ported client (mountDashboard.ts). Each dashboard's
+ * chart calls read as data) and runs the ported client (mountDashboard.ts, plus spec.client for a
+ * page with its own drill-downs). Each dashboard's
  * styles are scoped under #ap-root[data-app="<spec.appId>"], the shared shell under [data-dash].
  *
  * As on the classic page, the last dashboard this user saw for these filters is kept in
@@ -159,7 +160,11 @@ export function DashboardRoute({ spec }: { spec: DashboardSpec }) {
       basePath: spec.path,
       navigate: (path) => navigateRef.current(path),
     });
+    const disposeClient = spec.client
+      ? spec.client(el, { html, search: new URLSearchParams(search), basePath: spec.path, navigate: (path) => navigateRef.current(path) })
+      : () => undefined;
     return () => {
+      disposeClient();
       dispose();
     };
   }, [spec, html, search]);

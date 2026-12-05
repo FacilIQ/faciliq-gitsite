@@ -1,0 +1,3 @@
+/* Evaluations Dashboard: the classic stylesheet (scoped), then the shared dashboard shell. */
+@import "./classic.css";
+@import "../dashboards/shell.css";

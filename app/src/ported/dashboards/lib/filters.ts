@@ -16,10 +16,10 @@ import type { DashboardSpec, ServerParam } from "../spec";
 export type DashConfig = Partial<Record<ServerParam | "minDate" | "maxDate", string>>;
 
 /** Config keys in the classic captureCurrentConfig order. */
-const CONFIG_ORDER: ServerParam[] = ["qid", "ownershipEntity", "nameSearchParam", "type", "status", "searchFields", "searchValues", "priority"];
+const CONFIG_ORDER: ServerParam[] = ["auditType", "qid", "ownershipEntity", "nameSearchParam", "type", "status", "searchFields", "searchValues", "priority"];
 
 /** Filters set from one plain param (the rest are qid/ownershipEntity and the search pairs). */
-const PLAIN_PARAMS: ServerParam[] = ["nameSearchParam", "status", "type", "priority"];
+const PLAIN_PARAMS: ServerParam[] = ["nameSearchParam", "status", "type", "priority", "auditType"];
 
 /** The params to send to the Maestro (only the ones the page reads). */
 export function serverParams(spec: DashboardSpec, search: URLSearchParams): Record<string, string> {
@@ -54,6 +54,7 @@ export function captureConfig(spec: DashboardSpec, root: ParentNode): DashConfig
     searchFields: fields.join("|"),
     searchValues: values.join("|"),
     priority: value("#prioritySelect"),
+    auditType: value("#auditTypeSelect"),
   };
   const config: DashConfig = {};
   for (const key of CONFIG_ORDER) if (spec.serverParams.includes(key)) config[key] = all[key];

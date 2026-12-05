@@ -55,6 +55,7 @@ const DASHBOARDS: HubLink[] = [
   { label: 'CapEx Dashboard', path: '/dashboards/capex', icon: 'chart' },
   { label: 'R&M Dashboard', path: '/dashboards/rm', icon: 'chart' },
   { label: 'Incidents Dashboard', path: '/dashboards/incidents', icon: 'chart' },
+  { label: 'Evaluations Dashboard', path: '/dashboards/evaluations', icon: 'chart' },
 ]
 
 const LISTS: HubLink[] = [

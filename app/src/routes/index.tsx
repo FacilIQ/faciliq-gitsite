@@ -39,6 +39,8 @@ const RmDashboard = ported<object>(() =>
   import('../ported/rm-dashboard/RmDashboardRoute').then(m => ({ default: m.RmDashboardRoute })))
 const IncidentsDashboard = ported<object>(() =>
   import('../ported/ir-dashboard/IncidentsDashboardRoute').then(m => ({ default: m.IncidentsDashboardRoute })))
+const EvaluationsDashboard = ported<object>(() =>
+  import('../ported/evaluations-dashboard/EvaluationsDashboardRoute').then(m => ({ default: m.EvaluationsDashboardRoute })))
 
 const Financial = ported<{ kind: 'deposits' | 'summaries' }>(() =>
   import('../ported/financial/FinancialRoute').then(m => ({ default: m.FinancialRoute })))
@@ -86,6 +88,7 @@ const BUILT: Record<string, () => ReactNode> = {
   '/dashboards/capex': () => <CapexDashboard />,
   '/dashboards/rm': () => <RmDashboard />,
   '/dashboards/incidents': () => <IncidentsDashboard />,
+  '/dashboards/evaluations': () => <EvaluationsDashboard />,
   '/site-evaluations': () => <SiteEvaluations />,
   '/contractors': () => <Contractors />,
   '/action-items': () => <ActionItems />,

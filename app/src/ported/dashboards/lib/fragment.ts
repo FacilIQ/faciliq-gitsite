@@ -106,8 +106,30 @@ function markCall(el: Element, code: string): void {
     if (m[2] != null) el.setAttribute("data-dash-remove-value", unescapeJs(m[2]));
   } else if ((m = new RegExp(String.raw`^toggleDashboardSection\(\s*` + JS_STRING + String.raw`\s*\)$`).exec(c))) {
     el.setAttribute("data-dash-section", unescapeJs(m[1]));
+  } else if ((m = /^([A-Za-z]+)\(([\s\S]*)\)$/.exec(c)) && PAGE_CALLS.has(m[1])) {
+    // A page's own client call (Evaluations drill-downs): its arguments are JSON literals, read as data.
+    try {
+      const args = JSON.parse(`[${m[2]}]`) as unknown[];
+      if (args.every((a) => typeof a === "string" || typeof a === "number")) {
+        el.setAttribute("data-dash-call", m[1]);
+        el.setAttribute("data-dash-args", JSON.stringify(args));
+      }
+    } catch {
+      // Not plain JSON arguments: dropped like any other inline handler.
+    }
   }
 }
+
+/** Inline calls a dashboard's own client (spec.client) handles from data-dash-call / data-dash-args. */
+const PAGE_CALLS = new Set([
+  "showLocationDetail",
+  "filterQuestionsDetail",
+  "filterQuestionsByDepartment",
+  "resetToSectionView",
+  "resetToDeptView",
+  "exportAuditData",
+  "selectAuditType",
+]);
 
 function absoluteClassic(path: string): string {
   return CLASSIC_ORIGIN.replace(/\/$/, "") + (path.startsWith("/") ? path : `/${path}`);

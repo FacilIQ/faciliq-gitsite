@@ -5,7 +5,7 @@
  */
 
 /** A URL / saved-search key the dashboards' server code reads. */
-export type ServerParam = "qid" | "ownershipEntity" | "nameSearchParam" | "type" | "status" | "searchFields" | "searchValues" | "priority";
+export type ServerParam = "qid" | "ownershipEntity" | "nameSearchParam" | "type" | "status" | "searchFields" | "searchValues" | "priority" | "auditType";
 
 export interface DashboardSpec {
   /** The Maestro dashboard name (action=dashboard&name=...). */
@@ -27,6 +27,20 @@ export interface DashboardSpec {
   barPath?: (label: string, search: URLSearchParams) => string | null;
   /** SPA path a status tile or a chart's category click opens (the classic selectReport key). */
   reportPath?: (key: string) => string | null;
+  /**
+   * The dashboard's own client, for pages whose classic script does more than the shared one
+   * (Evaluations: drill-downs, its charts, CSV export). Runs after mountDashboard on the same root,
+   * with the Maestro's HTML as text (its data scripts are read as JSON, never run). Returns a disposer.
+   */
+  client?: (root: HTMLElement, ctx: ClientContext) => () => void;
+}
+
+export interface ClientContext {
+  /** The page's HTML as the Maestro sent it (scripts included, as text). */
+  html: string;
+  search: URLSearchParams;
+  basePath: string;
+  navigate: (path: string) => void;
 }
 
 /**

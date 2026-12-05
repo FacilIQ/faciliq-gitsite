@@ -169,7 +169,8 @@ type ApexChartsCtor = new (el: Element, options: Record<string, any>) => {
 };
 
 let apex: Promise<ApexChartsCtor> | null = null;
-function loadApex(): Promise<ApexChartsCtor> {
+/** The bundled ApexCharts, loaded on first use. */
+export function loadApex(): Promise<ApexChartsCtor> {
   if (!apex) apex = import("apexcharts").then((m) => (m as any).default as ApexChartsCtor);
   return apex;
 }
