@@ -42,10 +42,11 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Financial `/financial` (hub) → Deposits `/financial/deposits`, MIMO Graphs `/financial/summaries` (Maestro REPORTS, classic server code) | live | token: equal to classic (11 deposits, 8 graphs); Beynon: 0 rows both sides (range not widened: it would rewrite her saved range). Entry links open classic |
 | Reports `/reports` hub: dashboards, list pages, the project report catalog (/b/homepage reportCatalog → /capex or /rm `?report=`), Deposits, MIMO Graphs, Staff User Logins `/reports/staff-user-logins` (same /b/reportsEndpoint read as classic) | live | catalog links open the right reports; Staff User Logins: token all users, Beynon own row + lower ranks |
 | Notifications `/notifications` (Maestro `notifications` runs the classic page's code; SPA reads rows out of its HTML) | live | Beynon: equal to classic row for row (default 41, viewRead 41, type capex 0, subject "approv" 37); super gets the classic "non super user" message. Home "View all" opens it. Mark read / unread / all left out (writes) |
+| Staff contractor record `/contractors/:id` (Info / Contacts / Projects, read-only; Maestro `contractor`, `staffContractorProjects`) | live | gate = in the caller's Contractors list (classic list is org-wide for staff: 398 rows for token and Beynon alike) or super, else 404; Projects equal to classic for token + Beynon; contractor persona 403. List rows, Home vendor links and Contractors approval cards open it |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next (Jerem 12-04 evening: port ALL writes now; the manage site is to be deprecated)
-1. Staff contractor record view (in progress).
+1. Staff contractor record: add Notes, Documents, Vendor packet docs, Selected Properties, + Contact, edits (now "Open in classic").
 2. Writes, tested on Config (fixture records first; Jerem allows approve/reject, adding projects etc.):
    a. Approval decisions from the SPA (approve / reject / notes / drafts / reassign) — exercise every type the fixture can produce.
    b. Generic editor: save + new entry on CapEx / R&M / assets / incidents (Maestro save exists; exercise it from the UI).
@@ -93,7 +94,8 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Maestro shims: `B.net.pageContent` is a no-op (header scripts can't travel in JSON); a field's `mergeTag()` returns only a placeholder from an endpoint, so the build swaps the notifications page's `timestamp.mergeTag()` for the same formatted text.
 - **Jerem 12-04 evening:** goal is to deprecate most/all of the manage site, so every classic function, writes included, moves to the GitSite now. Write tests on Config are allowed (approve/reject, adding projects…). Evaluations fix must transfer org to org. Only the newest classic reports matter; reports hidden in the manage side nav are not needed. Not-onboarded contractor card is OK for now, move it when possible.
 - **Evaluations is not portable as built:** the classic Audits Dashboard targets Config only and uses BlueStep-registered named SQL (`FACILIQ_*`) plus a Fixed ID. Plan: rebuild its data step on the query API in the Maestro.
-- Local proxies are GET-only (subagents drive them in a browser with real sessions).
+- Staff contractor view withholds ACH/bank, Tax ID and signatures (the Maestro can't apply field permissions; legacyPermissions). Open in classic shows them. Revisit with the field-permission rule.
+- Local proxies are GET-only, except the write-test proxy :5191 (super, logs every non-GET), used only for write tests. (subagents drive them in a browser with real sessions).
 - Approval decisions post to the same endpoints as the classic page (/b/homepage decide/saveNote/saveDraft/reassign, /b/changeOrders, /b/contractorNotes, follow-ups like /b/agreements assignPendingRecurring). Invoice, change order, completion, contractor and photo links open the classic page (new tab): their payload does not say which form the entry is on.
 
 ## Monday (needs Jerem)
