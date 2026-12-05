@@ -41,6 +41,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | R&M Dashboard `/dashboards/rm`, Incidents Dashboard `/dashboards/incidents` (shared dashboard route under `ported/dashboards/`) | live | R&M: equal to classic for token (10 cases) + Beynon (6). Incidents: equal for token; Beynon has no Incidents access and is sent to the R&M Dashboard, as classic does. Approvals + host diff unchanged. Home tiles open the dashboards |
 | Financial `/financial` (hub) → Deposits `/financial/deposits`, MIMO Graphs `/financial/summaries` (Maestro REPORTS, classic server code) | live | token: equal to classic (11 deposits, 8 graphs); Beynon: 0 rows both sides (range not widened: it would rewrite her saved range). Entry links open classic |
 | Reports `/reports` hub: dashboards, list pages, the project report catalog (/b/homepage reportCatalog → /capex or /rm `?report=`), Deposits, MIMO Graphs, Staff User Logins `/reports/staff-user-logins` (same /b/reportsEndpoint read as classic) | live | catalog links open the right reports; Staff User Logins: token all users, Beynon own row + lower ranks |
+| Notifications `/notifications` (Maestro `notifications` runs the classic page's code; SPA reads rows out of its HTML) | live | Beynon: equal to classic row for row (default 41, viewRead 41, type capex 0, subject "approv" 37); super gets the classic "non super user" message. Home "View all" opens it. Mark read / unread / all left out (writes) |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next
@@ -83,6 +84,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Config's live classic CapEx Dashboard runs a teammate's unmerged branch (Property type filter); the SPA follows this branch, so it lacks that filter until it merges.
 - Dashboards: a no-access redirect comes back as `{ redirect }` and the SPA follows it (classic does the same). A unit click does not make the classic `setLocation` write. Incident tiles / pie types open the unfiltered /incidents list (classic saved a status that list never reads).
 - Maestro wiring: `allPropertiesTopDown/contractorInvoices` (R&M page) is NOT wired: the same report is already wired there as `propertyInvoices` and a group holds one formulaId per form; the R&M code reads invoices from `allActiveProperties`. (Adding it briefly replaced `propertyInvoices` on Config; restored and read back.)
+- Maestro shims: `B.net.pageContent` is a no-op (header scripts can't travel in JSON); a field's `mergeTag()` returns only a placeholder from an endpoint, so the build swaps the notifications page's `timestamp.mergeTag()` for the same formatted text.
 - Local proxies are GET-only (subagents drive them in a browser with real sessions).
 - Approval decisions post to the same endpoints as the classic page (/b/homepage decide/saveNote/saveDraft/reassign, /b/changeOrders, /b/contractorNotes, follow-ups like /b/agreements assignPendingRecurring). Invoice, change order, completion, contractor and photo links open the classic page (new tab): their payload does not say which form the entry is on.
 
