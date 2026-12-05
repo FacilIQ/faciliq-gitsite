@@ -1,4 +1,5 @@
 import type { ProjectSource } from "../types";
+import { BASENAME } from "../../../lib/base";
 
 /*
  * GitSite port: the endpoint's `viewUrl` points at the Relate edit page
@@ -57,7 +58,7 @@ export function setSpaNavigate(fn: SpaNavigate | null): void {
 export function spaNavigate(path: string): void {
   if (!path) return;
   if (navigateImpl) navigateImpl(path);
-  else window.location.assign(path);
+  else window.location.assign(BASENAME + path);
 }
 
 /** True for a plain left click with no modifier (new-tab clicks keep the browser default). */

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { stripBase } from "../../../lib/base";
 import { useLocation, useNavigate } from "react-router-dom";
 import { REPORT_STATE_URL_KEYS } from "./projectUrlState";
 
@@ -29,7 +30,7 @@ export function reportRouteUrl(route: ReportRoute, href: string, defaultReportId
   if (route.page === "report") url.searchParams.set(REPORT_PARAM, route.reportId);
   else if (defaultReportId) url.searchParams.set(OVERVIEW_PARAM, "all");
   const search = url.searchParams.toString();
-  return `${url.pathname}${search ? `?${search}` : ""}${url.hash}`;
+  return `${stripBase(url.pathname)}${search ? `?${search}` : ""}${url.hash}`;
 }
 
 function routeKey(route: ReportRoute): string {
@@ -79,7 +80,7 @@ export function useReportRoute(defaultReportId?: string) {
       url.searchParams.delete(OVERVIEW_PARAM);
       const next: ReportRoute = { page: "report", reportId };
       ownKey.current = routeKey(next);
-      routerNavigate(`${url.pathname}${url.search}${url.hash}`, { replace: true });
+      routerNavigate(`${stripBase(url.pathname)}${url.search}${url.hash}`, { replace: true });
       setRoute(next);
     },
     [routerNavigate],
