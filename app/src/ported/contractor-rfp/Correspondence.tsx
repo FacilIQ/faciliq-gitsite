@@ -65,7 +65,7 @@ export default function Correspondence({ contractorId }: { contractorId: string 
     <fieldset className="crfp__group" key={prefix}>
       <legend>{g.label}</legend>
       {g.people.length === 0 ? <p className="crfp__muted">Nobody is set up to receive vendor correspondence here yet.</p> : g.people.map(p => (
-        <Checkbox key={p.id} label={p.title ? `${p.name} (${p.title})` : p.name} checked={picked.includes(`${prefix}:${p.id}`)} onChange={on => toggle(`${prefix}:${p.id}`, on)} />
+        <Checkbox key={p.id} id={`crfp-note-${prefix}-${p.id}`} label={p.title ? `${p.name} (${p.title})` : p.name} checked={picked.includes(`${prefix}:${p.id}`)} onChange={on => toggle(`${prefix}:${p.id}`, on)} />
       ))}
     </fieldset>
   )
@@ -91,7 +91,7 @@ export default function Correspondence({ contractorId }: { contractorId: string 
         </>}
       >
         <div className="crfp__form">
-          <TextArea label="Note" value={text} onChange={setText} required />
+          <TextArea id="crfp-note-text" label="Note" value={text} onChange={setText} required />
           {groups ? (<>{group(groups.org, 'org')}{group(groups.contractor, 'contractor')}</>) : !formError && <Spinner />}
           {formError && <p className="crfp__warn" role="alert">{formError}</p>}
         </div>

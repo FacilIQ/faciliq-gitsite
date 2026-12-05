@@ -197,7 +197,7 @@ function Details({ data, busy, act }: { data: RfpPayload; busy: boolean; act: Ac
         <Row label="Bid amount">
           {editing ? (
             <span className="crfp__inline">
-              <MoneyInput label="New bid amount" value={bid} onChange={setBid} />
+              <MoneyInput id="crfp-bid-change" label="New bid amount" value={bid} onChange={setBid} />
               <Button size="sm" loading={busy} disabled={bid == null || bid < 0} onClick={() => act(async () => {
                 const r = await updateBid(data.id, Number(bid))
                 setEditing(false)
@@ -299,7 +299,7 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
       <>
         <p>Enter your bid and submit it. Attach your RFP document under Attached documents first.</p>
         <div className="crfp__inline">
-          <MoneyInput label="Bid amount" value={bid} onChange={setBid} required />
+          <MoneyInput id="crfp-bid-submit" label="Bid amount" value={bid} onChange={setBid} required />
           <Button loading={busy} onClick={submitBid}>Submit bid</Button>
         </div>
       </>
@@ -327,7 +327,7 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
         {r.mode === 'contracted' && r.unsignedContracts > 0 && (
           <p className="crfp__muted">Signing a contract is still on the classic page (Open in classic). Once every contract is signed, accept the job here.</p>
         )}
-        {needsBid && <MoneyInput label="Bid amount" value={bid} onChange={setBid} required />}
+        {needsBid && <MoneyInput id="crfp-bid-accept" label="Bid amount" value={bid} onChange={setBid} required />}
         <div className="crfp__actions">
           <Button variant="approve" loading={busy} onClick={accept} disabled={r.mode === 'contracted' && r.unsignedContracts > 0}>
             {r.mode === 'assigned' ? 'Accept job' : 'Accept job (contracts signed)'}
@@ -535,8 +535,8 @@ function ChangeOrders({ data, busy, act, setAsk }: { data: RfpPayload; busy: boo
       >
         {form && (
           <div className="crfp__form">
-            <TextArea label="Description of the change" value={form.description} onChange={v => setForm({ ...form, description: v })} required />
-            <MoneyInput label="Additional cost" value={form.cost} onChange={v => setForm({ ...form, cost: v })} required hint="Use a negative amount for a credit." />
+            <TextArea id="crfp-co-desc" label="Description of the change" value={form.description} onChange={v => setForm({ ...form, description: v })} required />
+            <MoneyInput id="crfp-co-cost" label="Additional cost" value={form.cost} onChange={v => setForm({ ...form, cost: v })} required hint="Use a negative amount for a credit." />
             <div>
               <input ref={fileInput} type="file" multiple hidden onChange={e => {
                 const files = Array.from((e.target as HTMLInputElement).files || [])
@@ -547,7 +547,7 @@ function ChangeOrders({ data, busy, act, setAsk }: { data: RfpPayload; busy: boo
               {form.files.length > 0 && <ul className="crfp__docs">{form.files.map((f, i) => <li key={i}>{f.name}</li>)}</ul>}
             </div>
             <div className="crfp__terms">{CONTRACTOR_TERMS}</div>
-            <Checkbox label="I accept these terms" checked={form.terms} onChange={v => setForm({ ...form, terms: v })} />
+            <Checkbox id="crfp-co-terms" label="I accept these terms" checked={form.terms} onChange={v => setForm({ ...form, terms: v })} />
             {form.error && <p className="crfp__warn" role="alert">{form.error}</p>}
           </div>
         )}
@@ -580,10 +580,10 @@ function ChangeOrders({ data, busy, act, setAsk }: { data: RfpPayload; busy: boo
             )}
             {view.review && !view.rejecting && (<>
               <div className="crfp__terms">{CONTRACTOR_TERMS}</div>
-              <Checkbox label="I accept these terms" checked={view.terms} onChange={v => setView({ ...view, terms: v })} />
+              <Checkbox id="crfp-co-review-terms" label="I accept these terms" checked={view.terms} onChange={v => setView({ ...view, terms: v })} />
             </>)}
             {view.review && view.rejecting && (
-              <TextArea label="Reason for rejecting" value={view.reason} onChange={v => setView({ ...view, reason: v })} required />
+              <TextArea id="crfp-co-reason" label="Reason for rejecting" value={view.reason} onChange={v => setView({ ...view, reason: v })} required />
             )}
             {view.error && <p className="crfp__warn" role="alert">{view.error}</p>}
           </div>
