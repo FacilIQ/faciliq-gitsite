@@ -13,6 +13,8 @@ export interface ContractingPanelProps {
   recordId: string
   form: 'projects' | 'maintenanceReq'
   entryId: string
+  /** Bumped by the page after any panel's write: read again (the classic page reloaded whole). */
+  revision?: number
   /** After a write (the classic page reloaded): the entry's status and amounts may have changed. */
   onChanged?: () => void
 }
@@ -22,7 +24,7 @@ export interface ContractingPanelProps {
  * widget (contract-project-capex-merge / -rm-merge), rendered by its own server code in the Maestro
  * and driven by its own page script. See ./mount.ts.
  */
-export default function ContractingPanel({ recordId, form, entryId, onChanged }: ContractingPanelProps) {
+export default function ContractingPanel({ recordId, form, entryId, revision, onChanged }: ContractingPanelProps) {
   const [data, setData] = useState<ContractingData | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -39,16 +41,17 @@ export default function ContractingPanel({ recordId, form, entryId, onChanged }:
         if (live) setError(e instanceof ApiError ? e : new ApiError(e instanceof Error ? e.message : 'Request failed.'))
       })
     return () => { live = false }
-  }, [recordId, form, entryId, attempt])
+  }, [recordId, form, entryId, attempt, revision])
 
   useEffect(() => {
     const host = hostRef.current
     if (!host || !data) return
     return mountContracting(host, data.html, {
       form,
+      // The page bumps `revision` for every panel and the entry; with no page, read this panel again.
       reload: () => {
-        setAttempt(n => n + 1)
-        changedRef.current?.()
+        if (changedRef.current) changedRef.current()
+        else setAttempt(n => n + 1)
       },
     })
   }, [data, form])

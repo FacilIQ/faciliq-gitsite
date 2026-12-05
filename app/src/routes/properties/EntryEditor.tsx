@@ -655,6 +655,7 @@ export default function EntryEditorPage() {
               recordId={id}
               form={form as 'projects' | 'maintenanceReq'}
               entryId={entryId}
+              revision={revision}
               onChanged={() => setRevision(n => n + 1)}
             />
           </Suspense>
@@ -667,6 +668,7 @@ export default function EntryEditorPage() {
             form={form as 'projects' | 'maintenanceReq'}
             entryId={entryId}
             isDirty={isDirty}
+            revision={revision}
             onChanged={() => setRevision(n => n + 1)}
           >
             {attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} />}

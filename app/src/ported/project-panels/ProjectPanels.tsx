@@ -14,6 +14,8 @@ export interface ProjectPanelsProps {
   entryId: string
   /** Whether the entry editor has unsaved edits (the classic "discard?" gates ask). */
   isDirty: () => boolean
+  /** Bumped by the page after any panel's write: read again (the classic page reloaded whole). */
+  revision?: number
   /** After a write: the entry's status and amounts may have changed. */
   onChanged?: () => void
   /** Shown between the invoices and the Complete / Cancel buttons (the entry's notes and documents). */
@@ -28,7 +30,7 @@ const hasButtons = (html: string) => /id="(completeProjectButton|cancelProjectBu
  * their own server code in the Maestro and driven by their own page scripts. See ./mount.ts.
  * Complete / Cancel stays at the bottom, as on the classic page.
  */
-export default function ProjectPanels({ recordId, form, entryId, isDirty, onChanged, children }: ProjectPanelsProps) {
+export default function ProjectPanels({ recordId, form, entryId, revision, isDirty, onChanged, children }: ProjectPanelsProps) {
   const [data, setData] = useState<PanelsData | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -49,7 +51,7 @@ export default function ProjectPanels({ recordId, form, entryId, isDirty, onChan
         if (live) setError(e instanceof ApiError ? e : new ApiError(e instanceof Error ? e.message : 'Request failed.'))
       })
     return () => { live = false }
-  }, [recordId, form, entryId, attempt])
+  }, [recordId, form, entryId, attempt, revision])
 
   useEffect(() => {
     if (!data || !coRef.current || !invRef.current || !ccRef.current) return
@@ -58,9 +60,10 @@ export default function ProjectPanels({ recordId, form, entryId, isDirty, onChan
       data,
       {
         isDirty: () => dirtyRef.current(),
+        // The page bumps `revision` for every panel and the entry; with no page, read this panel again.
         reload: () => {
-          setAttempt(n => n + 1)
-          changedRef.current?.()
+          if (changedRef.current) changedRef.current()
+          else setAttempt(n => n + 1)
         },
       },
     )
