@@ -19,7 +19,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Maestro `save` | done | super token: set + clear on E2E - Test Property 1, persisted across requests; BAD_FIELDS on unknown key |
 | Maestro `list` (cross-property) | done | super: projects 742 rows 4.4s, maintenanceReq 497 2.9s, approvals 655 0.2s |
 | Non-TLA staff scope | done | Beynon (SWB Test 4): staff, 1 property (matches projectsSearch), other property 404, list scoped |
-| Save gate | done | Beynon → 403 READ_ONLY; approvalSignatureForm → 403; super saves |
+| Save gate + feature levels (perms.ts) | done | Beynon: propertyInformation → 403 view-only, projects passes (Full CapEx); approvalSignatureForm → 403; super saves. A View Only CapEx user not yet tried (no fixture with only View Only) |
 | Manifest-driven Overview/editor | live | super via proxy: sections + labels, noise gone |
 | Property screens (list, record tabs, entry editor) | live | super via local proxy: list 53 rows, record tabs, Assets list, asset editor render |
 | Form manifests (34 forms) | committed | generator `tools/gen-manifest.mjs`; see docs/manifest-notes.md |
@@ -27,8 +27,8 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 
 ## Next
 1. Port Projects Search (CapEx /capex, R&M /rm) on /b/projectsSearch (agent running)
-2. SPA: hide Save/New when session.canEdit is false; show the entry's name in the editor title; SMART_HIDE fields
-3. Maestro: port per-feature permission levels (view-only-permissions-master/permissionsCheck.ts) and lift the admin-only save gate: sections, labels, showWhen, hidden/readOnly, required.
+2. SPA: hide Save/New from per-form `canEdit` (record.forms[].canEdit, form.canEdit); show the entry's name in the editor title; SMART_HIDE fields
+3. Maestro: edit rules for non-level forms (notes/docs/photos adds on CapEx/R&M are allowed for View Only today: allowViewOnlyAdds): sections, labels, showWhen, hidden/readOnly, required.
 4. Domain pages: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
 
 ## Decisions
