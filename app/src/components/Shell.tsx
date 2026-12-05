@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import type { NavItem } from '../api'
-import { navFor } from '../nav'
+import { isContractor, navFor } from '../nav'
 import { useLastCompany } from '../lib/contractorCompany'
 import { useSession } from '../session'
 import Brand from './Brand'
 import Icon from './Icon'
+import OmniSearch from './OmniSearch'
+import { useShellPings } from '../lib/shellPings'
 
 /*
  * The signed-in frame: left sidebar (an off-canvas drawer at 767px and below) and a top
- * bar with a search placeholder and the user menu.
+ * bar with Omni Search and the user menu.
  */
 export default function Shell({ children }: { children: ReactNode }) {
   const { session } = useSession()
@@ -17,6 +19,9 @@ export default function Shell({ children }: { children: ReactNode }) {
   const location = useLocation()
   const company = useLastCompany()
   const items = navFor(session, company)
+
+  // The classic site script's per-page pings (login count) and the bug report widget.
+  useShellPings(location.pathname)
 
   // Close the drawer on navigation.
   useEffect(() => { setNavOpen(false) }, [location.pathname])
@@ -65,11 +70,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <Icon name="menu" />
           </button>
 
-          <form className="topbar__search" role="search" onSubmit={e => e.preventDefault()}>
-            <label className="sr-only" htmlFor="global-search">Search FacilIQ</label>
-            <Icon name="search" size={16} />
-            <input id="global-search" type="search" placeholder="Search properties, projects, contractors…" disabled title="Search is coming soon" />
-          </form>
+          <OmniSearch contractor={isContractor(session)} />
 
           <UserMenu />
         </header>

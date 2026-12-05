@@ -23,6 +23,7 @@ const PATHS: Record<string, string> = {
   chevronUp: 'M6 15l6-6 6 6',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 }
 
 export default function Icon({ name, size = 18, className }: { name?: string; size?: number; className?: string }) {

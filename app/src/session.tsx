@@ -99,20 +99,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [])
 
   /*
-   * Keep the session alive while the app is open, as classic BlueStep pages do. The
-   * platform session is a 60-minute IDLE timeout; ping /keep-alive every 15 minutes and
-   * whenever the tab becomes visible again. Only while signed in.
+   * Keep the session alive while the app is open, as the classic site's /b/sessionKeep script does:
+   * ping /keep-alive every 10 minutes, when the tab becomes visible again, and when the page comes
+   * back from the back/forward cache. A redirect (to the login page), 401 or 403 means the session
+   * is gone: stop pinging. Only while signed in.
    */
   const signedIn = !!state.session && !state.signedOut && !state.refusal
   useEffect(() => {
     if (!signedIn) return
-    const ping = () => { fetch('/keep-alive', { credentials: 'same-origin', cache: 'no-store' }).catch(() => {}) }
-    const timer = window.setInterval(ping, 15 * 60 * 1000)
+    let stopped = false
+    const ping = () => {
+      if (stopped) return
+      fetch('/keep-alive', { credentials: 'same-origin', cache: 'no-store', redirect: 'manual' })
+        .then(res => {
+          const url = String(res.url || '')
+          if (res.type === 'opaqueredirect' || url.includes('/shared/login/') || res.status === 401 || res.status === 403 || (res.status >= 300 && res.status < 400)) stopped = true
+        })
+        .catch(() => {})
+    }
+    const timer = window.setInterval(ping, 10 * 60 * 1000)
     const onVisible = () => { if (document.visibilityState === 'visible') ping() }
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) ping() }
     document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('pageshow', onShow)
     return () => {
+      stopped = true
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('pageshow', onShow)
     }
   }, [signedIn])
 
