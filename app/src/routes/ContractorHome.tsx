@@ -131,15 +131,16 @@ export default function ContractorHome() {
     )
   }
 
-  // Not onboarded yet (or the company could not be read): the onboarding homepage is classic.
+  // Nothing to show here: usually a company still onboarding (that homepage is classic), but the
+  // same empty answer comes back when the company could not be read, so the wording stays neutral.
   return (
     <>
-      <Welcome subtitle="Your company's setup is not finished yet." />
+      <Welcome />
       <Card>
         <EmptyState
           icon="clipboard"
-          title="Finish setting up your company"
-          message="Your vendor information, vendor packet and onboarding steps are on the FacilIQ site. They open in a new tab. Your projects show here once your company is set up."
+          title="Continue on the FacilIQ site"
+          message="Your company's home page, including any onboarding steps such as vendor information and the vendor packet, is on the FacilIQ site. It opens in a new tab. Your projects show here once your company is set up."
           action={<Button onClick={() => openClassic('/')}>Open FacilIQ</Button>}
         />
       </Card>

@@ -38,6 +38,8 @@ export function mapContractorLink(href: string): { spa: string } | { classic: st
   }
   const company = params.get("company")?.trim();
   if (company && !url.pathname.startsWith("/shared/")) return { spa: `/?company=${encodeURIComponent(company)}` };
+  // A return target would point back at the Maestro (raw JSON after a save): drop it.
+  for (const name of ["_dest", "_destId", "_postDestId"]) params.delete(name);
   const classic = new URL(CLASSIC_ORIGIN);
   return { classic: classic.origin + url.pathname + url.search + url.hash };
 }

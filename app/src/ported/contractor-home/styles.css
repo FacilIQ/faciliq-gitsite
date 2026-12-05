@@ -1,19 +1,20 @@
 /*
  * Contractor company chooser (faciliq-relate-apps vanilla/contractor-homepage scripts/app.ts,
- * companyChooserHtml's inline <style>), scoped under #ap-root[data-app="contractor-home"]. The
+ * companyChooserHtml's inline <style>), scoped under #ap-root[data-app="contractor-home"], grays and the page tint mapped to the SPA tokens. The
  * server's own <style> block is stripped before the HTML is injected. Host-page rules dropped.
  */
-#ap-root[data-app="contractor-home"] .ccWrap { max-width: 760px; margin: 8px auto 24px; padding: 0 16px; font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1B2F4E; }
+#ap-root[data-app="contractor-home"] .ccWrap { max-width: 760px; margin: 8px auto 24px; padding: 0 16px; color: #1B2F4E; }
 #ap-root[data-app="contractor-home"] .ccWrap h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
-#ap-root[data-app="contractor-home"] .ccWrap p { font-size: 14px; color: #4a5b6c; margin: 0 0 14px; }
-#ap-root[data-app="contractor-home"] .ccTools { position: sticky; top: 0; z-index: 1; background: #F5F7FA; padding: 8px 0 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-#ap-root[data-app="contractor-home"] .ccSearch { flex: 1 1 260px; font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid #c5ced8; border-radius: 8px; color: #1B2F4E; background: #fff; box-sizing: border-box; }
+#ap-root[data-app="contractor-home"] .ccWrap p { font-size: 14px; color: var(--muted, #5B6B7C); margin: 0 0 14px; }
+#ap-root[data-app="contractor-home"] .ccTools { position: sticky; top: 0; z-index: 1; background: var(--page, #F2F1EE); padding: 8px 0 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#ap-root[data-app="contractor-home"] .ccSearch { flex: 1 1 260px; font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid var(--line, #E2E7EC); border-radius: 8px; color: #1B2F4E; background: #fff; box-sizing: border-box; }
 #ap-root[data-app="contractor-home"] .ccSearch:focus { outline: 2px solid #0664BA; outline-offset: 1px; border-color: #0664BA; }
-#ap-root[data-app="contractor-home"] .ccFilter { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid #c5ced8; border-radius: 16px; background: #fff; color: #1B2F4E; cursor: pointer; }
-#ap-root[data-app="contractor-home"] .ccFilter span { color: #4a5b6c; }
+#ap-root[data-app="contractor-home"] .ccFilter { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line, #E2E7EC); border-radius: 16px; background: #fff; color: #1B2F4E; cursor: pointer; }
+#ap-root[data-app="contractor-home"] .ccFilter span { color: var(--muted, #5B6B7C); }
 #ap-root[data-app="contractor-home"] .ccFilter.ccOn { border-color: #0664BA; background: #EFF6FE; color: #0664BA; }
-#ap-root[data-app="contractor-home"] .ccList { border: 1px solid #c5ced8; border-radius: 10px; background: #fff; overflow: hidden; }
-#ap-root[data-app="contractor-home"] .ccRow { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid #e6ebf0; color: #1B2F4E; text-decoration: none; }
+#ap-root[data-app="contractor-home"] .ccFilter:focus-visible { outline: 2px solid #0664BA; outline-offset: 1px; }
+#ap-root[data-app="contractor-home"] .ccList { border: 1px solid var(--line, #E2E7EC); border-radius: 10px; background: #fff; overflow: hidden; }
+#ap-root[data-app="contractor-home"] .ccRow { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--line, #E2E7EC); color: #1B2F4E; text-decoration: none; }
 #ap-root[data-app="contractor-home"] .ccRow:first-child { border-top: 0; }
 #ap-root[data-app="contractor-home"] .ccRow:hover,
 #ap-root[data-app="contractor-home"] .ccRow:focus { background: #EFF6FE; outline: none; }
@@ -26,7 +27,7 @@
 #ap-root[data-app="contractor-home"] .ccPill-wait { color: #A16207; background: #FEF9C3; }
 #ap-root[data-app="contractor-home"] .ccPill-bad { color: #B91C1C; background: #FEE2E2; }
 #ap-root[data-app="contractor-home"] .ccGo { font-size: 13px; color: #0664BA; white-space: nowrap; }
-#ap-root[data-app="contractor-home"] .ccNone { padding: 18px 16px; font-size: 14px; color: #4a5b6c; }
+#ap-root[data-app="contractor-home"] .ccNone { padding: 18px 16px; font-size: 14px; color: var(--muted, #5B6B7C); }
 #ap-root[data-app="contractor-home"] .ccNone[hidden] { display: none; }
 @media (max-width: 560px) {
   #ap-root[data-app="contractor-home"] .ccGo { display: none; }
