@@ -20,6 +20,7 @@ type Values = Record<string, unknown>
 const ContractingPanel = lazy(() => import('../../ported/project-contracting/ContractingPanel'))
 // Change Orders, Invoices and Complete / Cancel on the same entries (classic widgets, lazy).
 const ProjectPanels = lazy(() => import('../../ported/project-panels/ProjectPanels'))
+const IncidentPanels = lazy(() => import('../../ported/incident-widgets/IncidentPanels'))
 const CONTRACTING_FORMS = ['projects', 'maintenanceReq']
 
 /** Where Cancel and the back link go: the record, on this form's tab. */
@@ -292,9 +293,11 @@ export interface EntryEditorProps {
   onTitle?: (title: string) => void
   /** Called when the entry gains or loses unsaved edits. */
   onDirtyChange?: (dirty: boolean) => void
+  /** Individuals involved / witnesses: the incident report a new entry belongs to. */
+  linkEntryId?: string
 }
 
-export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, initialAsset }: EntryEditorProps) {
+export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, initialAsset, linkEntryId }: EntryEditorProps) {
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -474,6 +477,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         recordId,
         form,
         ...(creating ? {} : { entryId: entry.id }),
+        ...(creating && linkEntryId ? { linkEntryId } : {}),
         values,
         ...(needsAsset ? { assetId } : {}),
         ...(submit ? { submit: true } : {}),
@@ -625,6 +629,7 @@ export default function EntryEditorPage() {
   const isDirty = useCallback(() => dirtyRef.current, [])
   const contracting = CONTRACTING_FORMS.includes(form) && entryId !== 'new'
   const attachments = ATTACHMENT_FORMS.includes(form) && entryId !== 'new'
+  const incident = form === 'incidentReport' && entryId !== 'new'
 
   return (
     <>
@@ -660,6 +665,11 @@ export default function EntryEditorPage() {
             />
           </Suspense>
         </Card>
+      )}
+      {incident && (
+        <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
+          <IncidentPanels key={routeKey} recordId={id} entryId={entryId} isDirty={isDirty} />
+        </Suspense>
       )}
       {contracting ? (
         <Suspense fallback={<div className="dt__state"><Spinner /></div>}>

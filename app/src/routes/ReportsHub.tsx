@@ -60,7 +60,7 @@ const DASHBOARDS: HubLink[] = [
 
 const LISTS: HubLink[] = [
   { label: 'CapEx / R&M', path: '/capex?reports=all', icon: 'hammer' },
-  { label: 'Action Items', path: '/action-items', icon: 'list' },
+  { label: 'Action Items', path: '/reports/action-items', icon: 'list' },
   { label: 'Incident Reports', path: '/incidents', icon: 'alert' },
   { label: 'Claims', path: '/claims', icon: 'shield' },
   { label: 'Site Evaluations', path: '/site-evaluations', icon: 'clipboard' },

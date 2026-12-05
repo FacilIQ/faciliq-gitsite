@@ -28,6 +28,9 @@ const Contractors = ported<object>(() =>
   import('../ported/contractors/ContractorsRoute').then(m => ({ default: m.ContractorsRoute })))
 const ActionItems = ported<object>(() =>
   import('../ported/action-items/ActionItemsRoute').then(m => ({ default: m.ActionItemsRoute })))
+// Action Items in the menu = the classic Checklist page (menu altId actionItemChecklistPage); the
+// Action Items report is under Reports.
+const ActionItemsChecklist = lazy(() => import("../ported/action-items-checklist/ChecklistRoute"))
 const Claims = ported<object>(() =>
   import('../ported/claims/ClaimsRoute').then(m => ({ default: m.ClaimsRoute })))
 const IncidentReports = ported<{ view: string }>(() =>
@@ -91,7 +94,7 @@ const BUILT: Record<string, () => ReactNode> = {
   '/dashboards/evaluations': () => <EvaluationsDashboard />,
   '/site-evaluations': () => <SiteEvaluations />,
   '/contractors': () => <Contractors />,
-  '/action-items': () => <ActionItems />,
+  '/action-items': () => <ActionItemsChecklist />,
   '/claims': () => <Claims />,
   '/incidents': () => <IncidentReports key="" view="" />,
   '/approvals': () => <Approvals key="" type="" />,
@@ -184,6 +187,7 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/approvals/:type" element={<ApprovalsView />} />
       <Route path="/financial/deposits" element={<Financial key="deposits" kind="deposits" />} />
       <Route path="/reports/staff-user-logins" element={<StaffUserLogins />} />
+      <Route path="/reports/action-items" element={<ActionItems />} />
       <Route path="/notifications" element={<Notifications />} />
       <Route path="/financial/summaries" element={<Financial key="summaries" kind="summaries" />} />
       <Route path="*" element={<NotFound />} />
