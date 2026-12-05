@@ -1,5 +1,6 @@
 import { mountHomeV2 } from "./homeV2";
 import { absoluteClassic, classicPathFromScript, spaPathOf } from "./links";
+import { CLASSIC_ORIGIN } from "../../../lib/classic";
 
 /*
  * Mounts the classic Home HTML (from GET /b/faciliqMaestro?action=home) already injected under
@@ -45,7 +46,18 @@ function rewriteStatic(root: HTMLElement): void {
     }
     if (/^https?:\/\//i.test(href)) {
       try {
-        if (new URL(href).origin !== window.location.origin) {
+        const url = new URL(href);
+        // Server code builds some record links on the request's host, which is the GitSite
+        // host here; it serves no classic pages, so those open on the classic site.
+        const classicHost = new URL(CLASSIC_ORIGIN).host;
+        const onGitSiteHost = url.host === window.location.host || url.host === "git" + classicHost;
+        if (onGitSiteHost && url.pathname.startsWith("/shared/")) {
+          a.href = absoluteClassic(url.pathname + url.search + url.hash);
+          a.target = "_blank";
+          a.rel = "noopener";
+          return;
+        }
+        if (url.origin !== window.location.origin) {
           a.target = "_blank";
           a.rel = "noopener";
         }
