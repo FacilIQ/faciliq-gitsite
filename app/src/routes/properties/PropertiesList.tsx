@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import { displayText, type Entry, type PropertiesData } from '../../lib/fields'
+import { fieldIndex, manifestFor } from '../../lib/manifest'
 import useMaestro from '../../lib/useMaestro'
 import { Card, DataTable, ErrorState, PageHeader, type Column } from '../../ui'
 
@@ -17,10 +18,13 @@ export default function PropertiesList() {
   const rows = data?.rows ?? []
 
   const columns = useMemo<Column<Entry>[]>(() => {
+    // Header labels from the Property Information manifest when it has the field.
+    const m = manifestFor('propertyInformation')
+    const idx = m ? fieldIndex(m) : undefined
     const labels = new Map<string, string>()
     for (const row of rows) {
       for (const f of Object.values(row.fields)) {
-        if (!labels.has(f.key)) labels.set(f.key, f.label || f.key)
+        if (!labels.has(f.key)) labels.set(f.key, idx?.get(f.key)?.label || f.label || f.key)
       }
     }
     const keys = [

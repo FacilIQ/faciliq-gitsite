@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import {
-  displayText, formLabel, isEmptyField, pickColumns,
+  displayText, formLabel, isEmptyField,
   type Entry, type FormData, type RecordData, type RecordForm,
 } from '../../lib/fields'
+import { listColumns, valuesOf, viewSections } from '../../lib/manifest'
 import useMaestro from '../../lib/useMaestro'
 import {
   Button, Card, Checkbox, DataTable, EmptyState, ErrorState, PageHeader, Spinner, Tabs, type Column, type TabItem,
@@ -12,6 +13,8 @@ import {
 import { EntryEditor } from './EntryEditor'
 
 const OVERVIEW = 'overview'
+/** The Maestro's `record.info` is the Property Information entry. */
+const INFO_FORM = 'propertyInformation'
 
 function propertyTitle(info: Entry | null, id: string): string {
   const name = displayText(info?.fields.propertyName)
@@ -88,9 +91,12 @@ function Overview({ info }: { info: Entry | null }) {
   if (!info) {
     return <div className="tabpad"><EmptyState title="No property info" message="This property has no info entry you can see." /></div>
   }
-  const fields = Object.values(info.fields)
-  const emptyCount = fields.filter(f => isEmptyField(f)).length
-  const shown = showEmpty ? fields : fields.filter(f => !isEmptyField(f))
+  // Manifest sections and order; hidden, merge-report and reverse-relationship fields are left out.
+  const sections = viewSections(INFO_FORM, info, valuesOf(info))
+  const emptyCount = sections.reduce((n, s) => n + s.items.filter(i => isEmptyField(i.field)).length, 0)
+  const shown = sections
+    .map(s => ({ ...s, items: showEmpty ? s.items : s.items.filter(i => !isEmptyField(i.field)) }))
+    .filter(s => s.items.length > 0)
 
   return (
     <div className="tabpad">
@@ -102,14 +108,19 @@ function Overview({ info }: { info: Entry | null }) {
       {shown.length === 0 ? (
         <EmptyState title="Nothing filled in yet" message="Every field on this property is empty." />
       ) : (
-        <dl className="kv">
-          {shown.map(f => (
-            <div key={f.key} className="kv__row">
-              <dt className="kv__label">{f.label}</dt>
-              <dd className="kv__value"><FieldValue field={f} empty="—" /></dd>
-            </div>
-          ))}
-        </dl>
+        shown.map(s => (
+          <section key={s.id} className="fsection">
+            {s.label && <h3 className={`fsection__title${s.nested ? ' fsection__title--nested' : ''}`}>{s.label}</h3>}
+            <dl className="kv">
+              {s.items.map(({ field: f }) => (
+                <div key={f.key} className="kv__row">
+                  <dt className="kv__label">{f.label}</dt>
+                  <dd className="kv__value"><FieldValue field={f} empty="—" /></dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))
       )}
     </div>
   )
@@ -133,13 +144,13 @@ function MultiFormTab({ recordId, form }: { recordId: string; form: RecordForm }
   const entries = data?.entries ?? []
   const base = `/properties/${encodeURIComponent(recordId)}/${encodeURIComponent(form.name)}`
 
-  const columns = useMemo<Column<Entry>[]>(() => pickColumns(entries).map(f => ({
+  const columns = useMemo<Column<Entry>[]>(() => listColumns(form.name, entries).map(f => ({
     key: f.key,
     header: f.label || f.key,
     sortable: true,
     value: (row: Entry) => displayText(row.fields[f.key]),
     render: (row: Entry) => <FieldValue field={row.fields[f.key]} />,
-  })), [entries])
+  })), [form.name, entries])
 
   if (error) {
     return <ErrorState title={`${formLabel(form.name)} did not load`} message={error.message} onRetry={reload} />

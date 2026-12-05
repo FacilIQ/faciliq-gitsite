@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
+import { blankEntry, manifestFor, viewSections, type ViewItem } from '../../lib/manifest'
 import {
-  fieldKind, formLabel, isEditableKind,
+  fieldKind, formLabel, isEditableKind, looksLikeHtml,
   type Entry, type Field, type FieldKind, type FormData, type SignatureValue,
 } from '../../lib/fields'
 import {
@@ -102,19 +103,22 @@ function ReadOnlyField({ field }: { field: Field }) {
   )
 }
 
-function FieldInput({ field, value, onChange, error }: {
+function FieldInput({ field, value, onChange, error, editable, required }: {
   field: Field
   value: unknown
   onChange: (v: unknown) => void
   error?: string
+  /** False renders the value read-only (not writable, manifest readOnly, HTML value, …). */
+  editable: boolean
+  required?: boolean
 }) {
   const kind = fieldKind(field.type)
-  if (!field.writable || !isEditableKind(kind)) return <ReadOnlyField field={field} />
+  if (!editable) return <ReadOnlyField field={field} />
 
-  const common = { label: field.label, name: field.key, error }
+  const common = { label: field.label, name: field.key, error, required }
   switch (kind) {
     case 'boolean':
-      return <Checkbox {...common} checked={value === true} onChange={onChange} />
+      return <Checkbox label={required ? `${field.label} *` : field.label} name={field.key} error={error} checked={value === true} onChange={onChange} />
     case 'select': {
       const current = value === null || value === undefined ? '' : String(value)
       const options = [...(field.options ?? [])]
@@ -128,7 +132,10 @@ function FieldInput({ field, value, onChange, error }: {
       const options = field.options ?? []
       return (
         <fieldset className={`field optgroup${error ? ' field--error' : ''}`}>
-          <legend className="field__label">{field.label}</legend>
+          <legend className="field__label">
+            {field.label}
+            {required && <span className="field__req" aria-hidden="true"> *</span>}
+          </legend>
           {options.length === 0 && <p className="field__hint">{field.display || 'No options available.'}</p>}
           {options.map(o => (
             <Checkbox
@@ -185,7 +192,24 @@ type Load =
   | { state: 'loading' }
   | { state: 'error'; error: ApiError }
   | { state: 'none'; reason: string }
-  | { state: 'ready'; entry: Entry }
+  /** `creating`: a blank entry built from the manifest for a single-entry form with no entry. */
+  | { state: 'ready'; entry: Entry; creating: boolean }
+
+type Found = { entry: Entry; blank: boolean; creating?: boolean } | { none: string }
+
+const isBlankValue = (v: unknown) =>
+  v === null || v === undefined || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0)
+
+/**
+ * Whether the user can change this field here: the server says writable, the kind has an
+ * input, the manifest does not mark it read-only, and the value is not an HTML snippet (a
+ * computed field; showing it stripped and saving that back would corrupt it).
+ */
+function canEdit(item: ViewItem, server: Field | undefined): boolean {
+  const f = item.field
+  if (!f.writable || !isEditableKind(fieldKind(f.type)) || item.mf?.readOnly) return false
+  return !looksLikeHtml(server?.value) && !looksLikeHtml(server?.display)
+}
 
 export interface EntryEditorProps {
   recordId: string
@@ -211,7 +235,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const seq = useRef(0)
 
-  const adopt = useCallback((source: Entry, blank: boolean) => {
+  const adopt = useCallback((source: Entry, blank: boolean, creating = false) => {
     // A new entry borrows an existing entry's fields for their types and options only:
     // strip its values so nothing of that entry shows, read-only fields included.
     const entry: Entry = blank
@@ -226,13 +250,14 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
     setBase(values)
     setDraft(values)
     setFieldErrors({})
-    setLoad({ state: 'ready', entry })
+    setLoad({ state: 'ready', entry, creating })
   }, [])
 
   useEffect(() => {
     const mine = ++seq.current
     setLoad({ state: 'loading' })
-    const run = async () => {
+    const manifest = manifestFor(form)
+    const run = async (): Promise<Found> => {
       if (entryId && !isNew) {
         const data = await maestroGet<FormData>('form', { recordId, form, entryId })
         const entry = data.entries[0]
@@ -241,18 +266,27 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
       const list = await maestroGet<FormData>('form', { recordId, form })
       const first = list.entries[0]
       if (!isNew) {
-        return first ? { entry: first, blank: false } : { none: 'This form has no entry for this property yet.' }
+        if (first) return { entry: first, blank: false }
+        // Single-entry form with no entry yet: the blank form comes from the manifest.
+        return manifest
+          ? { entry: blankEntry(manifest), blank: false, creating: true }
+          : { none: 'This form has no entry for this property yet.' }
       }
-      // A new entry needs the form's fields and options; borrow them from an existing entry.
-      if (!first) return { none: 'The first entry on this form cannot be added here yet. Use the classic FacilIQ page.' }
+      // A new entry needs the form's fields and options: borrow them from an existing entry
+      // (the server's types, options and writable flags), else build them from the manifest.
+      if (!first) {
+        return manifest
+          ? { entry: blankEntry(manifest), blank: false }
+          : { none: 'The first entry on this form cannot be added here yet. Use the classic FacilIQ page.' }
+      }
       const one = await maestroGet<FormData>('form', { recordId, form, entryId: first.id })
       return { entry: one.entries[0] ?? first, blank: true }
     }
     run()
       .then(r => {
         if (mine !== seq.current) return
-        if ('none' in r) setLoad({ state: 'none', reason: r.none as string })
-        else adopt(r.entry as Entry, r.blank as boolean)
+        if ('none' in r) setLoad({ state: 'none', reason: r.none })
+        else adopt(r.entry, r.blank, !!r.creating)
       })
       .catch((e: unknown) => {
         if (mine !== seq.current) return
@@ -271,14 +305,37 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
   }
 
   const entry = load.entry
+  const creating = isNew || load.creating
   const fields = Object.values(entry.fields)
   const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
-  const anyWritable = fields.some(f => f.writable && isEditableKind(fieldKind(f.type)))
+  // Manifest sections, evaluated against the live draft so showWhen follows the user's edits.
+  const sections = viewSections(form, entry, draft)
+  const items = sections.flatMap(s => s.items)
+  const editable = (item: ViewItem) => canEdit(item, entry.fields[item.field.key])
+  const anyWritable = items.some(editable)
+
+  /**
+   * Required fields the user must fill before saving: required in the manifest, shown for the
+   * current values (not merely "unknown" because a controller is missing), and editable here.
+   * Checkboxes are skipped (unchecked is a value), as are signatures, documents and
+   * relationships, which have no input on this screen.
+   */
+  function missingRequired(): ViewItem[] {
+    return items.filter(i =>
+      i.mf?.required && i.visibility === 'shown' && editable(i)
+      && fieldKind(i.field.type) !== 'boolean' && isBlankValue(draft[i.field.key]))
+  }
 
   async function save(e: FormEvent) {
     e.preventDefault()
     if (changed.length === 0) {
       setBanner({ tone: 'good', text: 'Nothing changed.' })
+      return
+    }
+    const missing = missingRequired()
+    if (missing.length) {
+      setFieldErrors(Object.fromEntries(missing.map(i => [i.field.key, 'Required.'])))
+      setBanner({ tone: 'alert', text: `Not saved. Fill in: ${missing.map(i => i.field.label).join(', ')}.` })
       return
     }
     const values: Values = {}
@@ -290,12 +347,12 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
       const saved = await maestroPost<Entry>('save', {
         recordId,
         form,
-        ...(isNew ? {} : { entryId: entry.id }),
+        ...(creating ? {} : { entryId: entry.id }),
         values,
       })
       adopt(saved, false)
       setBanner({ tone: 'good', text: 'Saved.' })
-      onSaved?.(saved, isNew)
+      onSaved?.(saved, creating)
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError(err instanceof Error ? err.message : 'Save failed.')
       if (apiErr.code === 'BAD_FIELDS') {
@@ -303,13 +360,24 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
         const errs: Record<string, string> = {}
         for (const k of keys) errs[k] = 'This field could not be saved.'
         setFieldErrors(errs)
-        const labels = keys.map(k => entry.fields[k]?.label || k)
+        const labels = keys.map(k => items.find(i => i.field.key === k)?.field.label || entry.fields[k]?.label || k)
         setBanner({ tone: 'alert', text: labels.length ? `Not saved. Check: ${labels.join(', ')}.` : 'Not saved. Some fields could not be set.' })
       } else {
         setBanner({ tone: 'alert', text: apiErr.message })
       }
     } finally {
       setSaving(false)
+    }
+  }
+
+  function change(key: string, v: unknown) {
+    setDraft(d => ({ ...d, [key]: v }))
+    if (fieldErrors[key]) {
+      setFieldErrors(errs => {
+        const next = { ...errs }
+        delete next[key]
+        return next
+      })
     }
   }
 
@@ -320,22 +388,30 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
           {banner.text}
         </div>
       )}
-      <div className="formgrid">
-        {fields.map(f => (
-          <FieldInput
-            key={f.key}
-            field={f}
-            value={draft[f.key]}
-            error={fieldErrors[f.key]}
-            onChange={v => setDraft(d => ({ ...d, [f.key]: v }))}
-          />
-        ))}
-      </div>
+      {sections.length === 0 && <p className="muted">This form has no fields to show here.</p>}
+      {sections.map(s => (
+        <section key={s.id} className="fsection">
+          {s.label && <h3 className={`fsection__title${s.nested ? ' fsection__title--nested' : ''}`}>{s.label}</h3>}
+          <div className="formgrid">
+            {s.items.map(item => (
+              <FieldInput
+                key={item.field.key}
+                field={item.field}
+                value={draft[item.field.key]}
+                error={fieldErrors[item.field.key]}
+                editable={editable(item)}
+                required={!!item.mf?.required}
+                onChange={v => change(item.field.key, v)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
       {(anyWritable || onCancel) && (
         <div className="formactions">
           {anyWritable && (
             <Button type="submit" loading={saving} disabled={changed.length === 0}>
-              {isNew ? 'Create' : 'Save'}
+              {creating ? 'Create' : 'Save'}
             </Button>
           )}
           {anyWritable && changed.length > 0 && !saving && (

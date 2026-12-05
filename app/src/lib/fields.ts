@@ -54,12 +54,15 @@ export type FieldKind =
   | 'multiselect' | 'select' | 'relationship' | 'boolean' | 'datetime' | 'date'
   | 'money' | 'number' | 'json' | 'memo' | 'document' | 'signature' | 'text'
 
-/** Order matters: MultiSelect before Select, DateTime before Date, JsonMemo before Memo. */
+/**
+ * Order matters: Relationship first (as the Maestro reads it: a relationship class name may also
+ * say Select), MultiSelect before Select, DateTime before Date, JsonMemo before Memo.
+ */
 export function fieldKind(type: string): FieldKind {
   const t = type || ''
+  if (/Relationship/.test(t)) return 'relationship'
   if (/MultiSelect/.test(t)) return 'multiselect'
   if (/Select/.test(t)) return 'select'
-  if (/Relationship/.test(t)) return 'relationship'
   if (/Boolean/.test(t)) return 'boolean'
   if (/DateTime/.test(t)) return 'datetime'
   if (/Date/.test(t)) return 'date'
@@ -112,16 +115,70 @@ export function isEmptyField(f: Field | undefined): boolean {
   }
   if (kind === 'boolean') return f.value !== true
   const display = f.display == null ? '' : String(f.display).trim()
-  if (display) return false
+  if (display) return looksLikeHtml(display) ? !htmlToText(display) : false
   const v = f.value
   if (v === null || v === undefined || v === '') return true
   if (Array.isArray(v)) return v.length === 0
   return false
 }
 
-/** Plain text for a field, for tables and filtering. */
+// ------------------------------------------------------------------ display cleanup
+
+/** True when a string carries markup (computed text fields that store an HTML snippet). */
+export function looksLikeHtml(v: unknown): boolean {
+  return typeof v === 'string' && /<\/?[a-z][a-z0-9-]*(\s[^>]*)?\/?>/i.test(v)
+}
+
+/**
+ * Readable text from an HTML snippet; the markup is never rendered. Block ends become line
+ * breaks. DOMParser builds an inert document (scripts do not run, nothing joins the page).
+ */
+export function htmlToText(html: string): string {
+  const marked = html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(div|p|li|tr|h[1-6]|table|ul|ol)>/gi, m => `${m}\n`)
+    .replace(/<\/(label|td|th|span)>/gi, m => `${m} `)
+  const text = typeof DOMParser !== 'undefined'
+    ? new DOMParser().parseFromString(marked, 'text/html').body.textContent ?? ''
+    : marked.replace(/<[^>]*>/g, '')
+  return text
+    .split('\n')
+    .map(line => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n')
+}
+
+/** "Config Top-Level → Self Storage" → "Self Storage", for each comma-separated item. */
+export function shortRelationship(display: string): string {
+  return display
+    .split(', ')
+    .map(item => {
+      const parts = item.split(/\s*→\s*/)
+      return parts[parts.length - 1].trim() || item
+    })
+    .join(', ')
+}
+
+/** The full relationship path behind a shortened display, for a tooltip; '' when unchanged. */
+export function fullText(f: Field | undefined): string {
+  if (!f || fieldKind(f.type) !== 'relationship') return ''
+  const full = rawText(f)
+  return full !== displayText(f) ? full : ''
+}
+
+/**
+ * Plain text for a field, for tables and filtering. Relationships show the last path segment;
+ * a value that looks like HTML is reduced to its text.
+ */
 export function displayText(f: Field | undefined): string {
   if (!f) return ''
+  const text = rawText(f)
+  if (fieldKind(f.type) === 'relationship') return shortRelationship(text)
+  return looksLikeHtml(text) ? htmlToText(text) : text
+}
+
+function rawText(f: Field): string {
   const kind = fieldKind(f.type)
   if (kind === 'boolean' && (f.display == null || f.display === '')) return f.value === true ? 'Yes' : f.value === false ? 'No' : ''
   if (kind === 'document' && !f.display) return docLinks(f.value).map(d => d.name).join(', ')

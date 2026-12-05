@@ -1,0 +1,292 @@
+/*
+ * Reading the generated form manifests (app/src/manifest, see docs/manifest-notes.md) for the
+ * screens: which fields a form lays out and in which sections, which of them show for the
+ * current values (showWhen, walked up the parent chain), and a blank entry built from the
+ * schema when the Maestro has no entry to borrow fields from.
+ */
+
+import { manifests, type FieldType, type FormManifest, type ManifestField, type ManifestSection } from '../manifest'
+import { pickColumns, type Entry, type Field, type FieldKind } from './fields'
+
+/**
+ * Maestro form name → manifest name, where they differ. Today none do: the Maestro's
+ * `propertyInvoices` is also the manifest's key (it resolves to the contractorInvoices form).
+ * The reverse alias covers a caller that uses the form's own name.
+ */
+const FORM_ALIASES: Record<string, string> = {
+  contractorInvoices: 'propertyInvoices',
+}
+
+/** The manifest for a Maestro form name, or undefined (the screen then falls back to the raw fields). */
+export function manifestFor(form: string): FormManifest | undefined {
+  const name = FORM_ALIASES[form] ?? form
+  const all = manifests as Record<string, FormManifest>
+  return Object.prototype.hasOwnProperty.call(all, name) ? all[name] : undefined
+}
+
+// ------------------------------------------------------------------ index
+
+export type FieldIndex = Map<string, ManifestField>
+
+const indexes = new WeakMap<FormManifest, FieldIndex>()
+
+/**
+ * Every field of the form by key, unfiltered: showWhen parents include merge-report groups
+ * and fields in other sections, so the index must hold everything the layout has.
+ */
+export function fieldIndex(m: FormManifest): FieldIndex {
+  let idx = indexes.get(m)
+  if (!idx) {
+    idx = new Map()
+    for (const s of m.sections) for (const f of s.fields) idx.set(f.key, f)
+    indexes.set(m, idx)
+  }
+  return idx
+}
+
+// ------------------------------------------------------------------ what renders
+
+const NOT_RENDERED: FieldType[] = ['mergeReport', 'grouper', 'other']
+
+/** Generated reverse "… Relationship" fields (another form's link back to this one). */
+function isGeneratedRelationship(f: ManifestField): boolean {
+  return f.type === 'relationship' && (!!f.noFormulaId || /\bRelationship$/.test(f.label))
+}
+
+/**
+ * Data fields the SPA renders at all. Merge reports, group closers, spacers/static content and
+ * generated relationship fields are skipped. `hidden` is a separate test (lists still use those).
+ *
+ * Field controls: HIDDEN_DEFAULT / READONLY_DEFAULT come through as `hidden` / `readOnly`.
+ * CUSTOM (view READONLY/HIDDEN when another field has a value) is ignored for now: which way
+ * the condition applies is unverified (docs/manifest-notes.md). SMART_HIDE and
+ * READONLY_WHEN_COMPLETED are not applied either.
+ */
+export function isRenderable(f: ManifestField): boolean {
+  return !NOT_RENDERED.includes(f.type) && !isGeneratedRelationship(f)
+}
+
+export interface LayoutSection {
+  /** Unique within the form (section labels repeat for continued sections). */
+  id: string
+  label: string
+  /** Nested header inside a group (depth > 0): rendered as a smaller heading. */
+  nested: boolean
+  section: ManifestSection
+  fields: ManifestField[]
+}
+
+/** Sections in manifest order with their renderable, non-hidden fields; empty sections dropped. */
+export function layout(m: FormManifest): LayoutSection[] {
+  const out: LayoutSection[] = []
+  m.sections.forEach((s, i) => {
+    const fields = s.fields.filter(f => isRenderable(f) && !f.hidden)
+    if (fields.length) out.push({ id: `${i}:${s.label}`, label: s.label, nested: (s.depth ?? 0) > 0, section: s, fields })
+  })
+  return out
+}
+
+/** Keys the form lays out and the SPA renders (hidden excluded). */
+export function renderedKeys(m: FormManifest): Set<string> {
+  const keys = new Set<string>()
+  for (const s of layout(m)) for (const f of s.fields) keys.add(f.key)
+  return keys
+}
+
+// ------------------------------------------------------------------ showWhen
+
+/** `shown`, `hidden`, or `unknown` when a controlling field's value is not available. */
+export type Visibility = 'shown' | 'hidden' | 'unknown'
+
+type Cond = { field: string | null; equals: (string | boolean)[] } | undefined
+
+function test(cond: Cond, values: Record<string, unknown>): Visibility {
+  if (!cond || !cond.field) return 'shown'
+  // Ad hoc children with no option linked (`equals: []`, 31 fields + the Projects
+  // "Invoice & Warranty" section on Config) would show for no option at all. That is not
+  // checked against the real edit page yet, so treat them as always shown rather than never.
+  if (cond.equals.length === 0) return 'shown'
+  // The controller is not in this entry's values: usually a field without a formulaId
+  // (Projects "Phased project"), which the Maestro cannot send. Show the field, and do not
+  // enforce `required` on it, since we cannot tell whether the real page shows it.
+  if (!Object.prototype.hasOwnProperty.call(values, cond.field)) return 'unknown'
+  const v = values[cond.field]
+  if (cond.equals.some(e => typeof e === 'boolean')) {
+    return cond.equals.includes(v === true || v === 'true') ? 'shown' : 'hidden'
+  }
+  const ids = Array.isArray(v) ? v.map(String) : v === null || v === undefined || v === '' ? [] : [String(v)]
+  return ids.some(id => cond.equals.includes(id)) ? 'shown' : 'hidden'
+}
+
+function walk(start: Cond, parent: string | null | undefined, idx: FieldIndex, values: Record<string, unknown>): Visibility {
+  let result: Visibility = test(start, values)
+  if (result === 'hidden') return result
+  const seen = new Set<string>()
+  let key = parent ?? null
+  while (key && !seen.has(key)) {
+    seen.add(key)
+    const p = idx.get(key)
+    if (!p) break
+    const r = test(p.showWhen, values)
+    if (r === 'hidden') return r
+    if (r === 'unknown') result = 'unknown'
+    key = p.parent ?? null
+  }
+  return result
+}
+
+/**
+ * Whether a field shows for these values: its own showWhen, every ancestor group's, and the
+ * section's (a nested header such as Projects "Invoice & Warranty" carries its own showWhen).
+ */
+export function visibility(f: ManifestField, section: ManifestSection | null, idx: FieldIndex, values: Record<string, unknown>): Visibility {
+  const own = walk(f.showWhen, f.parent, idx, values)
+  if (own === 'hidden' || !section) return own
+  const sec = walk(section.showWhen, section.parent, idx, values)
+  if (sec === 'hidden') return sec
+  return own === 'unknown' || sec === 'unknown' ? 'unknown' : 'shown'
+}
+
+// ------------------------------------------------------------------ kinds and blank entries
+
+/** The screen's field kind for a manifest type. */
+export function manifestKind(t: FieldType): FieldKind {
+  switch (t) {
+    case 'photo': return 'document'
+    case 'percent': return 'number'
+    case 'time': return 'text'
+    case 'multiselect': case 'select': case 'relationship': case 'boolean': case 'datetime': case 'date':
+    case 'money': case 'number': case 'json': case 'memo': case 'document': case 'signature': case 'text':
+      return t
+    default: return 'text'
+  }
+}
+
+/** A platform-like class name that `fieldKind()` maps back to the same kind. */
+const TYPE_NAMES: Record<FieldKind, string> = {
+  multiselect: 'MultiSelectDataTypeFieldScript',
+  select: 'SelectDataTypeFieldScript',
+  relationship: 'RelationshipFieldScript',
+  boolean: 'BooleanDataTypeFieldScript',
+  datetime: 'DateTimeDataTypeFieldScript',
+  date: 'DateDataTypeFieldScript',
+  money: 'MoneyDataTypeFieldScript',
+  number: 'NumberDataTypeFieldScript',
+  json: 'JsonMemoDataTypeFieldScript',
+  memo: 'MemoDataTypeFieldScript',
+  document: 'DocumentDataTypeFieldScript',
+  signature: 'SignatureFieldScript',
+  text: 'TextDataTypeFieldScript',
+}
+
+function blankFor(kind: FieldKind): unknown {
+  if (kind === 'boolean') return false
+  if (kind === 'multiselect' || kind === 'relationship') return []
+  if (kind === 'text' || kind === 'memo') return ''
+  return null
+}
+
+/**
+ * A blank entry from the manifest, for a form with no entry to borrow fields from. Fields
+ * without a formulaId are left out (the Maestro rejects unknown keys); inactive options are not
+ * offered. Writable is assumed for everything not hidden or read-only: the Maestro decides
+ * on save and answers BAD_FIELDS when it refuses.
+ */
+export function blankEntry(m: FormManifest): Entry {
+  const fields: Record<string, Field> = {}
+  for (const s of m.sections) {
+    for (const f of s.fields) {
+      if (!isRenderable(f) || f.noFormulaId) continue
+      const kind = manifestKind(f.type)
+      fields[f.key] = {
+        key: f.key,
+        label: f.label,
+        type: TYPE_NAMES[kind],
+        value: blankFor(kind),
+        display: '',
+        writable: !f.hidden && !f.readOnly,
+        options: f.options?.filter(o => !o.inactive).map(o => ({ value: o.value, label: o.label })),
+      }
+    }
+  }
+  return { id: 'new', fields }
+}
+
+/** The manifest's list columns (summary columns), in order, or [] when it has none. */
+export function summaryKeys(m: FormManifest | undefined): string[] {
+  return m?.summaryFields ?? []
+}
+
+/**
+ * List columns for a multi form: the manifest's summary columns when the entries carry them
+ * (hidden or not: Assets' summary columns are all HIDDEN_DEFAULT), else the heuristic over the
+ * fields the form renders. Labels come from the manifest when it has the field.
+ */
+export function listColumns(form: string, entries: Entry[]): Field[] {
+  const m = manifestFor(form)
+  const idx = m ? fieldIndex(m) : undefined
+  const relabel = (f: Field): Field => ({ ...f, label: idx?.get(f.key)?.label || f.label })
+  const sample = (key: string) => entries.find(e => e.fields[key])?.fields[key]
+  const summary = summaryKeys(m).map(sample).filter((f): f is Field => !!f)
+  if (summary.length) return summary.map(relabel)
+  if (!m) return pickColumns(entries)
+  const keep = renderedKeys(m)
+  const trimmed = entries.map(e => ({
+    id: e.id,
+    fields: Object.fromEntries(Object.entries(e.fields).filter(([k]) => keep.has(k))),
+  }))
+  return pickColumns(trimmed).map(relabel)
+}
+
+// ------------------------------------------------------------------ view model
+
+export interface ViewItem {
+  /** The server field, relabelled with the manifest label when there is one. */
+  field: Field
+  mf?: ManifestField
+  visibility: Visibility
+}
+
+export interface ViewSection {
+  id: string
+  label: string
+  nested: boolean
+  items: ViewItem[]
+}
+
+/** Each field's value, the input showWhen reads. */
+export function valuesOf(entry: Entry): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const f of Object.values(entry.fields)) out[f.key] = f.value
+  return out
+}
+
+/**
+ * What a screen renders for an entry: manifest sections in order, holding only fields the
+ * layout places, the SPA renders, the entry carries, and showWhen does not hide for `values`
+ * (live values while editing). Without a manifest: one unlabelled section of every field
+ * except merge reports and generated "… Relationship" fields.
+ */
+export function viewSections(form: string, entry: Entry, values: Record<string, unknown>): ViewSection[] {
+  const m = manifestFor(form)
+  if (!m) {
+    const items: ViewItem[] = Object.values(entry.fields)
+      .filter(f => !/MergeReport/.test(f.type) && !(/Relationship/.test(f.type) && /\bRelationship$/.test(f.label)))
+      .map(field => ({ field, visibility: 'shown' }))
+    return items.length ? [{ id: 'all', label: '', nested: false, items }] : []
+  }
+  const idx = fieldIndex(m)
+  const out: ViewSection[] = []
+  for (const s of layout(m)) {
+    const items: ViewItem[] = []
+    for (const mf of s.fields) {
+      const f = entry.fields[mf.key]
+      if (!f) continue
+      const vis = visibility(mf, s.section, idx, values)
+      if (vis === 'hidden') continue
+      items.push({ field: mf.label ? { ...f, label: mf.label } : f, mf, visibility: vis })
+    }
+    if (items.length) out.push({ id: s.id, label: s.label, nested: s.nested, items })
+  }
+  return out
+}
