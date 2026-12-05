@@ -1,0 +1,117 @@
+/* Vendored from approval-workflow-editor/static/styles.css (classic repo). */
+/* Approval workflow editor. FacilIQ palette (faciliq-style skill): navy #1B2F4E text, link/primary
+   #0664BA (hover #033D72), brand tints #EFF6FE / #C9E4FD, house neutrals muted #5B6B7C, faint
+   #8A97A5, line #E2E7EC. The shell sets html { font-size: 10px }, so sizes are in px. */
+.awEd { color: #1B2F4E; font-size: 13px; line-height: 1.45; display: flex; flex-direction: column; gap: 14px; padding: 4px 0 8px; }
+.awEd * { box-sizing: border-box; }
+.awSection { background: #fff; border: 1px solid #E2E7EC; border-radius: 8px; }
+.awSectionHead { padding: 10px 14px; border-bottom: 1px solid #E2E7EC; background: #F2F1EE; border-radius: 8px 8px 0 0; }
+.awTitle { margin: 0; font-size: 16px; font-weight: 700; color: #1B2F4E; }
+.awSubTitle { margin: 14px 0 2px; font-size: 14px; font-weight: 700; color: #1B2F4E; }
+.awHint { margin: 2px 0 0; font-size: 12px; color: #5B6B7C; max-width: 80ch; }
+.awSectionBody { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.awMuted { color: #8A97A5; font-size: 12px; }
+.awRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.awSpread { justify-content: space-between; }
+.awRadios { display: flex; flex-wrap: wrap; gap: 18px; }
+.awRadio, .awToggle { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; }
+
+.awBtn { font-family: inherit; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 5px 12px; cursor: pointer; border: 1px solid transparent; white-space: nowrap; }
+.awBtn:disabled { opacity: .6; cursor: default; }
+.awBtn:focus-visible, .awTab:focus-visible, .awChipX:focus-visible, .awEd input:focus-visible, .awEd select:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
+.awPrimary { background: #0664BA; color: #fff; }
+.awPrimary:hover:not(:disabled) { background: #033D72; }
+.awSecondary { background: #EFF6FE; border-color: #C9E4FD; color: #0664BA; }
+.awSecondary:hover:not(:disabled) { background: #C9E4FD; color: #033D72; }
+.awLink { background: none; border: 0; padding: 2px 4px; color: #0664BA; }
+.awLink:hover:not(:disabled) { color: #033D72; text-decoration: underline; }
+.awDanger { color: #B91C1C; }
+.awDanger:hover:not(:disabled) { color: #B91C1C; }
+.awIcon { background: #fff; border-color: #E2E7EC; color: #1B2F4E; padding: 2px 8px; }
+
+.awChips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.awChip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 4px 2px 10px; border-radius: 999px; border: 1px solid #C9E4FD; background: #EFF6FE; color: #1B2F4E; white-space: nowrap; }
+.awChipX { border: 0; background: none; color: #5B6B7C; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 4px; }
+.awChipX:hover { color: #B91C1C; }
+.awPick, .awSearch, .awMoney, .awNum { font: inherit; font-size: 12px; border: 1px solid #E2E7EC; border-radius: 6px; padding: 4px 8px; background: #fff; color: #1B2F4E; }
+.awMoney { width: 100px; text-align: right; font-variant-numeric: tabular-nums; }
+.awNum { width: 64px; }
+.awSearch { width: 100%; max-width: 360px; }
+
+.awEntityPicker { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+
+.awTabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E2E7EC; }
+.awTab { font: inherit; font-size: 12px; font-weight: 600; background: none; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; padding: 6px 10px; color: #5B6B7C; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; margin-bottom: -1px; }
+.awTab:hover { color: #0664BA; }
+.awTabOn { background: #fff; border-color: #E2E7EC; color: #1B2F4E; }
+.awDot { color: #22C55E; font-size: 9px; }
+
+.awStrip { display: flex; gap: 2px; overflow-x: auto; padding-bottom: 2px; }
+.awBand { flex: 1 1 0; min-width: 120px; padding: 6px 10px; border-radius: 6px; border: 1px solid; }
+.awBandName { font-weight: 700; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.awBandRange { font-size: 12px; font-variant-numeric: tabular-nums; }
+.awBand0 { background: #EFF6FE; border-color: #C9E4FD; }
+.awBand1 { background: #DCFCE7; border-color: #BBF7D0; }
+.awBand2 { background: #FEF9C3; border-color: #FEF08A; }
+.awBand3 { background: #F3E8FF; border-color: #E9D5FF; }
+.awBand4 { background: #FFEDD5; border-color: #FED7AA; }
+
+.awTableWrap { overflow-x: auto; }
+.awTable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.awTable th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #5B6B7C; padding: 6px 8px; border-bottom: 1px solid #E2E7EC; white-space: nowrap; }
+.awTable td { padding: 8px; border-bottom: 1px solid #E2E7EC; vertical-align: top; }
+.awTable tr:last-child td { border-bottom: 0; }
+.awLevelNo { font-weight: 700; color: #0664BA; width: 44px; }
+.awRange { white-space: nowrap; }
+.awDash { margin: 0 6px; color: #8A97A5; }
+.awAndUp { font-weight: 600; }
+.awSub { margin-top: 3px; font-size: 11px; color: #5B6B7C; white-space: normal; }
+.awActions { text-align: right; width: 70px; }
+
+.awCopy { border: 1px solid #C9E4FD; background: #EFF6FE; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.awCopyGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 12px; }
+
+.awSteps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.awStep { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border: 1px solid #E2E7EC; border-radius: 6px; padding: 6px 10px; }
+.awStepNo { width: 22px; height: 22px; border-radius: 50%; background: #EFF6FE; border: 1px solid #C9E4FD; color: #0664BA; font-weight: 700; font-size: 11px; display: grid; place-items: center; flex: none; }
+.awStepCtl { margin-left: auto; display: inline-flex; gap: 4px; align-items: center; }
+
+.awBanner { border-radius: 6px; padding: 8px 12px; font-size: 12px; border: 1px solid; }
+.awBanner ul { margin: 4px 0 0; padding-left: 18px; }
+.awInfo { background: #EFF6FE; border-color: #C9E4FD; color: #033D72; }
+.awOk { background: #DCFCE7; border-color: #BBF7D0; color: #15803D; }
+.awWarn { background: #FEF9C3; border-color: #FEF08A; color: #A16207; }
+
+/* Covers: one row per ownership entity with its property names, and a running total. */
+.awCoverTotal { margin: 0; font-weight: 600; color: #1B2F4E; }
+.awEntityList { width: 100%; max-height: 290px; overflow-y: auto; border: 1px solid #E2E7EC; border-radius: 6px; display: flex; flex-direction: column; }
+.awEntityRow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border-bottom: 1px solid #E2E7EC; cursor: pointer; }
+.awEntityRow:last-child { border-bottom: 0; }
+.awEntityRow:hover { background: #EFF6FE; }
+.awEntityRow input { margin-top: 2px; }
+.awEntityOn { background: #EFF6FE; }
+.awEntityMain { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.awEntityHead { display: flex; gap: 10px; align-items: baseline; }
+.awEntityName { font-weight: 600; }
+.awCount { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #0664BA; background: #fff; border: 1px solid #C9E4FD; white-space: nowrap; }
+.awCountZero { color: #5B6B7C; border-color: #E2E7EC; }
+.awEntityProps { font-size: 12px; color: #5B6B7C; }
+.awMore { padding: 0 0 0 8px; font-size: 12px; }
+.awEntity { display: flex; gap: 6px; align-items: center; padding: 3px 0; cursor: pointer; }
+
+/* Locked by another workflow of the same kind (one per entity per kind). */
+.awEntityLocked { cursor: default; background: #F2F1EE; }
+.awEntityLocked:hover { background: #F2F1EE; }
+.awEntityLocked .awEntityName { color: #5B6B7C; }
+.awHeld { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #5B6B7C; background: #fff; border: 1px solid #E2E7EC; white-space: nowrap; }
+.awHeldConflict { color: #B91C1C; background: #FEE2E2; border-color: #FECACA; }
+.awLocked { color: #5B6B7C; cursor: default; font-weight: 400; }
+
+/* Main workflow on the left, change orders on the right; stacked on narrow screens. */
+.awSplit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+/* 1100px, not 767px: two ladder tables side by side need ~1100px before they squeeze. */
+@media (max-width: 1100px) { .awSplit { grid-template-columns: minmax(0, 1fr); } }
+.awPane { border: 1px solid #E2E7EC; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; background: #fff; }
+.awPaneTitle { margin: 0; font-size: 15px; font-weight: 700; color: #1B2F4E; }
+.awPane .awPick { max-width: 180px; }
+.awPane .awMoney { width: 96px; }

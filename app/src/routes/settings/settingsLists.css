@@ -69,3 +69,10 @@
 .stl-error {
   color: var(--red-700);
 }
+.stl-check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--ink);
+}
