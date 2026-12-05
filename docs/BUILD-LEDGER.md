@@ -35,10 +35,11 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Home as a real non-TLA (Beynon, persona proxy on the GitSite host) | live | Dynamic Home renders, no console errors; tiles open SPA routes; record links built on the GitSite host now open on the classic site |
 | Maestro `contractorHome` / `contractorProjects` | done | Test Contract: Projects payload equal to the classic Projects tab (1261 rows; only the `_dest` return target differs); another contractor's id → 404; staff actions → 403; super → 403 on contractor actions. Approvals (13) + reports re-checked after the bundle change: unchanged |
 | Contractor screens: Home (→ Projects, company chooser, legal-gate card), Projects `/contractor/:id/projects`, contractor-only nav | live | Test Contract via persona proxy: lands on Projects (1,085 open of 1,261), search + sort work, rows open the classic item in a new tab, nav = Home + Projects, staff URLs bounce to Home; staff nav unchanged. Chooser / legal / not-activated paths checked with sample data only |
+| Persona pass: ported pages as non-TLA Beynon (GitSite host) | done | Properties 1 row, CapEx 12, R&M 19, Contractors 19, Incidents / Site Evaluations / Action Items empty for that property, Approvals 11 tabs (as approvalNav); Claims "Not available" = /b/claims 403s this user on the classic site too. No console errors besides that 403 |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next
-1. Persona pass of the ported pages through the proxy (non-TLA Beynon) and a View Only CapEx user.
+1. View Only CapEx persona (no Config fixture with only View Only found yet). Nav still lists Claims for users the claims endpoint refuses (the classic menu does too).
 2. SPA: entry name in the editor title; SMART_HIDE fields; hide the connected-users JSON memo
 5. Contractor surface: Home + Projects done; next Contractor Dashboard (record widget, also the staff view of a contractor record), Vendor Legal Onboarding + Claim Document Upload (writes: classic links for now).
 6. Approvals: a decision test on the e2e fixture property only; red-dot badges (classic used sessionStorage bs_notif_cache).
