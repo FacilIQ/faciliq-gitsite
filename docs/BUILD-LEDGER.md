@@ -30,6 +30,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Ported pages: Properties (search), Site Evaluations, Contractors, Incidents (4 views), Claims, Action Items | live | super via proxy: each renders real rows; Properties + Site Evaluations rows open the SPA record/editor; incident views switch; no console errors. Each loads lazily |
 | Maestro `approval` (13 classic approval pages run in the Maestro) | done | card JSON equal to the classic pages for super, non-TLA (Beynon: 3 CapEx) and TLA on all 13 types (one classic gap below); contractor 403 |
 | Approvals UI `/approvals/<type>` (13 tabs, classic card renderer vendored) | live | super via proxy: tabs from /b/homepage approvalNav, Mine / View all, R&M + CapEx + Contractors cards render; no decisions clicked (they sign real rows) |
+| Maestro `home` (Homepage 2.0 + Dynamic Home server code) | done | super: 2.0 widgets equal to classic; Beynon + TLA: Dynamic Home (legacy, as on classic). GitSite host: menu links resolve to /spa/ paths; pages with no SPA route (Notifications, list modules) keep classic hrefs |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next
@@ -64,6 +65,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 
 - Checked from the GitSite host as well as the classic host: approval and report payloads are the same except card links lack the classic `_destId` return target (the SPA does not use it) and property order inside a contractor row.
 - Approval tabs come from the Maestro (`approval` with no type, same rule as /b/homepage approvalNav). approvalNav lists its pages from the site menu, so on the GitSite host it returns none and non-admins would get no tabs. Matched approvalNav for super, Beynon and TLA.
+- Home = the classic Home page's own server code (Homepage 2.0, which merge-tags Dynamic Home for users on the old template), run in the Maestro `home` action; the SPA mounts its HTML and runs the ported client. Homepage deps are wired on the Maestro (contractorInfo on allUsersTopDown through its report `1000019___210560`).
 - Approval decisions post to the same endpoints as the classic page (/b/homepage decide/saveNote/saveDraft/reassign, /b/changeOrders, /b/contractorNotes, follow-ups like /b/agreements assignPendingRecurring). Invoice, change order, completion, contractor and photo links open the classic page (new tab): their payload does not say which form the entry is on.
 
 ## Monday (needs Jerem)
