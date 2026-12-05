@@ -105,6 +105,8 @@ interface ProfileRow {
   email: string
   locationAndTitle: string
   perms: Record<string, string>
+  /** A login is linked and no invite resend is pending; otherwise the profile opens read-only (saving can send the invite). */
+  editable: boolean
 }
 
 const PERM_COLUMNS: Array<[string, string]> = [['capexPerm', 'CapEx'], ['rmPerm', 'R&M'], ['incidentsPerm', 'Incidents'], ['siteAuditPerm', 'Site Audits']]
@@ -120,7 +122,7 @@ function ProfileList() {
   const classic = catalog.data?.items.find(i => i.id === 'userProfiles')?.classic || ''
   const columns: Column<ProfileRow>[] = [
     { key: 'user', header: 'User', sortable: true },
-    { key: 'email', header: 'Email', sortable: true },
+    { key: 'email', header: 'Email', sortable: true, render: r => r.editable ? r.email : <>{r.email} <span className="muted">(classic only)</span></> },
     { key: 'locationAndTitle', header: 'Location and title', sortable: true },
     ...PERM_COLUMNS.map(([k, h]) => ({ key: k, header: h, sortable: true, value: (r: ProfileRow) => r.perms[k] || '' })),
   ]
@@ -172,6 +174,7 @@ function ProfileEdit({ entryId }: { entryId: string }) {
     <>
       <Link className="muted" to="/settings/user-profiles">← User Profiles</Link>
       <PageHeader title="Edit user profile" />
+      <p className="muted">A profile with no login linked opens read-only here: saving it can send the FacilIQ invite, so it is edited on the classic page.</p>
       <Card>
         <InfoEditor
           contractorId={entryId}
