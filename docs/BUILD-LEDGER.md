@@ -22,16 +22,19 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Save gate + feature levels (perms.ts) | done | Beynon: propertyInformation → 403 view-only, projects passes (Full CapEx); approvalSignatureForm → 403; super saves. A View Only CapEx user not yet tried (no fixture with only View Only) |
 | Manifest-driven Overview/editor | live | super via proxy: sections + labels, noise gone |
 | Property screens (list, record tabs, entry editor) | live | super via local proxy: list 53 rows, record tabs, Assets list, asset editor render |
+| CapEx /capex + R&M /rm (ported Projects Search on /b/projectsSearch) | live | super via proxy: both load real data, row → project editor, no console errors |
+| Routes under /spa/ | live | proxy: / → /spa/, reload on a record keeps working; live /spa/* deep links 200 |
 | Form manifests (34 forms) | committed | generator `tools/gen-manifest.mjs`; see docs/manifest-notes.md |
 | SPA shell (sign-in gate, nav frame, UI kit) | live | sign-in page renders on gitconfigfaciliq; signed-in UI not yet seen |
 
 ## Next
-1. Port Projects Search (CapEx /capex, R&M /rm) on /b/projectsSearch (agent running)
 2. SPA: hide Save/New from per-form `canEdit` (record.forms[].canEdit, form.canEdit); show the entry's name in the editor title; SMART_HIDE fields
 3. Maestro: edit rules for non-level forms (notes/docs/photos adds on CapEx/R&M are allowed for View Only today: allowViewOnlyAdds): sections, labels, showWhen, hidden/readOnly, required.
 4. Domain pages: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
 
 ## Decisions
+- **Routes live under `/spa/`, not the host root.** The platform serves the index only at `/` and `/spa/*`; root deep links 404 even signed in (CFC too). `/` redirects to `/spa/`. Revisit if BlueStep adds a root fallback.
+- Projects Search port: Preact + compat, scoped Tailwind; presets use the calendar year (the endpoint sends no budgetYear). CSV export and note emails still carry the classic Relate link.
 - **legacyPermissions ON for the Maestro on Config** (Jerem approved 12-04). Without it a non-TLA user's own profiles read as empty and every regular staff user is refused. Every existing endpoint has it on. Consequence: the platform no longer blocks writes, so the Maestro gates them.
 - Save gate until the per-feature levels are ported: only supers and admin-profile users save; no signature fields; no approvalSignatureForm/changeHistory/ticketNumberHistory/claimHistory through the generic save. `session.canEdit` tells the SPA.
 - Hybrid back end: reuse existing JSON endpoints where they exist (projectsSearch etc., ~11 bundled Preact pages, ~30 action endpoints) for identical behavior; the Maestro keeps session, scope, generic forms and the rest. Each domain sits behind its own client module so the back end can be swapped.
@@ -44,5 +47,6 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Shell: provider logos are inline SVG (no third-party requests); StatusBadge colors only the documented vendor statuses.
 
 ## Monday (needs Jerem)
+- Ask BlueStep (Brandon) for a GitSite root-path fallback if you want URLs without /spa/.
 - Look at the signed-in SPA (I can't type passwords). Sign in at https://gitconfigfaciliq.bluestep.net/.
 - Still unverified: a property-scoped (non-TLA) staff user sees only their properties. Scope code is the vendored getAllowedPropertyIds.
