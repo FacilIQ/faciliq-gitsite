@@ -134,7 +134,12 @@ export function CapexDashboardRoute() {
 
   useEffect(() => {
     const el = mountRef.current;
-    if (!el || html == null) return;
+    if (!el) return;
+    if (html == null) {
+      // New filters with nothing saved for them: no stale dashboard while the fresh one loads.
+      el.replaceChildren();
+      return;
+    }
     // The filter panel may be open when fresh numbers arrive. Keep it open (classic dashShell).
     const wasOpen = (el.querySelector("#filterPanel") as HTMLElement | null)?.style.display === "block";
     const prepared = prepareFragment(html);
