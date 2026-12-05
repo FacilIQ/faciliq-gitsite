@@ -1,6 +1,8 @@
 /** @jsxImportSource preact */
 import { useEffect, useState } from "preact/hooks";
+import { useNavigate } from "react-router-dom";
 import { App } from "./app";
+import { setSpaNavigate } from "./lib/classicLinks";
 import { fetchReport, reportUrl, type ReportResult } from "./lib/fetchReport";
 import type { ContractorsPayload } from "./types";
 import "./styles.css";
@@ -18,6 +20,13 @@ type LoadState = { status: "loading" } | ReportResult<ContractorsPayload>;
 export function ContractorsRoute() {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const navigate = useNavigate();
+
+  // Row and name clicks open the contractor in the SPA (/contractors/<id>).
+  useEffect(() => {
+    setSpaNavigate((path) => navigate(path));
+    return () => setSpaNavigate(null);
+  }, [navigate]);
 
   useEffect(() => {
     const controller = new AbortController();

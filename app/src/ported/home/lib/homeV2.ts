@@ -1,5 +1,6 @@
 import { statusStyle } from "../../projects-search/shared/statusBadge";
-import { classicUrl } from "../../incident-reports/lib/spaLinks";
+import { classicUrl, spaLink } from "../../incident-reports/lib/spaLinks";
+import { contractorIdFromDecisionKey, contractorPath } from "../../../lib/contractorLinks";
 import {
   NO_LINK,
   anchorAttrs,
@@ -672,8 +673,9 @@ function vendorRowHtml(row: VendorRow): string {
   const color = worst === "expired" ? "#ef4444" : worst === "expiring" ? "#f97316" : "#eab308";
   const soonest = row.issues.filter((i) => typeof i.days === "number").map((i) => i.days as number);
   const side = soonest.length ? esc(shortDate(row.issues.find((i) => i.days === Math.min(...soonest))?.date)) : "";
-  // Contractor records have no SPA route yet: classic, new tab.
-  return plainRowHtml({ color, link: genericLink(row.url), title: row.name, metaHtml: row.issues.map(vendorIssueHtml).join(""), side });
+  // The contractor opens in the SPA staff view (by its record id); classic when there is none.
+  const link = row.id ? spaLink(contractorPath(row.id)) : genericLink(row.url);
+  return plainRowHtml({ color, link, title: row.name, metaHtml: row.issues.map(vendorIssueHtml).join(""), side });
 }
 
 function incidentRowHtml(row: IncidentRow): string {
@@ -699,7 +701,9 @@ function incidentRowHtml(row: IncidentRow): string {
 function pendingRowHtml(item: PendingItem): string {
   const color = KIND_COLORS[item.kind] || "#3b82f6";
   const meta = [item.property, money(item.amount), item.detail].filter(Boolean);
-  const link = pendingLink(item.kind, item.url || item.reportUrl || "");
+  // A vendor approval opens the contractor in the SPA staff view (its record id is in the decision key).
+  const vendorId = item.kind === "contractor" ? contractorIdFromDecisionKey(item.decisionKey) : "";
+  const link = vendorId ? spaLink(contractorPath(vendorId)) : pendingLink(item.kind, item.url || item.reportUrl || "");
   const linked = !!link.href;
   const title = esc(item.title || item.kindLabel);
   const raw = item.url || item.reportUrl || "";

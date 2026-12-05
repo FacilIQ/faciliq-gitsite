@@ -11,6 +11,7 @@ import EntryEditorPage from './properties/EntryEditor'
 import FinancialHub from './FinancialHub'
 import ReportsHub from './ReportsHub'
 import PropertyDetail from './properties/PropertyDetail'
+import ContractorDetail from './contractors/ContractorDetail'
 
 // Ported apps are typed with Preact's JSX; at runtime React is preact/compat, so each is cast once.
 // Each loads on first visit, so the shell stays small.
@@ -109,6 +110,12 @@ function normalize(path: string): string {
   return path.length > 1 ? path.replace(/\/+$/, '') : path
 }
 
+/** key: opening another contractor starts fresh (tabs, loaded projects). */
+function ContractorDetailView() {
+  const { id = '' } = useParams()
+  return <ContractorDetail key={id} />
+}
+
 function ContractorProjectsView() {
   const { contractorId = '' } = useParams()
   return <ContractorProjects key={contractorId} contractorId={contractorId} />
@@ -160,6 +167,7 @@ function StaffRoutes({ session }: { session: Session | null }) {
       {!byPath.has('/properties') && <Route path="/properties" element={<PropertiesSearch />} />}
       <Route path="/properties/:id" element={<PropertyDetail />} />
       <Route path="/properties/:id/:form/:entryId" element={<EntryEditorPage />} />
+      <Route path="/contractors/:id" element={<ContractorDetailView />} />
       <Route path="/incidents/:view" element={<IncidentView />} />
       <Route path="/approvals/:type" element={<ApprovalsView />} />
       <Route path="/financial/deposits" element={<Financial key="deposits" kind="deposits" />} />

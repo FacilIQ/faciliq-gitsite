@@ -12,7 +12,8 @@ import { classicUrl, entryLink, spaLink } from "../../incident-reports/lib/spaLi
  *   - open incidents -> incidentReport
  *   - pending approvals by kind (approvals' cardLink); action items -> actionItemsForm
  *   - budget rows (recordsummary.jsp?_id=<property>) -> /properties/<id>
- *   - vendors and everything else -> the classic site, new tab
+ *   - vendor rows and vendor approvals -> /contractors/<id> (by record id)
+ *   - everything else -> the classic site, new tab
  * Rendered anchors carry `data-spa="<path>"` when the router should open them; the Home
  * route's click handler reads that (see mountHome / HomeRoute).
  */

@@ -18,7 +18,8 @@ import {
 } from "../table-preact/report";
 import { CLASSIC_ORIGIN } from "../../lib/classic";
 import type { ContractorRow, ContractorStatus } from "./types";
-import { classicUrl, openClassic } from "./lib/classicLinks";
+import { classicUrl, isPlainClick, spaNavigate } from "./lib/classicLinks";
+import { contractorHref, contractorPath } from "../../lib/contractorLinks";
 import {
   COLUMNS,
   EMPTY_FILTERS,
@@ -76,21 +77,24 @@ function StatusPill({ status }: { status: ContractorStatus }) {
 }
 
 /**
- * GitSite port of TicketLink: contractor records live on the classic site (no SPA route), so the
- * link is absolute and opens in a new tab.
+ * GitSite port of TicketLink: the contractor opens in the SPA staff view (/contractors/<id>).
+ * A plain click goes through the router; a modified click keeps the browser default (new tab).
  */
-function ClassicLink({ text, href }: { text: string; href: string }) {
-  const url = classicUrl(href);
-  if (!url || !usableDisplayText(text)) return <CellText value={text} className="font-medium" />;
+function ContractorLink({ text, id }: { text: string; id: string }) {
+  const path = contractorPath(id);
+  if (!path || !usableDisplayText(text)) return <CellText value={text} className="font-medium" />;
   const label = text.trim();
   return (
     <a
       class="font-medium ap-ticket-link ap-cell-ellipsis"
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={contractorHref(id)}
       title={label}
-      onClick={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!isPlainClick(event)) return;
+        event.preventDefault();
+        spaNavigate(path);
+      }}
     >
       {label}
     </a>
@@ -103,7 +107,7 @@ const TABLE_COLUMNS: TableColumn<ContractorRow>[] = COLUMNS.map((column) => ({
   width: WIDTHS[column.key],
   minWidth: WIDTHS[column.key],
   render: (row: ContractorRow) => {
-    if (column.key === "company") return <ClassicLink text={row.company} href={row.viewUrl} />;
+    if (column.key === "company") return <ContractorLink text={row.company} id={row.id} />;
     if (column.key === "status") return row.recordsOnly ? <span><StatusPill status={row.status} /> <RecordsOnlyPill /></span> : <StatusPill status={row.status} />;
     return <CellText value={row[column.key]} />;
   },
@@ -311,8 +315,8 @@ export function App({ rows, inviteHref, error }: AppProps) {
         viewKey={`${sortKey ?? ""}\0${sortDir}`}
         emptyMessage="No contractors match these filters or search."
         countLabel={(total) => `${total.toLocaleString()} ${total === 1 ? "contractor" : "contractors"}`}
-        // GitSite port: the contractor record opens on the classic site, in a new tab.
-        onRowClick={(row) => openClassic(row.viewUrl)}
+        // GitSite port: the contractor opens in the SPA staff view.
+        onRowClick={(row) => spaNavigate(contractorPath(row.id))}
       />
     </div>
   );

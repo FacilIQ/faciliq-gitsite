@@ -22,6 +22,7 @@ import {
 } from "./contractorNotes";
 import { clearBadge } from "./approvalCards";
 import { classicLink, type ResolvedLink } from "./spaLinks";
+import { contractorHref, contractorPath } from "../../../lib/contractorLinks";
 
 export interface ContractorApprovalCard {
   sigId: string;
@@ -327,7 +328,7 @@ function mountContractorApprovalCards(
         openDialog(ctx, card, b.dataset.approve === "true", root, o);
       }),
     );
-    // Anywhere else on the row opens the vendor's info page (classic site, new tab). Buttons and
+    // Anywhere else on the row opens the vendor in the SPA staff view (/contractors/<id>). Buttons and
     // links keep their own action.
     if (card.dataset.href) {
       card.addEventListener("click", (ev) => {
@@ -337,7 +338,10 @@ function mountContractorApprovalCards(
           (ev.target as HTMLElement).closest("a, button, input, label, textarea, select")
         )
           return;
-        ctx.open({ spa: false, href }, true);
+        // The contractor opens in the SPA staff view (by record id); else the classic page, new tab.
+        const path = contractorPath(card.dataset.contractorid);
+        if (path) ctx.open({ spa: true, path, href: contractorHref(card.dataset.contractorid) }, false);
+        else ctx.open({ spa: false, href }, true);
       });
     }
   });
