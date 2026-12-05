@@ -16,13 +16,14 @@ import {
   type RfpPayload,
 } from './api'
 import Correspondence from './Correspondence'
+import Invoices from './Invoices'
 import './styles.css'
 
 /*
  * A contractor's project (one RFP or contract), ported from the classic contractor edit page and
  * the merge reports on it: the response section (Submit bid, Accept / Reject job, bid change), the
  * attached documents, and change orders. Writes post what the classic page posts (see api.ts).
- * Contract signing, invoices, photos and notes still open on the classic page.
+ * Invoices and lien releases: Invoices.tsx. Contract signing, photos and notes still open on the classic page.
  */
 
 const CONTRACTOR_TERMS =
@@ -147,9 +148,10 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
       <Respond data={data} blocked={blocked} busy={busy} act={act} setAsk={setAsk} />
       <Documents data={data} busy={busy} act={act} />
       <ChangeOrders data={data} busy={busy} act={act} setAsk={setAsk} />
+      <Invoices data={data} busy={busy} act={act} reload={load} />
       <Correspondence contractorId={contractorId} />
       <Card title="Also on the classic page">
-        <p className="crfp__muted">Contract signing, invoices and lien releases, photos and project notes for this job are still on the classic page.</p>
+        <p className="crfp__muted">Contract signing, photos and project notes for this job are still on the classic page.</p>
         {classic && <p><a href={classic} target="_blank" rel="noopener noreferrer">Open this job on the classic site</a></p>}
       </Card>
       <Modal

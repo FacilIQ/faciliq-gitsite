@@ -1,0 +1,279 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { maestroPost } from '../../api'
+import { Button, Card, Checkbox, DateInput, Modal, MoneyInput, Pill, Select, TextInput } from '../../ui'
+import type { PillTone } from '../../ui'
+import { money, uploadFiles, type InvoiceFields, type RfpDocument, type RfpInvoice, type RfpPayload } from './api'
+
+/*
+ * Attached Invoices on the contractor's job, ported from the classic page (global-invoices on the
+ * RFP, and the Invoices form it opens: invoice-lien-upload, invoice-submission-precheck).
+ *
+ * Same three steps as classic: + Invoice makes the blank invoice (Maestro contractorInvoiceCreate),
+ * files go to it (contractorUpload, "invoice" / "Lien release"), and Save / Submit writes the form
+ * (contractorInvoiceSave), where Invoice Pre-save has the last word. Its refusal shows as is.
+ */
+
+type Act = (run: () => Promise<string | void>) => Promise<void>
+
+/** The classic invoice dropzone refuses spreadsheets (the dropzone endpoint does too). */
+const BLOCKED_EXTS = ['.xls', '.xlsx', '.xlsm', '.csv']
+const blocked = (f: File) => BLOCKED_EXTS.some(ext => f.name.toLowerCase().endsWith(ext))
+
+function tone(inv: RfpInvoice): PillTone {
+  if (inv.rejected) return 'alert'
+  if (inv.approved) return 'good'
+  if (inv.submitted.signed) return 'pending'
+  return 'neutral'
+}
+
+/** The server's refusal text, without the platform's "{action=FORMULA_PRE_SAVE}" tag. */
+function cleanError(e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e)
+  return msg.replace(/\s*\{action=[^}]*\}/g, '').replace(/^Not saved:\s*/, '').trim()
+}
+
+function today(): string {
+  const d = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+function usDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  return m ? `${m[2]}/${m[3]}/${m[1]}` : ''
+}
+
+function FilePick({ label, busy, onFiles }: { label: string; busy: boolean; onFiles: (files: File[]) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input ref={input} type="file" multiple hidden onChange={e => {
+        const files = Array.from((e.target as HTMLInputElement).files || [])
+        ;(e.target as HTMLInputElement).value = ''
+        if (files.length) onFiles(files)
+      }} />
+      <Button size="sm" variant="secondary" loading={busy} onClick={() => input.current?.click()}>{label}</Button>
+    </>
+  )
+}
+
+/** Uploaded files the server does not list yet (it lists a new file up to a minute later). */
+function notListed(pending: string[], docs: RfpDocument[]): string[] {
+  return pending.filter(name => {
+    const stem = name.replace(/.[^.]*$/, '')
+    return !docs.some(d => d.filename.startsWith(stem))
+  })
+}
+
+function DocList({ docs, waiting, empty }: { docs: RfpDocument[]; waiting: string[]; empty: string }) {
+  if (!docs.length && !waiting.length) return <p className="crfp__muted">{empty}</p>
+  return (
+    <ul className="crfp__docs">
+      {docs.map(d => <li key={d.id}>{d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer">{d.filename}</a> : d.filename}</li>)}
+      {waiting.map((n, i) => <li key={'w' + i}>{n} <span className="crfp__muted">(uploaded, processing…)</span></li>)}
+    </ul>
+  )
+}
+
+export default function Invoices({ data, busy, act, reload }: { data: RfpPayload; busy: boolean; act: Act; reload: () => Promise<void> }) {
+  const policy = data.invoicePolicy
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [explain, setExplain] = useState('')
+  if (!policy) return null
+  const open = openId ? data.invoices.find(i => i.id === openId) || null : null
+
+  const add = () => {
+    if (!policy.canAdd) {
+      setExplain(policy.blockedReason)
+      return
+    }
+    act(async () => {
+      const r = await maestroPost<{ invoiceId: string }>('contractorInvoiceCreate', { contractorId: data.contractorId, entryId: data.id })
+      setOpenId(r.invoiceId)
+      return 'Invoice started. Attach the invoice document, fill in the details, then submit it.'
+    })
+  }
+
+  const addLabel = policy.allowance ? '+ Deposit / Progress Invoice' : '+ Invoice'
+  return (
+    <Card title="Attached invoices" actions={<Button size="sm" variant="secondary" loading={busy} onClick={add}>{addLabel}</Button>}>
+      {explain && <p className="crfp__warn" role="alert">{explain}</p>}
+      {policy.allowance && (
+        <p className="crfp__muted">
+          Deposits and progress payments can total up to {policy.allowance.percent}% of the approved contract amount before completion:
+          {' '}{money(policy.allowance.cap)}, of which {money(policy.allowance.invoiced)} is billed and {money(policy.allowance.remaining)} remains.
+        </p>
+      )}
+      {data.invoices.length === 0 ? (
+        <p className="crfp__muted">No invoices yet.</p>
+      ) : (
+        <table className="crfp__table">
+          <thead><tr><th>Invoice #</th><th>Type</th><th>Invoice date</th><th>Amount</th><th>Files</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {data.invoices.map(inv => (
+              <tr key={inv.id}>
+                <td>{inv.invoiceNum || '—'}</td>
+                <td>{inv.invoiceTypeLabel || '—'}</td>
+                <td>{usDate(inv.invoiceDate) || '—'}</td>
+                <td>{inv.amount != null ? money(inv.amount) : '—'}</td>
+                <td>{inv.invoiceDocs.length} invoice{inv.invoiceDocs.length === 1 ? '' : 's'}{inv.lienDocs.length ? `, ${inv.lienDocs.length} lien` : ''}</td>
+                <td><Pill tone={tone(inv)}>{inv.statusLabel}</Pill>{inv.submitted.signed && <div className="crfp__muted">{inv.submitted.by}{inv.submitted.on ? `, ${inv.submitted.on}` : ''}</div>}</td>
+                <td className="crfp__rowActions">
+                  <Button size="sm" variant={inv.editable ? 'primary' : 'secondary'} onClick={() => setOpenId(inv.id)}>{inv.editable ? (inv.rejected ? 'Fix and resubmit' : 'Continue') : 'View'}</Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {open && <InvoiceEditor key={open.id} data={data} inv={open} busy={busy} act={act} reload={reload} onClose={() => setOpenId(null)} />}
+    </Card>
+  )
+}
+
+function InvoiceEditor({ data, inv, busy, act, reload, onClose }: { data: RfpPayload; inv: RfpInvoice; busy: boolean; act: Act; reload: () => Promise<void>; onClose: () => void }) {
+  const [pending, setPending] = useState<Array<{ name: string; kind: 'invoice' | 'lien' }>>([])
+  const timers = useRef<number[]>([])
+  useEffect(() => () => { timers.current.forEach(t => window.clearTimeout(t)) }, [])
+  const waitingInvoice = notListed(pending.filter(p => p.kind === 'invoice').map(p => p.name), inv.invoiceDocs)
+  const waitingLien = notListed(pending.filter(p => p.kind === 'lien').map(p => p.name), inv.lienDocs)
+  const policy = data.invoicePolicy
+  const [f, setF] = useState<InvoiceFields>({
+    serviceCompletionDate: inv.serviceCompletionDate,
+    invoiceDate: inv.invoiceDate || today(),
+    invoiceNum: inv.invoiceNum,
+    invoiceType: inv.invoiceType,
+    invoiceAmount: inv.amount,
+  })
+  const [problem, setProblem] = useState('')
+  const [confirming, setConfirming] = useState(false)
+  const [ready, setReady] = useState(false)
+  const set = (patch: Partial<InvoiceFields>) => { setF({ ...f, ...patch }); setProblem('') }
+
+  const [working, setWorking] = useState(false)
+  const [done, setDone] = useState('')
+
+  /** Run a write here, so a refusal shows in this dialog; then re-read the page. */
+  const run = async (write: () => Promise<string>, after?: () => void) => {
+    setWorking(true)
+    setProblem('')
+    setDone('')
+    let msg = ''
+    try {
+      msg = await write()
+    } catch (e) {
+      setProblem(cleanError(e))
+      setConfirming(false)
+      setWorking(false)
+      await act(async () => undefined)
+      return
+    }
+    setWorking(false)
+    setDone(msg)
+    if (after) after()
+    await act(async () => msg)
+  }
+
+  const upload = (files: File[], fileType: string) => {
+    const ok = fileType === 'invoice' ? files.filter(x => !blocked(x)) : files
+    const refused = files.length - ok.length
+    if (!ok.length) { setProblem('Spreadsheets (.xls, .xlsx, .xlsm, .csv) cannot be uploaded as an invoice. Save it as a PDF first.'); return }
+    run(async () => {
+      const r = await uploadFiles({ curPropertyId: data.vendorInfoId, entryId: inv.id, fileType }, ok)
+      if (r.failed) throw new Error(`${r.failed} of ${ok.length} file(s) did not upload. ${r.messages.join(' ')}`)
+      // The platform lists a new file up to a minute after the upload (seen on Config): show it as
+      // processing until a re-read lists it.
+      setPending(p => [...p, ...ok.map(x => ({ name: x.name, kind: fileType === 'invoice' ? 'invoice' as const : 'lien' as const }))])
+      ;[5000, 15000, 30000, 60000, 90000].forEach(ms => timers.current.push(window.setTimeout(() => { reload() }, ms)))
+      const what = fileType === 'invoice' ? 'Invoice document' : 'Lien release'
+      return `${what}${ok.length > 1 ? 's' : ''} uploaded.${refused ? ' Spreadsheets were skipped.' : ''}`
+    })
+  }
+
+  /** The classic form's own checks before it saves (Required fields; Submit also needs an invoice document). */
+  const missing = (submit: boolean): string => {
+    const m: string[] = []
+    if (!f.serviceCompletionDate) m.push('Service completion date')
+    if (!f.invoiceDate) m.push('Invoice date')
+    if (!f.invoiceType) m.push('Invoice type')
+    if (f.invoiceAmount == null) m.push('Invoice amount')
+    if (policy.requireInvoiceNum && !f.invoiceNum.trim()) m.push('Invoice #')
+    if (m.length) return `Fill in ${m.join(', ')}.`
+    if (submit && !inv.invoiceDocs.length && !waitingInvoice.length) return 'You must complete all required fields and have an uploaded invoice document before submitting for approval.'
+    return ''
+  }
+
+  const save = (submit: boolean) => {
+    const why = missing(submit)
+    if (why) { setProblem(why); setConfirming(false); return }
+    run(async () => {
+      await maestroPost('contractorInvoiceSave', {
+        contractorId: data.contractorId,
+        entryId: data.id,
+        invoiceId: inv.id,
+        ...f,
+        invoiceNum: f.invoiceNum.trim(),
+        submit,
+      })
+      setConfirming(false)
+      return submit ? 'Invoice submitted for approval.' : 'Invoice saved as a draft. Submit it when it is ready.'
+    }, submit ? onClose : undefined)
+  }
+  busy = busy || working
+
+  const lienDue = policy.lienThreshold != null && f.invoiceAmount != null && Math.round(f.invoiceAmount * 100) >= Math.round(policy.lienThreshold * 100)
+  const typeOptions = policy.types.map(t => ({ value: t.value, label: t.label, disabled: t.locked && t.value !== inv.invoiceType }))
+  const ro = !inv.editable
+
+  let footer: ReactNode
+  if (ro) footer = <Button variant="secondary" onClick={onClose}>Close</Button>
+  else if (confirming) footer = (<>
+    <Button variant="secondary" onClick={() => { setConfirming(false); setReady(false) }} disabled={busy}>Back</Button>
+    <Button variant="approve" loading={busy} disabled={!ready} onClick={() => save(true)}>Submit invoice</Button>
+  </>)
+  else footer = (<>
+    <Button variant="secondary" onClick={onClose} disabled={busy}>Close</Button>
+    <Button variant="secondary" loading={busy} onClick={() => save(false)}>Save draft</Button>
+    <Button loading={busy} onClick={() => { const why = missing(true); if (why) { setProblem(why); return } setReady(false); setConfirming(true) }}>Submit invoice…</Button>
+  </>)
+
+  return (
+    <Modal open title={ro ? 'Invoice' : inv.rejected ? 'Fix and resubmit invoice' : 'Invoice'} width={640} onClose={() => { if (!busy) onClose() }} footer={footer}>
+      <div className="crfp__form">
+        {inv.rejected && <p className="crfp__warn" role="alert">This invoice was rejected. Correct it and submit it again.</p>}
+        {confirming ? (
+          <>
+            <p><strong>Are you sure you'd like to submit?</strong></p>
+            <p>{money(f.invoiceAmount)} · {policy.types.find(t => t.value === f.invoiceType)?.label || ''}{f.invoiceNum ? ` · Invoice # ${f.invoiceNum}` : ''}</p>
+            <Checkbox id="crfp-inv-ready" label="I am ready to submit this invoice for approval and payment processing." checked={ready} onChange={setReady} />
+          </>
+        ) : (
+          <>
+            <div className="crfp__grid2">
+              <DateInput id="crfp-inv-scd" label="Service completion date" value={f.serviceCompletionDate} onChange={v => set({ serviceCompletionDate: v })} required readOnly={ro} />
+              <DateInput id="crfp-inv-date" label="Invoice date" value={f.invoiceDate} onChange={v => set({ invoiceDate: v })} required readOnly={ro} />
+              <TextInput id="crfp-inv-num" label="Invoice #" value={f.invoiceNum} onChange={v => set({ invoiceNum: v })} required={policy.requireInvoiceNum} readOnly={ro} />
+              <Select id="crfp-inv-type" label="Invoice type" value={f.invoiceType} onChange={v => set({ invoiceType: v })} options={typeOptions} placeholder="Choose…" required readOnly={ro}
+                hint={!ro && policy.typeMessages.length ? policy.typeMessages.join(' ') : undefined} />
+              <MoneyInput id="crfp-inv-amount" label="Invoice amount" value={f.invoiceAmount} onChange={v => set({ invoiceAmount: v })} required readOnly={ro} />
+            </div>
+            {lienDue && !ro && (
+              <p className="crfp__answer crfp__answer--info">Lien release required: invoices of {money(policy.lienThreshold)} or more need a signed lien release. Add it under Lien release below before you submit.</p>
+            )}
+            <div>
+              <div className="crfp__fileHead"><strong>Invoice document</strong>{!ro && <FilePick label="+ Invoice document" busy={busy} onFiles={files => upload(files, 'invoice')} />}</div>
+              <DocList docs={inv.invoiceDocs} waiting={waitingInvoice} empty="No invoice document yet. One is needed to submit." />
+            </div>
+            <div>
+              <div className="crfp__fileHead"><strong>Lien release</strong>{!ro && <FilePick label="+ Lien release" busy={busy} onFiles={files => upload(files, 'Lien release')} />}</div>
+              <DocList docs={inv.lienDocs} waiting={waitingLien} empty="No lien release." />
+            </div>
+            {inv.submitted.signed && <p className="crfp__muted">Submitted by {inv.submitted.by}{inv.submitted.on ? ` on ${inv.submitted.on}` : ''}.</p>}
+          </>
+        )}
+        {problem && <p className="crfp__warn" role="alert">{problem}</p>}
+        {done && !problem && <p className="crfp__notice crfp__notice--good" role="status">{done}</p>}
+      </div>
+    </Modal>
+  )
+}

@@ -26,3 +26,5 @@
 .crfp__notes li { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .crfp__noteHead { margin-bottom: 4px; }
 .crfp__noteText { white-space: pre-wrap; }
+.crfp__grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.crfp__fileHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }

@@ -89,6 +89,47 @@ export interface RfpPayload {
   changeOrders: RfpChangeOrder[]
   changeOrderActive: boolean
   classicUrl: string
+  invoices: RfpInvoice[]
+  invoicePolicy: InvoicePolicy
+}
+
+export interface RfpInvoice {
+  id: string
+  invoiceNum: string
+  invoiceType: string
+  invoiceTypeLabel: string
+  amount: number | null
+  /** yyyy-MM-dd or '' */
+  invoiceDate: string
+  serviceCompletionDate: string
+  statusLabel: string
+  submitted: SigState
+  rejected: boolean
+  approved: boolean
+  /** A draft, or rejected since its last submit. */
+  editable: boolean
+  invoiceDocs: RfpDocument[]
+  lienDocs: RfpDocument[]
+}
+
+/** What the classic invoice section offers on this job. Hints only: Invoice Pre-save decides. */
+export interface InvoicePolicy {
+  canAdd: boolean
+  blockedReason: string
+  types: Array<{ value: string; label: string; locked: boolean }>
+  typeMessages: string[]
+  allowance: { percent: number; cap: number; invoiced: number; remaining: number } | null
+  lienThreshold: number | null
+  requireInvoiceNum: boolean
+  approvalMode: string
+}
+
+export interface InvoiceFields {
+  serviceCompletionDate: string
+  invoiceDate: string
+  invoiceNum: string
+  invoiceType: string
+  invoiceAmount: number | null
 }
 
 async function readJson(res: Response): Promise<any> {
