@@ -42,6 +42,10 @@ const IncidentsDashboard = ported<object>(() =>
 const Financial = ported<{ kind: 'deposits' | 'summaries' }>(() =>
   import('../ported/financial/FinancialRoute').then(m => ({ default: m.FinancialRoute })))
 
+// Notifications is a React route (not a Preact port): the Maestro runs the classic page and the
+// route reads the rows out of its markup.
+const Notifications = lazy(() => import("../ported/notifications/NotificationsRoute"))
+
 const StaffUserLogins = ported<object>(() =>
   import('../ported/staff-user-logins/StaffUserLoginsRoute').then(m => ({ default: m.StaffUserLoginsRoute })))
 
@@ -160,6 +164,7 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/approvals/:type" element={<ApprovalsView />} />
       <Route path="/financial/deposits" element={<Financial key="deposits" kind="deposits" />} />
       <Route path="/reports/staff-user-logins" element={<StaffUserLogins />} />
+      <Route path="/notifications" element={<Notifications />} />
       <Route path="/financial/summaries" element={<Financial key="summaries" kind="summaries" />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
