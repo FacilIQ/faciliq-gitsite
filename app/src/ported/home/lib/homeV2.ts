@@ -46,6 +46,8 @@ interface PendingActions {
   decline: boolean;
   approveLabel?: string;
   declineLabel?: string;
+  /** The viewer signs on the item page, not here. */
+  openOnly?: boolean;
 }
 
 interface PendingItem {
@@ -700,9 +702,12 @@ function pendingRowHtml(item: PendingItem): string {
   const link = pendingLink(item.kind, item.url || item.reportUrl || "");
   const linked = !!link.href;
   const title = esc(item.title || item.kindLabel);
-  const actions = item.actions && item.decisionKey && linked ? item.actions : null;
+  const raw = item.url || item.reportUrl || "";
+  // Sign-off happens on the item's classic page (the SPA entry page does not sign yet).
+  const signLink = genericLink(raw);
+  const actions = item.actions && (item.decisionKey || item.actions.openOnly) && signLink.href ? item.actions : null;
   const button = (role: "approve" | "decline", label: string) =>
-    `<a class="fh2Btn fh2Btn--${role}"${anchorAttrs(link)} title="Open to ${role === "approve" ? "approve" : "reject"}">${esc(label)}</a>`;
+    `<a class="fh2Btn fh2Btn--${role}"${anchorAttrs(signLink)} title="Open to ${role === "approve" ? "approve" : "reject"}">${esc(label)}</a>`;
   const buttons = actions
     ? `<span class="fh2PendActions">${actions.approve ? button("approve", actions.approveLabel || "Approve") : ""}${
         actions.decline ? button("decline", actions.declineLabel || "Reject") : ""

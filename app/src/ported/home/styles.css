@@ -3537,3 +3537,13 @@
   }
 }
 
+
+/* SPA port: Approve / Reject render as links to the item (read-only first pass), so they must
+   beat the card's `.fh2 a` link color. */
+#ap-root[data-app="home"] .fh2 a.fh2Btn--approve,
+#ap-root[data-app="home"] .fh2 a.fh2Btn--decline,
+#ap-root[data-app="home"] .fh2 a.fh2Btn--approve:hover,
+#ap-root[data-app="home"] .fh2 a.fh2Btn--decline:hover {
+  color: #fff;
+  text-decoration: none;
+}

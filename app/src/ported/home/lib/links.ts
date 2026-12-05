@@ -33,6 +33,8 @@ export function incidentLink(url: string | null | undefined): HomeLink {
 }
 
 export function pendingLink(kind: string, url: string | null | undefined): HomeLink {
+  const spa = spaPathOf(url?.trim() ?? "");
+  if (spa) return spaLink(spa);
   if (kind === "actionItem") return entryLink(url, ACTION_ITEMS_FORM) ?? NO_LINK;
   return cardLink(kind as ApprovalKind, url) ?? NO_LINK;
 }

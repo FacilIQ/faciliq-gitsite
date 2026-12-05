@@ -23,9 +23,10 @@ function isPlainClick(event: MouseEvent): boolean {
 
 /** Point classic-relative links and images at the classic site and tag /spa/ links. */
 function rewriteStatic(root: HTMLElement): void {
-  root.querySelectorAll<HTMLImageElement>('img[src^="/"]').forEach((img) => {
-    const src = img.getAttribute("src") || "";
-    if (!src.startsWith("//")) img.src = absoluteClassic(src);
+  // Platform icons are public static files on the classic site. Other server paths (e.g. the
+  // tenant logo under /download/) stay relative: the GitSite host serves them with its session.
+  root.querySelectorAll<HTMLImageElement>('img[src^="/images/"]').forEach((img) => {
+    img.src = absoluteClassic(img.getAttribute("src") || "");
   });
   root.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
     if (a.dataset.spa) return;
@@ -58,6 +59,12 @@ function rewriteStatic(root: HTMLElement): void {
 /** Dynamic Home (old template): read-only. Mark read / Mark all read are writes, left out for now. */
 function mountLegacy(root: HTMLElement): () => void {
   root.querySelectorAll<HTMLElement>(".fiqNotifMarkRead, #fiqNotifMarkAll, .fiqNotifMarkAll").forEach((node) => node.remove());
+  // The admin bar above the old template carries Customize homepage (a write): removed, and the
+  // bar too when it has nothing else to say.
+  root.querySelectorAll("#fh2ConfigureBtn, #fh2Drawer").forEach((node) => node.remove());
+  root.querySelectorAll<HTMLElement>(".fh2LegacyBar").forEach((bar) => {
+    if (!(bar.textContent || "").trim()) bar.remove();
+  });
   // The classic page drew [data-lucide] icons with lucide from a CDN; the SPA does not load it.
   return () => undefined;
 }
