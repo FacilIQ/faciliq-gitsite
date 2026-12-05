@@ -18,6 +18,25 @@ export interface Field {
   display: string | null
   writable: boolean
   options?: FieldOption[]
+  /** The tenant's Required checkbox (single-entry reads). */
+  required?: boolean
+  /** The field control when not NORMAL (single-entry reads). */
+  control?: FieldControl
+  /** Relationship: more than one entry may be linked (single-entry reads). */
+  multiple?: boolean
+}
+
+/**
+ * A form editor field control, as the Maestro reads it from the tenant. CUSTOM: `view`
+ * (READONLY or HIDDEN) applies while field `key` holds `value` ("signed", "unsigned", an
+ * option id, "true"/"false"); `active` is that test on the stored entry.
+ */
+export interface FieldControl {
+  type: 'HIDDEN_DEFAULT' | 'READONLY_DEFAULT' | 'SMART_HIDE' | 'READONLY_WHEN_COMPLETED' | 'CUSTOM' | string
+  view?: string
+  key?: string
+  value?: string
+  active?: boolean
 }
 
 export type Fields = Record<string, Field>
@@ -48,6 +67,8 @@ export interface RecordData {
 export interface FormData {
   multi: boolean
   entries: Entry[]
+  /** Projects / R&M, one entry: the Submit signature and why it cannot be signed now ('' = it can). */
+  submit?: { key: string; blocked: string } | null
   /** False when the caller may only view this form (Maestro save gate). */
   canEdit?: boolean
 }
@@ -79,9 +100,48 @@ export function fieldKind(type: string): FieldKind {
   return 'text'
 }
 
-/** Kinds this screen can edit. Everything else is read-only whatever `writable` says. */
-export function isEditableKind(kind: FieldKind): boolean {
-  return !(kind === 'relationship' || kind === 'json' || kind === 'document' || kind === 'signature')
+/**
+ * Kinds this screen can edit. Everything else is read-only whatever `writable` says. A
+ * relationship is editable when the Maestro sent the entries it may link (`options`).
+ */
+export function isEditableKind(kind: FieldKind, field?: Field): boolean {
+  if (kind === 'relationship') return !!field?.options
+  return !(kind === 'json' || kind === 'document' || kind === 'signature')
+}
+
+/** The form's Submit signature, signed through save `submit: true` (Maestro SUBMIT_SIGNATURES). */
+export const SUBMIT_SIGNATURES: Record<string, string> = { projects: 'fsmSubmit', maintenanceReq: 'rmFsmSubmit' }
+
+/** Forms whose new entries hang off an asset (the classic "New project" starts from one). */
+export const ASSET_LINKED_FORMS = ['projects', 'maintenanceReq']
+
+/** Whether a CUSTOM control's condition holds for these values (the controller's value). */
+export function controlHolds(c: FieldControl, controller: unknown): boolean {
+  const want = String(c.value ?? '')
+  const isSig = !!controller && typeof controller === 'object' && !Array.isArray(controller) && 'signed' in (controller as object)
+  // A signature condition on a blank (new) entry: nothing is signed yet.
+  if (isSig || ((want === 'signed' || want === 'unsigned') && (controller === '' || controller == null))) {
+    const signed = isSig && !!(controller as { signed?: boolean }).signed
+    return want === 'signed' || want === 'true' ? signed : want === 'unsigned' || want === 'false' ? !signed : false
+  }
+  if (typeof controller === 'boolean') return String(controller) === want
+  const ids = Array.isArray(controller) ? controller.map(String) : controller == null || controller === '' ? [] : [String(controller)]
+  return ids.includes(want)
+}
+
+/**
+ * Why the user may not type here (the classic edit page's field control), or '' when they may.
+ * CUSTOM is tested against `values` (the stored entry; blank for a new one).
+ */
+export function controlLock(f: Field, values: Record<string, unknown>): '' | 'hidden' | 'readonly' {
+  const c = f.control
+  if (!c) return ''
+  if (c.type === 'HIDDEN_DEFAULT') return 'hidden'
+  if (c.type === 'READONLY_DEFAULT' || c.type === 'SMART_HIDE') return 'readonly'
+  if (c.type === 'CUSTOM' && c.key && Object.prototype.hasOwnProperty.call(values, c.key) && controlHolds(c, values[c.key])) {
+    return c.view === 'HIDDEN' ? 'hidden' : c.view === 'READONLY' ? 'readonly' : ''
+  }
+  return ''
 }
 
 export interface DocLink {

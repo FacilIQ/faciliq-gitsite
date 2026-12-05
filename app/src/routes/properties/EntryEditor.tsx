@@ -4,11 +4,11 @@ import FieldValue from '../../components/FieldValue'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { blankEntry, entryTitle, isSmartHide, manifestFor, viewSections, type ViewItem } from '../../lib/manifest'
 import {
-  fieldKind, formLabel, isEditableKind, looksLikeHtml,
+  ASSET_LINKED_FORMS, SUBMIT_SIGNATURES, controlLock, fieldKind, formLabel, isEditableKind, looksLikeHtml,
   type Entry, type Field, type FieldKind, type FormData, type SignatureValue,
 } from '../../lib/fields'
 import {
-  Button, Card, Checkbox, DateInput, EmptyState, ErrorState, FormField, MoneyInput, NumberInput,
+  Button, Card, Checkbox, DateInput, EmptyState, ErrorState, FormField, Modal, MoneyInput, NumberInput,
   PageHeader, Select, Spinner, TextArea, TextInput,
 } from '../../ui'
 
@@ -149,6 +149,16 @@ function FieldInput({ field, value, onChange, error, editable, required }: {
         </fieldset>
       )
     }
+    case 'relationship': {
+      const ids = toIds(value)
+      const options = [...(field.options ?? [])]
+      if (!field.multiple) {
+        const current = ids[0] ?? ''
+        if (current && !options.some(o => o.value === current)) options.unshift({ value: current, label: field.display || current })
+        return <Select {...common} value={current} onChange={v => onChange(v ? [v] : [])} options={options} placeholder="" />
+      }
+      return <RelationshipPicker field={field} ids={ids} error={error} required={required} onChange={onChange} />
+    }
     case 'date':
       return <DateInput {...common} value={typeof value === 'string' ? value.slice(0, 10) : ''} onChange={onChange} />
     case 'datetime':
@@ -186,6 +196,46 @@ function FieldInput({ field, value, onChange, error, editable, required }: {
   }
 }
 
+/** Several linked entries: a filter box over the offered entries, checked ones first. */
+function RelationshipPicker({ field, ids, error, required, onChange }: {
+  field: Field
+  ids: string[]
+  error?: string
+  required?: boolean
+  onChange: (v: unknown) => void
+}) {
+  const [q, setQ] = useState('')
+  const options = field.options ?? []
+  const needle = q.trim().toLowerCase()
+  const shown = options
+    .filter(o => ids.includes(o.value) || !needle || o.label.toLowerCase().includes(needle))
+    .sort((a, b) => Number(ids.includes(b.value)) - Number(ids.includes(a.value)))
+  return (
+    <fieldset className={`field optgroup formgrid__wide${error ? ' field--error' : ''}`}>
+      <legend className="field__label">
+        {field.label}
+        {required && <span className="field__req" aria-hidden="true"> *</span>}
+      </legend>
+      {options.length > 8 && (
+        <input className="input" type="search" placeholder="Filter" aria-label={`Filter ${field.label}`} value={q} onChange={e => setQ(e.target.value)} />
+      )}
+      <div style={{ maxHeight: '22rem', overflowY: 'auto' }}>
+        {shown.slice(0, 200).map(o => (
+          <Checkbox
+            key={o.value}
+            label={o.label}
+            checked={ids.includes(o.value)}
+            onChange={on => onChange(on ? [...ids, o.value] : ids.filter(id => id !== o.value))}
+          />
+        ))}
+        {shown.length > 200 && <p className="field__hint">{shown.length - 200} more: filter to find them.</p>}
+        {options.length === 0 && <p className="field__hint">Nothing to choose from.</p>}
+      </div>
+      {error && <p className="field__error">{error}</p>}
+    </fieldset>
+  )
+}
+
 // ------------------------------------------------------------------ the editor
 
 type Load =
@@ -206,11 +256,16 @@ const isBlankValue = (v: unknown) =>
  * and the value is not an HTML snippet (a computed field; showing it stripped and saving that
  * back would corrupt it).
  */
-function canEdit(item: ViewItem, server: Field | undefined): boolean {
+function canEdit(item: ViewItem, server: Field | undefined, stored: Values): boolean {
   const f = item.field
-  if (!f.writable || !isEditableKind(fieldKind(f.type)) || item.mf?.readOnly || isSmartHide(item.mf)) return false
+  if (!f.writable || !isEditableKind(fieldKind(f.type), f) || item.mf?.readOnly || isSmartHide(item.mf)) return false
+  // The tenant's field control, as the classic edit page applies it (CUSTOM on the stored values).
+  if (controlLock(f, stored)) return false
   return !looksLikeHtml(server?.value) && !looksLikeHtml(server?.display)
 }
+
+/** Required on this tenant (Maestro), else as the manifest was generated. */
+const isRequired = (item: ViewItem) => item.field.required ?? !!item.mf?.required
 
 export interface EntryEditorProps {
   recordId: string
@@ -223,11 +278,13 @@ export interface EntryEditorProps {
   onCancel?: () => void
   /** Called with the saved entry; `created` when it did not exist before. */
   onSaved?: (entry: Entry, created: boolean) => void
+  /** New project / R&M: the asset to preselect (e.g. opened from an asset). */
+  initialAsset?: string
   /** Called with the entry's display name (entryTitle) once it loads and after each save; '' for a blank entry. */
   onTitle?: (title: string) => void
 }
 
-export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle }: EntryEditorProps) {
+export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle, initialAsset }: EntryEditorProps) {
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -237,6 +294,29 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   const [banner, setBanner] = useState<{ tone: 'good' | 'alert'; text: string } | null>(flash ? { tone: 'good', text: flash } : null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [viewOnly, setViewOnly] = useState(false)
+  /** The Submit signature this entry may still be signed through (projects, R&M), and why not. */
+  const [submitInfo, setSubmitInfo] = useState<{ key: string; blocked: string } | null>(null)
+  const [confirmSubmit, setConfirmSubmit] = useState(false)
+  /** New project / R&M: the asset it is for (required, as on the classic page) and the choices. */
+  const [assetId, setAssetId] = useState(initialAsset ?? '')
+  const [assets, setAssets] = useState<{ value: string; label: string }[] | null>(null)
+  const needsAsset = isNew && ASSET_LINKED_FORMS.includes(form)
+
+  useEffect(() => {
+    if (!needsAsset) return
+    let live = true
+    maestroGet<FormData>('form', { recordId, form: 'assets' })
+      .then(d => {
+        if (!live) return
+        const name = (e: Entry) => String(e.fields.displayName?.display || e.fields.assetName?.display || e.id)
+        setAssets(d.entries
+          .filter(e => e.fields.hideAsset?.value !== true)
+          .map(e => ({ value: e.id, label: name(e) }))
+          .sort((a, b) => a.label.localeCompare(b.label)))
+      })
+      .catch(() => { if (live) setAssets([]) })
+    return () => { live = false }
+  }, [needsAsset, recordId])
   const seq = useRef(0)
   // A ref, so a new callback identity does not re-run adopt or the fetch effect.
   const titleRef = useRef(onTitle)
@@ -267,10 +347,12 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
     const manifest = manifestFor(form)
     // The Maestro says per form whether the caller may save; the UI follows it (the server re-checks).
     let readOnly = false
+    let submit: { key: string; blocked: string } | null = null
     const run = async (): Promise<Found> => {
       if (entryId && !isNew) {
         const data = await maestroGet<FormData>('form', { recordId, form, entryId })
         readOnly = data.canEdit === false
+        submit = data.submit ?? null
         const entry = data.entries[0]
         return entry ? { entry, blank: false } : { none: 'This entry was not found.' }
       }
@@ -293,12 +375,15 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
           : { none: 'The first entry on this form cannot be added here yet. Use the classic FacilIQ page.' }
       }
       const one = await maestroGet<FormData>('form', { recordId, form, entryId: first.id })
+      // A new entry may be submitted as it is created; the Maestro checks the type rule on save.
+      if (one.submit) submit = { key: one.submit.key, blocked: '' }
       return { entry: one.entries[0] ?? first, blank: true }
     }
     run()
       .then(r => {
         if (mine !== seq.current) return
         setViewOnly(readOnly)
+        setSubmitInfo(readOnly ? null : submit)
         if ('none' in r) setLoad({ state: 'none', reason: r.none })
         else adopt(r.entry, r.blank, !!r.creating)
       })
@@ -323,9 +408,15 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   const fields = Object.values(entry.fields)
   const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
   // Manifest sections, evaluated against the live draft so showWhen follows the user's edits.
+  // Fields the tenant's field control hides (HIDDEN_DEFAULT, or CUSTOM hidden for the stored values).
   const sections = viewSections(form, entry, draft)
+    .map(s => ({ ...s, items: s.items.filter(i => controlLock(i.field, base) !== 'hidden') }))
+    .filter(s => s.items.length > 0)
   const items = sections.flatMap(s => s.items)
-  const editable = (item: ViewItem) => !viewOnly && canEdit(item, entry.fields[item.field.key])
+  const editable = (item: ViewItem) => !viewOnly && canEdit(item, entry.fields[item.field.key], base)
+  const submitKey = submitInfo?.key ?? SUBMIT_SIGNATURES[form]
+  const submitSigned = !!(entry.fields[submitKey]?.value as SignatureValue | undefined)?.signed
+  const canSubmit = !!submitInfo && !viewOnly && !submitSigned
   const anyWritable = items.some(editable)
 
   /**
@@ -336,13 +427,19 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
    */
   function missingRequired(): ViewItem[] {
     return items.filter(i =>
-      i.mf?.required && i.visibility === 'shown' && editable(i)
+      isRequired(i) && i.visibility === 'shown' && editable(i)
       && fieldKind(i.field.type) !== 'boolean' && isBlankValue(draft[i.field.key]))
   }
 
-  async function save(e: FormEvent) {
-    e.preventDefault()
-    if (changed.length === 0) {
+  async function save(e: FormEvent | null, submit = false) {
+    e?.preventDefault()
+    setConfirmSubmit(false)
+    if (needsAsset && !assetId) {
+      setFieldErrors({ __asset: 'Required.' })
+      setBanner({ tone: 'alert', text: 'Not saved. Choose the asset this is for.' })
+      return
+    }
+    if (changed.length === 0 && !submit) {
       setBanner({ tone: 'good', text: 'Nothing changed.' })
       return
     }
@@ -363,13 +460,21 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         form,
         ...(creating ? {} : { entryId: entry.id }),
         values,
+        ...(needsAsset ? { assetId } : {}),
+        ...(submit ? { submit: true } : {}),
       })
       adopt(saved, false)
-      setBanner({ tone: 'good', text: 'Saved.' })
+      if (submit) setSubmitInfo(null)
+      setBanner({ tone: 'good', text: submit ? 'Saved and submitted for approval.' : 'Saved.' })
       onSaved?.(saved, creating)
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError(err instanceof Error ? err.message : 'Save failed.')
-      if (apiErr.code === 'BAD_FIELDS') {
+      if (apiErr.code === 'REQUIRED') {
+        const keys = badKeys(apiErr.message, entry)
+        setFieldErrors(Object.fromEntries(keys.map(k => [k, 'Required.'])))
+        const labels = keys.map(k => items.find(i => i.field.key === k)?.field.label || entry.fields[k]?.label || k)
+        setBanner({ tone: 'alert', text: `Not saved. Fill in: ${labels.join(', ')}.` })
+      } else if (apiErr.code === 'BAD_FIELDS') {
         const keys = badKeys(apiErr.message, entry)
         const errs: Record<string, string> = {}
         for (const k of keys) errs[k] = 'This field could not be saved.'
@@ -402,6 +507,22 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
           {banner.text}
         </div>
       )}
+      {needsAsset && (
+        <section className="fsection">
+          <div className="formgrid">
+            <Select
+              label="Asset"
+              name="__asset"
+              required
+              error={fieldErrors.__asset}
+              value={assetId}
+              onChange={v => { setAssetId(v); setFieldErrors(e => { const n = { ...e }; delete n.__asset; return n }) }}
+              options={assets ?? []}
+              placeholder={assets === null ? 'Loading…' : ''}
+            />
+          </div>
+        </section>
+      )}
       {sections.length === 0 && <p className="muted">This form has no fields to show here.</p>}
       {sections.map(s => (
         <section key={s.id} className="fsection">
@@ -414,7 +535,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
                 value={draft[item.field.key]}
                 error={fieldErrors[item.field.key]}
                 editable={editable(item)}
-                required={!!item.mf?.required}
+                required={isRequired(item)}
                 onChange={v => change(item.field.key, v)}
               />
             ))}
@@ -428,6 +549,25 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
               {creating ? 'Create' : 'Save'}
             </Button>
           )}
+          {canSubmit && (
+            <Button
+              variant="secondary"
+              disabled={saving || !!submitInfo?.blocked}
+              title={submitInfo?.blocked || undefined}
+              onClick={() => {
+                const missing = missingRequired()
+                if (missing.length) {
+                  setFieldErrors(Object.fromEntries(missing.map(i => [i.field.key, 'Required.'])))
+                  setBanner({ tone: 'alert', text: `Not submitted. Fill in: ${missing.map(i => i.field.label).join(', ')}.` })
+                  return
+                }
+                setConfirmSubmit(true)
+              }}
+            >
+              {changed.length ? 'Save and submit for approval' : 'Submit for approval'}
+            </Button>
+          )}
+          {canSubmit && submitInfo?.blocked && <span className="muted">{submitInfo.blocked}</span>}
           {anyWritable && changed.length > 0 && !saving && (
             <Button variant="ghost" onClick={() => { setDraft(base); setFieldErrors({}) }}>Undo changes</Button>
           )}
@@ -435,6 +575,17 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
           {changed.length > 0 && <span className="muted">{changed.length} unsaved change{changed.length === 1 ? '' : 's'}</span>}
         </div>
       )}
+      <Modal
+        open={confirmSubmit}
+        title="Submit for approval?"
+        onClose={() => setConfirmSubmit(false)}
+        footer={<>
+          <Button variant="secondary" onClick={() => setConfirmSubmit(false)}>Cancel</Button>
+          <Button loading={saving} onClick={() => void save(null, true)}>Submit</Button>
+        </>}
+      >
+        <p>You won't be able to undo this after submitting, and will no longer be able to edit the {form === 'projects' ? 'project' : 'request'}.</p>
+      </Modal>
     </form>
   )
 }
@@ -469,6 +620,7 @@ export default function EntryEditorPage() {
           flash={flash}
           onCancel={() => navigate(back)}
           onTitle={onTitle}
+          initialAsset={new URLSearchParams(location.search).get('asset') ?? undefined}
           onSaved={(saved, created) => {
             if (created) navigate(entryPath(id, form, saved.id), { replace: true, state: { flash: 'Created.' } })
           }}
