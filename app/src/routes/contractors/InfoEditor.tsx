@@ -32,9 +32,29 @@ export interface InfoEditorApi {
 const isBlank = (v: unknown) =>
   v === null || v === undefined || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0)
 
-export default function InfoEditor({ contractorId, classicUrl, onDone, api }: {
+/** What differs between the forms this editor serves (Vendor/Contractor Info by default). */
+export interface InfoEditorForm {
+  /** Manifest name (sections, showWhen). */
+  form: string
+  /** Checkbox that lifts Required while checked (AGENTS.md "Archiving"); none when absent. */
+  archiveKey?: string
+  /** Banner while the archive box is being ticked. */
+  archiveNote?: string
+  /** Fields never shown here (edited elsewhere). */
+  excludeKeys?: string[]
+}
+
+const VCI_FORM: InfoEditorForm = {
+  form: FORM,
+  archiveKey: 'archived',
+  archiveNote: 'Archiving: required fields are not checked while Archive Contractor is ticked.',
+  excludeKeys: ['selProperties'],
+}
+
+export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec = VCI_FORM }: {
   contractorId: string
   classicUrl: string
+  spec?: InfoEditorForm
   /** Leave edit mode; `saved` when something was stored (the record view reloads). No button when absent. */
   onDone?: (saved: boolean) => void
   api?: InfoEditorApi
@@ -72,20 +92,24 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api }: {
   if (!form) return <div className="dt__state"><Spinner /></div>
 
   const entry: Entry = form.entry
-  const fields = Object.values(entry.fields).filter(f => f.key !== 'selProperties')
-  const archiving = base.archived === true || draft.archived === true
+  const exclude = spec.excludeKeys || []
+  const fields = Object.values(entry.fields).filter(f => !exclude.includes(f.key))
+  const ak = spec.archiveKey
+  const archiving = !!ak && (base[ak] === true || draft[ak] === true)
   const editable = (f: Field) => f.writable && form.editKeys.includes(f.key) && isEditableKind(fieldKind(f.type), f) && !controlLock(f, base)
   const required = (f: Field) => !!f.required && !archiving
   const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
-  const sections = viewSections(FORM, { ...entry, fields: Object.fromEntries(fields.map(f => [f.key, f])) }, draft)
+  const sections = viewSections(spec.form, { ...entry, fields: Object.fromEntries(fields.map(f => [f.key, f])) }, draft)
     .map(s => ({ ...s, items: s.items.filter(i => controlLock(i.field, base) !== 'hidden') }))
     .filter(s => s.items.length > 0)
 
   async function save(e: FormEvent) {
     e.preventDefault()
     if (!changed.length) return setBanner({ tone: 'good', text: 'Nothing changed.' })
-    // Every Required field, as the classic Save checks them (not only the changed ones).
-    const missing = fields.filter(f => required(f) && editable(f) && fieldKind(f.type) !== 'boolean' && isBlank(draft[f.key]))
+    // Every Required field on the page, as the classic Save checks them (not only the changed ones);
+    // a field the form hides (showWhen, field control) is not required there.
+    const shown = new Set(sections.flatMap(s => s.items.map(i => i.field.key)))
+    const missing = fields.filter(f => shown.has(f.key) && required(f) && editable(f) && fieldKind(f.type) !== 'boolean' && isBlank(draft[f.key]))
     if (missing.length) {
       setErrors(Object.fromEntries(missing.map(f => [f.key, 'Required.'])))
       return setBanner({ tone: 'alert', text: `Not saved. Fill in: ${missing.map(f => f.label).join(', ')}.` })
@@ -125,8 +149,8 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api }: {
   return (
     <form onSubmit={save} noValidate>
       {banner && <div className={`banner banner--${banner.tone}`} role={banner.tone === 'alert' ? 'alert' : 'status'}>{banner.text}</div>}
-      {draft.archived === true && base.archived !== true && (
-        <div className="banner banner--warn" role="status">Archiving: required fields are not checked while Archive Contractor is ticked.</div>
+      {ak && spec.archiveNote && draft[ak] === true && base[ak] !== true && (
+        <div className="banner banner--warn" role="status">{spec.archiveNote}</div>
       )}
       {sections.map(s => (
         <section key={s.id} className="fsection">

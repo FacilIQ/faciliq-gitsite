@@ -1,0 +1,293 @@
+import { useParams, Link, useNavigate } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import Icon from '../../components/Icon'
+import { CLASSIC_ORIGIN } from '../../lib/classic'
+import { maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
+import { isAdmin } from '../../nav'
+import { useSession } from '../../session'
+import { Card, DataTable, EmptyState, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
+import InfoEditor, { type EditForm, type InfoEditorForm } from '../contractors/InfoEditor'
+
+/*
+ * Settings (the classic Settings menu, Top Level Admins only). The Maestro gates every call
+ * (Top Level Admins group or super, else 403); hiding pages here is presentation only.
+ *  - Hub: the classic menu items from Maestro `settings`. Ported ones open here, the rest open the
+ *    classic page in a new tab.
+ *  - User Profiles: list + edit an existing profile (`userProfiles`, `userProfile`, `userProfileSave`).
+ *    Adding a user, the login link and the invite stay on classic.
+ *  - Property Settings: the org settings form (`propertySettings`, `propertySettingsSave`).
+ *  - Unit Hierarchy: the unit tree, read-only (`unitHierarchy`).
+ */
+
+interface CatalogItem {
+  id: string
+  label: string
+  spa: string
+  classic: string
+  note: string
+}
+
+function classicUrl(path: string): string {
+  return path ? CLASSIC_ORIGIN.replace(/\/$/, '') + path : ''
+}
+
+function useCatalog() {
+  return useMaestro<{ items: CatalogItem[] }>('settings')
+}
+
+/** Settings pages render only for top level admins and supers (the classic menu's rule). */
+function Gate({ title, children }: { title: string; children: ReactNode }) {
+  const { session } = useSession()
+  if (!isAdmin(session)) {
+    return (
+      <>
+        <PageHeader title={title} />
+        <Card><EmptyState icon="shield" title="Not available" message="Settings are for top level admins." /></Card>
+      </>
+    )
+  }
+  return <>{children}</>
+}
+
+function Back() {
+  return <Link className="muted" to="/settings">← Settings</Link>
+}
+
+// ------------------------------------------------------------------ hub
+
+export function SettingsHub() {
+  return <Gate title="Settings"><Hub /></Gate>
+}
+
+function Hub() {
+  const { data, error, loading, reload } = useCatalog()
+  if (error) return (<><PageHeader title="Settings" /><ErrorState title="Settings did not load" message={error.message} onRetry={reload} /></>)
+  if (loading || !data) return (<><PageHeader title="Settings" /><Card><div className="dt__state"><Spinner /></div></Card></>)
+  const here = data.items.filter(i => i.spa)
+  const classic = data.items.filter(i => !i.spa)
+  return (
+    <>
+      <PageHeader title="Settings" subtitle="Organization setup. Top level admins only." />
+      <Card title="In this app">
+        <ul className="quicklinks">
+          {here.map(i => (
+            <li key={i.id}>
+              <Link className="quicklinks__item" to={i.spa}>
+                <Icon name="settings" />
+                <span>{i.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <Card title="On the classic site">
+        <ul className="quicklinks">
+          {classic.map(i => (
+            <li key={i.id}>
+              <a className="quicklinks__item" href={classicUrl(i.classic)} target="_blank" rel="noopener noreferrer" title={i.note || undefined}>
+                <Icon name="external" />
+                <span>{i.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </>
+  )
+}
+
+// ------------------------------------------------------------------ User Profiles
+
+interface ProfileRow {
+  id: string
+  user: string
+  selectedUser: string
+  email: string
+  locationAndTitle: string
+  perms: Record<string, string>
+}
+
+const PERM_COLUMNS: Array<[string, string]> = [['capexPerm', 'CapEx'], ['rmPerm', 'R&M'], ['incidentsPerm', 'Incidents'], ['siteAuditPerm', 'Site Audits']]
+
+export function UserProfilesPage() {
+  return <Gate title="User Profiles"><ProfileList /></Gate>
+}
+
+function ProfileList() {
+  const navigate = useNavigate()
+  const { data, error, loading, reload } = useMaestro<{ rows: ProfileRow[] }>('userProfiles')
+  const catalog = useCatalog()
+  const classic = catalog.data?.items.find(i => i.id === 'userProfiles')?.classic || ''
+  const columns: Column<ProfileRow>[] = [
+    { key: 'user', header: 'User', sortable: true },
+    { key: 'email', header: 'Email', sortable: true },
+    { key: 'locationAndTitle', header: 'Location and title', sortable: true },
+    ...PERM_COLUMNS.map(([k, h]) => ({ key: k, header: h, sortable: true, value: (r: ProfileRow) => r.perms[k] || '' })),
+  ]
+  return (
+    <>
+      <Back />
+      <PageHeader
+        title="User Profiles"
+        subtitle="Profiles that are not archived."
+        actions={classic ? <a className="btn btn--secondary" href={classicUrl(classic)} target="_blank" rel="noopener noreferrer">+ User (classic)</a> : undefined}
+      />
+      {error ? <ErrorState title="Profiles did not load" message={error.message} onRetry={reload} /> : (
+        <Card flush>
+          <DataTable
+            columns={columns}
+            rows={data?.rows || []}
+            rowKey={r => r.id}
+            loading={loading}
+            filterable
+            filterPlaceholder="Search profiles"
+            initialSort={{ key: 'user', dir: 'asc' }}
+            onRowClick={r => navigate(`/settings/user-profiles/${encodeURIComponent(r.id)}`)}
+            emptyTitle="No profiles"
+            caption="User Profiles"
+          />
+        </Card>
+      )}
+    </>
+  )
+}
+
+const PROFILE_FORM: InfoEditorForm = {
+  form: 'userProfiles',
+  archiveKey: 'resetUser',
+  archiveNote: 'Archiving: required fields are not checked while Archived is ticked. Saving turns off this profile’s permissions, approvals and notifications.',
+  excludeKeys: [],
+}
+
+export function UserProfileEditPage() {
+  const { entryId = '' } = useParams()
+  return <Gate title="User Profile"><ProfileEdit key={entryId} entryId={entryId} /></Gate>
+}
+
+function ProfileEdit({ entryId }: { entryId: string }) {
+  const navigate = useNavigate()
+  const catalog = useCatalog()
+  const classic = catalog.data?.items.find(i => i.id === 'userProfiles')?.classic || ''
+  return (
+    <>
+      <Link className="muted" to="/settings/user-profiles">← User Profiles</Link>
+      <PageHeader title="Edit user profile" />
+      <Card>
+        <InfoEditor
+          contractorId={entryId}
+          classicUrl={classicUrl(classic)}
+          spec={PROFILE_FORM}
+          api={{
+            load: () => maestroGet<EditForm>('userProfile', { entryId }),
+            save: values => maestroPost<EditForm>('userProfileSave', { entryId, values }),
+          }}
+          onDone={() => navigate('/settings/user-profiles')}
+        />
+      </Card>
+    </>
+  )
+}
+
+// ------------------------------------------------------------------ Property Settings
+
+const SETTINGS_FORM: InfoEditorForm = { form: 'setupTopLevelAssets', excludeKeys: [] }
+
+export function PropertySettingsPage() {
+  return <Gate title="Property Settings"><PropertySettings /></Gate>
+}
+
+function PropertySettings() {
+  const catalog = useCatalog()
+  const classic = catalog.data?.items.find(i => i.id === 'propertySettings')?.classic || ''
+  return (
+    <>
+      <Back />
+      <PageHeader title="Property Settings" subtitle="Organization-wide: a change applies to every property." />
+      <Card>
+        <InfoEditor
+          contractorId="propertySettings"
+          classicUrl={classicUrl(classic)}
+          spec={SETTINGS_FORM}
+          api={{
+            load: () => maestroGet<EditForm>('propertySettings', {}),
+            save: values => maestroPost<EditForm>('propertySettingsSave', { values }),
+          }}
+        />
+      </Card>
+    </>
+  )
+}
+
+// ------------------------------------------------------------------ Unit Hierarchy
+
+interface UnitNode {
+  id: string
+  name: string
+  type: string
+  level: number
+  children: UnitNode[]
+}
+
+interface Level {
+  unitType: string
+  unitHeads: string[]
+  includeUnitNumber: boolean
+}
+
+export function UnitHierarchyPage() {
+  return <Gate title="Unit Hierarchy"><UnitHierarchy /></Gate>
+}
+
+function UnitTree({ nodes }: { nodes: UnitNode[] }) {
+  if (!nodes.length) return null
+  return (
+    <ul className="unittree">
+      {nodes.map(n => (
+        <li key={n.id}>
+          <details open={n.level < 3}>
+            <summary>
+              <span className="muted">{n.type || 'Unit'}:</span> <strong>{n.name}</strong>
+              {n.children.length > 0 && <span className="muted"> ({n.children.length})</span>}
+            </summary>
+            <UnitTree nodes={n.children} />
+          </details>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function UnitHierarchy() {
+  const { data, error, loading, reload } = useMaestro<{ levels: Record<string, Level>; tree: UnitNode[] }>('unitHierarchy')
+  const catalog = useCatalog()
+  const classic = catalog.data?.items.find(i => i.id === 'unitHierarchy')?.classic || ''
+  return (
+    <>
+      <Back />
+      <PageHeader title="Unit Hierarchy" subtitle="Divisions, regions and units, from the top-level unit down." />
+      {error ? <ErrorState title="The hierarchy did not load" message={error.message} onRetry={reload} /> : loading || !data ? (
+        <Card><div className="dt__state"><Spinner /></div></Card>
+      ) : (
+        <>
+          <Card title="Levels">
+            <ol className="unitlevels">
+              {Object.keys(data.levels).sort((a, b) => Number(a) - Number(b)).map(k => (
+                <li key={k}>
+                  <strong>{data.levels[k].unitType}</strong>
+                  {data.levels[k].unitHeads.length > 0 && <span className="muted"> — unit heads: {data.levels[k].unitHeads.join(', ')}</span>}
+                </li>
+              ))}
+            </ol>
+          </Card>
+          <Card title="Units">
+            <UnitTree nodes={data.tree} />
+            <p className="muted">
+              Renaming, adding and deleting units are not available yet.
+              {classic && <> <a href={classicUrl(classic)} target="_blank" rel="noopener noreferrer">Open in classic</a></>}
+            </p>
+          </Card>
+        </>
+      )}
+    </>
+  )
+}

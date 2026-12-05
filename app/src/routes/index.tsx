@@ -62,6 +62,12 @@ const StaffUserLogins = ported<object>(() =>
 const ContractorProjects = ported<{ contractorId: string }>(() =>
   import('../ported/contractor-projects/ContractorProjectsRoute').then(m => ({ default: m.ContractorProjectsRoute })))
 
+const SettingsHub = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.SettingsHub })))
+const UserProfilesPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.UserProfilesPage })))
+const UserProfileEditPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.UserProfileEditPage })))
+const PropertySettingsPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.PropertySettingsPage })))
+const UnitHierarchyPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.UnitHierarchyPage })))
+
 const ClaimRecord = lazy(() => import('../ported/claim-record/ClaimRecordPage'))
 
 /** One claim (the classic claim record page); key: another claim starts fresh. */
@@ -121,6 +127,7 @@ const BUILT: Record<string, () => ReactNode> = {
   '/approvals': () => <Approvals key="" type="" />,
   '/financial': () => <FinancialHub />,
   '/reports': () => <ReportsHub />,
+  '/settings': () => <SettingsHub />,
 }
 
 function NotAllowed({ title }: { title: string }) {
@@ -230,6 +237,10 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/reports/other/:name" element={<OtherReportPage />} />
       <Route path="/reports/module/:id" element={<OtherReportModule />} />
       <Route path="/notifications" element={<Notifications />} />
+      <Route path="/settings/user-profiles" element={<UserProfilesPage />} />
+      <Route path="/settings/user-profiles/:entryId" element={<UserProfileEditPage />} />
+      <Route path="/settings/property-settings" element={<PropertySettingsPage />} />
+      <Route path="/settings/unit-hierarchy" element={<UnitHierarchyPage />} />
       <Route path="/financial/summaries" element={<Financial key="summaries" kind="summaries" />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

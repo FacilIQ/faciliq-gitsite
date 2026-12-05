@@ -1965,3 +1965,30 @@ textarea:focus-visible,
   display: grid;
   gap: 4px;
 }
+
+/* ------------------------------------------------------------------ settings */
+
+.unittree {
+  list-style: none;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.card .unittree:first-child,
+.unittree:first-child {
+  padding-left: 0;
+}
+
+.unittree summary {
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.unitlevels {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.unitlevels li {
+  padding: 3px 0;
+}
