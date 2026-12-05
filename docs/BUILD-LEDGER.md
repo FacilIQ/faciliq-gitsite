@@ -34,12 +34,13 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Home `/` (ported Homepage 2.0 + Dynamic Home client) | live | super via proxy: all 2.0 widgets load real data, View all + rows open SPA routes, legacy template via read-only preview renders; 403 falls back to quick links. Read-only first pass: Quick create, Customize, Mark read, Approve/Reject decisions left out (Approve/Reject open the classic item) |
 | Home as a real non-TLA (Beynon, persona proxy on the GitSite host) | live | Dynamic Home renders, no console errors; tiles open SPA routes; record links built on the GitSite host now open on the classic site |
 | Maestro `contractorHome` / `contractorProjects` | done | Test Contract: Projects payload equal to the classic Projects tab (1261 rows; only the `_dest` return target differs); another contractor's id → 404; staff actions → 403; super → 403 on contractor actions. Approvals (13) + reports re-checked after the bundle change: unchanged |
+| Contractor screens: Home (→ Projects, company chooser, legal-gate card), Projects `/contractor/:id/projects`, contractor-only nav | live | Test Contract via persona proxy: lands on Projects (1,085 open of 1,261), search + sort work, rows open the classic item in a new tab, nav = Home + Projects, staff URLs bounce to Home; staff nav unchanged. Chooser / legal / not-activated paths checked with sample data only |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next
 1. Persona pass of the ported pages through the proxy (non-TLA Beynon) and a View Only CapEx user.
 2. SPA: entry name in the editor title; SMART_HIDE fields; hide the connected-users JSON memo
-5. Contractor surface: SPA screens (contractor Home, Projects) in progress; then Contractor Dashboard (record widget, also the staff view of a contractor record), Vendor Legal Onboarding + Claim Document Upload (writes: classic links for now).
+5. Contractor surface: Home + Projects done; next Contractor Dashboard (record widget, also the staff view of a contractor record), Vendor Legal Onboarding + Claim Document Upload (writes: classic links for now).
 6. Approvals: a decision test on the e2e fixture property only; red-dot badges (classic used sessionStorage bs_notif_cache).
 3. Maestro: edit rules for non-level forms (notes/docs/photos adds on CapEx/R&M are allowed for View Only today: allowViewOnlyAdds): sections, labels, showWhen, hidden/readOnly, required.
 4. Domain pages: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
@@ -73,6 +74,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Approval decisions post to the same endpoints as the classic page (/b/homepage decide/saveNote/saveDraft/reassign, /b/changeOrders, /b/contractorNotes, follow-ups like /b/agreements assignPendingRecurring). Invoice, change order, completion, contractor and photo links open the classic page (new tab): their payload does not say which form the entry is on.
 
 ## Monday (needs Jerem)
+- **Contractors not yet onboarded see "Continue on the FacilIQ site"** in the SPA. Their classic homepage (vendor packet, tabs) gets its data from a header script the page builds as JavaScript text; the SPA would have to run server-built script to use it, or the page's server code would need a data-only mode (an edit to the existing app). Everything they do there is signing and uploads anyway. OK to leave it classic until the onboarding flow is rebuilt?
 - **Home writes left out:** Quick create, Customize homepage, notification Mark read, Approve/Reject from Home (opens the classic item). Port them, or keep them classic-only?
 - **Approval decisions not exercised yet** from the SPA (each signs a real approval row and can send email). Want me to run one on the E2E fixture property, or will you click one?
 - **Classic CapEx + Revenue Add approval pages are blank for the E2E Shared Links TLA** on Config. The approval report does not render on those pages for that user at all (only the badge script, Pending Tasks Universal Check, is in the page); it is not an `out` crash. The report ACL is Reader for registered users, and a non-TLA user does get the classic CapEx cards, so the cause is unknown (pagelet or page setup?). The SPA shows that user 13 and 2 cards, the same as a super, like the other admin approval pages. If the classic page is hiding them on purpose, the SPA needs the same gate.
