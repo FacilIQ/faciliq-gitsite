@@ -53,7 +53,8 @@ fails that form.
 | `grouping` | Set on grouping fields: `groupingOption` (`ADHOC`, `NORMAL`, `SPLIT`, `BOOLEAN`, `HEADER`, `MERGE_REPORT`), or `BOOLEAN` / `MERGE_REPORT` when only `grouping: true` is exposed. |
 | `showWhen` | `{ field, equals[] }`, explained under Groups. |
 | `control` | Set when `fieldControlType` is not `NORMAL`. For `CUSTOM` it also carries `view` (`fieldControlView`: `READONLY` or `HIDDEN`), `field` (the key of `fieldControlField`) and `value` (`fieldControlValue`). |
-| `hidden` | `true` when `fieldControlType` is `HIDDEN_DEFAULT`. |
+| `hidden` | `true` when `fieldControlType` is `HIDDEN_DEFAULT`, or for a system field. |
+| `system` | `true` for a field in the generator's `SYSTEM_FIELDS`: machine data for scripts that no field control hides (Property Information `connectedUsersMemoField`, a plain memo holding the connected users as JSON). Always `hidden` too. |
 | `readOnly` | `true` when `fieldControlType` is `READONLY_DEFAULT`. |
 | `options` | `wrapper.listOptions.listItems`, ordered by `sortOrder` (selects only). |
 | `optionListId` | `wrapper.listOptions.topId`. |
@@ -152,7 +153,8 @@ so the SPA must walk the `parent` chain.
 | --- | --- |
 | `HIDDEN_DEFAULT` | Hidden by default (`hidden: true`). |
 | `READONLY_DEFAULT` | Read-only by default (`readOnly: true`). |
-| `SMART_HIDE`, `READONLY_WHEN_COMPLETED` | Recorded raw. |
+| `SMART_HIDE` | "Calculated" in the form editor. The platform docs (`fieldControlType`) say the generic layout shows it view-only when it has a value and hides it when empty. Recorded raw; the SPA applies it per entry (`isSmartHide` in `app/src/lib/manifest.ts`): shown read-only when the stored value is not empty, else left out, so a new entry never shows one. 70 fields on Config: 53 on Assets (the system-specific fields), the rest on Projects, R&M, RFPs and Contracts, Incident Report, Action Items and Approval Signatures (for example Final cost, Converted to, Incident report). |
+| `READONLY_WHEN_COMPLETED` | Recorded raw, not applied. |
 | `CUSTOM` | When `control.field` has `control.value`, apply `control.view` (`READONLY` or `HIDDEN`). |
 
 `fieldControlView` reads `READONLY` even on `NORMAL` fields, so it is emitted only for `CUSTOM`.

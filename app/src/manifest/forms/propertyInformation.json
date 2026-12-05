@@ -1640,7 +1640,9 @@
           "rawType": "MEMO/PlainTextMemoField",
           "required": false,
           "columnSpan": null,
-          "depth": 0
+          "depth": 0,
+          "hidden": true,
+          "system": true
         },
         {
           "key": "fieldLatestUpdate",

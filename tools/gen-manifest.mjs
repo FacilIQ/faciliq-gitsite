@@ -72,6 +72,13 @@ const FORMS = [
   ["unitHeadsNew", "1000019___209021", "1000001__FID_unitHeadsNew"],
 ];
 
+// System fields: plain data fields that hold machine data for scripts. No field control hides
+// them, so the schema alone would show them on every screen. Emitted as `hidden` + `system`.
+const SYSTEM_FIELDS = {
+  // JSON of the property's connected users, written by scripts for reports.
+  propertyInformation: ["connectedUsersMemoField"],
+};
+
 const session = await establishSession({ tenant, token });
 
 /** POST one GraphQL query; returns { data, errors } without throwing on partial errors. */
@@ -283,6 +290,10 @@ function buildManifest(name, sourceId, reportId, form) {
       if (ctl === "HIDDEN_DEFAULT") out.hidden = true;
       if (ctl === "READONLY_DEFAULT") out.readOnly = true;
     }
+    if (SYSTEM_FIELDS[name]?.includes(out.key)) {
+      out.hidden = true;
+      out.system = true;
+    }
     if (type === "mergeReport" && f.detailedReport) out.mergeReport = { id: f.detailedReport.topId, label: cleanLabel(f.detailedReport.displayName) };
     if (type === "percent" || (f.suffix && type === "number")) out.suffix = f.suffix;
     const items = f.wrapper?.listOptions?.listItems;
@@ -474,6 +485,8 @@ export interface ManifestField {
   showWhen?: { field: string | null; equals: (string | boolean)[] };
   control?: FieldControl;
   hidden?: boolean;
+  /** Machine data for scripts (SYSTEM_FIELDS in the generator); always hidden. */
+  system?: boolean;
   readOnly?: boolean;
   options?: FieldOption[];
   optionListId?: string;

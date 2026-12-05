@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
-import { blankEntry, manifestFor, viewSections, type ViewItem } from '../../lib/manifest'
+import { blankEntry, entryTitle, isSmartHide, manifestFor, viewSections, type ViewItem } from '../../lib/manifest'
 import {
   fieldKind, formLabel, isEditableKind, looksLikeHtml,
   type Entry, type Field, type FieldKind, type FormData, type SignatureValue,
@@ -202,12 +202,13 @@ const isBlankValue = (v: unknown) =>
 
 /**
  * Whether the user can change this field here: the server says writable, the kind has an
- * input, the manifest does not mark it read-only, and the value is not an HTML snippet (a
- * computed field; showing it stripped and saving that back would corrupt it).
+ * input, the manifest does not mark it read-only (readOnly, or SMART_HIDE: view-only when set),
+ * and the value is not an HTML snippet (a computed field; showing it stripped and saving that
+ * back would corrupt it).
  */
 function canEdit(item: ViewItem, server: Field | undefined): boolean {
   const f = item.field
-  if (!f.writable || !isEditableKind(fieldKind(f.type)) || item.mf?.readOnly) return false
+  if (!f.writable || !isEditableKind(fieldKind(f.type)) || item.mf?.readOnly || isSmartHide(item.mf)) return false
   return !looksLikeHtml(server?.value) && !looksLikeHtml(server?.display)
 }
 
@@ -222,9 +223,11 @@ export interface EntryEditorProps {
   onCancel?: () => void
   /** Called with the saved entry; `created` when it did not exist before. */
   onSaved?: (entry: Entry, created: boolean) => void
+  /** Called with the entry's display name (entryTitle) once it loads and after each save; '' for a blank entry. */
+  onTitle?: (title: string) => void
 }
 
-export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved }: EntryEditorProps) {
+export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle }: EntryEditorProps) {
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -235,6 +238,9 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [viewOnly, setViewOnly] = useState(false)
   const seq = useRef(0)
+  // A ref, so a new callback identity does not re-run adopt or the fetch effect.
+  const titleRef = useRef(onTitle)
+  titleRef.current = onTitle
 
   const adopt = useCallback((source: Entry, blank: boolean, creating = false) => {
     // A new entry borrows an existing entry's fields for their types and options only:
@@ -252,7 +258,8 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved 
     setDraft(values)
     setFieldErrors({})
     setLoad({ state: 'ready', entry, creating })
-  }, [])
+    titleRef.current?.(blank || creating ? '' : entryTitle(form, entry))
+  }, [form])
 
   useEffect(() => {
     const mine = ++seq.current
@@ -440,12 +447,18 @@ export default function EntryEditorPage() {
   const flash = (location.state as { flash?: string } | null)?.flash
   const back = recordTabPath(id, form)
   const label = formLabel(form)
+  // The entry's name once it loads (projects: ticket · title; assets: display name); the form
+  // label until then and when the entry has none. Reset when the route moves to another entry.
+  const routeKey = `${id}|${form}|${entryId}`
+  const [named, setNamed] = useState<{ key: string; title: string }>({ key: routeKey, title: '' })
+  const entryName = named.key === routeKey ? named.title : ''
+  const onTitle = useCallback((title: string) => setNamed({ key: routeKey, title }), [routeKey])
 
   return (
     <>
       <PageHeader
-        title={entryId === 'new' ? `New ${label} entry` : label}
-        subtitle={<Link to={back}>Back to the property</Link>}
+        title={entryId === 'new' ? `New ${label} entry` : entryName || label}
+        subtitle={<>{entryName && <>{label} · </>}<Link to={back}>Back to the property</Link></>}
       />
       <Card>
         <EntryEditor
@@ -455,6 +468,7 @@ export default function EntryEditorPage() {
           entryId={entryId}
           flash={flash}
           onCancel={() => navigate(back)}
+          onTitle={onTitle}
           onSaved={(saved, created) => {
             if (created) navigate(entryPath(id, form, saved.id), { replace: true, state: { flash: 'Created.' } })
           }}

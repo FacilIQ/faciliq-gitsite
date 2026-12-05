@@ -43,6 +43,8 @@ export interface ManifestField {
   showWhen?: { field: string | null; equals: (string | boolean)[] };
   control?: FieldControl;
   hidden?: boolean;
+  /** Machine data for scripts (SYSTEM_FIELDS in the generator); always hidden. */
+  system?: boolean;
   readOnly?: boolean;
   options?: FieldOption[];
   optionListId?: string;

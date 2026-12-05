@@ -6,7 +6,7 @@
  */
 
 import { manifests, type FieldType, type FormManifest, type ManifestField, type ManifestSection } from '../manifest'
-import { pickColumns, type Entry, type Field, type FieldKind } from './fields'
+import { displayText, fieldKind, isEmptyField, pickColumns, type Entry, type Field, type FieldKind } from './fields'
 
 /**
  * Maestro form name → manifest name, where they differ. Today none do: the Maestro's
@@ -59,11 +59,21 @@ function isGeneratedRelationship(f: ManifestField): boolean {
  *
  * Field controls: HIDDEN_DEFAULT / READONLY_DEFAULT come through as `hidden` / `readOnly`.
  * CUSTOM (view READONLY/HIDDEN when another field has a value) is ignored for now: which way
- * the condition applies is unverified (docs/manifest-notes.md). SMART_HIDE and
- * READONLY_WHEN_COMPLETED are not applied either.
+ * the condition applies is unverified (docs/manifest-notes.md). SMART_HIDE ("Calculated") is
+ * applied per entry in viewSections (see isSmartHide). READONLY_WHEN_COMPLETED is not applied.
  */
 export function isRenderable(f: ManifestField): boolean {
   return !NOT_RENDERED.includes(f.type) && !isGeneratedRelationship(f)
+}
+
+/**
+ * SMART_HIDE is the form editor's "Calculated" field control. The platform (B.d.ts
+ * fieldControlType): "Generic layout displays view-only when the field has a value or hidden
+ * when it is empty". Scripts fill these fields (Final cost, Converted to, Incident report, the
+ * asset system fields), so the user never types them.
+ */
+export function isSmartHide(f: ManifestField | undefined): boolean {
+  return f?.control?.type === 'SMART_HIDE'
 }
 
 export interface LayoutSection {
@@ -204,7 +214,7 @@ export function blankEntry(m: FormManifest): Entry {
         type: TYPE_NAMES[kind],
         value: blankFor(kind),
         display: '',
-        writable: !f.hidden && !f.readOnly,
+        writable: !f.hidden && !f.readOnly && !isSmartHide(f),
         options: f.options?.filter(o => !o.inactive).map(o => ({ value: o.value, label: o.label })),
       }
     }
@@ -264,7 +274,8 @@ export function valuesOf(entry: Entry): Record<string, unknown> {
 /**
  * What a screen renders for an entry: manifest sections in order, holding only fields the
  * layout places, the SPA renders, the entry carries, and showWhen does not hide for `values`
- * (live values while editing). Without a manifest: one unlabelled section of every field
+ * (live values while editing). SMART_HIDE fields show only when the entry's stored value is
+ * not empty (and are read-only; see isSmartHide). Without a manifest: one unlabelled section of every field
  * except merge reports and generated "… Relationship" fields.
  */
 export function viewSections(form: string, entry: Entry, values: Record<string, unknown>): ViewSection[] {
@@ -282,6 +293,8 @@ export function viewSections(form: string, entry: Entry, values: Record<string, 
     for (const mf of s.fields) {
       const f = entry.fields[mf.key]
       if (!f) continue
+      // The stored value decides, not the draft: the field is read-only, so they agree anyway.
+      if (isSmartHide(mf) && isEmptyField(f)) continue
       const vis = visibility(mf, s.section, idx, values)
       if (vis === 'hidden') continue
       items.push({ field: mf.label ? { ...f, label: mf.label } : f, mf, visibility: vis })
@@ -289,4 +302,55 @@ export function viewSections(form: string, entry: Entry, values: Record<string, 
     if (items.length) out.push({ id: s.id, label: s.label, nested: s.nested, items })
   }
   return out
+}
+
+// ------------------------------------------------------------------ entry titles
+
+/**
+ * Where a form keeps an entry's name, where the summary columns do not lead with it (Projects
+ * and R&M lead with the description memo; Assets' names are HIDDEN_DEFAULT fields). `ticket`
+ * prefixes the name; `name` is the first non-empty key, or every key joined when `join`.
+ */
+const TITLE_FIELDS: Record<string, { ticket?: string; name: string[]; join?: boolean }> = {
+  projects: { ticket: 'ticketNumber', name: ['title'] },
+  maintenanceReq: { ticket: 'ticketNumber', name: ['title'] },
+  incidentReport: { ticket: 'ticketNumber', name: [] },
+  actionItemsForm: { ticket: 'ticketNumber', name: [] },
+  claims: { ticket: 'claimNumber', name: [] },
+  assets: { name: ['displayName', 'assetName'] },
+  rfpsAndContracts: { name: ['projectTitle'] },
+  contractorContacts: { name: ['firstName', 'lastName'], join: true },
+  individualsInvolved: { name: ['nameOfPerson'] },
+  witnesses: { name: ['nameOfPerson'] },
+}
+
+const TITLE_MAX = 80
+
+function clip(s: string): string {
+  const t = s.replace(/\s+/g, ' ').trim()
+  return t.length > TITLE_MAX ? `${t.slice(0, TITLE_MAX - 1).trimEnd()}…` : t
+}
+
+/**
+ * The entry's display name for a page title: the form's ticket and name fields (TITLE_FIELDS),
+ * else the first non-empty text summary column, else ''. The caller falls back to the form label.
+ */
+export function entryTitle(form: string, entry: Entry): string {
+  const text = (key: string) => clip(displayText(entry.fields[key]))
+  const rule = TITLE_FIELDS[form]
+  if (rule) {
+    const ticket = rule.ticket ? text(rule.ticket) : ''
+    const names = rule.name.map(text).filter(Boolean)
+    const name = rule.join ? clip(names.join(' ')) : names[0] ?? ''
+    const title = [ticket, name].filter(Boolean).join(' · ')
+    if (title) return title
+  }
+  for (const key of summaryKeys(manifestFor(form))) {
+    const f = entry.fields[key]
+    if (f && fieldKind(f.type) === 'text' && !isEmptyField(f)) {
+      const t = text(key)
+      if (t) return t
+    }
+  }
+  return ''
 }
