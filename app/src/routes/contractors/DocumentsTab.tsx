@@ -8,7 +8,15 @@ import { getDocs, uploadContractorFiles, type ContractorDocs, type StaffDoc } fr
  * contractor's info entry; the packet has one table per packet type, each with its own upload, and
  * the packet status in the words the classic page uses for staff. Uploads go through the Maestro.
  * Deleting stays on the classic page (it needs the document-deletion endorsement).
+ *
+ * A contractor's own record uses the same tab with its own calls (`api`) and the vendor wording of
+ * the classic banner; the property review shows as the read-only Property Review Status.
  */
+
+export interface DocumentsApi {
+  getDocs: () => Promise<ContractorDocs>
+  upload: (vciEntryId: string, fileType: string, files: File[]) => Promise<{ failed: number; messages: string[] }>
+}
 
 function when(ms: number | null): string {
   return ms ? new Date(ms).toLocaleDateString() : ''
@@ -48,6 +56,36 @@ function DocList({ docs, showType }: { docs: StaffDoc[]; showType?: boolean }) {
   )
 }
 
+/** The vendor wording of the classic packet banner (vendor-packet-documents, non-staff copy). */
+function VendorPacketStatus({ status }: { status: ContractorDocs['status'] }) {
+  if (status.active) return <div className="banner banner--good" role="status"><strong>Your account is active.</strong></div>
+  if (status.rejected) {
+    return <div className="banner banner--alert" role="status"><strong>Changes requested.</strong> Update your information or documents, then Save your info to resubmit your packet.</div>
+  }
+  if (status.missingRequired.length) {
+    return <div className="banner banner--warn" role="status"><strong>Still required:</strong> {status.missingRequired.join(', ')}. Please upload one of each required document below.</div>
+  }
+  if (status.submitted) return <div className="banner banner--good" role="status"><strong>Your packet has been submitted for review.</strong> We'll email you once it has been approved.</div>
+  return <div className="banner banner--info" role="status"><strong>All required documents are uploaded.</strong> Complete the required company fields, then Save your info to submit your packet for review.</div>
+}
+
+/** The contractor's read-only Property Review Status (vendor-packet-documents renderPropertyReview). */
+function ReviewStatus({ review }: { review: ContractorDocs['review'] }) {
+  if (review.national || !review.pool.length) return null
+  const done = new Set(review.reviewed)
+  return (
+    <section className="fsection">
+      <h3 className="fsection__title">Property Review Status</h3>
+      <p className="muted">Properties still under review are listed below.</p>
+      <ul className="cdocs__review">
+        {review.pool.map(p => (
+          <li key={p.id}>{done.has(p.id) ? <>&#10003; {p.name}</> : <>{p.name} <span className="muted">(under review)</span></>}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /** The staff wording of the classic packet banner (vendor-packet-documents, isGlobal copy). */
 function PacketStatus({ status }: { status: ContractorDocs['status'] }) {
   if (status.active) return <div className="banner banner--good" role="status"><strong>This contractor is active.</strong> They can now access projects.</div>
@@ -61,14 +99,20 @@ function PacketStatus({ status }: { status: ContractorDocs['status'] }) {
   return <div className="banner banner--info" role="status"><strong>All required documents are uploaded.</strong> The vendor has not submitted yet: the packet submits when they save their info with the required company fields filled in.</div>
 }
 
-export default function DocumentsTab({ contractorId }: { contractorId: string }) {
+export default function DocumentsTab({ contractorId, api, vendor = false }: {
+  contractorId: string
+  api?: DocumentsApi
+  /** The contractor's own record: vendor banner wording and the read-only property review. */
+  vendor?: boolean
+}) {
   const [data, setData] = useState<ContractorDocs | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState<{ tone: 'good' | 'alert'; text: string } | null>(null)
 
+  const calls: DocumentsApi = api ?? { getDocs: () => getDocs(contractorId), upload: (entryId, fileType, files) => uploadContractorFiles(contractorId, entryId, fileType, files) }
   const load = useCallback(() => {
-    getDocs(contractorId)
+    calls.getDocs()
       .then(d => { setData(d); setError('') })
       .catch(e => setError(e instanceof Error ? e.message : String(e)))
   }, [contractorId])
@@ -81,7 +125,7 @@ export default function DocumentsTab({ contractorId }: { contractorId: string })
     setBusy(fileType || 'documents')
     setNotice(null)
     try {
-      const r = await uploadContractorFiles(contractorId, data.vciEntryId, fileType, files)
+      const r = await calls.upload(data.vciEntryId, fileType, files)
       if (r.failed) setNotice({ tone: 'alert', text: `${r.failed} of ${files.length} file(s) did not upload. ${r.messages.join(' ')}` })
       else setNotice({ tone: 'good', text: files.length === 1 ? 'Document uploaded.' : `${files.length} documents uploaded.` })
       load()
@@ -97,7 +141,7 @@ export default function DocumentsTab({ contractorId }: { contractorId: string })
         <DocList docs={data.documents} showType />
       </Card>
       <Card title="Vendor packet">
-        <PacketStatus status={data.status} />
+        {vendor ? <VendorPacketStatus status={data.status} /> : <PacketStatus status={data.status} />}
         {data.packet.map(p => (
           <section key={p.type} className="fsection">
             <div className="cdocs__head">
@@ -107,6 +151,7 @@ export default function DocumentsTab({ contractorId }: { contractorId: string })
             <DocList docs={p.docs} />
           </section>
         ))}
+        {vendor && <ReviewStatus review={data.review} />}
       </Card>
     </div>
   )

@@ -12,6 +12,7 @@ import FinancialHub from './FinancialHub'
 import ReportsHub from './ReportsHub'
 import PropertyDetail from './properties/PropertyDetail'
 import ContractorDetail from './contractors/ContractorDetail'
+import { ContractorRecordNav, SelfContactsPage, SelfInfoPage, SelfTrainingPage } from './contractor-self/ContractorRecord'
 
 // Ported apps are typed with Preact's JSX; at runtime React is preact/compat, so each is cast once.
 // Each loads on first visit, so the shell stays small.
@@ -143,7 +144,20 @@ function ContractorDetailView() {
 
 function ContractorProjectsView() {
   const { contractorId = '' } = useParams()
-  return <ContractorProjects key={contractorId} contractorId={contractorId} />
+  return (
+    <>
+      <ContractorRecordNav contractorId={contractorId} />
+      <ContractorProjects key={contractorId} contractorId={contractorId} />
+    </>
+  )
+}
+
+/** The contractor's own company tabs (classic record tabs); key: another company starts fresh. */
+function ContractorSelfView({ tab }: { tab: 'info' | 'contacts' | 'training' }) {
+  const { contractorId = '' } = useParams()
+  if (tab === 'contacts') return <SelfContactsPage key={contractorId} contractorId={contractorId} />
+  if (tab === 'training') return <SelfTrainingPage key={contractorId} contractorId={contractorId} />
+  return <SelfInfoPage key={contractorId} contractorId={contractorId} />
 }
 
 /** One of a company's projects (an RFP or contract); key: another row starts fresh. */
@@ -152,12 +166,15 @@ function ContractorRfpView() {
   return <ContractorRfp key={contractorId + '|' + entryId} contractorId={contractorId} entryId={entryId} />
 }
 
-/** A contractor contact's routes: their Home, a company's Projects and one project. Every staff path goes Home. */
+/** A contractor contact's routes: their Home, a company's record tabs and one project. Every staff path goes Home. */
 function ContractorRoutes() {
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
         <Route path="/" element={<ContractorHome />} />
+        <Route path="/contractor/:contractorId/info" element={<ContractorSelfView tab="info" />} />
+        <Route path="/contractor/:contractorId/contacts" element={<ContractorSelfView tab="contacts" />} />
+        <Route path="/contractor/:contractorId/training" element={<ContractorSelfView tab="training" />} />
         <Route path="/contractor/:contractorId/projects" element={<ContractorProjectsView />} />
         <Route path="/contractor/:contractorId/projects/:entryId" element={<ContractorRfpView />} />
         <Route path="*" element={<Navigate to="/" replace />} />

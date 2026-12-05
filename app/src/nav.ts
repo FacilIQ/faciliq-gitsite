@@ -38,10 +38,11 @@ export function isContractor(session: Session | null | undefined): boolean {
   return session?.audience === 'contractor'
 }
 
-/** Contractor navigation: Home, plus Projects for the company they last opened (when known). */
+/** Contractor navigation: Home, plus Projects and Company info for the company they last opened (when known). */
 export function contractorNav(companyId: string): NavItem[] {
   const items: NavItem[] = [{ id: 'home', label: 'Home', path: '/', icon: 'home' }]
   if (companyId) items.push({ id: 'contractor-projects', label: 'Projects', path: contractorProjectsPath(companyId), icon: 'hammer' })
+  if (companyId) items.push({ id: 'contractor-info', label: 'Company info', path: `/contractor/${encodeURIComponent(companyId)}/info`, icon: 'building' })
   return items
 }
 

@@ -4,7 +4,7 @@ import { controlLock, fieldKind, isEditableKind, type Entry, type Field } from '
 import { viewSections } from '../../lib/manifest'
 import { FieldInput, badKeys, initialValues, outgoing, same } from '../properties/EntryEditor'
 import { Button, ErrorState, Spinner } from '../../ui'
-import { getInfoForm, saveInfo, type InfoForm } from './staffApi'
+import { getInfoForm, saveInfo } from './staffApi'
 
 /*
  * Edit Vendor/Contractor Info as staff, with the rules of the classic edit page: the tenant's
@@ -16,16 +16,30 @@ import { getInfoForm, saveInfo, type InfoForm } from './staffApi'
 const FORM = 'vendorContractorInfo'
 type Values = Record<string, unknown>
 
+/** What the editor needs from the server: the entry, the keys it may type, what stays classic. */
+export interface EditForm {
+  entry: Entry
+  editKeys: string[]
+  classicOnly: string[]
+}
+
+/** Load and save calls; staff by default, the contractor's own record passes its own. */
+export interface InfoEditorApi {
+  load: () => Promise<EditForm>
+  save: (values: Values) => Promise<EditForm>
+}
+
 const isBlank = (v: unknown) =>
   v === null || v === undefined || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0)
 
-export default function InfoEditor({ contractorId, classicUrl, onDone }: {
+export default function InfoEditor({ contractorId, classicUrl, onDone, api }: {
   contractorId: string
   classicUrl: string
-  /** Leave edit mode; `saved` when something was stored (the record view reloads). */
-  onDone: (saved: boolean) => void
+  /** Leave edit mode; `saved` when something was stored (the record view reloads). No button when absent. */
+  onDone?: (saved: boolean) => void
+  api?: InfoEditorApi
 }) {
-  const [form, setForm] = useState<InfoForm | null>(null)
+  const [form, setForm] = useState<EditForm | null>(null)
   const [loadError, setLoadError] = useState<ApiError | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [base, setBase] = useState<Values>({})
@@ -35,7 +49,9 @@ export default function InfoEditor({ contractorId, classicUrl, onDone }: {
   const [banner, setBanner] = useState<{ tone: 'good' | 'alert'; text: string } | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const adopt = (f: InfoForm) => {
+  const calls: InfoEditorApi = api ?? { load: () => getInfoForm(contractorId), save: values => saveInfo(contractorId, values) }
+
+  const adopt = (f: EditForm) => {
     const v = initialValues(f.entry, false)
     setForm(f)
     setBase(v)
@@ -46,7 +62,7 @@ export default function InfoEditor({ contractorId, classicUrl, onDone }: {
   useEffect(() => {
     let live = true
     setLoadError(null)
-    getInfoForm(contractorId)
+    calls.load()
       .then(f => { if (live) adopt(f) })
       .catch(e => { if (live) setLoadError(e instanceof ApiError ? e : new ApiError(String(e))) })
     return () => { live = false }
@@ -80,7 +96,7 @@ export default function InfoEditor({ contractorId, classicUrl, onDone }: {
     setBanner(null)
     setErrors({})
     try {
-      adopt(await saveInfo(contractorId, values))
+      adopt(await calls.save(values))
       setSaved(true)
       setBanner({ tone: 'good', text: 'Saved.' })
     } catch (err) {
@@ -139,7 +155,7 @@ export default function InfoEditor({ contractorId, classicUrl, onDone }: {
       <div className="formactions">
         <Button type="submit" loading={saving} disabled={!changed.length}>Save</Button>
         {changed.length > 0 && !saving && <Button variant="ghost" onClick={() => { setDraft(base); setErrors({}) }}>Undo changes</Button>}
-        <Button variant="secondary" onClick={() => onDone(saved)}>{saved ? 'Done' : 'Cancel'}</Button>
+        {onDone && <Button variant="secondary" onClick={() => onDone(saved)}>{saved ? 'Done' : 'Cancel'}</Button>}
         {changed.length > 0 && <span className="muted">{changed.length} unsaved change{changed.length === 1 ? '' : 's'}</span>}
       </div>
     </form>
