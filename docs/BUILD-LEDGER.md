@@ -63,6 +63,21 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 5. View Only CapEx persona. Nav lists Claims for users the claims endpoint refuses (classic does too).
 6. Maestro: edit rules for non-level forms (notes/docs/photos adds; allowViewOnlyAdds), sections, showWhen, required.
 
+7. Gap inventory (12-05, visible manage menu only; full list kept off-repo in the session scratchpad). By impact:
+   a. Staff RFP → bid → assign → contract flow (/b/agreements staff actions). L
+   b. Editor: add notes / documents / photos to entries; merge-report widgets inside forms show placeholders. M
+   c. Editor decisions: complete/cancel, NTE approve/reject, completion. M
+   d. Staff change orders + staff invoices on a project. M
+   e. Property summary asset management (add default, hide, rename, category/unit) + buildings. L
+   f. Site evaluation wizard. L
+   g. Incident widgets (individuals, witnesses, R&M from incident, claim open/close). M
+   h. Claim record writes (create, notes, payments, documentation, upload request). M
+   i. Action Items menu = the Checklist page (SPA routes to the report); checklist + Add R&M Project. S-M
+   j. Contractor self-service tabs (Info edit + packet docs, Contacts, Training). M-L
+   k. Settings (TLA): User Profiles + New Staff User wizard (L), Unit Hierarchy, Property Settings, Implementation Settings. 
+   l. Shell: Omni Search, trackLogin ping (Staff User Logins undercounts SPA users), keep-alive, bug report, analytics. S-M
+   m. Remaining visible reports: Yardi exports, Contract Status, Contractor Detail (WC insurance), Maintenance Dashboard, Evaluation Department Scoring, All Projects Master Data export, All Notifications, Vendor Active Contacts, property hygiene lists; /b/tablePrefs column settings.
+
 ## Decisions
 - **Routes live under `/spa/`, not the host root.** The platform serves the index only at `/` and `/spa/*`; root deep links 404 even signed in (CFC too). `/` redirects to `/spa/`. Revisit if BlueStep adds a root fallback.
 - Projects Search port: Preact + compat, scoped Tailwind; presets use the calendar year (the endpoint sends no budgetYear). CSV export and note emails still carry the classic Relate link.
@@ -108,6 +123,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Approval decisions post to the same endpoints as the classic page (/b/homepage decide/saveNote/saveDraft/reassign, /b/changeOrders, /b/contractorNotes, follow-ups like /b/agreements assignPendingRecurring). Invoice, change order, completion, contractor and photo links open the classic page (new tab): their payload does not say which form the entry is on.
 
 ## Monday (needs Jerem)
+- **Retire these visible menu items instead of porting?** My Work (empty page), IR Test, Dashboard Lab, AI photo draft, CSV Import Validator, the two one-off import pages.
 - **Claim documents from contractors do not exist on classic:** as Test Contract, `/b/claims` me says access false and uploadRequest 404s (it needs a live User Profile on the property), and no claim or Claim Documentation field links a claim to a contractor company, so "own company's claims" has no rule to port. Needed first: a link from a Vendor documentation row (or the claim) to a contractor record, set when staff request it in `/b/claims` addDocumentation (classic app + form change), and a decision on who at the company may upload. Then a contractor-gated Maestro action is small. The staff Claim Document Upload page (the emailed link) is also still classic.
 - **A second test contractor contact with unsigned contracts and an unsigned legal packet** on Config, so contract signing, legal onboarding and the not-onboarded homepage can be proven in the SPA without touching Test Contract's signatures (I can't create accounts).
 - **reports-endpoint dashboard search types:** main rejects `irDash` (Incidents dashboard saved search never saves, classic included) and `rmDash` (works on Config only via an unmerged branch build). Fix belongs in the existing reports endpoint; OK to change it?
