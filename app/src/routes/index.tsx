@@ -67,6 +67,11 @@ const UserProfilesPage = lazy(() => import('./settings/SettingsPages').then(m =>
 const UserProfileEditPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.UserProfileEditPage })))
 const PropertySettingsPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.PropertySettingsPage })))
 const UnitHierarchyPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.UnitHierarchyPage })))
+const GlCodesPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.GlCodesPage })))
+const PropertyTypesPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.PropertyTypesPage })))
+const OwnershipEntitiesPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.OwnershipEntitiesPage })))
+const OwnershipEntityPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.OwnershipEntityPage })))
+const ApprovalFlowPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.ApprovalFlowPage })))
 
 const ClaimRecord = lazy(() => import('../ported/claim-record/ClaimRecordPage'))
 
@@ -241,6 +246,11 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/settings/user-profiles/:entryId" element={<UserProfileEditPage />} />
       <Route path="/settings/property-settings" element={<PropertySettingsPage />} />
       <Route path="/settings/unit-hierarchy" element={<UnitHierarchyPage />} />
+      <Route path="/settings/gl-codes" element={<GlCodesPage />} />
+      <Route path="/settings/property-types" element={<PropertyTypesPage />} />
+      <Route path="/settings/ownership-entities" element={<OwnershipEntitiesPage />} />
+      <Route path="/settings/ownership-entities/:recordId" element={<OwnershipEntityPage />} />
+      <Route path="/settings/approval-flow" element={<ApprovalFlowPage />} />
       <Route path="/financial/summaries" element={<Financial key="summaries" kind="summaries" />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

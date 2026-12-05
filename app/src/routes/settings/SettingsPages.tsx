@@ -19,7 +19,7 @@ import InfoEditor, { type EditForm, type InfoEditorForm } from '../contractors/I
  *  - Unit Hierarchy: the unit tree, read-only (`unitHierarchy`).
  */
 
-interface CatalogItem {
+export interface CatalogItem {
   id: string
   label: string
   spa: string
@@ -27,16 +27,16 @@ interface CatalogItem {
   note: string
 }
 
-function classicUrl(path: string): string {
+export function classicUrl(path: string): string {
   return path ? CLASSIC_ORIGIN.replace(/\/$/, '') + path : ''
 }
 
-function useCatalog() {
+export function useCatalog() {
   return useMaestro<{ items: CatalogItem[] }>('settings')
 }
 
 /** Settings pages render only for top level admins and supers (the classic menu's rule). */
-function Gate({ title, children }: { title: string; children: ReactNode }) {
+export function Gate({ title, children }: { title: string; children: ReactNode }) {
   const { session } = useSession()
   if (!isAdmin(session)) {
     return (
@@ -49,7 +49,7 @@ function Gate({ title, children }: { title: string; children: ReactNode }) {
   return <>{children}</>
 }
 
-function Back() {
+export function Back() {
   return <Link className="muted" to="/settings">← Settings</Link>
 }
 

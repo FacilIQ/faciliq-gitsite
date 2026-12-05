@@ -1,0 +1,412 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BASENAME } from '../../lib/base'
+import { CLASSIC_ORIGIN } from '../../lib/classic'
+import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
+import { Button, Card, DataTable, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
+import { sanitize } from '../../ported/other-reports/links'
+import { Back, Gate, classicUrl, useCatalog } from './SettingsPages'
+import './approvalFlow.css'
+import './settingsLists.css'
+
+/*
+ * Settings items with a list on classic (Top Level Admins and supers; the Maestro gates every call):
+ *  - GL Codes: Capex / R&M GL code per Default Asset, grouped by section (`glCodes`, `glCodesSave`:
+ *    only changed rows are sent and written). R&M GL Code is shown to supers only, as the classic page.
+ *  - Property Types: list, add, rename, delete an unused type (`propertyTypes`, `propertyTypeSave`,
+ *    `propertyTypeDelete`). A type in use is deleted on classic.
+ *  - Ownership Entities: list + the entity's Name (`ownershipEntities`, `ownershipEntity`,
+ *    `ownershipEntitySave`). Owned properties and a new entity (wizard) stay on classic.
+ *  - Approval Flow (Details): the classic page's markup (`approvalFlow`), read-only, without diagrams.
+ */
+
+function errText(e: unknown): string {
+  return e instanceof ApiError || e instanceof Error ? e.message : 'Request failed.'
+}
+
+function useClassicLink(id: string, label = 'Open in classic') {
+  const catalog = useCatalog()
+  const path = catalog.data?.items.find(i => i.id === id)?.classic || ''
+  return path ? <a href={classicUrl(path)} target="_blank" rel="noopener noreferrer">{label}</a> : null
+}
+
+function Loading({ title }: { title: string }) {
+  return (<><Back /><PageHeader title={title} /><Card><div className="dt__state"><Spinner /></div></Card></>)
+}
+
+// ------------------------------------------------------------------ GL Codes
+
+interface GlRow { id: string; name: string; glCode: string; rmGlCode?: string }
+interface GlData { keys: string[]; maxLength: number; sections: Array<{ section: string; rows: GlRow[] }> }
+
+const GL_LABELS: Record<string, string> = { glCode: 'Capex GL Code', rmGlCode: 'R&M GL Code' }
+
+export function GlCodesPage() {
+  return <Gate title="GL Codes"><GlCodes /></Gate>
+}
+
+function GlCodes() {
+  const { data, error, loading, reload } = useMaestro<GlData>('glCodes')
+  const [shown, setShown] = useState<GlData | null>(null)
+  const [edits, setEdits] = useState<Record<string, Record<string, string>>>({})
+  const [filter, setFilter] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const classic = useClassicLink('glCodes')
+  useEffect(() => { if (data) setShown(data) }, [data])
+
+  const stored = useMemo(() => {
+    const m: Record<string, GlRow> = {}
+    shown?.sections.forEach(s => s.rows.forEach(r => (m[r.id] = r)))
+    return m
+  }, [shown])
+  const changes = useMemo(() => {
+    const out: Record<string, Record<string, string>> = {}
+    Object.keys(edits).forEach(id => {
+      Object.keys(edits[id]).forEach(k => {
+        const v = edits[id][k]
+        if (v.trim() !== String((stored[id] as unknown as Record<string, string>)?.[k] ?? '')) (out[id] ||= {})[k] = v
+      })
+    })
+    return out
+  }, [edits, stored])
+  const changedCount = Object.keys(changes).length
+
+  if (error) return (<><Back /><PageHeader title="GL Codes" /><ErrorState title="GL codes did not load" message={error.message} onRetry={reload} /></>)
+  if (loading || !shown) return <Loading title="GL Codes" />
+
+  const q = filter.trim().toLowerCase()
+  const value = (r: GlRow, k: string) => edits[r.id]?.[k] ?? String((r as unknown as Record<string, string>)[k] ?? '')
+  const setValue = (id: string, k: string, v: string) => {
+    setMsg(null)
+    setEdits(prev => ({ ...prev, [id]: { ...(prev[id] || {}), [k]: v } }))
+  }
+  const save = () => {
+    setSaving(true)
+    setMsg(null)
+    maestroPost<{ changed: number; list: GlData }>('glCodesSave', { values: changes })
+      .then(d => {
+        setShown(d.list)
+        setEdits({})
+        setMsg({ ok: true, text: `Saved ${d.changed} row${d.changed === 1 ? '' : 's'}.` })
+      })
+      .catch(e => setMsg({ ok: false, text: errText(e) }))
+      .finally(() => setSaving(false))
+  }
+
+  return (
+    <>
+      <Back />
+      <PageHeader
+        title="GL Codes"
+        subtitle="GL codes on each default asset, organization-wide."
+        actions={<Button loading={saving} disabled={!changedCount} onClick={save}>Save{changedCount ? ` (${changedCount})` : ''}</Button>}
+      />
+      {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      <Card flush>
+        <div className="stl-bar">
+          <input className="input" type="search" placeholder="Filter assets or sections" value={filter} onChange={e => setFilter(e.target.value)} aria-label="Filter assets" />
+          {!shown.keys.includes('rmGlCode') && <span className="muted">R&amp;M GL codes are not shown to you on the classic page either.</span>}
+        </div>
+        <div className="stl-scroll">
+          <table className="dt__table stl-table">
+            <thead>
+              <tr><th>Asset name</th>{shown.keys.map(k => <th key={k}>{GL_LABELS[k] || k}</th>)}</tr>
+            </thead>
+            <tbody>
+              {shown.sections.map(s => {
+                const rows = q ? s.rows.filter(r => r.name.toLowerCase().includes(q) || s.section.toLowerCase().includes(q)) : s.rows
+                if (!rows.length) return null
+                return [
+                  <tr key={'h' + s.section} className="stl-group"><td colSpan={shown.keys.length + 1}>{s.section || '(no section)'}</td></tr>,
+                  ...rows.map(r => (
+                    <tr key={r.id} className={changes[r.id] ? 'stl-changed' : undefined}>
+                      <td>{r.name}</td>
+                      {shown.keys.map(k => (
+                        <td key={k}>
+                          <input
+                            className="input stl-code"
+                            value={value(r, k)}
+                            maxLength={shown.maxLength}
+                            aria-label={`${GL_LABELS[k] || k} for ${r.name}`}
+                            onChange={e => setValue(r.id, k, e.target.value)}
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  )),
+                ]
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+      {classic && <p className="muted">Adding or editing default assets stays on the classic site. {classic}</p>}
+    </>
+  )
+}
+
+// ------------------------------------------------------------------ Property Types
+
+interface TypeRow { id: string; name: string; properties: number; defaultAssets: number }
+
+export function PropertyTypesPage() {
+  return <Gate title="Property Types"><PropertyTypes /></Gate>
+}
+
+function PropertyTypes() {
+  const { data, error, loading, reload } = useMaestro<{ rows: TypeRow[] }>('propertyTypes')
+  const [rows, setRows] = useState<TypeRow[] | null>(null)
+  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null)
+  const editRef = useRef<HTMLInputElement>(null)
+  const editingId = editing?.id || ''
+  // Focus the rename box when it opens (autoFocus does not fire on a re-rendered row).
+  useEffect(() => { if (editingId) editRef.current?.focus() }, [editingId])
+  const [adding, setAdding] = useState('')
+  const [busy, setBusy] = useState('')
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const classic = useClassicLink('propertyTypes')
+  useEffect(() => { if (data) setRows(data.rows) }, [data])
+
+  if (error) return (<><Back /><PageHeader title="Property Types" /><ErrorState title="Property types did not load" message={error.message} onRetry={reload} /></>)
+  if (loading || !rows) return <Loading title="Property Types" />
+
+  const run = (key: string, p: Promise<{ rows: TypeRow[] }>, done: string) => {
+    setBusy(key)
+    setMsg(null)
+    p.then(d => { setRows(d.rows); setMsg({ ok: true, text: done }) })
+      .catch(e => setMsg({ ok: false, text: errText(e) }))
+      .finally(() => setBusy(''))
+  }
+  const add = () => run('add', maestroPost<{ list: { rows: TypeRow[] } }>('propertyTypeSave', { values: { ptName: adding } }).then(d => { setAdding(''); return d.list }), 'Added.')
+  const rename = () => editing && run('edit', maestroPost<{ list: { rows: TypeRow[] } }>('propertyTypeSave', { entryId: editing.id, values: { ptName: editing.name } }).then(d => { setEditing(null); return d.list }), 'Saved.')
+  const remove = (r: TypeRow) => {
+    if (!window.confirm(`Delete the property type "${r.name}"?`)) return
+    run('del' + r.id, maestroPost<{ rows: TypeRow[] }>('propertyTypeDelete', { entryId: r.id }), 'Deleted.')
+  }
+
+  const columns: Column<TypeRow>[] = [
+    {
+      key: 'name', header: 'Name', sortable: true,
+      render: r => editing?.id === r.id ? (
+        <form className="stl-inline" onSubmit={e => { e.preventDefault(); rename() }}>
+          <input className="input" value={editing.name} onChange={e => setEditing({ id: r.id, name: e.target.value })} aria-label="Property type name" ref={editRef} />
+          <Button size="sm" type="submit" loading={busy === 'edit'}>Save</Button>
+          <Button size="sm" variant="ghost" type="button" onClick={() => setEditing(null)}>Cancel</Button>
+        </form>
+      ) : r.name,
+    },
+    { key: 'properties', header: 'Properties', sortable: true, align: 'right' },
+    { key: 'defaultAssets', header: 'Default assets', sortable: true, align: 'right' },
+    {
+      key: 'actions', header: '', value: () => '',
+      render: r => {
+        const used = r.properties + r.defaultAssets > 0
+        return (
+          <span className="stl-actions">
+            <Button size="sm" variant="secondary" onClick={() => { setMsg(null); setEditing({ id: r.id, name: r.name }) }}>Rename</Button>
+            <Button size="sm" variant="danger" disabled={used} loading={busy === 'del' + r.id} title={used ? 'In use: delete it on the classic page' : undefined} onClick={() => remove(r)}>Delete</Button>
+          </span>
+        )
+      },
+    },
+  ]
+
+  return (
+    <>
+      <Back />
+      <PageHeader title="Property Types" subtitle="The organization's property types. Each property has one; default assets can apply to some." />
+      {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      <Card>
+        <form className="stl-inline" onSubmit={e => { e.preventDefault(); add() }}>
+          <input className="input" placeholder="New property type" value={adding} onChange={e => setAdding(e.target.value)} aria-label="New property type name" />
+          <Button type="submit" disabled={!adding.trim()} loading={busy === 'add'}>+ Add</Button>
+        </form>
+      </Card>
+      <Card flush>
+        <DataTable columns={columns} rows={rows} rowKey={r => r.id} initialSort={{ key: 'name', dir: 'asc' }} emptyTitle="No property types" caption="Property Types" />
+      </Card>
+      <p className="muted">A type a property or default asset still uses can only be deleted on the classic site. {classic}</p>
+    </>
+  )
+}
+
+// ------------------------------------------------------------------ Ownership Entities
+
+interface EntityRow { id: string; name: string; properties: number }
+
+export function OwnershipEntitiesPage() {
+  return <Gate title="Ownership Entities"><OwnershipEntities /></Gate>
+}
+
+function OwnershipEntities() {
+  const navigate = useNavigate()
+  const { data, error, loading, reload } = useMaestro<{ rows: EntityRow[] }>('ownershipEntities')
+  const classic = useClassicLink('ownershipEntities')
+  const columns: Column<EntityRow>[] = [
+    { key: 'name', header: 'Name', sortable: true },
+    { key: 'properties', header: 'Owned properties', sortable: true, align: 'right' },
+  ]
+  return (
+    <>
+      <Back />
+      <PageHeader title="Ownership Entities" subtitle="All ownership entities." />
+      {error ? <ErrorState title="Ownership entities did not load" message={error.message} onRetry={reload} /> : (
+        <Card flush>
+          <DataTable
+            columns={columns}
+            rows={data?.rows || []}
+            rowKey={r => r.id}
+            loading={loading}
+            filterable
+            filterPlaceholder="Search by name"
+            initialSort={{ key: 'name', dir: 'asc' }}
+            onRowClick={r => navigate(`/settings/ownership-entities/${encodeURIComponent(r.id)}`)}
+            emptyTitle="No ownership entities"
+            caption="Ownership Entities"
+          />
+        </Card>
+      )}
+      <p className="muted">Adding an ownership entity stays on the classic site (its wizard). {classic}</p>
+    </>
+  )
+}
+
+interface EntityData {
+  id: string
+  entry: { id: string; fields: Record<string, { value: unknown; writable: boolean; label: string }> }
+  ownedProperties: string[]
+}
+
+export function OwnershipEntityPage() {
+  const { recordId = '' } = useParams()
+  return <Gate title="Ownership Entity"><OwnershipEntity key={recordId} recordId={recordId} /></Gate>
+}
+
+function OwnershipEntity({ recordId }: { recordId: string }) {
+  const [data, setData] = useState<EntityData | null>(null)
+  const [error, setError] = useState('')
+  const [name, setName] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const load = () => {
+    setError('')
+    maestroGet<EntityData>('ownershipEntity', { recordId })
+      .then(d => { setData(d); setName(String(d.entry.fields.name?.value ?? '')) })
+      .catch(e => setError(errText(e)))
+  }
+  useEffect(load, [recordId])
+  const classicEdit = `${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=edit&_id=${encodeURIComponent(recordId)}&_id2=1000001__FID_ownershipEntityInformation`
+
+  const back = <Link className="muted" to="/settings/ownership-entities">← Ownership Entities</Link>
+  if (error) return (<>{back}<PageHeader title="Ownership entity" /><ErrorState title="The entity did not load" message={error} onRetry={load} /></>)
+  if (!data) return (<>{back}<PageHeader title="Ownership entity" /><Card><div className="dt__state"><Spinner /></div></Card></>)
+
+  const stored = String(data.entry.fields.name?.value ?? '')
+  const writable = !!data.entry.fields.name?.writable
+  const save = () => {
+    setSaving(true)
+    setMsg(null)
+    maestroPost<EntityData>('ownershipEntitySave', { recordId, values: { name } })
+      .then(d => { setData(d); setName(String(d.entry.fields.name?.value ?? '')); setMsg({ ok: true, text: 'Saved.' }) })
+      .catch(e => setMsg({ ok: false, text: errText(e) }))
+      .finally(() => setSaving(false))
+  }
+
+  return (
+    <>
+      {back}
+      <PageHeader title={stored || 'Ownership entity'} />
+      {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      <Card title="Ownership entity">
+        <form className="stl-form" onSubmit={e => { e.preventDefault(); save() }}>
+          <label className="stl-label" htmlFor="oe-name">Name <span className="stl-req" aria-hidden="true">*</span></label>
+          <div className="stl-inline">
+            <input id="oe-name" className="input" value={name} required disabled={!writable} onChange={e => { setMsg(null); setName(e.target.value) }} />
+            <Button type="submit" loading={saving} disabled={!writable || !name.trim() || name.trim() === stored}>Save</Button>
+          </div>
+          <p className="muted">Renaming does not update the entity name stored on each property until that property is saved again (classic behaves the same).</p>
+        </form>
+      </Card>
+      <Card title={`Owned properties (${data.ownedProperties.length})`}>
+        {data.ownedProperties.length ? (
+          <ul className="stl-list">{data.ownedProperties.map((p, i) => <li key={i}>{p.replace(/^Property Information:\s*/, '')}</li>)}</ul>
+        ) : <p className="muted">None.</p>}
+        <p className="muted">Owned properties are edited on the classic site. <a href={classicEdit} target="_blank" rel="noopener noreferrer">Open in classic</a></p>
+      </Card>
+    </>
+  )
+}
+
+// ------------------------------------------------------------------ Approval Flow (Details)
+
+export function ApprovalFlowPage() {
+  return <Gate title="Approval Flow (Details)"><ApprovalFlow /></Gate>
+}
+
+/** Profile links → the SPA profile editor; other classic links open the classic site; diagrams are dropped. */
+function mountApprovalFlow(host: HTMLElement, html: string, go: (path: string) => void): () => void {
+  host.innerHTML = html
+  sanitize(host)
+  host.querySelectorAll('.afm-open, #afm-modal, .afm-src, .afm-hero h1').forEach(el => el.remove())
+  host.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
+    const href = a.getAttribute('href') || ''
+    if (/^\s*javascript:/i.test(href)) { a.removeAttribute('href'); return }
+    let id2 = ''
+    try { id2 = new URL(href, 'https://spa.local').searchParams.get('_id2') || '' } catch { id2 = '' }
+    if (/editdatarecord\.jsp/.test(href) && /^1000201___\d+_\d+$/.test(id2)) {
+      const path = `/settings/user-profiles/${encodeURIComponent(id2)}`
+      a.setAttribute('href', BASENAME + path)
+      a.dataset.spaPath = path
+      a.removeAttribute('target')
+    } else if (href.startsWith('/shared/')) {
+      a.setAttribute('href', CLASSIC_ORIGIN + href)
+      a.target = '_blank'
+      a.rel = 'noopener'
+    }
+  })
+  const onClick = (e: MouseEvent) => {
+    const a = (e.target as HTMLElement | null)?.closest?.('a[data-spa-path]') as HTMLAnchorElement | null
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    go(a.dataset.spaPath || '/')
+  }
+  host.addEventListener('click', onClick)
+  return () => { host.removeEventListener('click', onClick); host.innerHTML = '' }
+}
+
+function ApprovalFlow() {
+  const navigate = useNavigate()
+  const hostRef = useRef<HTMLDivElement>(null)
+  const [html, setHtml] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const classic = useClassicLink('approvalFlow', 'Open in classic (with diagrams)')
+  useEffect(() => {
+    let live = true
+    setHtml(null)
+    setError('')
+    maestroGet<{ html: string }>('approvalFlow').then(d => { if (live) setHtml(d.html || '') }).catch(e => { if (live) setError(errText(e)) })
+    return () => { live = false }
+  }, [attempt])
+  useEffect(() => {
+    const host = hostRef.current
+    if (html === null || !host) return
+    return mountApprovalFlow(host, html, p => navigate(p))
+  }, [html, navigate])
+  return (
+    <>
+      <Back />
+      <PageHeader
+        title="Approval Flow (Details)"
+        subtitle="Read-only: who signs each kind of work, from Unit Heads and Property Settings."
+        actions={<Button variant="secondary" onClick={() => setAttempt(n => n + 1)}>Refresh</Button>}
+      />
+      <Card>
+        {error ? <ErrorState title="The approval flow did not load" message={error} onRetry={() => setAttempt(n => n + 1)} /> : html === null ? <div className="dt__state"><Spinner /></div> : null}
+        <div ref={hostRef} />
+        {classic && <p className="muted">Diagrams are on the classic page. {classic}</p>}
+      </Card>
+    </>
+  )
+}
