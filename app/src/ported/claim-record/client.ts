@@ -11,7 +11,7 @@
 //   built in the page, and Save / Reopen post them to the Maestro (claimSave), which writes the
 //   fields as the caller and commits, so Claims Pre-Save checks and finishes the save as on classic.
 // - Files upload through the Maestro (claimUpload, the classic upload code behind the claims
-//   check); the classic page posts them to /b/documentUpload itself. A plain file picker, no Dropzone.
+//   check); the classic page posts them to the classic upload endpoint itself. A plain file picker, no Dropzone.
 // - After a write the page reads the claim again from the Maestro (classic re-read its own page).
 // - Claim notes: + Note opens a dialog here (Maestro claimNote, the same Global Notes row the
 //   classic note popup saves). Note and action item Edit links open the classic page / SPA editor.
@@ -1825,6 +1825,8 @@ export function mountClaimRecord(host: HTMLElement, data: ClaimPayload, opts: Cl
   }
   wireClose(host, d, canWrite);
   wireButtons(host);
+  // Wiring sets up the inputs; nothing typed yet.
+  dirty = false;
   return () => {
     host.removeEventListener("click", onNav);
     if (current === d) {
