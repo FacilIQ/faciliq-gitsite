@@ -11,6 +11,7 @@ export const STAFF_NAV: NavItem[] = [
   { id: 'properties', label: 'Properties', path: '/properties', icon: 'building' },
   { id: 'capex', label: 'CapEx Projects', path: '/capex', icon: 'hammer' },
   { id: 'capex-dashboard', label: 'CapEx Dashboard', path: '/dashboards/capex', icon: 'chart' },
+  { id: 'rm-dashboard', label: 'R&M Dashboard', path: '/dashboards/rm', icon: 'chart' },
   { id: 'rm', label: 'R&M', path: '/rm', icon: 'wrench' },
   { id: 'approvals', label: 'Approvals', path: '/approvals', icon: 'check' },
   { id: 'contractors', label: 'Contractors', path: '/contractors', icon: 'users' },
