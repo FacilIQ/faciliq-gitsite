@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import type { NavItem } from '../api'
 import { navFor } from '../nav'
+import { useLastCompany } from '../lib/contractorCompany'
 import { useSession } from '../session'
 import Brand from './Brand'
 import Icon from './Icon'
@@ -14,7 +15,8 @@ export default function Shell({ children }: { children: ReactNode }) {
   const { session } = useSession()
   const [navOpen, setNavOpen] = useState(false)
   const location = useLocation()
-  const items = navFor(session)
+  const company = useLastCompany()
+  const items = navFor(session, company)
 
   // Close the drawer on navigation.
   useEffect(() => { setNavOpen(false) }, [location.pathname])

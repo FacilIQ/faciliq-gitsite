@@ -1,0 +1,148 @@
+import { lazy, Suspense, useEffect, type ComponentType } from 'react'
+import { Navigate, useSearchParams } from 'react-router-dom'
+import { CLASSIC_ORIGIN } from '../lib/classic'
+import { contractorProjectsPath, rememberCompany } from '../lib/contractorCompany'
+import { useMaestro } from '../lib/useMaestro'
+import { useSession } from '../session'
+import { Button, Card, EmptyState, ErrorState, PageHeader } from '../ui'
+
+/*
+ * Home for a contractor contact. The Maestro runs the classic contractor homepage's server code
+ * (GET /b/faciliqMaestro?action=contractorHome[&company=<id>] -> { html, redirectTo }):
+ *   - redirectTo = the company's Projects tab (onboarded)  -> the SPA Projects route
+ *   - redirectTo = a singleblock.jsp page (legal gate)     -> a card that opens it on the classic site
+ *   - html = the multi-company chooser                     -> ported chooser
+ *   - neither                                              -> a card that opens the classic Home
+ * Signing documents, the vendor packet and every other write stay on the classic site.
+ */
+
+interface ContractorHomePayload {
+  html: string
+  redirectTo: string
+}
+
+const Chooser = lazy(() =>
+  import('../ported/contractor-home/ChooserRoute').then(m => ({
+    default: m.ChooserRoute as unknown as ComponentType<{ html: string }>,
+  })),
+)
+
+function classicHref(path: string): string {
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      const url = new URL(path)
+      return CLASSIC_ORIGIN.replace(/\/$/, '') + url.pathname + url.search + url.hash
+    } catch {
+      return ''
+    }
+  }
+  return CLASSIC_ORIGIN.replace(/\/$/, '') + (path.startsWith('/') ? path : `/${path}`)
+}
+
+function openClassic(path: string) {
+  const href = classicHref(path)
+  if (href) window.open(href, '_blank', 'noopener')
+}
+
+/** The company id of an all-contractor-projects redirect, else ''. */
+function projectsCompany(redirectTo: string): string {
+  try {
+    const url = new URL(redirectTo, CLASSIC_ORIGIN)
+    if (!/detailreportpage\.jsp$/i.test(url.pathname)) return ''
+    if (!/FID_allContractorProjects$/.test(url.searchParams.get('_id2') || '')) return ''
+    return url.searchParams.get('_id')?.trim() || ''
+  } catch {
+    return ''
+  }
+}
+
+function Loading() {
+  return <Card><EmptyState icon="list" title="Loading" message="Opening your home page." /></Card>
+}
+
+function ToProjects({ company }: { company: string }) {
+  useEffect(() => { rememberCompany(company) }, [company])
+  return <Navigate to={contractorProjectsPath(company)} replace />
+}
+
+function Welcome({ title, subtitle }: { title?: string; subtitle?: string }) {
+  const { session } = useSession()
+  const firstName = (session?.name || '').trim().split(/\s+/)[0]
+  return <PageHeader title={title || (firstName ? `Welcome, ${firstName}` : 'Welcome')} subtitle={subtitle} />
+}
+
+export default function ContractorHome() {
+  const [params] = useSearchParams()
+  const company = (params.get('company') || '').trim()
+  const { data, error, loading, reload } = useMaestro<ContractorHomePayload>('contractorHome', company ? { company } : {})
+
+  if (loading && !data) return <Loading />
+
+  if (error || !data) {
+    return (
+      <>
+        <Welcome />
+        <Card><ErrorState title="Home did not load" message={error?.message} onRetry={reload} /></Card>
+      </>
+    )
+  }
+
+  const redirectTo = typeof data.redirectTo === 'string' ? data.redirectTo.trim() : ''
+  const html = typeof data.html === 'string' ? data.html : ''
+
+  if (redirectTo) {
+    const projectsFor = projectsCompany(redirectTo)
+    if (projectsFor) return <ToProjects company={projectsFor} />
+    if (/singleblock\.jsp/i.test(redirectTo)) {
+      return (
+        <>
+          <Welcome subtitle="One step before you can see your projects." />
+          <Card>
+            <EmptyState
+              icon="clipboard"
+              title="Sign your vendor documents"
+              message="Read and sign the vendor legal documents. They open on the FacilIQ site in a new tab. Come back here when you are done."
+              action={<Button onClick={() => openClassic(redirectTo)}>Open the documents</Button>}
+            />
+          </Card>
+        </>
+      )
+    }
+    return (
+      <>
+        <Welcome />
+        <Card>
+          <EmptyState
+            icon="home"
+            title="Continue on the FacilIQ site"
+            message="This page has not moved here yet. It opens in a new tab."
+            action={<Button onClick={() => openClassic(redirectTo)}>Open the page</Button>}
+          />
+        </Card>
+      </>
+    )
+  }
+
+  if (html.trim()) {
+    return (
+      <Suspense fallback={<Loading />}>
+        <Chooser html={html} />
+      </Suspense>
+    )
+  }
+
+  // Not onboarded yet (or the company could not be read): the onboarding homepage is classic.
+  return (
+    <>
+      <Welcome subtitle="Your company's setup is not finished yet." />
+      <Card>
+        <EmptyState
+          icon="clipboard"
+          title="Finish setting up your company"
+          message="Your vendor information, vendor packet and onboarding steps are on the FacilIQ site. They open in a new tab. Your projects show here once your company is set up."
+          action={<Button onClick={() => openClassic('/')}>Open FacilIQ</Button>}
+        />
+      </Card>
+    </>
+  )
+}

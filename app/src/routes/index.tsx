@@ -1,9 +1,10 @@
 import { Suspense, lazy, type ComponentType, type ReactNode } from 'react'
-import { Route, Routes, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import type { NavItem, Session } from '../api'
-import { ADMIN_ONLY_IDS, STAFF_NAV, flattenNav, isAdmin, navFor } from '../nav'
+import { ADMIN_ONLY_IDS, STAFF_NAV, flattenNav, isAdmin, isContractor, navFor } from '../nav'
 import { Card, EmptyState, PageHeader } from '../ui'
 import ComingSoon from './ComingSoon'
+import ContractorHome from './ContractorHome'
 import Home from './Home'
 import NotFound from './NotFound'
 import EntryEditorPage from './properties/EntryEditor'
@@ -28,6 +29,9 @@ const Claims = ported<object>(() =>
   import('../ported/claims/ClaimsRoute').then(m => ({ default: m.ClaimsRoute })))
 const IncidentReports = ported<{ view: string }>(() =>
   import('../ported/incident-reports/IncidentReportsRoute').then(m => ({ default: m.IncidentReportsRoute })))
+
+const ContractorProjects = ported<{ contractorId: string }>(() =>
+  import('../ported/contractor-projects/ContractorProjectsRoute').then(m => ({ default: m.ContractorProjectsRoute })))
 
 const Approvals = ported<{ type: string }>(() =>
   import('../ported/approvals/ApprovalsRoute').then(m => ({ default: m.ApprovalsRoute })))
@@ -81,7 +85,30 @@ function normalize(path: string): string {
   return path.length > 1 ? path.replace(/\/+$/, '') : path
 }
 
+function ContractorProjectsView() {
+  const { contractorId = '' } = useParams()
+  return <ContractorProjects key={contractorId} contractorId={contractorId} />
+}
+
+/** A contractor contact's routes: their Home and a company's Projects. Every staff path goes Home. */
+function ContractorRoutes() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        <Route path="/" element={<ContractorHome />} />
+        <Route path="/contractor/:contractorId/projects" element={<ContractorProjectsView />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
+  )
+}
+
 export default function AppRoutes({ session }: { session: Session | null }) {
+  if (isContractor(session)) return <ContractorRoutes />
+  return <StaffRoutes session={session} />
+}
+
+function StaffRoutes({ session }: { session: Session | null }) {
   const admin = isAdmin(session)
   const visible = navFor(session)
 

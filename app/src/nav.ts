@@ -1,4 +1,5 @@
 import type { NavItem, Session } from './api'
+import { contractorProjectsPath } from './lib/contractorCompany'
 
 /*
  * The left navigation. The Maestro may send `session.nav` (built server-side from the
@@ -28,8 +29,22 @@ export function isAdmin(session: Session | null | undefined): boolean {
   return !!(session?.isTopLevelAdmin || session?.isSuper)
 }
 
+/** A contractor contact: the server said so. An absent audience stays staff. */
+export function isContractor(session: Session | null | undefined): boolean {
+  return session?.audience === 'contractor'
+}
+
+/** Contractor navigation: Home, plus Projects for the company they last opened (when known). */
+export function contractorNav(companyId: string): NavItem[] {
+  const items: NavItem[] = [{ id: 'home', label: 'Home', path: '/', icon: 'home' }]
+  if (companyId) items.push({ id: 'contractor-projects', label: 'Projects', path: contractorProjectsPath(companyId), icon: 'hammer' })
+  return items
+}
+
 /** The navigation this session sees: the server's list when sent, else the static fallback. */
-export function navFor(session: Session | null | undefined): NavItem[] {
+export function navFor(session: Session | null | undefined, companyId = ''): NavItem[] {
+  // Contractors never see the staff list, whatever else the session carries.
+  if (isContractor(session)) return contractorNav(companyId)
   if (session?.nav && session.nav.length > 0) return session.nav
   const admin = isAdmin(session)
   return STAFF_NAV.filter(item => admin || !ADMIN_ONLY_IDS.has(item.id))
