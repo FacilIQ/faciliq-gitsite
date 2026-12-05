@@ -29,12 +29,14 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Maestro `report` (page reports run in the Maestro) | done | siteEvaluations, actionItems, contractors, incidentReports: whole payload equal to the classic page for non-TLA + TLA, ids equal for super, contractor 403 |
 | Ported pages: Properties (search), Site Evaluations, Contractors, Incidents (4 views), Claims, Action Items | live | super via proxy: each renders real rows; Properties + Site Evaluations rows open the SPA record/editor; incident views switch; no console errors. Each loads lazily |
 | Maestro `approval` (13 classic approval pages run in the Maestro) | done | card JSON equal to the classic pages for super, non-TLA (Beynon: 3 CapEx) and TLA on all 13 types (one classic gap below); contractor 403 |
+| Approvals UI `/approvals/<type>` (13 tabs, classic card renderer vendored) | live | super via proxy: tabs from /b/homepage approvalNav, Mine / View all, R&M + CapEx + Contractors cards render; no decisions clicked (they sign real rows) |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next
 1. Persona pass of the ported pages through the proxy (non-TLA Beynon) and a View Only CapEx user.
 2. SPA: entry name in the editor title; SMART_HIDE fields; hide the connected-users JSON memo
-5. Approvals (pending-approvals endpoint), Home, then the contractor surface.
+5. Home, then the contractor surface.
+6. Approvals: a decision test on the e2e fixture property only; red-dot badges (classic used sessionStorage bs_notif_cache).
 3. Maestro: edit rules for non-level forms (notes/docs/photos adds on CapEx/R&M are allowed for View Only today: allowViewOnlyAdds): sections, labels, showWhen, hidden/readOnly, required.
 4. Domain pages: CapEx projects, R&M, Approvals, then Contractors, Incidents/Claims, Action Items.
 
@@ -60,7 +62,10 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 
 - Approval pages' queries are wired on the Maestro like the pages wire them; multi-entry forms go through their MEFR (a multi-entry form wired by form id is dropped when the group is saved again). `allUsersTopDown/userProfiles` is not wired on the Maestro (it collides with `contractorInfo`); the approval helpers read profiles through `personalInfo.userProfile`.
 
+- Approval decisions post to the same endpoints as the classic page (/b/homepage decide/saveNote/saveDraft/reassign, /b/changeOrders, /b/contractorNotes, follow-ups like /b/agreements assignPendingRecurring). Invoice, change order, completion, contractor and photo links open the classic page (new tab): their payload does not say which form the entry is on.
+
 ## Monday (needs Jerem)
+- **Approval decisions not exercised yet** from the SPA (each signs a real approval row and can send email). Want me to run one on the E2E fixture property, or will you click one?
 - **Classic CapEx + Revenue Add approval pages are blank for the E2E Shared Links TLA** on Config (the report prints nothing; most likely it crashes on a field that user can't read). The SPA shows that user 13 and 2 cards, the same as a super, which matches the other admin approval pages. Pre-existing; not touched.
 - **Invite Contractor link is blank on the SPA** (it comes from the classic menu, which the GitSite host does not have). Fix options: a Maestro menu lookup against the main site, or a per-org setting.
 - **Classic links point at Config** (`app/src/lib/classic.ts`). Per-org hosts are needed before any other org gets the SPA.

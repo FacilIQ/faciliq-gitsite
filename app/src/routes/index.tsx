@@ -29,6 +29,14 @@ const Claims = ported<object>(() =>
 const IncidentReports = ported<{ view: string }>(() =>
   import('../ported/incident-reports/IncidentReportsRoute').then(m => ({ default: m.IncidentReportsRoute })))
 
+const Approvals = ported<{ type: string }>(() =>
+  import('../ported/approvals/ApprovalsRoute').then(m => ({ default: m.ApprovalsRoute })))
+
+function ApprovalsView() {
+  const { type = '' } = useParams()
+  return <Approvals key={type} type={type} />
+}
+
 function Loading() {
   return <Card><EmptyState icon="list" title="Loading" message="Opening the page." /></Card>
 }
@@ -54,6 +62,7 @@ const BUILT: Record<string, () => ReactNode> = {
   '/action-items': () => <ActionItems />,
   '/claims': () => <Claims />,
   '/incidents': () => <IncidentReports key="" view="" />,
+  '/approvals': () => <Approvals key="" type="" />,
 }
 
 function NotAllowed({ title }: { title: string }) {
@@ -101,6 +110,7 @@ export default function AppRoutes({ session }: { session: Session | null }) {
       <Route path="/properties/:id" element={<PropertyDetail />} />
       <Route path="/properties/:id/:form/:entryId" element={<EntryEditorPage />} />
       <Route path="/incidents/:view" element={<IncidentView />} />
+      <Route path="/approvals/:type" element={<ApprovalsView />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
     </Suspense>
