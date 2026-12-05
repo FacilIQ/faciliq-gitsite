@@ -34,6 +34,8 @@ const CapexDashboard = ported<object>(() =>
   import('../ported/capex-dashboard/CapexDashboardRoute').then(m => ({ default: m.CapexDashboardRoute })))
 const RmDashboard = ported<object>(() =>
   import('../ported/rm-dashboard/RmDashboardRoute').then(m => ({ default: m.RmDashboardRoute })))
+const IncidentsDashboard = ported<object>(() =>
+  import('../ported/ir-dashboard/IncidentsDashboardRoute').then(m => ({ default: m.IncidentsDashboardRoute })))
 
 const ContractorProjects = ported<{ contractorId: string }>(() =>
   import('../ported/contractor-projects/ContractorProjectsRoute').then(m => ({ default: m.ContractorProjectsRoute })))
@@ -68,6 +70,7 @@ const BUILT: Record<string, () => ReactNode> = {
   '/rm': () => <ProjectsSearch key="rm" source="rm" />,
   '/dashboards/capex': () => <CapexDashboard />,
   '/dashboards/rm': () => <RmDashboard />,
+  '/dashboards/incidents': () => <IncidentsDashboard />,
   '/site-evaluations': () => <SiteEvaluations />,
   '/contractors': () => <Contractors />,
   '/action-items': () => <ActionItems />,

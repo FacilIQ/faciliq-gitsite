@@ -1,6 +1,8 @@
 /*
- * The dashboards' charts (CapEx and R&M: Projects bar, Assets pie). The server writes each one as
+ * The dashboards' charts. CapEx and R&M (Projects bar, Assets pie) write each one as
  *   mountMetricChart("<id>", "<count options JSON>", "<spend options JSON>", "count"|"spend")
+ * and Incidents (status tiles, Incident Types bar and pie) as
+ *   var options = '<options JSON>'; new ApexCharts(document.querySelector("#<id>"), parseOptions(options))
  * inside a <script>. The SPA never runs that script: fragment.ts reads the call's arguments as data
  * and this file builds the ApexCharts options from the JSON.
  *
@@ -15,7 +17,8 @@ export type Metric = "count" | "spend";
 export interface ChartCall {
   id: string;
   count: string;
-  spend: string;
+  /** null: a single chart with no Count/Spend toggle (Incidents). */
+  spend: string | null;
   initial: Metric;
 }
 
@@ -73,6 +76,13 @@ function localFunction(path: Path, source: string, handlers: ChartHandlers): Fn 
         if (label) handlers.selectStatus(String(label));
       };
     case "chart.events.legendClick":
+      if (source.includes("selectIncidentType")) {
+        // Incidents pie: the classic page opens the incident list for that type.
+        return (_ctx: unknown, seriesIndex: number, opts: any) => {
+          const label = opts?.globals?.labels?.[seriesIndex];
+          if (label) handlers.selectReport(String(label));
+        };
+      }
       return (_ctx: unknown, seriesIndex: number, opts: any) => {
         const label = opts?.globals?.labels?.[seriesIndex];
         if (label && label !== "Other") handlers.selectAsset(String(label));
@@ -85,7 +95,10 @@ function localFunction(path: Path, source: string, handlers: ChartHandlers): Fn 
           return pt && pt.z != null ? Math.round(pt.z) + "%" : val;
         };
       }
-      return (val: unknown) => Math.round(Number(val)) + "%";
+      if (source.includes("Math.round")) return (val: unknown) => Math.round(Number(val)) + "%";
+      // Shared charting.ts bar: `val + " %"` with showPercentajeSign, else the value as is.
+      if (source.includes("%")) return (val: unknown) => val + " %";
+      return (val: unknown) => val;
     case "xaxis.labels.formatter":
       return money ? moneyShort : roundCount;
     case "yaxis.labels.formatter":
@@ -98,6 +111,17 @@ function localFunction(path: Path, source: string, handlers: ChartHandlers): Fn 
     case "tooltip.z.formatter":
       return (val: unknown) => (val == null ? "" : Math.round(Number(val)) + "%");
     case "legend.formatter":
+      if (source.includes("legendText")) {
+        // Shared charting.ts pie (Incidents): "<label>: <pct> %" in a legendText span.
+        return (val: unknown, opts: any) => {
+          const series: unknown[] = opts?.w?.globals?.series ?? [];
+          const total = series.reduce((sum: number, cur) => sum + Number(cur), 0);
+          const name = escapeHtml(String(val == null ? "" : val));
+          if (!(total > 0)) return name;
+          const pct = (Number(series[Number(opts?.seriesIndex)]) / total) * 100;
+          return `<span class="legendText">${name}: ${pct.toFixed(0)} %</span>`;
+        };
+      }
       return (val: unknown, opts: any) => {
         const series: unknown[] = opts?.w?.globals?.series ?? [];
         const total = series.reduce((sum: number, cur) => sum + Number(cur), 0);
@@ -158,9 +182,9 @@ export function mountMetricChart(root: HTMLElement, call: ChartCall, handlers: C
   let disposed = false;
   let chart: InstanceType<ApexChartsCtor> | null = null;
   let offToggle = () => undefined as void;
-  let options: Record<Metric, Record<string, any>>;
+  let options: Record<Metric, Record<string, any> | null>;
   try {
-    options = { count: parseChartOptions(call.count, handlers), spend: parseChartOptions(call.spend, handlers) };
+    options = { count: parseChartOptions(call.count, handlers), spend: call.spend == null ? null : parseChartOptions(call.spend, handlers) };
   } catch (e) {
     console.error("dashboard: chart options did not parse", call.id, e);
     return () => undefined;
@@ -172,7 +196,9 @@ export function mountMetricChart(root: HTMLElement, call: ChartCall, handlers: C
   loadApex()
     .then((ApexCharts) => {
       if (disposed) return;
-      chart = new ApexCharts(el, options[current]);
+      const first = options[current] ?? options.count;
+      if (!first) return;
+      chart = new ApexCharts(el, first);
       void chart.render();
       const toggle = root.querySelector<HTMLElement>(`[data-chart-toggle="${CSS.escape(call.id)}"]`);
       if (!toggle) return;
@@ -180,10 +206,11 @@ export function mountMetricChart(root: HTMLElement, call: ChartCall, handlers: C
         const btn = (e.target as Element | null)?.closest<HTMLElement>("[data-metric]");
         if (!btn || !toggle.contains(btn)) return;
         const metric = btn.getAttribute("data-metric") as Metric | null;
-        if (!metric || metric === current || !options[metric]) return;
+        const next = metric ? options[metric] : null;
+        if (!metric || metric === current || !next) return;
         current = metric;
         toggle.querySelectorAll("[data-metric]").forEach((node) => node.classList.toggle("is-active", node === btn));
-        void chart?.updateOptions(options[metric], true, false);
+        void chart?.updateOptions(next, true, false);
       };
       toggle.addEventListener("click", onClick);
       offToggle = () => toggle.removeEventListener("click", onClick);

@@ -4,14 +4,15 @@ import type { ChartCall, Metric } from "./charts";
 
 /*
  * Turns the dashboard fragment the Maestro returns (the classic page's own server HTML) into a
- * detached, inert DOM tree, and reads out of its inline scripts the two things the classic client
- * took from them: the chart calls and the "My Projects" supervisor name.
+ * detached, inert DOM tree, and reads out of its inline scripts what the classic client took from
+ * them: the chart calls (CapEx / R&M mountMetricChart, Incidents `new ApexCharts(..., parseOptions(options))`),
+ * the Incidents tiles' click targets, and the "My Projects" supervisor name.
  *
  * Nothing the server wrote runs here:
  *   - <script> (and other active elements) are removed after their known call shapes are read
  *   - every on* attribute and javascript: URL is removed; the known calls (showUnit,
- *     toggleBudgetDetails, removeDashFilter, toggleDashboardSection) become data-dash-* attributes
- *     that mountDashboard handles
+ *     toggleBudgetDetails, removeDashFilter, toggleDashboardSection; a tile's selectReport) become
+ *     data-dash-* attributes that mountDashboard handles
  * Links: property rows (detailreportpage.jsp?_id=<property>) open the SPA property page, /spa/
  * links open in the router; other classic URLs open on the classic site in a new tab.
  */
@@ -24,6 +25,8 @@ export interface PreparedFragment {
 }
 
 const JS_STRING = String.raw`'((?:[^'\\]|\\.)*)'`;
+/** A JS string in either quote style: group 1 (single) or group 2 (double). */
+const ANY_JS_STRING = String.raw`(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")`;
 const JSON_STRING = String.raw`"((?:[^"\\]|\\.)*)"`;
 
 /** The value of a JS single-quoted literal as the server escaped it (\\ \' \x3c). */
@@ -37,11 +40,24 @@ const CHART_CALL = new RegExp(
   String.raw`mountMetricChart\(\s*"([A-Za-z][\w-]*)"\s*,\s*` + JSON_STRING + String.raw`\s*,\s*` + JSON_STRING + String.raw`\s*,\s*"(count|spend)"\s*\)`,
   "g",
 );
+// Incidents: var options = '<options JSON>'; var chart = new ApexCharts(document.querySelector("#<id>"), parseOptions(options));
+const APEX_CALL = new RegExp(
+  String.raw`var\s+options\s*=\s*` + JS_STRING + String.raw`\s*;\s*var\s+chart\s*=\s*new\s+ApexCharts\(\s*document\.querySelector\(\s*["']#([A-Za-z][\w-]*)["']\s*\)\s*,\s*parseOptions\(\s*options\s*\)\s*\)`,
+  "g",
+);
+// Incidents tiles: document.getElementById("<id>") ... chartElement.onclick = () => selectReport('<key>');
+const TILE_CLICK = new RegExp(
+  String.raw`getElementById\(\s*["']([A-Za-z][\w-]*)["']\s*\)[\s\S]*?\.onclick\s*=\s*\(\s*\)\s*=>\s*(?:selectReport|selectIncidentType)\(\s*` +
+    ANY_JS_STRING +
+    String.raw`\s*\)`,
+  "g",
+);
 const SUPERVISOR = new RegExp(String.raw`window\.currentUserSupervisorName\s*=\s*(?:null|` + JS_STRING + ")");
 
-/** Reads the chart calls and supervisor name from the fragment's script text (as data). */
-export function readScripts(html: string): { charts: ChartCall[]; supervisorName: string | null } {
+/** Reads the chart calls, tile clicks and supervisor name from the fragment's script text (as data). */
+export function readScripts(html: string): { charts: ChartCall[]; supervisorName: string | null; tileClicks: Array<{ id: string; key: string }> } {
   const charts: ChartCall[] = [];
+  const tileClicks: Array<{ id: string; key: string }> = [];
   let supervisorName: string | null = null;
   const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
   for (const script of scripts) {
@@ -57,10 +73,22 @@ export function readScripts(html: string): { charts: ChartCall[]; supervisorName
         // Not the shape we know: that chart stays empty.
       }
     }
+    for (const m of script.matchAll(APEX_CALL)) {
+      try {
+        const json = unescapeJs(m[1]);
+        JSON.parse(json);
+        charts.push({ id: m[2], count: json, spend: null, initial: "count" });
+      } catch {
+        // Not the shape we know: that chart stays empty.
+      }
+    }
+    for (const m of script.matchAll(TILE_CLICK)) {
+      tileClicks.push({ id: m[1], key: unescapeJs(m[2] ?? m[3] ?? "") });
+    }
     const s = SUPERVISOR.exec(script);
     if (s) supervisorName = s[1] != null ? unescapeJs(s[1]) : null;
   }
-  return { charts, supervisorName };
+  return { charts, supervisorName, tileClicks };
 }
 
 const ACTIVE_ELEMENTS = "script, iframe, object, embed, link, meta, base, form[action^='javascript' i]";
@@ -69,8 +97,8 @@ const ACTIVE_ELEMENTS = "script, iframe, object, embed, link, meta, base, form[a
 function markCall(el: Element, code: string): void {
   const c = code.trim().replace(/;\s*$/, "").replace(/^javascript:/i, "").trim();
   let m: RegExpExecArray | null;
-  if ((m = new RegExp(String.raw`^showUnit\(\s*` + JS_STRING + String.raw`\s*\)$`).exec(c))) {
-    el.setAttribute("data-dash-unit", unescapeJs(m[1]));
+  if ((m = new RegExp(String.raw`^showUnit\(\s*` + ANY_JS_STRING + String.raw`\s*\)$`).exec(c))) {
+    el.setAttribute("data-dash-unit", unescapeJs(m[1] ?? m[2] ?? ""));
   } else if ((m = /^toggleBudgetDetails\(\s*(true|false)\s*\)$/.exec(c))) {
     el.setAttribute("data-dash-budget", m[1] === "true" ? "open" : "close");
   } else if ((m = new RegExp(String.raw`^removeDashFilter\(\s*` + JS_STRING + String.raw`\s*(?:,\s*` + JS_STRING + String.raw`\s*)?\)$`).exec(c))) {
@@ -121,7 +149,7 @@ function applyStatusBadge(el: HTMLElement): void {
 }
 
 export function prepareFragment(html: string): PreparedFragment {
-  const { charts, supervisorName } = readScripts(html);
+  const { charts, supervisorName, tileClicks } = readScripts(html);
   // DOMParser builds an inert document: nothing in it runs or loads while we clean it.
   const doc = new DOMParser().parseFromString(`<!doctype html><body><div data-dash-fragment>${html}</div></body>`, "text/html");
   const root = doc.body.firstElementChild as HTMLElement;
@@ -169,6 +197,13 @@ export function prepareFragment(html: string): PreparedFragment {
     img.src = absoluteClassic(img.getAttribute("src") || "");
   });
   root.querySelectorAll<HTMLElement>("[data-fq-status]").forEach(applyStatusBadge);
+  for (const { id, key } of tileClicks) {
+    const el = root.querySelector(`#${CSS.escape(id)}`);
+    if (!el || !key) continue;
+    el.setAttribute("data-dash-report", key);
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+  }
 
   return { root, charts, supervisorName };
 }

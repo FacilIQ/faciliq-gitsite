@@ -109,9 +109,15 @@ export function DashboardRoute({ spec }: { spec: DashboardSpec }) {
     const cached = cacheRead(cacheKey);
     setHtml(cached);
     setState({ kind: "loading" });
-    maestroGet<{ html: string }>("dashboard", { name: spec.name, dashFrag: "1", ...JSON.parse(paramsKey) })
+    maestroGet<{ html: string; redirect?: string }>("dashboard", { name: spec.name, dashFrag: "1", ...JSON.parse(paramsKey) })
       .then((data) => {
         if (!alive) return;
+        // No access to this dashboard: the classic page sends the user to the first one they can open.
+        // `applied` keeps that page from restoring (and re-saving) a last search on arrival.
+        if (typeof data?.redirect === "string" && /^\/dashboards\/[a-z]+$/.test(data.redirect)) {
+          navigateRef.current(`${data.redirect}?applied=1`, { replace: true });
+          return;
+        }
         const fresh = typeof data?.html === "string" ? data.html : "";
         if (!fresh.trim()) throw new ApiError("The dashboard did not render.");
         cacheWrite(spec.cachePrefix, cacheKey, fresh);
