@@ -36,11 +36,11 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Maestro `contractorHome` / `contractorProjects` | done | Test Contract: Projects payload equal to the classic Projects tab (1261 rows; only the `_dest` return target differs); another contractor's id → 404; staff actions → 403; super → 403 on contractor actions. Approvals (13) + reports re-checked after the bundle change: unchanged |
 | Contractor screens: Home (→ Projects, company chooser, legal-gate card), Projects `/contractor/:id/projects`, contractor-only nav | live | Test Contract via persona proxy: lands on Projects (1,085 open of 1,261), search + sort work, rows open the classic item in a new tab, nav = Home + Projects, staff URLs bounce to Home; staff nav unchanged. Chooser / legal / not-activated paths checked with sample data only |
 | Persona pass: ported pages as non-TLA Beynon (GitSite host) | done | Properties 1 row, CapEx 12, R&M 19, Contractors 19, Incidents / Site Evaluations / Action Items empty for that property, Approvals 11 tabs (as approvalNav); Claims "Not available" = /b/claims 403s this user on the classic site too. No console errors besides that 403 |
+| Editor polish: entry name in the title, SMART_HIDE ("Calculated": read-only when set, hidden when empty), connected-users memo hidden via manifest `SYSTEM_FIELDS` | live | super via proxy on existing project, R&M, asset entries and the property Overview; no saves |
 | View-only gating in the editor | live | Save/New hidden when the Maestro says canEdit false (server already refused) |
 
 ## Next
 1. View Only CapEx persona (no Config fixture with only View Only found yet). Nav still lists Claims for users the claims endpoint refuses (the classic menu does too).
-2. SPA: entry name in the editor title; SMART_HIDE fields; hide the connected-users JSON memo
 5. Contractor surface: Home + Projects done; next Contractor Dashboard (record widget, also the staff view of a contractor record), Vendor Legal Onboarding + Claim Document Upload (writes: classic links for now).
 6. Approvals: a decision test on the e2e fixture property only; red-dot badges (classic used sessionStorage bs_notif_cache).
 3. Maestro: edit rules for non-level forms (notes/docs/photos adds on CapEx/R&M are allowed for View Only today: allowViewOnlyAdds): sections, labels, showWhen, hidden/readOnly, required.
@@ -75,6 +75,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Approval decisions post to the same endpoints as the classic page (/b/homepage decide/saveNote/saveDraft/reassign, /b/changeOrders, /b/contractorNotes, follow-ups like /b/agreements assignPendingRecurring). Invoice, change order, completion, contractor and photo links open the classic page (new tab): their payload does not say which form the entry is on.
 
 ## Monday (needs Jerem)
+- **Calculated (SMART_HIDE) fields can't be typed in the SPA**, as on the classic form (70 on Config, 53 of them on Assets, e.g. Final cost, Converted to, NTE amount): read-only when set, hidden when empty, so a new asset shows none of them. If people do type any of these on the classic site, name them and they get a different rule.
 - **Contractors not yet onboarded see "Continue on the FacilIQ site"** in the SPA. Their classic homepage (vendor packet, tabs) gets its data from a header script the page builds as JavaScript text; the SPA would have to run server-built script to use it, or the page's server code would need a data-only mode (an edit to the existing app). Everything they do there is signing and uploads anyway. OK to leave it classic until the onboarding flow is rebuilt?
 - **Home writes left out:** Quick create, Customize homepage, notification Mark read, Approve/Reject from Home (opens the classic item). Port them, or keep them classic-only?
 - **Approval decisions not exercised yet** from the SPA (each signs a real approval row and can send email). Want me to run one on the E2E fixture property, or will you click one?
