@@ -62,12 +62,12 @@ function localToIso(s: string): string | null {
 }
 
 /** What the Maestro is sent for one key: blanks become null except for text. */
-function outgoing(kind: FieldKind, v: unknown): unknown {
+export function outgoing(kind: FieldKind, v: unknown): unknown {
   if (v === '' && kind !== 'text' && kind !== 'memo') return null
   return v
 }
 
-function initialValues(entry: Entry, blank: boolean): Values {
+export function initialValues(entry: Entry, blank: boolean): Values {
   const out: Values = {}
   for (const f of Object.values(entry.fields)) {
     out[f.key] = blank ? blankValue(fieldKind(f.type)) : f.value ?? null
@@ -75,10 +75,10 @@ function initialValues(entry: Entry, blank: boolean): Values {
   return out
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+export const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
 
 /** BAD_FIELDS detail names the keys; pick out the ones this entry has. */
-function badKeys(message: string, entry: Entry): string[] {
+export function badKeys(message: string, entry: Entry): string[] {
   const keys = Object.keys(entry.fields)
   const tokens = new Set(message.split(/[^A-Za-z0-9_]+/).filter(Boolean))
   return keys.filter(k => tokens.has(k))
@@ -103,7 +103,7 @@ function ReadOnlyField({ field }: { field: Field }) {
   )
 }
 
-function FieldInput({ field, value, onChange, error, editable, required }: {
+export function FieldInput({ field, value, onChange, error, editable, required }: {
   field: Field
   value: unknown
   onChange: (v: unknown) => void

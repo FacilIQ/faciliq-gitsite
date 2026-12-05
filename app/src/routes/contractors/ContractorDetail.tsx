@@ -5,16 +5,22 @@ import { displayText, isEmptyField, type Entry, type Field } from '../../lib/fie
 import { valuesOf, viewSections } from '../../lib/manifest'
 import useMaestro from '../../lib/useMaestro'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
+import InfoEditor from './InfoEditor'
+import NotesTab from './NotesTab'
+import DocumentsTab from './DocumentsTab'
+import PropertiesTab from './PropertiesTab'
 import {
-  Card, Checkbox, DataTable, EmptyState, ErrorState, PageHeader, Pill, Spinner, StatusBadge, Tabs,
+  Button, Card, Checkbox, DataTable, EmptyState, ErrorState, PageHeader, Pill, Spinner, StatusBadge, Tabs,
   type Column, type TabItem,
 } from '../../ui'
 
 /*
- * Staff view of a contractor record, read-only: the Vendor/Contractor Info fields, the Contractor
- * Contacts list and the Projects tab. The Maestro's `contractor` action gates it (the contractor
- * is on the caller's Contractors list, or the caller is a super; otherwise 404). Edits, notes,
- * documents and the vendor packet stay on the classic page ("Open in classic").
+ * Staff view of a contractor record: Vendor/Contractor Info (view + Edit), Contractor Contacts,
+ * Notes (internal + vendor correspondence), Documents and the vendor packet, Selected Properties
+ * (picker + property review) and Projects. The Maestro gates every call (the contractor is on the
+ * caller's Contractors list, or the caller is a super; otherwise 404). Still on the classic page:
+ * + Contact (its save sends the FacilIQ invite), Tax ID / EIN / ACH and bank / Authorized
+ * Signature / logo / Active / Records only, and deleting documents.
  */
 
 interface ContractorRowSummary {
@@ -41,6 +47,9 @@ const INFO_FORM = 'vendorContractorInfo'
 const TABS: TabItem[] = [
   { id: 'info', label: 'Info' },
   { id: 'contacts', label: 'Contacts' },
+  { id: 'notes', label: 'Notes' },
+  { id: 'documents', label: 'Documents' },
+  { id: 'properties', label: 'Properties' },
   { id: 'projects', label: 'Projects' },
 ]
 
@@ -119,8 +128,11 @@ export default function ContractorDetail() {
         <Tabs tabs={tabs} value={active} onChange={selectTab} label="Contractor sections">
           {[...visited].map(tab => (
             <div key={tab} hidden={tab !== active}>
-              {tab === 'info' && <InfoTab info={data.info} />}
-              {tab === 'contacts' && <ContactsTab contacts={data.contacts} />}
+              {tab === 'info' && <InfoTab info={data.info} contractorId={data.id} classicUrl={classic} onSaved={reload} />}
+              {tab === 'contacts' && <ContactsTab contacts={data.contacts} classicUrl={classic} />}
+              {tab === 'notes' && <NotesTab contractorId={data.id} />}
+              {tab === 'documents' && <DocumentsTab contractorId={data.id} />}
+              {tab === 'properties' && <PropertiesTab contractorId={data.id} />}
               {tab === 'projects' && (
                 <div className="tabpad">
                   <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
@@ -136,8 +148,16 @@ export default function ContractorDetail() {
   )
 }
 
-function InfoTab({ info }: { info: Entry | null }) {
+function InfoTab({ info, contractorId, classicUrl, onSaved }: { info: Entry | null; contractorId: string; classicUrl: string; onSaved: () => void }) {
   const [showEmpty, setShowEmpty] = useState(false)
+  const [editing, setEditing] = useState(false)
+  if (editing) {
+    return (
+      <div className="tabpad">
+        <InfoEditor contractorId={contractorId} classicUrl={classicUrl} onDone={saved => { setEditing(false); if (saved) onSaved() }} />
+      </div>
+    )
+  }
   if (!info) {
     return <div className="tabpad"><EmptyState title="No contractor info" message="This contractor has no info entry you can see." /></div>
   }
@@ -150,11 +170,10 @@ function InfoTab({ info }: { info: Entry | null }) {
 
   return (
     <div className="tabpad">
-      {emptyCount > 0 && (
-        <div className="tabtools">
-          <Checkbox label={`Show empty fields (${emptyCount})`} checked={showEmpty} onChange={setShowEmpty} />
-        </div>
-      )}
+      <div className="tabtools">
+        {emptyCount > 0 && <Checkbox label={`Show empty fields (${emptyCount})`} checked={showEmpty} onChange={setShowEmpty} />}
+        <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Edit</Button>
+      </div>
       {shown.length === 0 ? (
         <EmptyState title="Nothing filled in yet" message="Every field on this contractor is empty." />
       ) : (
@@ -179,7 +198,7 @@ function InfoTab({ info }: { info: Entry | null }) {
 /** Contractor Contacts columns, in the classic list's order, then ToS & Conduct. */
 const CONTACT_KEYS = ['firstName', 'lastName', 'title', 'mobilePhone', 'email', 'user', 'location', 'dateSent']
 
-function ContactsTab({ contacts }: { contacts: ContactRow[] }) {
+function ContactsTab({ contacts, classicUrl }: { contacts: ContactRow[]; classicUrl: string }) {
   const columns = useMemo<Column<ContactRow>[]>(() => {
     const present = CONTACT_KEYS.filter(k => contacts.some(c => c.fields[k] && !isEmptyField(c.fields[k])))
     const cols: Column<ContactRow>[] = present.map(k => {
@@ -202,6 +221,13 @@ function ContactsTab({ contacts }: { contacts: ContactRow[] }) {
   }, [contacts])
 
   return (
+    <>
+    {classicUrl && (
+      <div className="tabtools">
+        <a className="btn btn--secondary btn--sm" href={classicUrl} target="_blank" rel="noopener noreferrer">+ Contact on classic</a>
+        <span className="muted">Adding a contact sends them the FacilIQ invite, so it stays on the classic page.</span>
+      </div>
+    )}
     <DataTable
       caption="Contacts"
       columns={columns}
@@ -213,5 +239,6 @@ function ContactsTab({ contacts }: { contacts: ContactRow[] }) {
       emptyMessage="This contractor has no contacts."
       maxHeight="60vh"
     />
+    </>
   )
 }

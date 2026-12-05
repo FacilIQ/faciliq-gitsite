@@ -1,0 +1,147 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { ApiError } from '../../lib/useMaestro'
+import { controlLock, fieldKind, isEditableKind, type Entry, type Field } from '../../lib/fields'
+import { viewSections } from '../../lib/manifest'
+import { FieldInput, badKeys, initialValues, outgoing, same } from '../properties/EntryEditor'
+import { Button, ErrorState, Spinner } from '../../ui'
+import { getInfoForm, saveInfo, type InfoForm } from './staffApi'
+
+/*
+ * Edit Vendor/Contractor Info as staff, with the rules of the classic edit page: the tenant's
+ * Required (lifted while Archive Contractor is ticked), field controls on the stored values
+ * (Address, City, … are read-only once the contractor is archived), and only the fields staff type
+ * there. Selected Properties is edited on its own tab. The Maestro re-checks everything.
+ */
+
+const FORM = 'vendorContractorInfo'
+type Values = Record<string, unknown>
+
+const isBlank = (v: unknown) =>
+  v === null || v === undefined || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0)
+
+export default function InfoEditor({ contractorId, classicUrl, onDone }: {
+  contractorId: string
+  classicUrl: string
+  /** Leave edit mode; `saved` when something was stored (the record view reloads). */
+  onDone: (saved: boolean) => void
+}) {
+  const [form, setForm] = useState<InfoForm | null>(null)
+  const [loadError, setLoadError] = useState<ApiError | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const [base, setBase] = useState<Values>({})
+  const [draft, setDraft] = useState<Values>({})
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [banner, setBanner] = useState<{ tone: 'good' | 'alert'; text: string } | null>(null)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const adopt = (f: InfoForm) => {
+    const v = initialValues(f.entry, false)
+    setForm(f)
+    setBase(v)
+    setDraft(v)
+    setErrors({})
+  }
+
+  useEffect(() => {
+    let live = true
+    setLoadError(null)
+    getInfoForm(contractorId)
+      .then(f => { if (live) adopt(f) })
+      .catch(e => { if (live) setLoadError(e instanceof ApiError ? e : new ApiError(String(e))) })
+    return () => { live = false }
+  }, [contractorId, attempt])
+
+  if (loadError) return <ErrorState title="The edit form did not load" message={loadError.message} onRetry={() => setAttempt(n => n + 1)} />
+  if (!form) return <div className="dt__state"><Spinner /></div>
+
+  const entry: Entry = form.entry
+  const fields = Object.values(entry.fields).filter(f => f.key !== 'selProperties')
+  const archiving = base.archived === true || draft.archived === true
+  const editable = (f: Field) => f.writable && form.editKeys.includes(f.key) && isEditableKind(fieldKind(f.type), f) && !controlLock(f, base)
+  const required = (f: Field) => !!f.required && !archiving
+  const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
+  const sections = viewSections(FORM, { ...entry, fields: Object.fromEntries(fields.map(f => [f.key, f])) }, draft)
+    .map(s => ({ ...s, items: s.items.filter(i => controlLock(i.field, base) !== 'hidden') }))
+    .filter(s => s.items.length > 0)
+
+  async function save(e: FormEvent) {
+    e.preventDefault()
+    if (!changed.length) return setBanner({ tone: 'good', text: 'Nothing changed.' })
+    // Every Required field, as the classic Save checks them (not only the changed ones).
+    const missing = fields.filter(f => required(f) && editable(f) && fieldKind(f.type) !== 'boolean' && isBlank(draft[f.key]))
+    if (missing.length) {
+      setErrors(Object.fromEntries(missing.map(f => [f.key, 'Required.'])))
+      return setBanner({ tone: 'alert', text: `Not saved. Fill in: ${missing.map(f => f.label).join(', ')}.` })
+    }
+    const values: Values = {}
+    for (const f of changed) values[f.key] = outgoing(fieldKind(f.type), draft[f.key])
+    setSaving(true)
+    setBanner(null)
+    setErrors({})
+    try {
+      adopt(await saveInfo(contractorId, values))
+      setSaved(true)
+      setBanner({ tone: 'good', text: 'Saved.' })
+    } catch (err) {
+      const apiErr = err instanceof ApiError ? err : new ApiError(err instanceof Error ? err.message : 'Save failed.')
+      const keys = badKeys(apiErr.message, entry)
+      const labels = keys.map(k => entry.fields[k]?.label || k)
+      if (apiErr.code === 'REQUIRED') {
+        setErrors(Object.fromEntries(keys.map(k => [k, 'Required.'])))
+        setBanner({ tone: 'alert', text: `Not saved. Fill in: ${labels.join(', ')}.` })
+      } else if (apiErr.code === 'BAD_FIELDS' || apiErr.code === 'READ_ONLY') {
+        setErrors(Object.fromEntries(keys.map(k => [k, 'This field could not be saved.'])))
+        setBanner({ tone: 'alert', text: labels.length ? `Not saved. Check: ${labels.join(', ')}.` : apiErr.message })
+      } else {
+        setBanner({ tone: 'alert', text: apiErr.message })
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function change(key: string, v: unknown) {
+    setDraft(d => ({ ...d, [key]: v }))
+    if (errors[key]) setErrors(es => { const n = { ...es }; delete n[key]; return n })
+  }
+
+  return (
+    <form onSubmit={save} noValidate>
+      {banner && <div className={`banner banner--${banner.tone}`} role={banner.tone === 'alert' ? 'alert' : 'status'}>{banner.text}</div>}
+      {draft.archived === true && base.archived !== true && (
+        <div className="banner banner--warn" role="status">Archiving: required fields are not checked while Archive Contractor is ticked.</div>
+      )}
+      {sections.map(s => (
+        <section key={s.id} className="fsection">
+          {s.label && <h3 className={`fsection__title${s.nested ? ' fsection__title--nested' : ''}`}>{s.label}</h3>}
+          <div className="formgrid">
+            {s.items.map(({ field }) => (
+              <FieldInput
+                key={field.key}
+                field={field}
+                value={draft[field.key]}
+                error={errors[field.key]}
+                editable={editable(field)}
+                required={required(field)}
+                onChange={v => change(field.key, v)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+      {form.classicOnly.length > 0 && (
+        <p className="muted">
+          Edited on the classic page: {form.classicOnly.join(', ')}.{' '}
+          {classicUrl && <a href={classicUrl} target="_blank" rel="noopener noreferrer">Open in classic</a>}
+        </p>
+      )}
+      <div className="formactions">
+        <Button type="submit" loading={saving} disabled={!changed.length}>Save</Button>
+        {changed.length > 0 && !saving && <Button variant="ghost" onClick={() => { setDraft(base); setErrors({}) }}>Undo changes</Button>}
+        <Button variant="secondary" onClick={() => onDone(saved)}>{saved ? 'Done' : 'Cancel'}</Button>
+        {changed.length > 0 && <span className="muted">{changed.length} unsaved change{changed.length === 1 ? '' : 's'}</span>}
+      </div>
+    </form>
+  )
+}
