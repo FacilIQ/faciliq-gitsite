@@ -55,6 +55,7 @@ const Notifications = lazy(() => import("../ported/notifications/NotificationsRo
 
 const OtherReportPage = lazy(() => import("../ported/other-reports/ReportPageRoute"))
 const OtherReportModule = lazy(() => import("../ported/other-reports/ModuleRoute"))
+const OtherProjectsExport = lazy(() => import("../ported/other-reports/ProjectsExportRoute"))
 
 const StaffUserLogins = ported<object>(() =>
   import('../ported/staff-user-logins/StaffUserLoginsRoute').then(m => ({ default: m.StaffUserLoginsRoute })))
@@ -250,6 +251,7 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/financial/deposits" element={<Financial key="deposits" kind="deposits" />} />
       <Route path="/reports/staff-user-logins" element={<StaffUserLogins />} />
       <Route path="/reports/action-items" element={<ActionItems />} />
+      <Route path="/reports/other/projectsExport" element={<OtherProjectsExport />} />
       <Route path="/reports/other/:name" element={<OtherReportPage />} />
       <Route path="/reports/module/:id" element={<OtherReportModule />} />
       <Route path="/notifications" element={<Notifications />} />
