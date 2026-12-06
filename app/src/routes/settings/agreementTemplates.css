@@ -1,0 +1,64 @@
+/* Settings > Agreement Template Builder. */
+.atb-menu {
+  position: relative;
+  display: inline-block;
+}
+.atb-menu__list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  min-width: 240px;
+  max-height: 60vh;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+.atb-menu__item {
+  display: block;
+  width: 100%;
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.atb-menu__item:hover,
+.atb-menu__item:focus-visible {
+  background: var(--brand-50);
+}
+.atb-editor {
+  padding: 0;
+}
+.atb-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.atb-discontinued {
+  color: var(--red-700);
+}
+.atb-preview {
+  max-height: 70vh;
+  overflow: auto;
+}
+.atb-preview .db-field-value {
+  background: var(--brand-50);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.atb-sig {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}

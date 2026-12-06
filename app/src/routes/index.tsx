@@ -75,6 +75,8 @@ const ApprovalFlowPage = lazy(() => import('./settings/SettingsLists').then(m =>
 const ApprovalWorkflowsPage = lazy(() => import('./settings/ApprovalWorkflows').then(m => ({ default: m.ApprovalWorkflowsPage })))
 const ApprovalWorkflowPage = lazy(() => import('./settings/ApprovalWorkflows').then(m => ({ default: m.ApprovalWorkflowPage })))
 const AddPropertyPage = lazy(() => import('./settings/AddProperty').then(m => ({ default: m.AddPropertyPage })))
+const AgreementTemplatesPage = lazy(() => import('./settings/AgreementTemplates').then(m => ({ default: m.AgreementTemplatesPage })))
+const AgreementTemplatePage = lazy(() => import('./settings/AgreementTemplates').then(m => ({ default: m.AgreementTemplatePage })))
 const SiteEvaluationTypesPage = lazy(() => import('./settings/SiteEvaluationEditor').then(m => ({ default: m.SiteEvaluationTypesPage })))
 const SiteEvaluationNodePage = lazy(() => import('./settings/SiteEvaluationEditor').then(m => ({ default: m.SiteEvaluationNodePage })))
 const SharedLinksPagesPage = lazy(() => import('./settings/SharedLinks').then(m => ({ default: m.SharedLinksPagesPage })))
@@ -261,6 +263,8 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/settings/approval-workflows" element={<ApprovalWorkflowsPage />} />
       <Route path="/settings/approval-workflows/:entryId" element={<ApprovalWorkflowPage />} />
       <Route path="/settings/add-property" element={<AddPropertyPage />} />
+      <Route path="/settings/agreement-templates" element={<AgreementTemplatesPage />} />
+      <Route path="/settings/agreement-templates/:entryId" element={<AgreementTemplatePage />} />
       <Route path="/settings/site-evaluation-editor" element={<SiteEvaluationTypesPage />} />
       <Route path="/settings/site-evaluation-editor/:entryId" element={<SiteEvaluationNodePage />} />
       <Route path="/settings/shared-links" element={<SharedLinksPagesPage />} />
