@@ -25,6 +25,8 @@ export interface CatalogItem {
   spa: string
   classic: string
   note: string
+  /** A platform list module shown by the SPA module viewer (Billing). */
+  moduleId?: string
 }
 
 export function classicUrl(path: string): string {
@@ -86,7 +88,7 @@ function Hub() {
             <li key={i.id}>
               <a className="quicklinks__item" href={classicUrl(i.classic)} target="_blank" rel="noopener noreferrer" title={i.note || undefined}>
                 <Icon name="external" />
-                <span>{i.label}</span>
+                <span>{i.label}{i.note && <small className="muted"> · {i.note}</small>}</span>
               </a>
             </li>
           ))}
