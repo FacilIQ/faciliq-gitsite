@@ -120,7 +120,7 @@ function propertyKey(name: string, id: string): string {
   return (name.trim() || id.trim()).toLocaleLowerCase();
 }
 
-/** Platform record ids look like `1000002___1152710`. A bare name is not one. */
+/** Platform record ids are digits, three underscores, digits. A bare name is not one. */
 export function propertySummaryUrl(propertyId: string): string {
   const id = propertyId.trim();
   if (!id.includes("___")) return "";

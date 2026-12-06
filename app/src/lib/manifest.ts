@@ -1,11 +1,13 @@
 /*
- * Reading the generated form manifests (app/src/manifest, see docs/manifest-notes.md) for the
- * screens: which fields a form lays out and in which sections, which of them show for the
+ * Reading the form manifests for the screens. The manifests are the org's own (generated from its
+ * form schema, ids included), so they are not in this bundle: the Maestro serves them (`manifests`
+ * action) and loadManifests() keeps them by version before any screen renders. For the screens: which fields a form lays out and in which sections, which of them show for the
  * current values (showWhen, walked up the parent chain), and a blank entry built from the
  * schema when the Maestro has no entry to borrow fields from.
  */
 
-import { manifests, type FieldType, type FormManifest, type ManifestField, type ManifestSection } from '../manifest'
+import { maestroGet } from '../api'
+import type { FieldType, FormManifest, ManifestField, ManifestSection } from './manifestTypes'
 import { displayText, fieldKind, isEmptyField, pickColumns, type Entry, type Field, type FieldKind } from './fields'
 
 /**
@@ -17,11 +19,56 @@ const FORM_ALIASES: Record<string, string> = {
   contractorInvoices: 'propertyInvoices',
 }
 
+// ------------------------------------------------------------------ loading
+
+/** This org's manifests, by form name. Empty until loadManifests() has run (or when the org has none). */
+let manifests: Record<string, FormManifest> = {}
+let loadedVersion = ''
+
+const STORE_KEY = 'fiq.manifests'
+
+function isManifestSet(v: unknown): v is Record<string, FormManifest> {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false
+  return Object.values(v as Record<string, unknown>).every(m => !!m && typeof m === 'object' && Array.isArray((m as FormManifest).sections))
+}
+
+/**
+ * Make the org's manifests available to manifestFor(). `version` is the session's manifestVersion:
+ * "" means the org has none (screens show raw fields). A copy kept in localStorage under the same
+ * version is used without a request (schema only, no record values). Never throws: on failure the
+ * screens fall back to raw fields, and the next load tries again.
+ */
+export async function loadManifests(version: string | undefined): Promise<void> {
+  const want = typeof version === 'string' ? version : ''
+  if (!want) {
+    manifests = {}
+    loadedVersion = ''
+    return
+  }
+  if (want === loadedVersion) return
+  try {
+    const kept = JSON.parse(localStorage.getItem(STORE_KEY) || 'null')
+    if (kept && kept.version === want && isManifestSet(kept.forms)) {
+      manifests = kept.forms
+      loadedVersion = want
+      return
+    }
+  } catch { /* storage unavailable or unreadable: fetch */ }
+  try {
+    const d = await maestroGet<{ version: string; forms: unknown }>('manifests')
+    if (!isManifestSet(d?.forms)) return
+    manifests = d.forms
+    loadedVersion = d.version || want
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ version: loadedVersion, forms: d.forms }))
+    } catch { /* storage full or off: keep it in memory only */ }
+  } catch { /* the screens fall back to raw fields */ }
+}
+
 /** The manifest for a Maestro form name, or undefined (the screen then falls back to the raw fields). */
 export function manifestFor(form: string): FormManifest | undefined {
   const name = FORM_ALIASES[form] ?? form
-  const all = manifests as Record<string, FormManifest>
-  return Object.prototype.hasOwnProperty.call(all, name) ? all[name] : undefined
+  return Object.prototype.hasOwnProperty.call(manifests, name) ? manifests[name] : undefined
 }
 
 // ------------------------------------------------------------------ index
@@ -59,7 +106,7 @@ function isGeneratedRelationship(f: ManifestField): boolean {
  *
  * Field controls: HIDDEN_DEFAULT / READONLY_DEFAULT come through as `hidden` / `readOnly`.
  * CUSTOM (view READONLY/HIDDEN when another field has a value) is ignored for now: which way
- * the condition applies is unverified (docs/manifest-notes.md). SMART_HIDE ("Calculated") is
+ * the condition applies is unverified (the manifest notes in the Maestro repo). SMART_HIDE ("Calculated") is
  * applied per entry in viewSections (see isSmartHide). READONLY_WHEN_COMPLETED is applied per entry from the Maestro's control.active (lib/fields.ts controlLock).
  */
 export function isRenderable(f: ManifestField): boolean {

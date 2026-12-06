@@ -8,6 +8,8 @@
  */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { ApiError, detectRefusal, getSession, logout, onSessionLost, type Session, type SessionRefusal } from './api'
+import { setClassicOrigin } from './lib/classic'
+import { loadManifests } from './lib/manifest'
 
 interface SessionState {
   session: Session | null
@@ -62,12 +64,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true
     getSession()
-      .then(session => {
+      .then(async session => {
         if (!alive) return
+        // The org's classic host and form manifests come from the Maestro: none are built in.
+        setClassicOrigin(session.classicOrigin)
         if (!session.loggedIn) {
           void settleSignedOut(() => alive)
           return
         }
+        await loadManifests(session.manifestVersion)
+        if (!alive) return
         setState({ session, loading: false, error: '', signedOut: false, refusal: null })
       })
       .catch((e: unknown) => {

@@ -1,6 +1,6 @@
 # faciliq-gitsite
 
-FacilIQ front end as a static SPA, deployed as a BlueStep GitSite (Config: https://gitconfigfaciliq.faciliq.net/). Data and rules live in the FacilIQ Maestro endpoint on the org; this repo is only the front end.
+FacilIQ front end as a static SPA, deployed as a BlueStep GitSite (first on Config; other orgs: docs/ROLLOUT-OTHER-ORGS.md). Data and rules live in the FacilIQ Maestro endpoint on the org; this repo is only the front end.
 
 ```
 npm install

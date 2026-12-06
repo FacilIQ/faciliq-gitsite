@@ -175,6 +175,10 @@ export interface Session {
   audience?: Audience
   isTopLevelAdmin?: boolean
   nav?: NavItem[]
+  /** The org's classic site origin (where classic pages open). From the Maestro, never built in. */
+  classicOrigin?: string
+  /** The org's form manifest set (lib/manifest.ts loadManifests); "" when the org has none. */
+  manifestVersion?: string
 }
 
 export const getSession = (): Promise<Session> => maestroGet<Session>('session')

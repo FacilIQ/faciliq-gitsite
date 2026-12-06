@@ -35,7 +35,7 @@ export interface CatalogProperty {
   name: string;
   ownership: string;
   unitPath: UnitRef[];
-  /** Platform id, such as `1000002___4`. Used when the record has no view URL. */
+  /** Platform id (digits, three underscores, digits). Used when the record has no view URL. */
   id?: string;
   viewUrl?: string;
 }
