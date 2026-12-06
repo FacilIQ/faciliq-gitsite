@@ -848,7 +848,7 @@ const initContractProjectPage = () => {
           </select>` : "";
       const html = `
           <div style="margin-bottom: 15px;">
-            <textarea id="actionItemDesc" class="form-control no-form-control" rows="4" placeholder="Description (Optional)" style="width: 100%;">${projectDescription}</textarea>
+            <textarea id="actionItemDesc" class="form-control no-form-control" rows="4" placeholder="Description (Optional)" style="width: 100%;">${escVendorText(projectDescription)}</textarea>
           </div>
           <div style="margin-bottom: 15px;">
             <label style="display: block; text-align: left; margin-bottom: 5px; font-weight: bold;">Assign to (Optional):</label>

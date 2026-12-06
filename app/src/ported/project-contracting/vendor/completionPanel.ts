@@ -2,6 +2,7 @@
 // Vendored from faciliq-relate-apps apps/merge-reports/vanilla/shared/completionPanel.ts (comments and types stripped,
 // GitSite port edits applied by the vendoring script). Do not edit by hand: change the classic file
 // and vendor again.
+import { cleanHtml } from "../../../lib/safeHtml";
 function panelFor(strip) {
   const id = strip.getAttribute("data-rfp-id") || "";
   return strip.parentElement?.querySelector(`tr.cvPanelRow[data-rfp-id="${CSS.escape(id)}"]`) || null;
@@ -120,8 +121,9 @@ function initViewContractPopups() {
     fetch(`/b/agreements?action=getAgreement&agreementId=${encodeURIComponent(agreementId)}`).then((r) => r.json()).then((data) => {
       if (!data || !data.mergedContent) throw new Error("no content");
       Swal.fire({
-        title: name,
-        html: `<div class="cvContractView">${data.mergedContent}</div>`,
+        // GitSite: the name is text and the contract body is cleaned before the dialog sets it as HTML.
+        title: esc(name),
+        html: cleanHtml(`<div class="cvContractView">${data.mergedContent}</div>`),
         width: "800px",
         showCloseButton: true,
         showConfirmButton: false,
