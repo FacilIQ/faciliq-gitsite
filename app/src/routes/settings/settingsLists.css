@@ -90,3 +90,51 @@
 .bsf-item {
   font-weight: 400;
 }
+
+/* Unit Heads edit page: the classic edit page's rows (label + hint, then the field). */
+.uh-form {
+  display: grid;
+}
+.uh-fieldset {
+  display: grid;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.uh-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 32%) 1fr;
+  gap: 4px 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.uh-row:last-child {
+  border-bottom: 0;
+}
+.uh-label label {
+  font-weight: 600;
+  color: var(--ink);
+}
+.uh-hint {
+  display: block;
+  font-size: 12px;
+}
+.uh-field .input {
+  max-width: 360px;
+}
+.uh-multi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 12px;
+}
+.uh-list {
+  margin: 0;
+  padding-left: 18px;
+}
+@media (max-width: 720px) {
+  .uh-row {
+    grid-template-columns: 1fr;
+  }
+}

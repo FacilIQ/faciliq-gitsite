@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ApiError, maestroGet } from '../../lib/useMaestro'
 import { EmptyState, ErrorState, Spinner } from '../../ui'
 import { mountPropertySummary } from './mount'
 import '../project-contracting/styles.css'
 import './classic.css'
+import './rm.css'
 import './styles.css'
 
 /** What the classic Property Summary page shows the caller (its permission branches). */
@@ -19,10 +20,14 @@ interface SummaryData {
 
 /**
  * The classic Property Summary page: Budget Summary, the KPI cards, and the budget table by
- * building, section and asset. The Maestro runs the classic report (action=propertySummary).
+ * building, section and asset. The Maestro runs the classic report (action=propertySummary). A
+ * caller with R&M but no CapEx access gets the classic R&M Property Summary instead (mode rmOnly:
+ * this year's R&M items, Budget and Actual by building, section and asset).
  */
 export default function PropertySummaryTab({ recordId }: { recordId: string }) {
   const navigate = useNavigate()
+  // Supers may preview what an R&M-only caller sees (?summaryView=rmOnly); the Maestro ignores it for anyone else.
+  const view = new URLSearchParams(useLocation().search).get('summaryView') === 'rmOnly' ? 'rmOnly' : ''
   const hostRef = useRef<HTMLDivElement>(null)
   const [data, setData] = useState<SummaryData | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
@@ -34,21 +39,22 @@ export default function PropertySummaryTab({ recordId }: { recordId: string }) {
     let live = true
     setError(null)
     setData(null)
-    maestroGet<SummaryData>('propertySummary', { recordId })
+    maestroGet<SummaryData>('propertySummary', view ? { recordId, view } : { recordId })
       .then(d => { if (live) setData(d) })
       .catch((e: unknown) => {
         if (live) setError(e instanceof ApiError ? e : new ApiError(e instanceof Error ? e.message : 'Request failed.'))
       })
     return () => { live = false }
-  }, [recordId, attempt])
+  }, [recordId, attempt, view])
 
   useEffect(() => {
-    if (!data || data.mode !== 'summary' || !hostRef.current) return
+    if (!data || (data.mode !== 'summary' && data.mode !== 'rmOnly') || !hostRef.current) return
     return mountPropertySummary(hostRef.current, data.html || '', {
       recordId,
       navigate: p => navRef.current(p),
-      canAddCapex: !!data.canAddCapex,
-      canAddRm: !!data.canAddRm,
+      canAddCapex: data.mode === 'summary' && !!data.canAddCapex,
+      canAddRm: data.mode === 'summary' && !!data.canAddRm,
+      rmOnly: data.mode === 'rmOnly',
     })
   }, [data, recordId])
 
@@ -64,10 +70,11 @@ export default function PropertySummaryTab({ recordId }: { recordId: string }) {
   }
   if (!data) return <div className="tabpad"><div className="dt__state"><Spinner /></div></div>
 
+  // R&M access without CapEx: the classic R&M Property Summary (Maestro runs that report).
   if (data.mode === 'rmOnly') {
     return (
       <div className="tabpad">
-        <EmptyState title="R&M summary" message="Your access shows the R&M-only property summary, which is still on the classic site." />
+        <div className="psrm-root" ref={hostRef} />
       </div>
     )
   }

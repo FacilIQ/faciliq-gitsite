@@ -1,0 +1,624 @@
+/*
+ * R&M-only Property Summary table (ported from faciliq-relate-apps apps/merge-reports/vanilla/test-prop-summ/static/styles.css).
+ * Every selector is scoped under .psrm-root; :root variables live on .psrm-root. Generated from the classic CSS;
+ * edit by hand from here on.
+ */
+.psrm-root {
+  --cell-outlines: #fff;
+
+  --current-color: #ccc;
+  --current-lighter: #ccc;
+  --current-light: #ccc;
+  --current-dark: #ccc;
+  --current-darker: #ccc;
+
+  --info-width: 100%; /*37%; */
+  --currentYear-width: 100%;
+  --rmInfo-width: 81%;
+  --finance-width: 35%; /*for some reason im seeing one pixel on right side of header and footer, need to fix*/
+  --spacer-width: 0.2%; /*this is used twice. so add twice to equal the 100% expected*/
+  --rm-width: 100%; 
+
+  --bs-rmColor: #E1B65F;
+  --bs-forecastGreen: #28679E;
+}
+
+
+.psrm-root .history {
+  color:rgb(58, 58, 58)
+}
+
+.psrm-root .caret {
+  margin-right: 4px;
+}
+
+.psrm-root .caret.up {
+  rotate: -90deg;
+}
+
+.psrm-root .table-container {
+  margin-bottom: 24px;
+}
+
+.psrm-root .table-container svg.size16 {
+  height: 14px;
+  width: 14px;
+}
+
+.psrm-root .groupHead,
+.psrm-root .sectionHead {
+  cursor: pointer;
+}
+
+.psrm-root .groupHead,
+.psrm-root .flex-row.groupFoot {
+  /* background: var(--group-color); */
+  font-weight: bold;
+}
+
+.psrm-root .groupFoot .flex-cell {
+  border-bottom: none;
+}
+
+.psrm-root .groupFoot .flex-cell:last-child {
+  border-right: none;
+}
+
+.psrm-root .groupHead,
+.psrm-root .sectionHead,
+.psrm-root .currentProjects {
+  display: flex;
+}
+
+.psrm-root .groupHead>div:not(.columnSpacer),
+.psrm-root .sectionHead>div:not(.columnSpacer) {
+  justify-content: right;
+  padding: 4px 6px;
+}
+
+.psrm-root .flex-row.groupFoot {
+  border-top: solid 1px var(--cell-outlines);
+}
+
+.psrm-root .cHeadLinks {
+  display: flex;
+}
+
+/* .groupRow {
+  border-left: solid var(--group-color);
+  border-right: solid var(--group-color);
+} */
+
+.psrm-root .locationHead {
+  text-transform: uppercase;
+  font-weight: bold;
+  padding: 4px;
+}
+
+.psrm-root .sectionHead {
+  /* background: var(--section-color); */
+  margin-bottom: 1px;
+}
+
+/* .sectionFoot {
+  background: var(--section-color);
+} */
+
+.psrm-root .row-group {
+  margin-bottom: 6px;
+}
+
+.psrm-root .row-group:last-child {
+  margin-bottom: 0;
+}
+
+.psrm-root .flex-row {
+  display: flex;
+  transition: 0.5s;
+}
+
+.psrm-root .flex-cell {
+  padding: 4px 6px;
+  border-right: solid 1px var(--cell-outlines);
+  border-bottom: solid 1px var(--cell-outlines);
+  overflow: hidden;
+}
+
+.psrm-root .flex-cell.infoFull {
+  width: var(--rmInfo-width);
+  text-align: right;
+}
+
+/* //R&M specific// */
+
+/* .flex-cell.rmColumn{
+  border-right: none;
+} */
+
+.psrm-root .groupHead .itemHead,
+.psrm-root .groupFoot .infoFull,
+.psrm-root .groupFoot .currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 60%, white);
+}
+
+.psrm-root .sectionHead .itemHead,
+.psrm-root .sectionFoot .infoFull,
+.psrm-root .sectionFoot .currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 30%, white);
+}
+
+.psrm-root .assetItem .flex-cell.info {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+}
+
+.psrm-root .assetItem .flex-cell.currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+}
+
+.psrm-root .assetItem .flex-cell.priorYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 17%, white);
+}
+
+.psrm-root .header .rmColumn {
+  background: color-mix(in srgb, var(--bs-rmColor) 80%, black);
+  width: var(--rm-width);
+}
+
+
+
+.psrm-root .flex-cell.rmColumn:not([role="cell"]),
+.psrm-root .flex-row.footer .flex-cell.rmColumn.rmCurrentYear {
+  width: var(--rm-width);
+  /* text-align: right; */
+  background-color: var(--bs-rmColor);
+}
+
+/* .flex-row.footer .flex-cell.rmColumn.rmCurrentYear{
+  background-color: var(--bs-rmColor);
+} */
+
+.psrm-root .rmColumn.rmGroupHead,
+.psrm-root .flex-row.groupFoot .rmColumn.rmCurrentYear {
+  width: var(--rm-width);
+  text-align: right;
+  background: color-mix(in srgb, var(--bs-rmColor) 60%, white);
+}
+
+.psrm-root .rmColumn.rmCurrentYearInfo {
+  width: var(--rm-width);
+  /* text-align: left; */
+  background: color-mix(in srgb, var(--bs-rmColor) 30%, white);
+}
+
+.psrm-root .rmColumn {
+  width: var(--rm-width) !important;
+  background: color-mix(in srgb, var(--bs-rmColor) 30%, white);
+}
+
+.psrm-root .rmColumn:not([role="columnheader"]) {
+  text-align: right;
+}
+
+.psrm-root .section .flex-cell.rmColumn.rmCurrentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+  text-align: right;
+}
+
+
+
+
+.psrm-root .flex-cell.infoHead.currentYearHead {
+  width: calc(var(--info-width) + var(--currentYear-width));
+}
+
+.psrm-root .itemHead {
+  width: calc(calc(var(--info-width) + var(--currentYear-width))/2);
+}
+
+.psrm-root .itemLink {
+  text-align: right;
+  font-weight: normal;
+}
+
+.psrm-root .itemLink span.cBtnIcon {
+  top: 0px;
+}
+
+.psrm-root .flex-cell.financialHead {
+  width: var(--finance-width);
+}
+
+.psrm-root .flex-cell.asset {
+  width: calc(var(--info-width)*.35);
+  /*.35*/
+}
+
+.psrm-root .flex-cell.asset.info {
+  overflow: hidden;
+}
+
+.psrm-root .flex-cell.glCode {
+  width: calc(var(--info-width)*.20);
+  /*.00 didn't exist*/
+}
+
+.psrm-root .flex-cell.glCode {
+  overflow: hidden;
+}
+
+.psrm-root .flex-cell.dow {
+  width: calc(var(--info-width)*.45);
+  /*.65*/
+}
+
+.psrm-root .flex-cell.dow.noGlCode {
+  width: calc(var(--info-width)*.65);
+  /*.65*/
+}
+
+.psrm-root .flex-cell.currentYear {
+  width: calc(var(--currentYear-width)/5);
+}
+
+.psrm-root .flex-row:not(.header)>.financial,
+.psrm-root .flex-row:not(.header)>.currentYear {
+  text-align: right;
+}
+
+.psrm-root .assetItem:hover {
+  background: var(--bs-primaryColorHigh);
+}
+
+.psrm-root .flex-cell.asset {
+  padding-left: 24px;
+}
+
+.psrm-root .project {
+  display: flex;
+  flex-flow: column;
+}
+
+.psrm-root .flex-row.header {
+  position: sticky;
+  top: 33px;
+  background: var(--bs-rmColor);
+  color: white;
+  text-align: center;
+  z-index: 1;
+}
+
+.psrm-root .groupHead .itemHead,
+.psrm-root .groupFoot .infoFull,
+.psrm-root .groupFoot .currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 60%, white);
+}
+
+.psrm-root .sectionHead .itemHead,
+.psrm-root .sectionFoot .infoFull,
+.psrm-root .sectionFoot .currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 30%, white);
+}
+
+.psrm-root .assetItem .flex-cell.info {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+}
+
+.psrm-root .assetItem .flex-cell.currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+}
+
+.psrm-root .assetItem .flex-cell.priorYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 17%, white);
+}
+
+.psrm-root .header .currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 80%, black);
+}
+
+.psrm-root .assetItem .flex-cell.priorYear.currentYear,
+.psrm-root .sectionFoot .flex-cell.priorYear.currentYear {
+  color: rgba(0, 0, 0, 30%);
+}
+.psrm-root .priorYear:not([role="columnheader"]) {
+  color: rgba(0, 0, 0, 30%);
+} 
+
+.psrm-root .flex-row.header .financialHead,
+.psrm-root .flex-row.header .financial,
+.psrm-root .footer .flex-cell.forecastYear.financial,
+.psrm-root .footer .flex-cell.total.financial {
+  background: var(--bs-forecastGreen)
+}
+
+.psrm-root .groupHead .editPropButtons,
+.psrm-root .groupFoot .financial,
+.psrm-root .groupHead,
+.psrm-root .flex-row.groupFoot {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 60%, white);
+}
+
+.psrm-root .sectionHead .editPropButtons,
+.psrm-root .sectionFoot .financial,
+.psrm-root .sectionHead,
+.psrm-root sectionFoot {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 30%, white);
+}
+
+.psrm-root .assetItem .flex-cell.forecastYear.financial {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 12%, white);
+}
+
+.psrm-root .assetItem .flex-cell.total.financial {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 17%, white);
+}
+
+.psrm-root .header span.flex-cell.total.financial {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 80%, black);
+}
+
+.psrm-root .actual.currentYear,
+.psrm-root .total.financial,
+.psrm-root .currentYearHead,
+.psrm-root .financialHead {
+  border-right: none;
+}
+
+.psrm-root .flex-row.footer {
+  background: var(--bs-rmColor);
+  color: white;
+  font-weight: bold;
+  /* position: sticky;
+  bottom: 18px; */
+  border-bottom: solid white;
+}
+
+.psrm-root .flex-cell a.cBtn {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.psrm-root .flex-cell .cBtn>div {
+  display: inline !important;
+  font-size: 9pt;
+}
+
+.psrm-root .propertyButton {
+  border: none;
+}
+
+.psrm-root .pointer {
+  cursor: pointer;
+}
+
+.psrm-root .topButtons {
+  display: flex;
+  margin-bottom: 6px;
+}
+
+.psrm-root .topButtons div {
+  flex: 1;
+}
+
+.psrm-root .expandCollapse {
+  display: flex;
+  gap: 12px;
+}
+
+/* .editAssets {
+  text-align: right;
+  padding: 2px;
+  line-height: 1.75;
+  flex: auto !important
+} */
+
+.psrm-root .editAssets>.cLink {
+  float: none;
+}
+
+.psrm-root #propertyActions {
+  flex: none;
+}
+
+.psrm-root .editPropButtons {
+  display: inline-flex;
+  padding-left: 10px;
+}
+
+.psrm-root .editPropButtons .cBtn {
+  overflow: unset !important;
+}
+
+/* New Building Modal */
+.psrm-root .modal {
+  display: none;
+  /* Hidden by default */
+  position: fixed;
+  /* Stay in place */
+  z-index: 20;
+  /* Sit on top */
+  padding-top: 100px;
+  /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%;
+  /* Full width */
+  height: 100%;
+  /* Full height */
+  overflow: auto;
+  /* Enable scroll if needed */
+  background-color: rgb(0, 0, 0);
+  /* Fallback color */
+  background-color: rgba(0, 0, 0, 0.4);
+  /* Black w/ opacity */
+}
+
+/* Modal Content */
+.psrm-root .modal-content {
+  background-color: #fefefe;
+  margin: auto;
+  padding: 20px;
+  border: 2px solid #888;
+  width: 70%;
+  text-size-adjust: 20px;
+}
+
+.psrm-root .modal-content>p {
+  font-size: x-large;
+}
+
+.psrm-root .upperModal {
+  display: grid;
+}
+
+.psrm-root .lowerModal {
+  display: flex;
+  margin: auto;
+  width: fit-content;
+}
+
+.psrm-root .modalTitle {
+  font-size: x-large;
+  display: flex;
+  margin: auto;
+}
+
+/*  */
+.psrm-root .assetList {
+  text-align: left;
+  margin-left: 15%;
+  font-size: large;
+}
+
+.psrm-root .columnSpacer {
+  background: #f8f8f8;
+  width: var(--spacer-width);
+  padding: 0;
+  border: 0;
+}
+
+.psrm-root .editPropButtons {
+  width: var(--finance-width);
+}
+
+.psrm-root .hideExtra {
+  /* this is just to hide the section for now while its not really working*/
+  display: none;
+}
+
+.psrm-root .expectedLife {
+  color: #6cace4;
+}
+
+.psrm-root #disguiseButton {
+  background: var(--bs-rmColor);
+  border: none;
+  float: right;
+}
+
+.psrm-root .unitOption {
+  white-space: nowrap;
+  margin-left: 15px
+}
+
+.psrm-root .propertySearch input {
+  border: solid 1px #ccc;
+  width: 100%;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.psrm-root #searchContent {
+  display: block;
+  top: auto;
+  left: auto;
+  padding: 2px 12px;
+  line-height: 1.75;
+}
+
+.psrm-root .searchRowHead th {
+  font-weight: 100;
+}
+
+
+.psrm-root .flashProject {
+  color: white !important;
+  background: color-mix(in srgb, var(--bs-primaryColor) 80%, white) !important;
+}
+
+.psrm-root .flashProject a {
+  color: white !important;
+}
+
+/* PropertySearch Classes */
+.psrm-root .searchItem {
+  cursor: pointer;
+}
+
+.psrm-root .searchItem:hover {
+  background-color: #e8e8e8;
+}
+
+
+/* Legend Classes */
+.psrm-root #legendDropDown {
+  list-style: none;
+  z-index: 2; 
+  padding: 2px 12px;
+  line-height: 1.75;
+}
+.psrm-root #legendDropDown li {
+    white-space: nowrap;
+}
+.psrm-root .legendRed {
+  color: #c22424;
+}
+.psrm-root .legendOrange {
+  color: #ff8c1a;
+}
+.psrm-root .legendGreen {
+  color: #28AE60;
+}
+.psrm-root .legendBlue {
+  color: #6cace4;
+}
+
+/* Footer2 Classes */
+.psrm-root .currentYearFooter {
+  width: calc(var(--info-width) + var(--spacer-width));
+  text-align: right;
+}
+
+.psrm-root .percentUsed {
+  width: calc((var(--currentYear-width) / 5) - var(--spacer-width));
+  border-right: none;
+}
+
+.psrm-root .flex-cell.budgetTotalLabel {
+  width: calc(var(--info-width) + calc(var(--currentYear-width) / 5));
+  text-align: right;
+}
+
+.psrm-root .flex-cell.financialFoot {
+  width: var(--finance-width);
+  background: var(--bs-forecastGreen);
+}
+
+.psrm-root .footer.whole {
+  position: sticky;
+  bottom: 18px;
+}
+
+/* Status Colors */
+.psrm-root .Proposed {
+  color: #c22424;
+}
+
+.psrm-root .Submitted {
+  color: #ff8c1a;
+}
+
+/* .Approved { We want everything approved and later to now just be black
+  color: #28AE60;
+} */

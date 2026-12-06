@@ -31,6 +31,12 @@ export interface PropertySummaryOptions {
   navigate: (path: string) => void
   canAddCapex: boolean
   canAddRm: boolean
+  /**
+   * The R&M-only summary (classic test-prop-summ, for callers with R&M but no CapEx access): its
+   * description links are R&M items, and a default asset the property lacks links to the classic
+   * add-asset request, which creates the asset; that link opens on the classic site in a new tab.
+   */
+  rmOnly?: boolean
 }
 
 type CreateForm = 'capexProj' | 'repairMaint' | 'actionItem'
@@ -49,12 +55,18 @@ function toSpa(a: HTMLAnchorElement, path: string): void {
   a.removeAttribute('target')
 }
 
-function mapLinks(host: HTMLElement): void {
+function mapLinks(host: HTMLElement, rmOnly: boolean): void {
   host.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
     const href = a.getAttribute('href') || ''
+    if (rmOnly && href.startsWith('/b/propertyAssets?action=addAsset&')) {
+      a.setAttribute('href', classicUrl(href))
+      a.setAttribute('target', '_blank')
+      a.setAttribute('rel', 'noopener noreferrer')
+      return
+    }
     if (href === '#' || !href.includes('editdatarecord.jsp')) return
     const cell = a.closest('.flex-cell')
-    const form = cell?.classList.contains('asset') ? 'assets' : cell?.classList.contains('dow') ? 'projects' : ''
+    const form = cell?.classList.contains('asset') ? 'assets' : cell?.classList.contains('dow') ? (rmOnly ? 'maintenanceReq' : 'projects') : ''
     const link = form ? entryLink(href, form) : null
     if (link && link.spa) toSpa(a, link.path)
     else {
@@ -222,7 +234,7 @@ export function mountPropertySummary(host: HTMLElement, html: string, opts: Prop
   // the markup is parsed (an inline handler, even one the sanitizer drops, trips the CSP).
   setSafeHtml(host, html.replace(/\sonclick="whichAsset\('(capex|rm)'\)"/g, ' data-which-asset="$1"'))
   trim(host, opts)
-  mapLinks(host)
+  mapLinks(host, !!opts.rmOnly)
   const cleanups = [wireFolds(host, `ps-open:${opts.recordId}`), wireSearch(host)]
 
   let creating = false

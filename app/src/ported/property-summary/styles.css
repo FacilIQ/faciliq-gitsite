@@ -1,24 +1,25 @@
 /*
+ * Shared by the R&M-only summary (.psrm-root) down to the year-column widths.
  * What the classic shell gave the Property Summary page (Bootstrap 3 and the Relate base styles) and the
  * SPA does not: .hide, the dropdown menus, the caret, icon sizes, btn-default, and the year-column widths
  * the classic report wrote in an inline <style> (dynamicCssF, three forecast years).
  */
-.ps-root {
+:is(.ps-root, .psrm-root) {
   position: relative;
   font-size: 13px;
 }
 
-.ps-root .hide {
+:is(.ps-root, .psrm-root) .hide {
   display: none !important;
 }
 
-.ps-root img.svg.size16 {
+:is(.ps-root, .psrm-root) img.svg.size16 {
   width: 16px;
   height: 16px;
   vertical-align: middle;
 }
 
-.ps-root .caret {
+:is(.ps-root, .psrm-root) .caret {
   display: inline-block;
   width: 0;
   height: 0;
@@ -29,16 +30,16 @@
   border-left: 4px solid transparent;
 }
 
-.ps-root .pointer,
-.ps-root .itemToggle {
+:is(.ps-root, .psrm-root) .pointer,
+:is(.ps-root, .psrm-root) .itemToggle {
   cursor: pointer;
 }
 
-.ps-root .dropdown {
+:is(.ps-root, .psrm-root) .dropdown {
   position: relative;
 }
 
-.ps-root .dropdown-menu {
+:is(.ps-root, .psrm-root) .dropdown-menu {
   display: none;
   position: absolute;
   top: 100%;
@@ -52,17 +53,17 @@
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
 }
 
-.ps-root .dropdown-menu-right {
+:is(.ps-root, .psrm-root) .dropdown-menu-right {
   left: auto;
   right: 0;
 }
 
-.ps-root .dropdown.open > .dropdown-menu,
-.ps-root #searchContent:not(.hide) {
+:is(.ps-root, .psrm-root) .dropdown.open > .dropdown-menu,
+:is(.ps-root, .psrm-root) #searchContent:not(.hide) {
   display: block;
 }
 
-.ps-root #searchContent {
+:is(.ps-root, .psrm-root) #searchContent {
   position: absolute;
   z-index: 20;
   max-height: 320px;
@@ -70,7 +71,7 @@
   min-width: 100%;
 }
 
-.ps-root .btn-default {
+:is(.ps-root, .psrm-root) .btn-default {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -83,7 +84,7 @@
   cursor: pointer;
 }
 
-.ps-root .btn-default:hover {
+:is(.ps-root, .psrm-root) .btn-default:hover {
   background: #e6e6e6;
 }
 

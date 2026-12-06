@@ -76,6 +76,8 @@ const OwnershipEntityPage = lazy(() => import('./settings/SettingsLists').then(m
 const ApprovalFlowPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.ApprovalFlowPage })))
 const ApprovalWorkflowsPage = lazy(() => import('./settings/ApprovalWorkflows').then(m => ({ default: m.ApprovalWorkflowsPage })))
 const ApprovalWorkflowPage = lazy(() => import('./settings/ApprovalWorkflows').then(m => ({ default: m.ApprovalWorkflowPage })))
+const UnitHeadsPage = lazy(() => import('./settings/UnitHeads').then(m => ({ default: m.UnitHeadsPage })))
+const UnitHeadPage = lazy(() => import('./settings/UnitHeads').then(m => ({ default: m.UnitHeadPage })))
 const AddPropertyPage = lazy(() => import('./settings/AddProperty').then(m => ({ default: m.AddPropertyPage })))
 const BillingPage = lazy(() => import('./settings/SettingsImports').then(m => ({ default: m.BillingPage })))
 const ProjectImportsPage = lazy(() => import('./settings/SettingsImports').then(m => ({ default: m.ProjectImportsPage })))
@@ -268,6 +270,8 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/settings/approval-flow" element={<ApprovalFlowPage />} />
       <Route path="/settings/approval-workflows" element={<ApprovalWorkflowsPage />} />
       <Route path="/settings/approval-workflows/:entryId" element={<ApprovalWorkflowPage />} />
+      <Route path="/settings/unit-heads" element={<UnitHeadsPage />} />
+      <Route path="/settings/unit-heads/:entryId" element={<UnitHeadPage />} />
       <Route path="/settings/add-property" element={<AddPropertyPage />} />
       <Route path="/settings/billing" element={<BillingPage />} />
       <Route path="/settings/capex-imports" element={<ProjectImportsPage key="capex" kind="capex" />} />
