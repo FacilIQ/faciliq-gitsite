@@ -2027,3 +2027,47 @@ textarea:focus-visible,
 .unitlevels li {
   padding: 3px 0;
 }
+
+/* Building systems (property tab and the asset's Building system card). */
+.bsys__scroll {
+  overflow-x: auto;
+  padding: 0 12px 12px;
+}
+.bsys__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.bsys__table th {
+  text-align: left;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.bsys__table td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+.bsys__table td.bsys__qr {
+  text-align: right;
+}
+.bsys__flags {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.bsys__fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.bsys__fields:disabled {
+  opacity: 0.5;
+}

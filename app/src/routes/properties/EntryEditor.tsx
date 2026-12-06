@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEven
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import EntryAttachments, { ATTACHMENT_FORMS } from './EntryAttachments'
+import BuildingSystemPanel from './BuildingSystemPanel'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { blankEntry, entryTitle, isSmartHide, manifestFor, viewSections, type ViewItem } from '../../lib/manifest'
 import {
@@ -632,11 +633,14 @@ export default function EntryEditorPage() {
   const onTitle = useCallback((title: string) => setNamed({ key: routeKey, title }), [routeKey])
   // A contracting write changes the entry (status, amounts): read it again, as the classic page reloaded.
   const [revision, setRevision] = useState(0)
+  // An editor save can change building-system fields too: the asset's Building system card re-reads.
+  const [saves, setSaves] = useState(0)
   const dirtyRef = useRef(false)
   const isDirty = useCallback(() => dirtyRef.current, [])
   const contracting = CONTRACTING_FORMS.includes(form) && entryId !== 'new'
   const attachments = ATTACHMENT_FORMS.includes(form) && entryId !== 'new'
   const incident = form === 'incidentReport' && entryId !== 'new'
+  const asset = form === 'assets' && entryId !== 'new'
 
   return (
     <>
@@ -657,6 +661,7 @@ export default function EntryEditorPage() {
           initialAsset={new URLSearchParams(location.search).get('asset') ?? undefined}
           onSaved={(saved, created) => {
             if (created) navigate(entryPath(id, form, saved.id), { replace: true, state: { flash: 'Created.' } })
+            else setSaves(n => n + 1)
           }}
         />
       </Card>
@@ -672,6 +677,15 @@ export default function EntryEditorPage() {
             />
           </Suspense>
         </Card>
+      )}
+      {asset && (
+        <BuildingSystemPanel
+          key={`${routeKey}|${saves}`}
+          recordId={id}
+          entryId={entryId}
+          isDirty={isDirty}
+          onSaved={() => setRevision(n => n + 1)}
+        />
       )}
       {incident && (
         <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
