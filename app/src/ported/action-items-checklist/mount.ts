@@ -17,6 +17,7 @@
 //   (actionItemComplete).
 import { BASENAME } from '../../lib/base'
 import { setSafeHtml } from '../../lib/safeHtml'
+import { createdRecordUrl } from '../../lib/createdUrl'
 import { ApiError, maestroPost } from '../../lib/useMaestro'
 import { closeWait, popupWait, sanitize, wireCollapse } from '../project-contracting/mount'
 import { PROPERTY_ASSETS, fetchText, pickAsset, showError, swal } from '../incident-widgets/pickAsset'
@@ -116,8 +117,10 @@ async function createAndNavRM(data: RMFromActionItemData, assetId: string, navig
   usp.append('dest', encodeURIComponent(window.location.href))
   popupWait('Please wait')
   try {
-    const url = (await fetchText(`${PROPERTY_ASSETS}?${usp.toString()}`)).trim()
-    if (!/^(https?:\/\/|\/)/.test(url)) throw new Error(url || 'No R&M link came back.')
+    const answer = (await fetchText(`${PROPERTY_ASSETS}?${usp.toString()}`)).trim()
+    // Only a link on this site or the classic site is followed.
+    const url = createdRecordUrl(answer)
+    if (!url) throw new Error(/^(https?:|\/)/i.test(answer) || !answer ? 'No R&M link came back.' : answer)
     closeWait()
     const link = entryLink(url, 'maintenanceReq')
     if (link && link.spa) navigate(link.path)

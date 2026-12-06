@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import useMaestro from '../../lib/useMaestro'
+import useMaestro, { ApiError } from '../../lib/useMaestro'
 import { Button, EmptyState, ErrorState, Modal, Spinner, TextInput } from '../../ui'
 import { addToBuildingSystems, type AvailableAsset, type BuildingSystemGroup, type BuildingSystemsData } from './buildingSystemsApi'
 
@@ -19,6 +19,7 @@ export default function BuildingSystemsTab({ recordId }: { recordId: string }) {
   const [closed, setClosed] = useState<Set<string>>(() => new Set())
   const [picking, setPicking] = useState(false)
   const [notice, setNotice] = useState('')
+  const [noticeWarn, setNoticeWarn] = useState(false)
 
   if (loading && !data) return <div className="tabpad"><div className="dt__state"><Spinner /></div></div>
   if (error) return <div className="tabpad"><ErrorState title="Building systems did not load" message={error.message} onRetry={reload} /></div>
@@ -52,7 +53,7 @@ export default function BuildingSystemsTab({ recordId }: { recordId: string }) {
         </div>
       </div>
 
-      {notice && <div className="banner banner--good" role="status">{notice}</div>}
+      {notice && <div className={`banner ${noticeWarn ? 'banner--warn' : 'banner--good'}`} role="status">{notice}</div>}
 
       {data.groups.length === 0 ? (
         <EmptyState icon="building" title="No building systems selected" message={data.canManage ? 'Use + Building system to add assets to this property\'s building systems.' : 'This property has no building systems yet.'} />
@@ -73,9 +74,10 @@ export default function BuildingSystemsTab({ recordId }: { recordId: string }) {
           recordId={recordId}
           available={data.available}
           onClose={() => setPicking(false)}
-          onDone={count => {
+          onDone={(count, partial) => {
             setPicking(false)
-            setNotice(count === 1 ? '1 asset added to building systems.' : `${count} assets added to building systems.`)
+            setNotice(partial || (count === 1 ? '1 asset added to building systems.' : `${count} assets added to building systems.`))
+            setNoticeWarn(!!partial)
             reload()
           }}
         />
@@ -117,7 +119,8 @@ function PickerDialog({ recordId, available, onClose, onDone }: {
   recordId: string
   available: AvailableAsset[]
   onClose: () => void
-  onDone: (count: number) => void
+  /** `partial`: some assets were added and some not (the picker does not resend). */
+  onDone: (count: number, partial?: string) => void
 }) {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<Set<string>>(() => new Set())
@@ -150,6 +153,7 @@ function PickerDialog({ recordId, available, onClose, onDone }: {
       const res = await addToBuildingSystems(recordId, [...picked])
       onDone(res.added.length)
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'PARTIAL') return onDone(Array.isArray(e.data.added) ? e.data.added.length : 0, e.message)
       setErr(e instanceof Error ? e.message : String(e))
       setBusy(false)
     }

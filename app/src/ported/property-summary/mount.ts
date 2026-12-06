@@ -21,6 +21,7 @@
 //   pages.
 import { BASENAME } from '../../lib/base'
 import { setSafeHtml } from '../../lib/safeHtml'
+import { createdRecordUrl } from '../../lib/createdUrl'
 import { closeWait, popupWait } from '../project-contracting/mount'
 import { PROPERTY_ASSETS, fetchText, pickAsset, showError } from '../incident-widgets/pickAsset'
 import { classicUrl, entryLink, isPlainClick } from '../incident-reports/lib/spaLinks'
@@ -243,8 +244,10 @@ export function mountPropertySummary(host: HTMLElement, html: string, opts: Prop
       if (assetId) usp.append('assetId', assetId)
       // The classic double encoding, so `_dest` round-trips the same way.
       usp.append('dest', encodeURIComponent(window.location.href))
-      const url = (await fetchText(`${PROPERTY_ASSETS}?${usp.toString()}`)).trim()
-      if (!/^(https?:\/\/|\/)/.test(url)) throw new Error(url || 'No record link came back.')
+      const answer = (await fetchText(`${PROPERTY_ASSETS}?${usp.toString()}`)).trim()
+      // Only a link on this site or the classic site is followed.
+      const url = createdRecordUrl(answer)
+      if (!url) throw new Error(/^(https?:|\/)/i.test(answer) || !answer ? 'No record link came back.' : answer)
       const link = entryLink(url, CREATED_FORM[form])
       closeWait()
       if (link && link.spa) opts.navigate(link.path)

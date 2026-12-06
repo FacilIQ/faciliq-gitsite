@@ -7,9 +7,8 @@ import { Button, Card, Checkbox, ErrorState, Modal, Select, Spinner, TextArea } 
  * The Maestro (entryExternalNotes) reads, for each contractor on the entry, the notes filed under
  * that contractor's job (the same notes the contractor sees on the job), newest first. Note text is
  * shown as text. + Note follows the classic wizard: contractor, note, the contacts to notify (none
- * is allowed: nobody is emailed), review. entryExternalNote writes the note; when contacts were
- * picked, this page then asks /b/notifications emailToViewNote to email them, as the classic page
- * does. Editing a note stays on the classic page.
+ * is allowed: nobody is emailed), review. entryExternalNote writes the note and, when contacts were
+ * picked, sends them the classic "view a note" email itself. Editing a note stays on the classic page.
  */
 
 interface ExtNote {
@@ -39,9 +38,8 @@ interface Created {
   id: string
   contractor: string
   createdBy: string
-  href: string
-  unitId: string
-  contacts: Array<{ id: string; email: string; fullName: string }>
+  /** How many addresses the note email went to (0: nobody was emailed). */
+  emailed: number
 }
 
 type Step = 'write' | 'contacts' | 'review'
@@ -49,32 +47,6 @@ type Step = 'write' | 'contacts' | 'review'
 function contactLabel(c: Contact): string {
   const name = `${c.firstName} ${c.lastName}`.trim() || c.email || 'Contact'
   return [name, c.title, c.email].filter(Boolean).join(' · ')
-}
-
-/** The classic page's email request after the note is saved (same parameters). */
-async function notify(created: Created, contractorName: string, note: string): Promise<boolean> {
-  const emails = created.contacts.map(c => c.email).filter(Boolean).join(' ')
-  if (!emails) return true
-  const q = new URLSearchParams({
-    action: 'emailToViewNote',
-    href: created.href,
-    emails,
-    unitId: created.unitId,
-    noteContent: note,
-    noteCreatedBy: created.createdBy,
-    recType: 'contractor',
-    recordName: contractorName,
-    recordNum: '',
-    assetName: '',
-    ticketNum: '',
-    ticketDesc: '',
-  })
-  try {
-    const res = await fetch('/b/notifications?' + q.toString(), { credentials: 'same-origin' })
-    return res.ok
-  } catch {
-    return false
-  }
 }
 
 function AddDialog({ data, target, onClose, onDone }: {
@@ -120,9 +92,8 @@ function AddDialog({ data, target, onClose, onDone }: {
       if (e instanceof ApiError && e.code === 'PARTIAL') return onDone(e.message)
       return setError(e instanceof Error ? e.message : String(e))
     }
-    const sent = created.contacts.length ? await notify(created, name, note) : true
     setBusy(false)
-    onDone(!created.contacts.length ? 'Note added. Nobody was emailed.' : sent ? `Note added and emailed to ${created.contacts.length} contact${created.contacts.length === 1 ? '' : 's'}.` : 'Note added, but the email could not be sent.')
+    onDone(!created.emailed ? 'Note added. Nobody was emailed.' : `Note added and emailed to ${created.emailed} contact${created.emailed === 1 ? '' : 's'}.`)
   }
 
   const chosen = (contacts || []).filter(c => picked.includes(c.id))

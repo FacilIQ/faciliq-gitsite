@@ -1,4 +1,5 @@
 import { BASENAME } from "../../../lib/base";
+import { createdRecordUrl } from "../../../lib/createdUrl";
 import { classicUrl, entryLink } from "../../incident-reports/lib/spaLinks";
 import { assetPickerHtml, bindAssetPicker, readPickedAsset, type AssetTree } from "./assetPicker";
 
@@ -304,8 +305,10 @@ export function initQuickCreate(ctx: WriteContext, page: ParentNode): void {
       // Same double-encoding the property pages use, so `_dest` round-trips the same way.
       usp.append("dest", encodeURIComponent(window.location.href));
       const endpoint = form === "siteAuditNew" ? config.endpoints.siteAudits : config.endpoints.propertyAssets;
-      const url = (await fetchText(`${endpoint}?${usp.toString()}`)).trim();
-      if (!/^(https?:\/\/|\/)/.test(url)) throw new Error(url || "No record URL came back.");
+      const answer = (await fetchText(`${endpoint}?${usp.toString()}`)).trim();
+      // Only a link on this site or the classic site is followed.
+      const url = createdRecordUrl(answer);
+      if (!url) throw new Error(/^(https?:|\/)/i.test(answer) || !answer ? "No record URL came back." : answer);
       // Every form, the new site evaluation included, opens in the SPA (evaluations: the section wizard).
       const link = entryLink(url, QUICK_ENTRY_FORM[form]);
       if (link && link.spa) {

@@ -203,7 +203,14 @@ function BuildingSystemFields() {
         setMsg({ ok: true, text: d.changed ? `Saved ${d.row.name}.` : 'Nothing changed.' })
         setEditing(null)
       })
-      .catch(e => setDlgError(errText(e)))
+      .catch(e => {
+        // Part of the save was kept: show the row as stored and close (a resend is not needed).
+        const row = e instanceof ApiError && e.code === 'PARTIAL' ? (e.data.row as BsfRow | undefined) : undefined
+        if (!row) return setDlgError(errText(e))
+        setShown(prev => prev && ({ ...prev, sections: prev.sections.map(s => ({ ...s, rows: s.rows.map(r => (r.id === row.id ? row : r)) })) }))
+        setMsg({ ok: false, text: e.message })
+        setEditing(null)
+      })
       .finally(() => setSaving(false))
   }
   const sq = search.trim().toLowerCase()

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import useMaestro from '../../lib/useMaestro'
+import useMaestro, { ApiError } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, DateInput, ErrorState, Modal, Select, Spinner, TextInput } from '../../ui'
 import { saveBuildingSystem, type BsField, type BuildingSystemAsset } from './buildingSystemsApi'
 
@@ -20,6 +20,7 @@ export default function BuildingSystemPanel({ recordId, entryId, isDirty, onSave
   const { data, error, loading, reload } = useMaestro<BuildingSystemAsset>('buildingSystemAsset', { recordId, entryId })
   const [editing, setEditing] = useState(false)
   const [notice, setNotice] = useState('')
+  const [noticeWarn, setNoticeWarn] = useState(false)
 
   if (loading && !data) return <Card title="Building system"><div className="dt__state"><Spinner /></div></Card>
   if (error) return <Card title="Building system"><ErrorState title="Building system did not load" message={error.message} onRetry={reload} /></Card>
@@ -31,7 +32,7 @@ export default function BuildingSystemPanel({ recordId, entryId, isDirty, onSave
       title="Building system"
       actions={data.canManage ? <Button size="sm" variant="secondary" onClick={() => { setNotice(''); setEditing(true) }}>Edit building system</Button> : undefined}
     >
-      {notice && <div className="banner banner--good" role="status">{notice}</div>}
+      {notice && <div className={`banner ${noticeWarn ? 'banner--warn' : 'banner--good'}`} role="status">{notice}</div>}
       <dl className="kv">
         <div className="kv__row">
           <dt className="kv__label">Add to building systems</dt>
@@ -55,9 +56,10 @@ export default function BuildingSystemPanel({ recordId, entryId, isDirty, onSave
           asset={data}
           dirty={isDirty()}
           onClose={() => setEditing(false)}
-          onDone={() => {
+          onDone={partial => {
             setEditing(false)
-            setNotice('Saved.')
+            setNotice(partial || 'Saved.')
+            setNoticeWarn(!!partial)
             reload()
             onSaved()
           }}
@@ -77,7 +79,8 @@ function EditDialog({ recordId, asset, dirty, onClose, onDone }: {
   asset: BuildingSystemAsset
   dirty: boolean
   onClose: () => void
-  onDone: () => void
+  /** `partial`: some values were saved and some not (shown as is; the dialog does not resend). */
+  onDone: (partial?: string) => void
 }) {
   const [hide, setHide] = useState(asset.hideAsset)
   const [add, setAdd] = useState(asset.addToBuildingSystems)
@@ -107,6 +110,7 @@ function EditDialog({ recordId, asset, dirty, onClose, onDone }: {
       await saveBuildingSystem(recordId, asset.assetId, body)
       onDone()
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'PARTIAL') return onDone(e.message)
       setErr(e instanceof Error ? e.message : String(e))
       setBusy(false)
     }
