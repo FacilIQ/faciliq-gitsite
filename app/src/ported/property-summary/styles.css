@@ -1,0 +1,104 @@
+/*
+ * What the classic shell gave the Property Summary page (Bootstrap 3 and the Relate base styles) and the
+ * SPA does not: .hide, the dropdown menus, the caret, icon sizes, btn-default, and the year-column widths
+ * the classic report wrote in an inline <style> (dynamicCssF, three forecast years).
+ */
+.ps-root {
+  position: relative;
+  font-size: 13px;
+}
+
+.ps-root .hide {
+  display: none !important;
+}
+
+.ps-root img.svg.size16 {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+
+.ps-root .caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  vertical-align: middle;
+  border-top: 4px solid;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+
+.ps-root .pointer,
+.ps-root .itemToggle {
+  cursor: pointer;
+}
+
+.ps-root .dropdown {
+  position: relative;
+}
+
+.ps-root .dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  min-width: 160px;
+  margin: 2px 0 0;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+}
+
+.ps-root .dropdown-menu-right {
+  left: auto;
+  right: 0;
+}
+
+.ps-root .dropdown.open > .dropdown-menu,
+.ps-root #searchContent:not(.hide) {
+  display: block;
+}
+
+.ps-root #searchContent {
+  position: absolute;
+  z-index: 20;
+  max-height: 320px;
+  overflow-y: auto;
+  min-width: 100%;
+}
+
+.ps-root .btn-default {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ps-root .btn-default:hover {
+  background: #e6e6e6;
+}
+
+.ps-root .flex-cell.financial {
+  width: calc(var(--finance-width) / 3);
+}
+
+.ps-root .psPage.showGlCodes .flex-cell.financial {
+  width: calc((var(--finance-width) - var(--rm-glcode-from-finance-width)) / 3);
+}
+
+.ps-root .psPage .flex-cell.financial.noRmAccess {
+  width: calc((var(--finance-width) + var(--rm-width)) / 3);
+}
+
+.ps-note {
+  margin: 0;
+}

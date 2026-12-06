@@ -12,9 +12,12 @@ import {
 } from '../../ui'
 import AssetsTab from './AssetsTab'
 import BuildingSystemsTab from './BuildingSystemsTab'
+import PropertySummaryTab from '../../ported/property-summary/PropertySummaryTab'
 import { EntryEditor } from './EntryEditor'
 
 const OVERVIEW = 'overview'
+/** The classic Property Summary page: Budget Summary, the KPI cards and the budget table. */
+const SUMMARY_TAB = 'summary'
 /** The classic Property Summary's asset tree and Property Actions. */
 const ASSETS_TAB = 'asset-summary'
 /** The classic property Building Systems page. */
@@ -36,7 +39,7 @@ export default function PropertyDetail() {
 
   const forms = data?.forms ?? []
   const requested = params.get('tab') || OVERVIEW
-  const active = requested === OVERVIEW || requested === ASSETS_TAB || requested === SYSTEMS_TAB || forms.some(f => f.name === requested) ? requested : OVERVIEW
+  const active = requested === OVERVIEW || requested === SUMMARY_TAB || requested === ASSETS_TAB || requested === SYSTEMS_TAB || forms.some(f => f.name === requested) ? requested : OVERVIEW
   // Tabs stay mounted once opened, so switching back does not reload them.
   const [visited, setVisited] = useState<Set<string>>(() => new Set([requested]))
   if (!visited.has(active)) setVisited(new Set(visited).add(active))
@@ -73,6 +76,7 @@ export default function PropertyDetail() {
 
   const tabs: TabItem[] = [
     { id: OVERVIEW, label: 'Overview' },
+    { id: SUMMARY_TAB, label: 'Budget summary' },
     { id: ASSETS_TAB, label: 'Assets & buildings' },
     { id: SYSTEMS_TAB, label: 'Building systems' },
     ...forms.map(f => ({ id: f.name, label: formLabel(f.name), count: f.multi ? f.count : undefined })),
@@ -88,6 +92,8 @@ export default function PropertyDetail() {
             <div key={tab} hidden={tab !== active}>
               {tab === OVERVIEW
                 ? <Overview info={data?.info ?? null} />
+                : tab === SUMMARY_TAB
+                ? <PropertySummaryTab recordId={id} />
                 : tab === ASSETS_TAB
                 ? <AssetsTab recordId={id} onChanged={reload} />
                 : tab === SYSTEMS_TAB

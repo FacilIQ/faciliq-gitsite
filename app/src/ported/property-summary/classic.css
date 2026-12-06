@@ -1,0 +1,1464 @@
+/*
+ * Property Summary budget table (ported from faciliq-relate-apps apps/merge-reports/vanilla/property-summary-merge/static/styles.css).
+ * Every selector is scoped under .ps-root; :root variables live on .ps-root; the asset-picker popup rules are
+ * dropped (the SPA's shared picker has its own). Generated from the classic CSS; edit by hand from here on.
+ */
+.ps-root .noDataCell {
+  background: #f5f5f5 !important;
+  color: #888 !important;
+  font-style: italic;
+  text-align: center;
+}
+.ps-root {
+  --cell-outlines: #fff;
+  /* --section-color: #ddd;
+  --group-color: #aaa; */
+
+  --current-color: #ccc;
+  --current-lighter: #ccc;
+  --current-light: #ccc;
+  --current-dark: #ccc;
+  --current-darker: #ccc;
+
+  --info-width: 27.6%;
+  /*37%; */
+  --currentYear-width: 33%;
+  --finance-width: 24%;
+  /*for some reason im seeing one pixel on right side of header and footer, need to fix*/
+  --spacer-width: 0.2%;
+  /*this is used twice. so add twice to equal the 100% expected*/
+  --rm-width: 15%;
+  --rm-split-width: 7.5%;
+  /* R&M GL Code's width is funded from two different pools — .dow's share of
+     --info-width, and a slice of --finance-width (the "2027/2028/2029" year
+     columns). Keep the two amounts separate: anything shrinking on the
+     --info-width side (the "2026 Capex" bar, .itemHead, .infoFull, etc.) should
+     only ever subtract the *first* variable below, and anything shrinking on
+     the --finance-width side (the "Budgeted Capex" bar, the per-year columns)
+     should only subtract the *second* — only the R&M-side growth rules should
+     use the combined --rm-glcode-width. */
+  --rm-glcode-from-info-width: calc(var(--info-width)*.10);
+  --rm-glcode-from-finance-width: calc(var(--finance-width)*.10);
+  --rm-glcode-width: calc(var(--rm-glcode-from-info-width) + var(--rm-glcode-from-finance-width));
+
+  --bs-rmColor: #E1B65F;
+  --bs-forecastGreen: #28679E;
+}
+
+
+.ps-root .history {
+  color: rgb(58, 58, 58)
+}
+
+.ps-root .caret {
+  margin-right: 4px;
+}
+
+.ps-root .caret.up {
+  rotate: -90deg;
+}
+
+.ps-root .table-container {
+  margin-bottom: 24px;
+}
+
+.ps-root .table-container svg.size16 {
+  height: 14px;
+  width: 14px;
+}
+
+.ps-root .groupHead,
+.ps-root .sectionHead {
+  cursor: pointer;
+}
+
+.ps-root .groupHead,
+.ps-root .flex-row.groupFoot {
+  /* background: var(--group-color); */
+  font-weight: bold;
+}
+
+.ps-root .groupFoot .flex-cell {
+  border-bottom: none;
+}
+
+.ps-root .groupFoot .flex-cell:last-child {
+  border-right: none;
+}
+
+.ps-root .groupHead,
+.ps-root .sectionHead,
+.ps-root .currentProjects {
+  display: flex;
+}
+
+.ps-root .groupHead>div:not(.columnSpacer),
+.ps-root .sectionHead>div:not(.columnSpacer) {
+  justify-content: right;
+  padding: 4px 6px;
+}
+
+.ps-root .flex-row.groupFoot {
+  border-top: solid 1px var(--cell-outlines);
+}
+
+.ps-root .cHeadLinks {
+  display: flex;
+}
+
+/* .groupRow {
+  border-left: solid var(--group-color);
+  border-right: solid var(--group-color);
+} */
+
+.ps-root .locationHead {
+  text-transform: uppercase;
+  font-weight: bold;
+  padding: 4px;
+}
+
+.ps-root .sectionHead {
+  /* background: var(--section-color); */
+  margin-bottom: 1px;
+}
+
+/* .sectionFoot {
+  background: var(--section-color);
+} */
+
+.ps-root .row-group {
+  margin-bottom: 6px;
+}
+
+.ps-root .row-group:last-child {
+  margin-bottom: 0;
+}
+
+.ps-root .flex-row {
+  display: flex;
+  transition: 0.5s;
+}
+
+.ps-root .flex-cell {
+  padding: 4px 6px;
+  border-right: solid 1px var(--cell-outlines);
+  border-bottom: solid 1px var(--cell-outlines);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ps-root .flex-cell.infoFull {
+  width: var(--info-width);
+  text-align: right;
+}
+
+/* //R&M specific// */
+
+.ps-root .flex-cell.rmColumn {
+  border-right: none;
+}
+
+.ps-root .flex-cell.rmBudget {
+  border-right: none;
+}
+
+.ps-root .flex-cell.rmActual {
+  border-right: none;
+}
+
+.ps-root .flex-cell.rmGlCode {
+  border-right: none;
+}
+
+.ps-root .rmBudget.rmColumn span {
+  display: flex;
+  float: right;
+}
+
+.ps-root .groupHead .itemHead,
+.ps-root .groupFoot .infoFull,
+.ps-root .groupFoot .currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 60%, white);
+}
+
+.ps-root .sectionHead .itemHead,
+.ps-root .sectionFoot .infoFull,
+.ps-root .sectionFoot .currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 30%, white);
+}
+
+.ps-root .assetItem .flex-cell.info {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+}
+
+.ps-root .assetItem .flex-cell.currentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+}
+
+.ps-root .assetItem .flex-cell.priorYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 17%, white);
+}
+
+.ps-root .header .rmColumn {
+  background: color-mix(in srgb, var(--bs-rmColor) 80%, black);
+  width: var(--rm-width);
+}
+
+.ps-root .header .rmBudget,
+.ps-root .header .rmActual {
+  background: color-mix(in srgb, var(--bs-rmColor) 80%, black);
+  width: var(--rm-split-width);
+}
+
+.ps-root .header .rmGlCode {
+  background: color-mix(in srgb, var(--bs-rmColor) 80%, black);
+  width: var(--rm-glcode-width);
+}
+
+/* The rmGlCode column's width is carved out of --info-width (via a smaller .dow),
+   but physically rendered in the R&M block. These two group-header bars (from
+   columnSectionsF) are sized from the un-adjusted pool variables, so they need an
+   explicit correction to stay aligned with the individual column cells beneath them. */
+.ps-root .showGlCodes .flex-cell.infoHead.currentYearHead {
+  width: calc(var(--info-width) + var(--currentYear-width) - var(--rm-glcode-from-info-width));
+}
+
+.ps-root .showGlCodes .rmColumn.rmMainHeader {
+  width: calc(var(--rm-width) + var(--rm-glcode-width)) !important;
+}
+
+/* Same correction for the group/section collapsible-head rows: their trailing
+   R&M indicator div (empty, no separate rmGlCode box of its own) needs to widen
+   by the same amount so it still lines up with the R&M block beneath it. The
+   adjacent .forecastSpacer (flex: 1 1 auto) auto-shrinks to compensate. */
+.ps-root .showGlCodes .rmColumn.rmGroupHead {
+  width: calc(var(--rm-width) + var(--rm-glcode-width)) !important;
+}
+
+.ps-root .showGlCodes .sectionHead .rmColumn {
+  width: calc(var(--rm-width) + var(--rm-glcode-width)) !important;
+}
+
+/* .itemHead (the two halves covering the "2026 Capex" span in groupHead/sectionHead
+   rows) also needs to shrink by the same amount, otherwise .forecastSpacer's
+   flex-grow miscalculates and it no longer lines up with the "Budgeted Capex" bar. */
+.ps-root .showGlCodes .itemHead {
+  width: calc(calc(var(--info-width) + var(--currentYear-width) - var(--rm-glcode-from-info-width))/2);
+}
+
+/* sectionFoot/groupFoot/property-footer rows (getTotalsRow) collapse the whole
+   info section into one merged "X Totals" label cell (.infoFull) instead of
+   separate asset/glCode/dow cells — it needs the same shrink .dow got, since
+   these rows DO also get their own rmGlCode placeholder cell (see the
+   rmInfo branch added to getFinancialCells) that the shrink makes room for. */
+.ps-root .showGlCodes .flex-cell.infoFull {
+  width: calc(var(--info-width) - var(--rm-glcode-from-info-width));
+}
+
+/* The second footer row (footerTwoCells: "Budget Total / % / Budget / Remaining")
+   has its own merged label cell (.budgetTotalLabel) needing the same shrink... */
+.ps-root .showGlCodes .flex-cell.budgetTotalLabel {
+  width: calc(var(--info-width) + calc(var(--currentYear-width) / 6) - var(--rm-glcode-from-info-width));
+}
+
+/* New: a slice of --finance-width (the "Budgeted Capex" year columns) also
+   funds part of R&M GL Code's width now — these two bars need to shrink by
+   --rm-glcode-from-finance-width to match. :not(.noRmAccess) excludes the
+   variant that already expands to cover the (hidden, in that case) R&M block
+   in full — see .flex-cell.financialHead.noRmAccess below. */
+.ps-root .showGlCodes .flex-cell.financialHead:not(.noRmAccess) {
+  width: calc(var(--finance-width) - var(--rm-glcode-from-finance-width));
+}
+
+.ps-root .showGlCodes .flex-cell.financialFoot:not(.noRmAccess) {
+  width: calc(var(--finance-width) - var(--rm-glcode-from-finance-width));
+}
+
+/* ...and, unlike the rows above, footerTwoCells has no separate rmGlCode cell at
+   all — its R&M side is one single box (.rmColumn when not per-asset; the
+   per-asset .rmBudget variant is fixed directly in app.ts since it carries an
+   inline `!important` style a stylesheet rule can't override). So instead of
+   shrinking to make room, this box needs to WIDEN to cover the R&M GL Code
+   column's space too. `:not(.rmCurrentYear)` distinguishes it from the
+   `.rmColumn.rmCurrentYear` cell getFinancialCells renders in the other footer
+   row, which must NOT be widened (it already has its own separate rmGlCode cell). */
+.ps-root .showGlCodes .flex-row.footer .rmColumn:not(.rmCurrentYear) {
+  width: calc(var(--rm-width) + var(--rm-glcode-width)) !important;
+}
+
+
+
+.ps-root .flex-cell.rmColumn:not([role="cell"]),
+.ps-root .flex-row.footer .flex-cell.rmColumn.rmCurrentYear {
+  width: var(--rm-width);
+  /* text-align: right; */
+  background-color: var(--bs-rmColor);
+}
+
+.ps-root .flex-cell.rmBudget:not([role="cell"]),
+.ps-root .flex-cell.rmActual:not([role="cell"]),
+.ps-root .flex-row.footer .flex-cell.rmBudget.rmCurrentYear,
+.ps-root .flex-row.footer .flex-cell.rmActual.rmCurrentYear {
+  width: var(--rm-split-width);
+  /* text-align: right; */
+  background-color: var(--bs-rmColor);
+}
+
+/* .flex-row.footer .flex-cell.rmColumn.rmCurrentYear{
+  background-color: var(--bs-rmColor);
+} */
+
+.ps-root .flex-row.footer .flex-cell.rmGlCode.rmInfo {
+  background-color: var(--bs-rmColor);
+}
+
+.ps-root .rmColumn.rmGroupHead,
+.ps-root .flex-row.groupFoot .rmColumn.rmCurrentYear {
+  width: var(--rm-width);
+  text-align: right;
+  background: color-mix(in srgb, var(--bs-rmColor) 60%, white);
+}
+
+.ps-root .rmBudget.rmGroupHead,
+.ps-root .rmActual.rmGroupHead,
+.ps-root .flex-row.groupFoot .rmBudget.rmCurrentYear,
+.ps-root .flex-row.groupFoot .rmActual.rmCurrentYear {
+  width: var(--rm-split-width);
+  text-align: right;
+  background: color-mix(in srgb, var(--bs-rmColor) 60%, white);
+}
+
+.ps-root .flex-row.groupFoot .flex-cell.rmGlCode.rmInfo {
+  background: color-mix(in srgb, var(--bs-rmColor) 60%, white);
+}
+
+.ps-root .rmColumn {
+  width: var(--rm-width) !important;
+  background: color-mix(in srgb, var(--bs-rmColor) 30%, white);
+}
+
+.ps-root .rmColumn:not([role="columnheader"]) {
+  text-align: right;
+}
+
+.ps-root .rmBudget,
+.ps-root .rmActual {
+  width: var(--rm-split-width) !important;
+  background: color-mix(in srgb, var(--bs-rmColor) 30%, white);
+}
+
+.ps-root .rmBudget:not([role="columnheader"]),
+.ps-root .rmActual:not([role="columnheader"]) {
+  text-align: right;
+}
+
+.ps-root .rmGlCode {
+  width: var(--rm-glcode-width) !important;
+  background: color-mix(in srgb, var(--bs-rmColor) 30%, white);
+}
+
+.ps-root .section .flex-cell.rmColumn.rmCurrentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+  text-align: right;
+}
+
+.ps-root .section .flex-cell.rmBudget.rmCurrentYear,
+.ps-root .section .flex-cell.rmActual.rmCurrentYear {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+  text-align: right;
+}
+
+.ps-root .section .flex-cell.rmGlCode.rmInfo {
+  background: color-mix(in srgb, var(--bs-rmColor) 12%, white);
+}
+.ps-root .belowZeroRm {
+  color: red;
+}
+
+
+
+.ps-root .flex-cell.infoHead.currentYearHead {
+  width: calc(var(--info-width) + var(--currentYear-width));
+}
+
+.ps-root .itemHead {
+  width: calc(calc(var(--info-width) + var(--currentYear-width))/2);
+}
+
+.ps-root .itemLink {
+  text-align: right;
+  font-weight: normal;
+}
+
+.ps-root .itemLink span.cBtnIcon {
+  top: 0px;
+}
+
+.ps-root .flex-cell.financialHead {
+  width: var(--finance-width);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Year columns share whatever space is left before the R&M block.
+   A fixed percentage here rounds differently on the merged "Budgeted Capex"
+   bar than on the three year cells, and the gutter between them walks. */
+.ps-root .flex-cell.financial {
+  width: auto;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ps-root .flex-cell.asset {
+  width: calc(var(--info-width)*.35);
+  /*.35*/
+}
+
+.ps-root .flex-cell.asset.info {
+  overflow: hidden;
+}
+
+.ps-root .flex-cell.glCode {
+  width: calc(var(--info-width)*.20);
+  /*.00 didn't exist*/
+}
+
+.ps-root .flex-cell.glCode {
+  overflow: hidden;
+}
+
+.ps-root .flex-cell.dow {
+  width: calc(var(--info-width)*.35);
+  /*.45 before the R&M GL Code column took an extra .10*/
+}
+
+.ps-root .flex-cell.dow.noGlCode {
+  width: calc(var(--info-width)*.65);
+  /*.65*/
+}
+
+.ps-root .flex-cell.rmGlCode {
+  width: var(--rm-glcode-width);
+  /*taken from dow above so the row still totals 100%*/
+  overflow: hidden;
+}
+
+.ps-root .flex-cell.currentYear {
+  width: calc(var(--currentYear-width)/6);
+}
+
+.ps-root .flex-row:not(.header)>.financial,
+.ps-root .flex-row:not(.header)>.currentYear {
+  text-align: right;
+}
+
+.ps-root .assetItem:hover {
+  background: var(--bs-primaryColorHigh);
+}
+
+.ps-root .flex-cell.asset {
+  padding-left: 24px;
+}
+
+.ps-root .project {
+  display: flex;
+  flex-flow: column;
+}
+
+.ps-root .flex-row.header {
+  position: sticky;
+  top: 33px;
+  background: var(--bs-primaryColor);
+  color: white;
+  text-align: center;
+  z-index: 1;
+}
+
+.ps-root .groupHead .itemHead,
+.ps-root .groupFoot .infoFull,
+.ps-root .groupFoot .currentYear {
+  background: color-mix(in srgb, var(--bs-primaryColor) 60%, white);
+}
+
+.ps-root .sectionHead .itemHead,
+.ps-root .sectionFoot .infoFull,
+.ps-root .sectionFoot .currentYear {
+  background: color-mix(in srgb, var(--bs-primaryColor) 30%, white);
+}
+
+.ps-root .assetItem .flex-cell.info {
+  background: color-mix(in srgb, var(--bs-primaryColor) 12%, white);
+}
+
+.ps-root .assetItem .flex-cell.currentYear {
+  background: color-mix(in srgb, var(--bs-primaryColor) 12%, white);
+}
+
+.ps-root .assetItem .flex-cell.priorYear {
+  background: color-mix(in srgb, var(--bs-primaryColor) 17%, white);
+}
+
+.ps-root .header .currentYear {
+  background: color-mix(in srgb, var(--bs-primaryColor) 80%, black);
+}
+
+.ps-root .assetItem .flex-cell.priorYear.currentYear,
+.ps-root .sectionFoot .flex-cell.priorYear.currentYear {
+  color: rgba(0, 0, 0, 30%);
+}
+
+.ps-root .priorYear:not([role="columnheader"]) {
+  color: rgba(0, 0, 0, 30%);
+}
+
+.ps-root .flex-row.header .financialHead,
+.ps-root .flex-row.header .financial,
+.ps-root .footer .flex-cell.year.financial,
+.ps-root .footer .flex-cell.total.financial {
+  background: var(--bs-forecastGreen)
+}
+
+.ps-root .groupHead .editPropButtons,
+.ps-root .groupFoot .financial,
+.ps-root .groupHead,
+.ps-root .flex-row.groupFoot {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 60%, white);
+}
+
+.ps-root .sectionHead .editPropButtons,
+.ps-root .sectionFoot .financial,
+.ps-root .sectionHead,
+.ps-root sectionFoot {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 30%, white);
+}
+
+.ps-root .assetItem .flex-cell.year.financial {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 12%, white);
+}
+
+.ps-root .assetItem .flex-cell.total.financial {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 17%, white);
+}
+
+.ps-root .header span.flex-cell.total.financial {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 80%, black);
+}
+
+.ps-root .actual.currentYear,
+.ps-root .currentYearHead {
+  border-right: none;
+}
+
+.ps-root .flex-row.footer {
+  background: var(--bs-primaryColor);
+  color: white;
+  font-weight: bold;
+  /* position: sticky;
+  bottom: 18px; */
+  border-bottom: solid white;
+}
+
+.ps-root .flex-cell a.cBtn {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ps-root .flex-cell .cBtn>div {
+  display: inline !important;
+  font-size: 9pt;
+}
+
+.ps-root .propertyButton {
+  border: none;
+}
+
+.ps-root .pointer {
+  cursor: pointer;
+}
+
+.ps-root .topButtons {
+  display: flex;
+  margin-bottom: 6px;
+}
+
+.ps-root .topButtons div {
+  flex: 1;
+}
+
+.ps-root .expandCollapse {
+  display: flex;
+  gap: 12px;
+}
+
+/* .editAssets {
+  text-align: right;
+  padding: 2px;
+  line-height: 1.75;
+  flex: auto !important
+} */
+
+.ps-root .editAssets>.cLink {
+  float: none;
+}
+
+.ps-root #propertyActions {
+  flex: none;
+}
+
+.ps-root .editPropButtons {
+  display: inline-flex;
+  padding-left: 10px;
+}
+
+.ps-root .editPropButtons .cBtn {
+  overflow: unset !important;
+}
+
+/* New Building Modal */
+.ps-root .modal {
+  display: none;
+  /* Hidden by default */
+  position: fixed;
+  /* Stay in place */
+  /* z-index: 20; --->> COMMMENTED TO PREVENT GREAY OVERLAY ERROR */
+  /* Sit on top */
+  padding-top: 100px;
+  /* Location of the box */
+  left: 0;
+  top: 0;
+  width: 100%;
+  /* Full width */
+  height: 100%;
+  /* Full height */
+  overflow: auto;
+  /* Enable scroll if needed */
+  background-color: rgb(0, 0, 0);
+  /* Fallback color */
+  background-color: rgba(0, 0, 0, 0.4);
+  /* Black w/ opacity */
+}
+
+/* Modal Content */
+.ps-root .modal-content {
+  background-color: #fefefe;
+  margin: auto;
+  padding: 20px;
+  border: 2px solid #888;
+  width: 70%;
+  text-size-adjust: 20px;
+}
+
+.ps-root .modal-content>p {
+  font-size: x-large;
+}
+
+.ps-root .upperModal {
+  display: grid;
+}
+
+.ps-root .lowerModal {
+  display: flex;
+  margin: auto;
+  width: fit-content;
+}
+
+.ps-root .modalTitle {
+  font-size: x-large;
+  display: flex;
+  margin: auto;
+}
+
+/*  */
+.ps-root .assetList {
+  text-align: left;
+  /* margin-left: 15%; */
+  font-size: large;
+}
+
+.ps-root .columnSpacer {
+  background: #f8f8f8;
+  /* Fixed gutter. A percentage here rounds to 2px on some rows and 3px on
+     others, and flex will also steal a pixel from it when the row overflows. */
+  flex: 0 0 3px;
+  width: 3px;
+  min-width: 3px;
+  max-width: 3px;
+  padding: 0;
+  border: 0;
+  box-sizing: border-box;
+}
+
+/* The gutter before R&M is the spacer. The last Budgeted Capex cell's white
+   border reads as extra gap on dark rows and vanishes on light ones. */
+.ps-root .flex-cell.financial:has(+ .columnSpacer),
+.ps-root .flex-cell.financialHead:has(+ .columnSpacer),
+.ps-root .flex-cell.financialFoot:has(+ .columnSpacer) {
+  border-right: none;
+}
+
+.ps-root .rmColumn,
+.ps-root .rmBudget,
+.ps-root .rmActual,
+.ps-root .rmGlCode {
+  flex-shrink: 0;
+  flex-grow: 0;
+}
+
+.ps-root .editPropButtons {
+  width: var(--finance-width);
+}
+
+.ps-root .hideExtra {
+  /* this is just to hide the section for now while its not really working*/
+  display: none;
+}
+
+.ps-root .expectedLife {
+  color: #6cace4;
+}
+
+.ps-root #disguiseButton {
+  background: var(--bs-primaryColor);
+  border: none;
+  float: right;
+}
+
+.ps-root .floatRight {
+  float: right;
+}
+
+.ps-root .rowHeight20 {
+  height: 20px;
+}
+
+.ps-root .unitOption {
+  white-space: nowrap;
+  margin-left: 15px
+}
+.ps-root .propertySearch input {
+  border: solid 1px #ccc;
+  width: 100%;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.ps-root #searchContent {
+  display: block;
+  top: auto;
+  left: auto;
+  padding: 2px 12px;
+  line-height: 1.75;
+}
+
+.ps-root .searchRowHead th {
+  font-weight: 100;
+}
+
+
+.ps-root .flashProject {
+  color: white !important;
+  background: color-mix(in srgb, var(--bs-primaryColor) 80%, white) !important;
+}
+
+.ps-root .flashProject a {
+  color: white !important;
+}
+
+/* PropertySearch Classes */
+.ps-root .searchItem {
+  cursor: pointer;
+}
+
+.ps-root .searchItem:hover {
+  background-color: #e8e8e8;
+}
+
+
+/* Legend Classes */
+.ps-root #legendDropDown {
+  list-style: none;
+  z-index: 2;
+  padding: 2px 12px;
+  line-height: 1.75;
+}
+
+.ps-root #legendDropDown li {
+  white-space: nowrap;
+}
+
+.ps-root .legendRed {
+  color: #c22424;
+}
+
+.ps-root .legendOrange {
+  color: #ff8c1a;
+}
+
+.ps-root .legendGreen {
+  color: #28AE60;
+}
+
+.ps-root .legendBlue {
+  color: #6cace4;
+}
+
+/* Footer2 Classes */
+.ps-root .currentYearFooter {
+  width: calc(var(--currentYear-width) / 6 * 4);
+  text-align: right;
+}
+
+.ps-root .percentUsed {
+  width: calc(var(--currentYear-width) / 6);
+}
+
+.ps-root .flex-cell.budgetTotalLabel {
+  width: calc(var(--info-width) + calc(var(--currentYear-width) / 6));
+  text-align: right;
+}
+
+.ps-root .flex-cell.financialFoot {
+  width: var(--finance-width);
+  background: var(--bs-forecastGreen);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ps-root .footer.whole {
+  position: sticky;
+  bottom: 18px;
+}
+
+/* Status Colors */
+.ps-root .Proposed {
+  color: #c22424;
+}
+
+.ps-root .Submitted {
+  color: #ff8c1a;
+}
+
+/* .Approved { We want everything approved and later to now just be black
+  color: #28AE60;
+} */
+.ps-root .flex-cell.financialHead.noRmAccess,
+.ps-root .flex-cell.financialFoot.noRmAccess {
+  width: calc(var(--finance-width) + var(--rm-width));
+}
+
+
+
+.ps-root .forecastSpacer {
+  flex: 1 1 auto;
+  min-width: 200px;
+  background: color-mix(in srgb, var(--bs-forecastGreen) 30%, white);
+  /* border-bottom: solid 1px var(--cell-outlines); */
+}
+
+.ps-root .groupHead .forecastSpacer {
+  background: color-mix(in srgb, var(--bs-forecastGreen) 60%, white);
+}
+
+.ps-root .font-weight-bold {
+  font-weight: bold;
+}
+
+/* =============================================================================
+   Budget summary restyle (wdxg9fj9vw).
+   Colors come from the FacilIQ Color System: Argentina Blue 500 #59ADFA for the
+   current-year CapEx band, 800 #033D72 for Budgeted CapEx, Yellow 500 #EAB308 for
+   R&M, Deep Navy #1B2F4E for text. The table's own color-mix rules read
+   --bs-primaryColor / --bs-forecastGreen / --bs-rmColor, so overriding those here
+   re-skins every row without touching the width model above. The shell sets
+   html { font-size: 10px }, so everything is in px.
+   ============================================================================= */
+
+.ps-root #propSummaryDeskTop.psPage {
+  --ps-ink: #1b2f4e;
+  --ps-muted: #5b6b7c;
+  --ps-line: #e2e7ec;
+  --ps-soft: #f6f8fa;
+  --ps-band: #eef2f6;
+  --ps-link: #0664ba;
+  --ps-capex: #59adfa;
+  --ps-capex-50: #eff6fe;
+  --ps-capex-100: #c9e4fd;
+  --ps-capex-600: #118af8;
+  --ps-forecast: #033d72;
+  --ps-forecast-50: #eef3f8;
+  --ps-rm: #eab308;
+  --ps-rm-50: #fefce8;
+  --ps-rm-100: #fef08a;
+  --ps-rm-700: #a16207;
+  --ps-green-700: #15803d;
+  --ps-red-600: #dc2626;
+
+  --bs-primaryColor: var(--ps-capex);
+  --bs-primaryColorHigh: var(--ps-capex-50);
+  --bs-forecastGreen: var(--ps-forecast);
+  --bs-rmColor: var(--ps-rm);
+  --cell-outlines: var(--ps-line);
+
+  color: var(--ps-ink);
+  font-size: 13px;
+}
+
+/* ---- Page header ---- */
+
+.ps-root #propSummaryDeskTop .psHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 16px;
+}
+
+.ps-root #propSummaryDeskTop .psTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ps-ink);
+}
+
+/* The buttons keep the system's btn-default look. */
+.ps-root #propSummaryDeskTop .psHeaderButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+
+/* ---- KPI cards ---- */
+
+.ps-root #propSummaryDeskTop .psCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ps-root #propSummaryDeskTop .psCard {
+  --ps-accent: var(--ps-capex);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--ps-line);
+  border-top: 4px solid var(--ps-accent);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(27, 47, 78, 0.06);
+}
+
+.ps-root #propSummaryDeskTop .psCard--rm,
+.ps-root #propSummaryDeskTop .psCard--rmSpend {
+  --ps-accent: var(--ps-rm);
+  background: #fffdf3;
+}
+
+.ps-root #propSummaryDeskTop .psCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps-root #propSummaryDeskTop .psCardTitle {
+  color: var(--ps-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ps-root #propSummaryDeskTop .psBadge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--ps-capex-100);
+  background: var(--ps-capex-50);
+  color: var(--ps-link);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ps-root #propSummaryDeskTop .psCard--rm .psBadge,
+.ps-root #propSummaryDeskTop .psCard--rmSpend .psBadge {
+  border-color: var(--ps-rm-100);
+  background: var(--ps-rm-50);
+  color: var(--ps-rm-700);
+}
+
+.ps-root #propSummaryDeskTop .psCardValue {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.ps-root #propSummaryDeskTop .psCardAmount {
+  color: var(--ps-ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ps-root #propSummaryDeskTop .psCardAside {
+  color: var(--ps-muted);
+  font-size: 12px;
+}
+
+.ps-root #propSummaryDeskTop .psCardAside strong {
+  color: var(--ps-ink);
+}
+
+/* One view per type filter; only the selected one shows. */
+.ps-root #propSummaryDeskTop .psCardView {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ps-root #propSummaryDeskTop .psCardView[hidden] {
+  display: none;
+}
+
+/* Hovering a total or a bar explains the numbers. */
+.ps-root #propSummaryDeskTop .psCardValue[title],
+.ps-root #propSummaryDeskTop .psProgress[title] {
+  cursor: help;
+}
+
+.ps-root #propSummaryDeskTop .psProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ps-root #propSummaryDeskTop .psProgressText {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ps-muted);
+  font-size: 12px;
+}
+
+.ps-root #propSummaryDeskTop .psProgressText strong,
+.ps-root #propSummaryDeskTop .psTypeFoot strong {
+  color: var(--ps-ink);
+}
+
+.ps-root #propSummaryDeskTop .psProgressText .psBad {
+  color: var(--ps-red-600);
+  font-weight: 700;
+}
+
+.ps-root #propSummaryDeskTop .psTypeFoot {
+  color: var(--ps-muted);
+  font-size: 12px;
+}
+
+.ps-root #propSummaryDeskTop .psCardFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: auto 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--ps-line);
+  color: var(--ps-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ps-root #propSummaryDeskTop .psTypeFilter {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--ps-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ps-ink);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ps-root #propSummaryDeskTop .psBar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ps-line);
+  overflow: hidden;
+}
+
+.ps-root #propSummaryDeskTop .psBarFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ps-capex-600);
+}
+
+.ps-root #propSummaryDeskTop .psCard--rm .psBarFill,
+.ps-root #propSummaryDeskTop .psCard--rmSpend .psBarFill {
+  background: var(--ps-rm);
+}
+
+.ps-root #propSummaryDeskTop .psBarFill.psBarOver {
+  background: var(--ps-red-600);
+}
+
+
+/* ---- Toolbar (search, expand/collapse, legend, property actions) ---- */
+
+.ps-root #propSummaryDeskTop .topButtons {
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--ps-line);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(27, 47, 78, 0.06);
+}
+
+/* The base rule gives every div inside .topButtons flex: 1. Only the search grows here. */
+.ps-root #propSummaryDeskTop .topButtons div {
+  flex: none;
+}
+
+.ps-root #propSummaryDeskTop .topButtons .currentProjects,
+.ps-root #propSummaryDeskTop .topButtons .propertySearch {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ps-root #propSummaryDeskTop .propertySearch {
+  position: relative;
+}
+
+.ps-root #propSummaryDeskTop .propertySearch input {
+  height: 34px;
+  padding: 0 12px 0 34px;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: var(--ps-soft) url(/images/icons/magnify.svg) no-repeat 11px center / 14px;
+  color: var(--ps-ink);
+  font-size: 13px;
+}
+
+.ps-root #propSummaryDeskTop .propertySearch input:focus {
+  outline: none;
+  border-color: var(--ps-capex);
+  background-color: #fff;
+  box-shadow: 0 0 0 3px var(--ps-capex-50);
+}
+
+.ps-root #propSummaryDeskTop .expandCollapse {
+  gap: 8px;
+}
+
+.ps-root #propSummaryDeskTop .expandCollapse .cBtn,
+.ps-root #propSummaryDeskTop .cHeadLinks .dropdown-toggle.cBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--ps-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ps-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ps-root #propSummaryDeskTop .cHeadLinks {
+  gap: 8px;
+}
+
+.ps-root #propSummaryDeskTop .cHeadLinks .dropdown-toggle.cBtn {
+  border-color: transparent;
+  color: var(--ps-muted);
+}
+
+.ps-root #propSummaryDeskTop .expandCollapse .cBtn:hover,
+.ps-root #propSummaryDeskTop .cHeadLinks .dropdown-toggle.cBtn:hover {
+  background: var(--ps-soft);
+}
+
+/* ---- Table ---- */
+
+.ps-root #propSummaryDeskTop .table-container {
+  background: #fff;
+  border: 1px solid var(--ps-line);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(27, 47, 78, 0.06);
+  overflow: clip;
+}
+
+/* Band row: Asset Specifications | current-year CapEx | Budgeted CapEx | R&M. */
+.ps-root #propSummaryDeskTop .flex-cell.infoHead.assetSpecHead {
+  width: var(--info-width);
+  text-align: left;
+}
+
+.ps-root #propSummaryDeskTop .flex-cell.infoHead.currentYearHead {
+  width: var(--currentYear-width);
+}
+
+.ps-root #propSummaryDeskTop.showGlCodes .flex-cell.infoHead.assetSpecHead {
+  width: calc(var(--info-width) - var(--rm-glcode-from-info-width));
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header.bandRow > .flex-cell {
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: none;
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header.bandRow .assetSpecHead {
+  background: var(--ps-band);
+  color: var(--ps-muted);
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header.bandRow .currentYearHead {
+  background: var(--ps-capex);
+  color: #fff;
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header.bandRow .financialHead {
+  background: var(--ps-forecast);
+  color: #fff;
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header.bandRow .rmMainHeader {
+  background: var(--ps-rm);
+  color: var(--ps-ink);
+}
+
+/* Column-name row: light, small, muted. */
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) {
+  color: var(--ps-muted);
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) > .flex-cell {
+  padding: 7px 8px;
+  background: var(--ps-soft);
+  color: var(--ps-muted);
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--ps-line);
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) > .flex-cell.info {
+  text-align: left;
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) > .budget,
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) > .actual {
+  background: var(--ps-capex-50);
+  color: var(--ps-link);
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) > .financial {
+  background: var(--ps-forecast-50);
+  color: var(--ps-forecast);
+}
+
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) > .rmColumn,
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) > .rmBudget,
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) > .rmActual,
+.ps-root #propSummaryDeskTop .flex-row.header:not(.bandRow) > .rmGlCode {
+  background: var(--ps-rm-50);
+  color: var(--ps-rm-700);
+}
+
+/* No gutter columns: they were 3px in the band row but 16px in the table rows, so the
+   Budgeted CapEx band started over the Actual column. Without them every band lines up
+   with its columns, and the dividers below mark the sections instead. */
+.ps-root #propSummaryDeskTop .columnSpacer,
+.ps-root #propSummaryDeskTop .flex-cell.columnSpacer {
+  flex: 0 0 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden;
+}
+
+/* White divider down the left edge of the current-year CapEx, Budgeted CapEx, and R&M
+   columns on every row. An inset shadow, so the column widths do not change. */
+.ps-root #propSummaryDeskTop .flex-row > .flex-cell.priorYear,
+.ps-root #propSummaryDeskTop .flex-row.bandRow > .currentYearHead,
+.ps-root #propSummaryDeskTop .flex-row > .columnSpacer + .flex-cell {
+  box-shadow: inset 3px 0 0 var(--ps-divider);
+}
+
+.ps-root #propSummaryDeskTop .table-container {
+  --ps-divider: #fff;
+}
+
+/* The page's own "Summary" heading (and its rule) repeats the Budget Summary title. */
+.ps-root table:has(#propSummaryDeskTop) > tbody > tr:has(> td.pageHeader),
+.ps-root table:has(#propSummaryDeskTop) > tbody > tr:has(> td > .pageRuleB) {
+  display: none;
+}
+
+/* Building and section heads: neutral bands instead of tinted blocks. */
+.ps-root #propSummaryDeskTop .groupHead,
+.ps-root #propSummaryDeskTop .groupHead .itemHead,
+.ps-root #propSummaryDeskTop .groupHead .editPropButtons,
+.ps-root #propSummaryDeskTop .groupHead .forecastSpacer,
+.ps-root #propSummaryDeskTop .groupHead .rmColumn {
+  background: var(--ps-band);
+  color: var(--ps-ink);
+}
+
+.ps-root #propSummaryDeskTop .groupHead .itemToggle {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ps-root #propSummaryDeskTop .sectionHead,
+.ps-root #propSummaryDeskTop .sectionHead .itemHead,
+.ps-root #propSummaryDeskTop .sectionHead .editPropButtons,
+.ps-root #propSummaryDeskTop .sectionHead .forecastSpacer,
+.ps-root #propSummaryDeskTop .sectionHead .rmColumn {
+  background: var(--ps-soft);
+  color: var(--ps-ink);
+  font-weight: 600;
+}
+
+.ps-root #propSummaryDeskTop .locationHead {
+  color: var(--ps-muted);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  padding: 6px 10px;
+}
+
+.ps-root #propSummaryDeskTop .row-group {
+  margin-bottom: 0;
+}
+
+/* Asset rows: white, thin gray rules. */
+.ps-root #propSummaryDeskTop .assetItem .flex-cell,
+.ps-root #propSummaryDeskTop .section .flex-cell.rmColumn.rmCurrentYear,
+.ps-root #propSummaryDeskTop .section .flex-cell.rmBudget.rmCurrentYear,
+.ps-root #propSummaryDeskTop .section .flex-cell.rmActual.rmCurrentYear,
+.ps-root #propSummaryDeskTop .section .flex-cell.rmGlCode.rmInfo {
+  background: #fff;
+}
+
+.ps-root #propSummaryDeskTop .assetItem .flex-cell.budget,
+.ps-root #propSummaryDeskTop .assetItem .flex-cell.actual {
+  background: #fafcff;
+}
+
+.ps-root #propSummaryDeskTop .assetItem .flex-cell.rmColumn,
+.ps-root #propSummaryDeskTop .assetItem .flex-cell.rmBudget,
+.ps-root #propSummaryDeskTop .assetItem .flex-cell.rmActual,
+.ps-root #propSummaryDeskTop .assetItem .flex-cell.rmGlCode {
+  background: #fffef7;
+}
+
+.ps-root #propSummaryDeskTop .assetItem:hover .flex-cell {
+  background: var(--ps-capex-50);
+}
+
+/* Section and building total rows: white, navy figures. */
+.ps-root #propSummaryDeskTop .sectionFoot .flex-cell,
+.ps-root #propSummaryDeskTop .flex-row.groupFoot,
+.ps-root #propSummaryDeskTop .groupFoot .flex-cell {
+  background: #fff;
+  color: var(--ps-forecast);
+  font-weight: 700;
+}
+
+.ps-root #propSummaryDeskTop .sectionFoot .infoFull,
+.ps-root #propSummaryDeskTop .groupFoot .infoFull {
+  color: var(--ps-link);
+  font-weight: 600;
+}
+
+.ps-root #propSummaryDeskTop .groupFoot .flex-cell {
+  border-bottom: 1px solid var(--ps-line);
+}
+
+/* Property totals and summary overview. */
+.ps-root #propSummaryDeskTop .flex-row.footer {
+  background: var(--ps-soft);
+  color: var(--ps-ink);
+  border-bottom: 1px solid var(--ps-line);
+}
+
+.ps-root #propSummaryDeskTop .flex-row.footer > .flex-cell,
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.year.financial,
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.financialFoot,
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.rmColumn,
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.rmBudget,
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.rmActual,
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.rmGlCode {
+  background: var(--ps-soft);
+  color: var(--ps-ink);
+}
+
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.infoFull {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.budgetTotalLabel {
+  color: var(--ps-muted);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+  align-self: center;
+}
+
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.currentYearFooter {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--ps-capex-100);
+  border-radius: 6px;
+  background: var(--ps-capex-50);
+  color: var(--ps-link);
+}
+
+.ps-root #propSummaryDeskTop .flex-row.footer .flex-cell.percentUsed {
+  align-self: center;
+  text-align: center;
+}
+
+.ps-root #propSummaryDeskTop #disguiseButton {
+  float: none;
+  padding: 2px 10px;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  background: #f0fdf4;
+  color: var(--ps-green-700);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ps-root #propSummaryDeskTop .belowZeroRm {
+  color: var(--ps-red-600);
+}
