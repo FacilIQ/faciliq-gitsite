@@ -75,6 +75,8 @@ const ApprovalFlowPage = lazy(() => import('./settings/SettingsLists').then(m =>
 const ApprovalWorkflowsPage = lazy(() => import('./settings/ApprovalWorkflows').then(m => ({ default: m.ApprovalWorkflowsPage })))
 const ApprovalWorkflowPage = lazy(() => import('./settings/ApprovalWorkflows').then(m => ({ default: m.ApprovalWorkflowPage })))
 const AddPropertyPage = lazy(() => import('./settings/AddProperty').then(m => ({ default: m.AddPropertyPage })))
+const SiteEvaluationTypesPage = lazy(() => import('./settings/SiteEvaluationEditor').then(m => ({ default: m.SiteEvaluationTypesPage })))
+const SiteEvaluationNodePage = lazy(() => import('./settings/SiteEvaluationEditor').then(m => ({ default: m.SiteEvaluationNodePage })))
 const SharedLinksPagesPage = lazy(() => import('./settings/SharedLinks').then(m => ({ default: m.SharedLinksPagesPage })))
 const SharedLinksPagePage = lazy(() => import('./settings/SharedLinks').then(m => ({ default: m.SharedLinksPagePage })))
 
@@ -259,6 +261,8 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/settings/approval-workflows" element={<ApprovalWorkflowsPage />} />
       <Route path="/settings/approval-workflows/:entryId" element={<ApprovalWorkflowPage />} />
       <Route path="/settings/add-property" element={<AddPropertyPage />} />
+      <Route path="/settings/site-evaluation-editor" element={<SiteEvaluationTypesPage />} />
+      <Route path="/settings/site-evaluation-editor/:entryId" element={<SiteEvaluationNodePage />} />
       <Route path="/settings/shared-links" element={<SharedLinksPagesPage />} />
       <Route path="/settings/shared-links/:pageId" element={<SharedLinksPagePage />} />
       {/* Settings > Homepage layouts = classic Home 2.0 with configure=1: Home opens the ported template drawer (homeWrites.ts). */}
