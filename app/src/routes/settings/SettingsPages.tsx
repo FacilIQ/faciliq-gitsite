@@ -1,4 +1,4 @@
-import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import Icon from '../../components/Icon'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
@@ -103,6 +103,31 @@ function Hub() {
           ))}
         </ul>
       </Card>
+    </>
+  )
+}
+
+// ------------------------------------------------------------------ Homepage layouts
+
+/**
+ * Settings > Homepage layouts = classic Home 2.0 with configure=1: Home opens the ported template
+ * drawer (homeWrites.ts). Only a caller the settings catalog lists it for is sent there; anyone
+ * else gets the same "Not available" as the other settings pages.
+ */
+export function HomepageLayoutsPage() {
+  return <Gate title="Homepage layouts"><HomepageLayouts /></Gate>
+}
+
+function HomepageLayouts() {
+  const { data, error, loading, reload } = useCatalog()
+  if (data?.items.some(i => i.id === 'homepageLayouts' && i.spa)) return <Navigate to="/?configure=1" replace />
+  const refused = error && (error.status === 403 || error.code === 'FORBIDDEN')
+  if (error && !refused) return (<><PageHeader title="Homepage layouts" /><ErrorState title="Settings did not load" message={error.message} onRetry={reload} /></>)
+  if (loading) return (<><PageHeader title="Homepage layouts" /><Card><div className="dt__state"><Spinner /></div></Card></>)
+  return (
+    <>
+      <PageHeader title="Homepage layouts" />
+      <Card><EmptyState icon="shield" title="Not available" message="Settings are for top level admins." /></Card>
     </>
   )
 }

@@ -68,6 +68,7 @@ const UserProfilesPage = lazy(() => import('./settings/SettingsPages').then(m =>
 const UserProfileEditPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.UserProfileEditPage })))
 const PropertySettingsPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.PropertySettingsPage })))
 const UnitHierarchyPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.UnitHierarchyPage })))
+const HomepageLayoutsPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.HomepageLayoutsPage })))
 const GlCodesPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.GlCodesPage })))
 const BuildingSystemFieldsPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.BuildingSystemFieldsPage })))
 const PropertyTypesPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.PropertyTypesPage })))
@@ -282,8 +283,8 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/settings/site-evaluation-editor/:entryId" element={<SiteEvaluationNodePage />} />
       <Route path="/settings/shared-links" element={<SharedLinksPagesPage />} />
       <Route path="/settings/shared-links/:pageId" element={<SharedLinksPagePage />} />
-      {/* Settings > Homepage layouts = classic Home 2.0 with configure=1: Home opens the ported template drawer (homeWrites.ts). */}
-      <Route path="/settings/homepage-layouts" element={<Navigate to="/?configure=1" replace />} />
+      {/* Settings > Homepage layouts: Home with configure=1 (the ported template drawer) for the callers the settings catalog lists it for. */}
+      <Route path="/settings/homepage-layouts" element={<HomepageLayoutsPage />} />
       <Route path="/financial/summaries" element={<Financial key="summaries" kind="summaries" />} />
       <Route path="*" element={<NotFound />} />
     </Routes>

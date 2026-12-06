@@ -598,7 +598,8 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
           {anyWritable && changed.length > 0 && !saving && (
             <Button variant="ghost" onClick={() => { setDraft(base); setFieldErrors({}) }}>Undo changes</Button>
           )}
-          {onCancel && <Button variant="secondary" onClick={onCancel}>Cancel</Button>}
+          {/* Nothing to cancel on a read-only form: the same button closes it. */}
+          {onCancel && <Button variant="secondary" onClick={onCancel}>{anyWritable || canSubmit ? 'Cancel' : 'Close'}</Button>}
           {changed.length > 0 && <span className="muted">{changed.length} unsaved change{changed.length === 1 ? '' : 's'}</span>}
         </div>
       )}

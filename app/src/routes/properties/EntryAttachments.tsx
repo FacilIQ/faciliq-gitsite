@@ -125,10 +125,11 @@ function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }
       a.target = '_blank'
       a.rel = 'noopener noreferrer'
     })
-    // Show to vendor/contractor: live on listed photos (saved in place, as classic); every other input is read-only.
+    // Show to vendor/contractor: live on listed photos when the caller may edit them (gated like
+    // Edit; saved in place, as classic); every other input is read-only.
     list.querySelectorAll<HTMLInputElement>('input').forEach(i => {
       const id = i.classList.contains('photoShareCheckbox') ? i.getAttribute('data-photo-id') || '' : ''
-      i.disabled = !(kind === 'photo' && id && listed.has(id))
+      i.disabled = !(canEdit && kind === 'photo' && id && listed.has(id))
     })
     const node = document.importNode(list, true)
     node.addEventListener('click', e => {
@@ -139,7 +140,7 @@ function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }
     node.addEventListener('change', e => {
       const i = e.target as HTMLInputElement
       const id = i.classList && i.classList.contains('photoShareCheckbox') ? i.getAttribute('data-photo-id') || '' : ''
-      if (!id) return
+      if (!id || !canEdit) return
       i.disabled = true
       action.current({ act: 'share', kind: 'photo', id, show: i.checked })
     })

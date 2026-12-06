@@ -34,10 +34,20 @@ interface Sort {
   dir: string
 }
 
-/** The sort a classic column header asks for, or null. */
-function headerSort(href: string): Sort | null {
+/**
+ * The sort a classic column header asks for, or null. Two forms: a `javascript:submitForm(...)` call
+ * that posts the module's search form, or a plain link to this module's page with `_sortField`,
+ * `_sortFieldDirection` and `_event=search` (modules without a search form). Both re-read the
+ * module with that sort.
+ */
+function headerSort(href: string, moduleId: string): Sort | null {
   const raw = href.replace(/&amp;/g, '&')
-  if (!/submitForm\(/.test(raw) || !raw.includes(LIST + '?')) return null
+  const at = raw.indexOf(LIST + '?')
+  if (at < 0) return null
+  if (!/submitForm\(/.test(raw)) {
+    const q = new URLSearchParams(raw.slice(at + LIST.length + 1).split('#')[0])
+    if (!moduleId || q.get('_id') !== moduleId || q.get('_event') !== 'search') return null
+  }
   const field = /[?&]_sortField=([^&']+)/.exec(raw)?.[1] || ''
   const dir = /[?&]_sortFieldDirection=([^&']+)/.exec(raw)?.[1] || 'FIELD_DEFAULT'
   return FIELD_ID.test(field) && DIRECTIONS.includes(dir) ? { field, dir } : null
@@ -270,7 +280,7 @@ export function ModuleView({ id, label: fixedLabel = '', searchable = false, bef
     host.querySelectorAll<HTMLAnchorElement>(
       'thead a[href], thead a[data-js-href], tr:first-child a[href], tr:first-child a[data-js-href]',
     ).forEach(a => {
-      const s = headerSort(a.getAttribute('href') || scriptedHref(a))
+      const s = headerSort(a.getAttribute('href') || scriptedHref(a), id)
       if (s) {
         a.dataset.sortField = s.field
         a.dataset.sortDir = s.dir
@@ -293,7 +303,7 @@ export function ModuleView({ id, label: fixedLabel = '', searchable = false, bef
       host.removeEventListener('click', onSort)
       host.innerHTML = ''
     }
-  }, [data, setSearch, findOk, findField, findOp, findValue])
+  }, [data, id, setSearch, findOk, findField, findOp, findValue])
 
   const goTo = (next: number) => {
     const q = keepFind(new URLSearchParams(sortOk ? { sf: sortField, sd: sortDir } : {}))

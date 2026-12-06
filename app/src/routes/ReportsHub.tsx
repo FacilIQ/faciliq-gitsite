@@ -55,11 +55,17 @@ function useCatalog(): CatalogState {
 interface OtherCatalog {
   pages: Array<{ name: string; label: string }>
   modules: Array<{ id: string; label: string }>
+  /** The dashboards the caller can open (absent when the Maestro could not tell). */
+  dashboards?: string[]
 }
 
-/** Reports > Other from the Maestro (staff only): classic report pages and list modules. */
-function useOtherCatalog(): HubLink[] {
+/**
+ * Reports > Other from the Maestro (staff only): classic report pages and list modules, and the
+ * dashboards the caller can open (null until known: all four are listed, as before).
+ */
+function useOtherCatalog(): { links: HubLink[]; dashboards: string[] | null } {
   const [links, setLinks] = useState<HubLink[]>([])
+  const [dashboards, setDashboards] = useState<string[] | null>(null)
   useEffect(() => {
     let live = true
     maestroGet<OtherCatalog>('otherReports', {})
@@ -68,18 +74,19 @@ function useOtherCatalog(): HubLink[] {
         const pages = (d.pages || []).map(p => ({ label: p.label, path: `/reports/other/${encodeURIComponent(p.name)}`, icon: 'chart' as const }))
         const modules = (d.modules || []).map(m => ({ label: m.label, path: `/reports/module/${encodeURIComponent(m.id)}`, icon: 'list' as const }))
         setLinks([...pages, ...modules])
+        if (Array.isArray(d.dashboards)) setDashboards(d.dashboards.filter((x): x is string => typeof x === 'string'))
       })
       .catch(() => {})
     return () => { live = false }
   }, [])
-  return links
+  return { links, dashboards }
 }
 
-const DASHBOARDS: HubLink[] = [
-  { label: 'CapEx Dashboard', path: '/dashboards/capex', icon: 'chart' },
-  { label: 'R&M Dashboard', path: '/dashboards/rm', icon: 'chart' },
-  { label: 'Incidents Dashboard', path: '/dashboards/incidents', icon: 'chart' },
-  { label: 'Evaluations Dashboard', path: '/dashboards/evaluations', icon: 'chart' },
+const DASHBOARDS: Array<HubLink & { name: string }> = [
+  { label: 'CapEx Dashboard', name: 'capex', path: '/dashboards/capex', icon: 'chart' },
+  { label: 'R&M Dashboard', name: 'rm', path: '/dashboards/rm', icon: 'chart' },
+  { label: 'Incidents Dashboard', name: 'incidents', path: '/dashboards/incidents', icon: 'chart' },
+  { label: 'Evaluations Dashboard', name: 'evaluations', path: '/dashboards/evaluations', icon: 'chart' },
 ]
 
 const LISTS: HubLink[] = [
@@ -98,7 +105,8 @@ const OTHER: HubLink[] = [
 
 export default function ReportsHub() {
   const catalog = useCatalog()
-  const other = useOtherCatalog()
+  const { links: other, dashboards: openable } = useOtherCatalog()
+  const dashboards = openable ? DASHBOARDS.filter(d => openable.includes(d.name)) : DASHBOARDS
   const groups: Array<{ title: string; links: HubLink[] }> = []
   if (catalog.status === 'ready') {
     for (const r of catalog.reports) {
@@ -112,7 +120,7 @@ export default function ReportsHub() {
   return (
     <>
       <PageHeader title="Reports" />
-      <LinkCard title="Dashboards" links={DASHBOARDS} />
+      {dashboards.length > 0 && <LinkCard title="Dashboards" links={dashboards} />}
       <LinkCard title="Lists" links={LISTS} />
       {catalog.status === 'loading' && (
         <Card><EmptyState icon="list" title="Loading" message="Reading the project reports." /></Card>
