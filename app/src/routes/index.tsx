@@ -69,6 +69,7 @@ const UserProfileEditPage = lazy(() => import('./settings/SettingsPages').then(m
 const PropertySettingsPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.PropertySettingsPage })))
 const UnitHierarchyPage = lazy(() => import('./settings/SettingsPages').then(m => ({ default: m.UnitHierarchyPage })))
 const GlCodesPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.GlCodesPage })))
+const BuildingSystemFieldsPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.BuildingSystemFieldsPage })))
 const PropertyTypesPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.PropertyTypesPage })))
 const OwnershipEntitiesPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.OwnershipEntitiesPage })))
 const OwnershipEntityPage = lazy(() => import('./settings/SettingsLists').then(m => ({ default: m.OwnershipEntityPage })))
@@ -260,6 +261,7 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/settings/property-settings" element={<PropertySettingsPage />} />
       <Route path="/settings/unit-hierarchy" element={<UnitHierarchyPage />} />
       <Route path="/settings/gl-codes" element={<GlCodesPage />} />
+      <Route path="/settings/building-system-fields" element={<BuildingSystemFieldsPage />} />
       <Route path="/settings/property-types" element={<PropertyTypesPage />} />
       <Route path="/settings/ownership-entities" element={<OwnershipEntitiesPage />} />
       <Route path="/settings/ownership-entities/:recordId" element={<OwnershipEntityPage />} />

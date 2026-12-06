@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BASENAME } from '../../lib/base'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
-import { Button, Card, DataTable, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
+import { Button, Card, Checkbox, DataTable, EmptyState, ErrorState, Modal, PageHeader, Spinner, type Column } from '../../ui'
+import { useSession } from '../../session'
 import { sanitize } from '../../ported/other-reports/links'
 import { setSafeHtml } from '../../lib/safeHtml'
 import { Back, Gate, classicUrl, useCatalog } from './SettingsPages'
@@ -143,6 +144,129 @@ function GlCodes() {
         </div>
       </Card>
       {classic && <p className="muted">Adding or editing default assets stays on the classic site. {classic}</p>}
+    </>
+  )
+}
+
+// ------------------------------------------------------------------ Building System Fields
+
+interface BsfRow { id: string; name: string; addToBuildingSystems: boolean; selected: string[] }
+interface BsfData { fields: Array<{ key: string; label: string }>; sections: Array<{ section: string; rows: BsfRow[] }> }
+
+export function BuildingSystemFieldsPage() {
+  const { session } = useSession()
+  return (
+    <Gate title="Building System Fields">
+      {session?.isSuper ? <BuildingSystemFields /> : (
+        <><Back /><PageHeader title="Building System Fields" /><Card><EmptyState icon="shield" title="Not available" message="Building system fields are for supers, as on the classic Default Asset page." /></Card></>
+      )}
+    </Gate>
+  )
+}
+
+function BuildingSystemFields() {
+  const { data, error, loading, reload } = useMaestro<BsfData>('buildingSystemFields')
+  const [shown, setShown] = useState<BsfData | null>(null)
+  const [filter, setFilter] = useState('')
+  const [editing, setEditing] = useState<{ row: BsfRow; picked: string[]; add: boolean } | null>(null)
+  const [search, setSearch] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [dlgError, setDlgError] = useState('')
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const classic = useClassicLink('buildingSystemFields', 'Default Assets on classic')
+  useEffect(() => { if (data) setShown(data) }, [data])
+
+  if (error) return (<><Back /><PageHeader title="Building System Fields" /><ErrorState title="Building system fields did not load" message={error.message} onRetry={reload} /></>)
+  if (loading || !shown) return <Loading title="Building System Fields" />
+
+  const labelOf: Record<string, string> = {}
+  shown.fields.forEach(f => (labelOf[f.key] = f.label))
+  const q = filter.trim().toLowerCase()
+  const summary = (r: BsfRow) => {
+    const known = r.selected.filter(k => labelOf[k])
+    return known.length ? known.map(k => labelOf[k]).join(', ') : <span className="muted">All fields</span>
+  }
+  const open = (r: BsfRow) => {
+    setMsg(null)
+    setDlgError('')
+    setSearch('')
+    setEditing({ row: r, picked: r.selected.filter(k => labelOf[k]), add: r.addToBuildingSystems })
+  }
+  const toggle = (key: string, on: boolean) => editing && setEditing({ ...editing, picked: on ? [...editing.picked, key] : editing.picked.filter(k => k !== key) })
+  const save = () => {
+    if (!editing) return
+    setSaving(true)
+    setDlgError('')
+    maestroPost<{ changed: boolean; row: BsfRow }>('buildingSystemFieldsSave', { entryId: editing.row.id, fields: editing.picked, addToBuildingSystems: editing.add })
+      .then(d => {
+        setShown(prev => prev && ({ ...prev, sections: prev.sections.map(s => ({ ...s, rows: s.rows.map(r => (r.id === d.row.id ? d.row : r)) })) }))
+        setMsg({ ok: true, text: d.changed ? `Saved ${d.row.name}.` : 'Nothing changed.' })
+        setEditing(null)
+      })
+      .catch(e => setDlgError(errText(e)))
+      .finally(() => setSaving(false))
+  }
+  const sq = search.trim().toLowerCase()
+
+  return (
+    <>
+      <Back />
+      <PageHeader title="Building System Fields" subtitle="Which building-system fields each default asset's assets list in the Edit building system dialog, organization-wide. No fields picked lists every field." />
+      {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      <Card flush>
+        <div className="stl-bar">
+          <input className="input" type="search" placeholder="Filter assets or sections" value={filter} onChange={e => setFilter(e.target.value)} aria-label="Filter assets" />
+        </div>
+        <div className="stl-scroll">
+          <table className="dt__table stl-table">
+            <thead>
+              <tr><th>Asset name</th><th>Add to building systems</th><th>Building system fields</th><th><span className="sr-only">Edit</span></th></tr>
+            </thead>
+            <tbody>
+              {shown.sections.map(s => {
+                const rows = q ? s.rows.filter(r => r.name.toLowerCase().includes(q) || s.section.toLowerCase().includes(q)) : s.rows
+                if (!rows.length) return null
+                return [
+                  <tr key={'h' + s.section} className="stl-group"><td colSpan={4}>{s.section || '(no section)'}</td></tr>,
+                  ...rows.map(r => (
+                    <tr key={r.id}>
+                      <td>{r.name}</td>
+                      <td>{r.addToBuildingSystems ? 'Yes' : 'No'}</td>
+                      <td className="bsf-summary">{summary(r)}</td>
+                      <td className="stl-actions"><Button size="sm" variant="secondary" onClick={() => open(r)} aria-label={`Edit building system fields for ${r.name}`}>Edit</Button></td>
+                    </tr>
+                  )),
+                ]
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+      {classic && <p className="muted">Adding or editing default assets stays on the classic site. {classic}</p>}
+      <Modal
+        open={!!editing}
+        width={560}
+        title={editing ? `Building system fields: ${editing.row.name}` : ''}
+        onClose={() => !saving && setEditing(null)}
+        footer={<><Button variant="secondary" disabled={saving} onClick={() => setEditing(null)}>Cancel</Button><Button loading={saving} onClick={save}>Save</Button></>}
+      >
+        {editing && (
+          <div className="stl-form">
+            <Checkbox checked={editing.add} onChange={v => setEditing({ ...editing, add: v })} label="Add to building systems" />
+            <input className="input" type="search" placeholder="Search fields" value={search} onChange={e => setSearch(e.target.value)} aria-label="Search fields" />
+            <div className="bsf-list" role="group" aria-label="Building system fields">
+              {shown.fields.filter(f => !sq || f.label.toLowerCase().includes(sq)).map(f => (
+                <label key={f.key} className="stl-check bsf-item">
+                  <input type="checkbox" checked={editing.picked.includes(f.key)} onChange={e => toggle(f.key, e.target.checked)} />
+                  {f.label}
+                </label>
+              ))}
+            </div>
+            <p className="muted">{editing.picked.length ? `${editing.picked.length} picked.` : 'None picked: the dialog lists every field.'}</p>
+            {dlgError && <p className="stl-error" role="alert">{dlgError}</p>}
+          </div>
+        )}
+      </Modal>
     </>
   )
 }

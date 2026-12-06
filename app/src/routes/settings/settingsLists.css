@@ -77,3 +77,16 @@
   color: var(--ink);
 }
 .pi-asset { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bsf-summary {
+  max-width: 520px;
+}
+.bsf-list {
+  max-height: 50vh;
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  padding: 4px 0;
+}
+.bsf-item {
+  font-weight: 400;
+}
