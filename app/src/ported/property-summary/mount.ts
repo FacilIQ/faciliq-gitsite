@@ -69,15 +69,15 @@ function trim(host: HTMLElement, opts: PropertySummaryOptions): void {
   host.querySelector('#propertyActions')?.remove()
   host.querySelectorAll('.editPropButtons, .groupHeadLink, .removeBuildingLink').forEach(el => el.remove())
   host.querySelectorAll<HTMLButtonElement>('.psHeaderButtons button').forEach(btn => {
-    const text = btn.textContent || ''
+    const which = btn.dataset.whichAsset
     if (btn.id === 'addActionItemBtn') btn.dataset.create = 'actionItem'
-    else if (/Capex Project/i.test(text)) {
+    else if (which === 'capex') {
       if (!opts.canAddCapex || btn.classList.contains('hide')) btn.remove()
       else btn.dataset.create = 'capexProj'
-    } else if (/R&M Project/i.test(text)) {
+    } else if (which === 'rm') {
       if (!opts.canAddRm || btn.classList.contains('hide')) btn.remove()
       else btn.dataset.create = 'repairMaint'
-    }
+    } else btn.remove()
   })
 }
 
@@ -217,7 +217,9 @@ function wireSearch(host: HTMLElement): () => void {
 }
 
 export function mountPropertySummary(host: HTMLElement, html: string, opts: PropertySummaryOptions): () => void {
-  setSafeHtml(host, html)
+  // The header buttons' classic onclick="whichAsset('capex' | 'rm')" becomes a data attribute before
+  // the markup is parsed (an inline handler, even one the sanitizer drops, trips the CSP).
+  setSafeHtml(host, html.replace(/\sonclick="whichAsset\('(capex|rm)'\)"/g, ' data-which-asset="$1"'))
   trim(host, opts)
   mapLinks(host)
   const cleanups = [wireFolds(host, `ps-open:${opts.recordId}`), wireSearch(host)]
