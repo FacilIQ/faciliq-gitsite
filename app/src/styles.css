@@ -1735,6 +1735,41 @@ textarea:focus-visible,
   text-transform: uppercase;
 }
 
+.eatt__rowbtn + .eatt__rowbtn,
+.eatt__list a + .eatt__rowbtn {
+  margin-left: 12px;
+}
+
+.eatt__pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.eatt__quote {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.eatt__review {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.eatt__review dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.eatt__review dd {
+  margin: 0;
+}
+
 /* Property Assets & buildings tab (classic Property Summary asset tree + Property Actions) */
 .assets__bar {
   display: flex;

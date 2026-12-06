@@ -3,29 +3,47 @@ import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { cleanInPlace } from '../../lib/safeHtml'
 import { Button, Card, Checkbox, DateInput, ErrorState, FormField, Modal, Select, Spinner, TextArea, TextInput } from '../../ui'
+import ExternalNotes from './ExternalNotes'
 
 /*
  * Notes, documents and photos on a CapEx project, R&M item, incident or asset: the classic edit
  * page's Global Notes / Global Documents / Global Photos sections. The Maestro (entryAttachments)
- * runs each classic report's own list code and returns its HTML; only the table is shown here.
- * Adds go through the Maestro: a note (entryNote) and files (entryUpload, which runs the classic
- * upload endpoint's code, so naming, types and limits stay classic). Edit opens the classic page;
- * deleting stays there too (it needs the deletion endorsement).
+ * runs each classic report's own list code and returns its HTML; only the table is shown here, with
+ * the row buttons put in by this page from `rows` (the rows the list shows). Adds go through the
+ * Maestro: a note (entryNote) and files (entryUpload, which runs the classic upload endpoint's code,
+ * so naming, types and limits stay classic). Row actions: Edit a note (Date, Note) or a document's
+ * name (entryAttachmentEdit), Delete (entryAttachmentDelete; needs the Document/Note/Photo Deletion
+ * endorsement, as classic), and a photo's Show to vendor/contractor checkbox (entryPhotoShare).
+ * A photo's Edit still opens the classic page. On CapEx and R&M the Vendor/Contractor Notes
+ * section follows (ExternalNotes).
  */
 
 export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets']
+
+interface Rows {
+  notes: Array<{ id: string; date: string; note: string }>
+  documents: Array<{ id: string; name: string }>
+  photos: Array<{ id: string; show: boolean }>
+}
 
 interface Attachments {
   notes: string
   documents: string
   photos: string | null
   canAdd: boolean
+  canEdit: boolean
+  canDelete: boolean
+  rows: Rows
+  /** The Vendor/Contractor Notes section belongs on this form (CapEx, R&M). */
+  external: boolean
   /** Document types the + Document dialog offers ('' = untyped, as the classic dropzone). */
   docTypes: string[]
   errors: string[]
 }
 
 type Kind = 'note' | 'document' | 'photo'
+type RowAction = { act: 'edit' | 'delete'; kind: Kind; id: string } | { act: 'share'; kind: 'photo'; id: string; show: boolean }
+type Target = { recordId: string; form: string; entryId: string }
 
 function today(): string {
   const d = new Date()
@@ -33,9 +51,30 @@ function today(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
+function rowButton(act: string, id: string, label: string): HTMLButtonElement {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.className = 'linkbtn eatt__rowbtn'
+  b.dataset.act = act
+  b.dataset.row = id
+  b.textContent = label
+  return b
+}
+
 /** The list part of one classic section: its table (or "No Entries Found"), made safe to show here. */
-function ClassicList({ html, label }: { html: string; label: string }) {
+function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }: {
+  html: string
+  label: string
+  kind: Kind
+  /** The rows the Maestro listed, joined with spaces. */
+  rowIds: string
+  canEdit: boolean
+  canDelete: boolean
+  onAction: (a: RowAction) => void
+}) {
   const host = useRef<HTMLDivElement>(null)
+  const action = useRef(onAction)
+  action.current = onAction
   useEffect(() => {
     const el = host.current
     if (!el) return
@@ -48,7 +87,30 @@ function ClassicList({ html, label }: { html: string; label: string }) {
     list.querySelectorAll('*').forEach(n => {
       for (const a of Array.from(n.attributes)) if (/^on/i.test(a.name)) n.removeAttribute(a.name)
     })
-    // Edit opens the entry on the classic site; files open in a new tab.
+    const listed = new Set(rowIds.split(' ').filter(Boolean))
+    // The classic Edit cell links to the row's own edit page (_id2 = the row). Here it holds this
+    // page's buttons, for rows the Maestro listed; View Only leaves it empty, as on classic.
+    list.querySelectorAll<HTMLElement>('td.Edit').forEach(cell => {
+      const raw = cell.querySelector('a[href]')?.getAttribute('href') || ''
+      let id = ''
+      try {
+        id = new URL(raw, CLASSIC_ORIGIN).searchParams.get('_id2') || ''
+      } catch {
+        id = ''
+      }
+      cell.replaceChildren()
+      if (!id || !listed.has(id)) return
+      if (canEdit && kind !== 'photo') cell.appendChild(rowButton('edit', id, 'Edit'))
+      if (canEdit && kind === 'photo') {
+        const a = document.createElement('a')
+        a.href = `${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=view&_id2=${encodeURIComponent(id)}`
+        a.textContent = 'Edit'
+        a.title = 'Opens on the classic site'
+        cell.appendChild(a)
+      }
+      if (canDelete) cell.appendChild(rowButton('delete', id, 'Delete'))
+    })
+    // Files and the classic photo Edit open in a new tab.
     list.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
       const raw = a.getAttribute('href') || ''
       if (raw.startsWith('/shared/')) {
@@ -63,15 +125,26 @@ function ClassicList({ html, label }: { html: string; label: string }) {
       a.target = '_blank'
       a.rel = 'noopener noreferrer'
     })
-    // The classic pencil icon is a Relate image: a text link here.
-    list.querySelectorAll<HTMLElement>('span[title="Edit"]').forEach(s => {
-      s.textContent = 'Edit'
-      s.title = 'Opens on the classic site'
+    // Show to vendor/contractor: live on listed photos (saved in place, as classic); every other input is read-only.
+    list.querySelectorAll<HTMLInputElement>('input').forEach(i => {
+      const id = i.classList.contains('photoShareCheckbox') ? i.getAttribute('data-photo-id') || '' : ''
+      i.disabled = !(kind === 'photo' && id && listed.has(id))
     })
-    // Show to vendor is saved in place on the classic page only.
-    list.querySelectorAll<HTMLInputElement>('input').forEach(i => { i.disabled = true })
-    el.appendChild(document.importNode(list, true))
-  }, [html])
+    const node = document.importNode(list, true)
+    node.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-act]')
+      if (!b || !b.dataset.row) return
+      action.current({ act: b.dataset.act === 'delete' ? 'delete' : 'edit', kind, id: b.dataset.row })
+    })
+    node.addEventListener('change', e => {
+      const i = e.target as HTMLInputElement
+      const id = i.classList && i.classList.contains('photoShareCheckbox') ? i.getAttribute('data-photo-id') || '' : ''
+      if (!id) return
+      i.disabled = true
+      action.current({ act: 'share', kind: 'photo', id, show: i.checked })
+    })
+    el.appendChild(node)
+  }, [html, kind, rowIds, canEdit, canDelete])
   return <div ref={host} className="eatt__list" aria-label={label} />
 }
 
@@ -226,7 +299,7 @@ function AddDialog({ kind, recordId, form, entryId, docTypes, onClose, onDone }:
             value={docType}
             onChange={setDocType}
             options={docTypes.map(t => ({ value: t, label: t === 'warranty' ? 'Warranty' : t }))}
-            hint="Lien releases, contracts, assignments and bids are added from their own section."
+            hint="Contracts, assignments and bids are added in Contracting; lien releases on the classic page."
           />
         )}
         {kind === 'document' && typed && !warranty && (
@@ -265,11 +338,122 @@ function AddDialog({ kind, recordId, form, entryId, docTypes, onClose, onDone }:
   )
 }
 
+/** Edit a note (Date, Note) or a document's name. */
+function EditDialog({ kind, row, target, onClose, onDone }: {
+  kind: 'note' | 'document'
+  row: { id: string; date?: string; note?: string; name?: string }
+  target: Target
+  onClose: () => void
+  onDone: (message: string) => void
+}) {
+  const [date, setDate] = useState(row.date || '')
+  const [note, setNote] = useState(row.note || '')
+  const [name, setName] = useState(row.name || '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const submit = async () => {
+    setError('')
+    const values: Record<string, string> = {}
+    if (kind === 'note') {
+      if (!date) return setError('Enter the date.')
+      if (!note.trim()) return setError('Enter the note.')
+      if (date !== row.date) values.date = date
+      if (note !== row.note) values.note = note
+    } else {
+      if (!name.trim()) return setError('Enter a document name.')
+      if (name.trim() !== row.name) values.documentName = name.trim()
+    }
+    if (!Object.keys(values).length) return onClose()
+    setBusy(true)
+    try {
+      await maestroPost('entryAttachmentEdit', { ...target, kind, rowId: row.id, values })
+      onDone(kind === 'note' ? 'Note saved.' : 'Document name saved.')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      open
+      title={kind === 'note' ? 'Edit note' : 'Edit document name'}
+      onClose={onClose}
+      width={520}
+      footer={<>
+        <Button variant="secondary" onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button loading={busy} onClick={() => void submit()}>Save</Button>
+      </>}
+    >
+      <div className="eatt__form">
+        {error && <div className="banner banner--alert" role="alert">{error}</div>}
+        {kind === 'note' ? (
+          <>
+            <DateInput label="Date" required value={date} onChange={setDate} />
+            <TextArea label="Note" required value={note} onChange={setNote} rows={5} />
+          </>
+        ) : (
+          <TextInput label="Document name" required value={name} onChange={setName} />
+        )}
+      </div>
+    </Modal>
+  )
+}
+
+const NOUN: Record<Kind, string> = { note: 'note', document: 'document', photo: 'photo' }
+
+function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
+  kind: Kind
+  label: string
+  rowId: string
+  target: Target
+  onClose: () => void
+  onDone: (message: string) => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const submit = async () => {
+    setError('')
+    setBusy(true)
+    try {
+      await maestroPost('entryAttachmentDelete', { ...target, kind, rowId })
+      onDone(`The ${NOUN[kind]} was deleted.`)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal
+      open
+      title={`Delete this ${NOUN[kind]}?`}
+      onClose={onClose}
+      footer={<>
+        <Button variant="secondary" onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="danger" loading={busy} onClick={() => void submit()}>Delete</Button>
+      </>}
+    >
+      <div className="eatt__form">
+        {error && <div className="banner banner--alert" role="alert">{error}</div>}
+        {label && <p className="eatt__quote">{label}</p>}
+        <p>It goes to the platform's trash, as a delete on the classic page does.</p>
+      </div>
+    </Modal>
+  )
+}
+
 export default function EntryAttachments({ recordId, form, entryId }: { recordId: string; form: string; entryId: string }) {
   const [data, setData] = useState<Attachments | null>(null)
   const [error, setError] = useState('')
   const [adding, setAdding] = useState<Kind | null>(null)
+  const [editing, setEditing] = useState<{ kind: 'note' | 'document'; row: { id: string; date?: string; note?: string; name?: string } } | null>(null)
+  const [deleting, setDeleting] = useState<{ kind: Kind; id: string; label: string } | null>(null)
   const [notice, setNotice] = useState('')
+  const [rowError, setRowError] = useState('')
+  const target: Target = { recordId, form, entryId }
 
   const load = useCallback(() => {
     maestroGet<Attachments>('entryAttachments', { recordId, form, entryId })
@@ -278,17 +462,50 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
   }, [recordId, form, entryId])
   useEffect(load, [load])
 
+  const onAction = useCallback((a: RowAction) => {
+    setNotice('')
+    setRowError('')
+    if (!data) return
+    if (a.act === 'share') {
+      maestroPost('entryPhotoShare', { recordId, form, entryId, photoId: a.id, show: a.show })
+        .then(() => setNotice(a.show ? 'The photo now shows to the vendor/contractor.' : 'The photo no longer shows to the vendor/contractor.'))
+        .catch((e: unknown) => setRowError(e instanceof Error ? e.message : String(e)))
+        .finally(load)
+      return
+    }
+    if (a.act === 'edit') {
+      if (a.kind === 'note') {
+        const row = data.rows.notes.find(r => r.id === a.id)
+        if (row) setEditing({ kind: 'note', row })
+      } else if (a.kind === 'document') {
+        const row = data.rows.documents.find(r => r.id === a.id)
+        if (row) setEditing({ kind: 'document', row })
+      }
+      return
+    }
+    const label = a.kind === 'note' ? data.rows.notes.find(r => r.id === a.id)?.note || '' : a.kind === 'document' ? data.rows.documents.find(r => r.id === a.id)?.name || '' : ''
+    setDeleting({ kind: a.kind, id: a.id, label: label.length > 200 ? label.slice(0, 200) + '…' : label })
+  }, [data, recordId, form, entryId, load])
+
   if (error && !data) return <ErrorState title="Notes, documents and photos did not load" message={error} onRetry={load} />
   if (!data) return <div className="dt__state"><Spinner /></div>
 
-  const sections: Array<{ kind: Kind; title: string; html: string | null; add: string }> = [
-    { kind: 'note', title: 'Internal Notes', html: data.notes, add: '+ Note' },
-    { kind: 'document', title: 'Attached Documents', html: data.documents, add: '+ Document' },
-    { kind: 'photo', title: 'Attached Photos', html: data.photos, add: '+ Photo' },
+  const sections: Array<{ kind: Kind; title: string; html: string | null; add: string; ids: string }> = [
+    { kind: 'note', title: 'Internal Notes', html: data.notes, add: '+ Note', ids: data.rows.notes.map(r => r.id).join(' ') },
+    { kind: 'document', title: 'Attached Documents', html: data.documents, add: '+ Document', ids: data.rows.documents.map(r => r.id).join(' ') },
+    { kind: 'photo', title: 'Attached Photos', html: data.photos, add: '+ Photo', ids: data.rows.photos.map(r => r.id).join(' ') },
   ]
+  const done = (msg: string) => {
+    setAdding(null)
+    setEditing(null)
+    setDeleting(null)
+    setNotice(msg)
+    load()
+  }
   return (
     <div className="eatt">
       {notice && <div className="banner banner--good" role="status">{notice}</div>}
+      {rowError && <div className="banner banner--alert" role="alert">{rowError}</div>}
       {data.errors.length > 0 && <div className="banner banner--alert" role="alert">Could not show: {data.errors.map(e => e.split(':')[0]).join(', ')}.</div>}
       {sections.filter(s => s.html !== null).map(s => (
         <Card
@@ -296,9 +513,10 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
           title={s.title}
           actions={data.canAdd ? <Button size="sm" variant="secondary" onClick={() => { setNotice(''); setAdding(s.kind) }}>{s.add}</Button> : undefined}
         >
-          <ClassicList html={s.html || ''} label={s.title} />
+          <ClassicList html={s.html || ''} label={s.title} kind={s.kind} rowIds={s.ids} canEdit={data.canEdit} canDelete={data.canDelete} onAction={onAction} />
         </Card>
       ))}
+      {data.external && <ExternalNotes recordId={recordId} form={form} entryId={entryId} />}
       {adding && (
         <AddDialog
           kind={adding}
@@ -307,13 +525,11 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
           entryId={entryId}
           docTypes={data.docTypes}
           onClose={() => setAdding(null)}
-          onDone={msg => {
-            setAdding(null)
-            setNotice(msg)
-            load()
-          }}
+          onDone={done}
         />
       )}
+      {editing && <EditDialog kind={editing.kind} row={editing.row} target={target} onClose={() => setEditing(null)} onDone={done} />}
+      {deleting && <DeleteDialog kind={deleting.kind} label={deleting.label} rowId={deleting.id} target={target} onClose={() => setDeleting(null)} onDone={done} />}
     </div>
   )
 }
