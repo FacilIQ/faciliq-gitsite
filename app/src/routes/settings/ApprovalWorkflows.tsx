@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
 import { Button, Card, DataTable, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
 import { mountWorkflowEditor, type Meta } from '../../ported/approval-workflows/editor'
-import { Back, Gate, classicUrl } from './SettingsPages'
+import { Back, Gate, classicUrl, partialId } from './SettingsPages'
 import '../../ported/approval-workflows/editor.css'
 import './settingsLists.css'
 
@@ -165,7 +165,12 @@ function WorkflowEdit({ entryId, search }: { entryId: string; search: string }) 
         take(d)
         setMsg({ ok: true, text: 'Saved.' })
       })
-      .catch(e => setMsg({ ok: false, text: errText(e) }))
+      .catch(e => {
+        // Created, but not every field was set: open the new workflow instead of offering Save again.
+        const created = partialId(e)
+        if (created && !entryId) { navigate(`${BASE}/${encodeURIComponent(created)}`, { replace: true, state: { notice: errText(e) } }); return }
+        setMsg({ ok: false, text: errText(e) })
+      })
       .finally(() => setSaving(false))
   }
 

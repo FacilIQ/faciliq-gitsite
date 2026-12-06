@@ -59,13 +59,16 @@ export class ApiError extends Error {
   status: number
   /** True when the failure means "you aren't signed in", not "the call broke". */
   needsLogin: boolean
+  /** Other keys of the error answer (e.g. the id of an entry that was created anyway: code PARTIAL). */
+  data: Record<string, unknown>
 
-  constructor(message: string, opts: { code?: string; status?: number; needsLogin?: boolean } = {}) {
+  constructor(message: string, opts: { code?: string; status?: number; needsLogin?: boolean; data?: Record<string, unknown> } = {}) {
     super(message)
     this.name = 'ApiError'
     this.code = opts.code || 'REQUEST_FAILED'
     this.status = opts.status ?? 0
     this.needsLogin = !!opts.needsLogin
+    this.data = opts.data || {}
   }
 }
 
@@ -103,7 +106,8 @@ async function handle(res: Response): Promise<any> {
     const code = json?.error || 'REQUEST_FAILED'
     const detail = json?.detail || `Request failed (HTTP ${res.status}).`
     if (code === 'AUTH_REQUIRED') noteSessionLost()
-    throw new ApiError(detail, { code, status: res.status, needsLogin: code === 'AUTH_REQUIRED' })
+    const data = json && typeof json === 'object' ? json : {}
+    throw new ApiError(detail, { code, status: res.status, needsLogin: code === 'AUTH_REQUIRED', data })
   }
   return json.data
 }

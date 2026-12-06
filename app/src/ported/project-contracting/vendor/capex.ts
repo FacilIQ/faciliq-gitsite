@@ -3,6 +3,7 @@
 // GitSite port edits applied by the vendoring script). Do not edit by hand: change the classic file
 // and vendor again.
 const __spa = { reload: () => {} };
+import { cleanHtml } from "../../../lib/safeHtml";
 import { applyStatusBadges } from "./statusBadge";
 import { selectContractorsAndContacts, withAgreements } from "./contractorPick";
 import { vendorStatusBadge } from "./vendorPickStatus";
@@ -113,7 +114,18 @@ const tableF = ({ className, id, showHeaders, tableRows }) => {
   `;
 };
 Object.assign(window, { headF, tableF });
-function generateFieldInputInline(field, value = "") {
+function generateFieldInputInline(rawField, rawValue = "") {
+  // GitSite: labels, options and ids from the template are plain text, escaped before they go into markup.
+  const field = {
+    ...rawField,
+    fieldId: escVendorText(rawField.fieldId),
+    mergeTag: escVendorText(rawField.mergeTag),
+    fieldLabel: escVendorText(rawField.fieldLabel),
+    fieldType: escVendorText(rawField.fieldType),
+    signatureType: rawField.signatureType == null ? rawField.signatureType : escVendorText(rawField.signatureType),
+    options: Array.isArray(rawField.options) ? rawField.options.map(escVendorText) : []
+  };
+  const value = Array.isArray(rawValue) ? rawValue.map(escVendorText) : typeof rawValue === "boolean" ? rawValue : escVendorText(rawValue);
   const fieldId = `field_${field.fieldId}`;
   const requiredAttr = field.required ? "required" : "";
   const requiredMark = field.required ? '<span style="color: red; font-weight: bold; font-size: 1.2em; margin-left: 2px;">*</span>' : "";
@@ -242,7 +254,8 @@ function confirmContractAmountChange(template, fieldValues, projectID, projectTy
   });
 }
 function renderContentWithFields(template) {
-  let contentHtml = template.content;
+  // GitSite: the template body is cleaned before and after its fields are put in (the dialog sets it as HTML).
+  let contentHtml = cleanHtml(String(template.content ?? ""));
   const fieldMap = /* @__PURE__ */ new Map();
   template.fields.forEach((field) => {
     if (field.editable) {
@@ -257,7 +270,7 @@ function renderContentWithFields(template) {
       return match;
     }
   });
-  return `<div style="max-height: 60vh; overflow-y: auto; text-align: left; padding: 15px; border: 1px solid #ddd; background: #fff;">${contentHtml}</div>`;
+  return cleanHtml(`<div style="max-height: 60vh; overflow-y: auto; text-align: left; padding: 15px; border: 1px solid #ddd; background: #fff;">${contentHtml}</div>`);
 }
 const initContractProjectPage = () => {
   document.querySelectorAll("#rfpsTable tbody td[class='Bid documents'] a, .viewRecordedDoc[data-docvalue]").forEach((curDoc) => {

@@ -1,8 +1,8 @@
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import Icon from '../../components/Icon'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
-import { maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
+import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
 import { isAdmin } from '../../nav'
 import { useSession } from '../../session'
 import { Card, DataTable, EmptyState, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
@@ -40,6 +40,8 @@ export function useCatalog() {
 /** Settings pages render only for top level admins and supers (the classic menu's rule). */
 export function Gate({ title, children }: { title: string; children: ReactNode }) {
   const { session } = useSession()
+  // A message from the page that sent us here (an entry that was created, but not every field was set).
+  const notice = (useLocation().state as { notice?: string } | null)?.notice
   if (!isAdmin(session)) {
     return (
       <>
@@ -48,7 +50,14 @@ export function Gate({ title, children }: { title: string; children: ReactNode }
       </>
     )
   }
-  return <>{children}</>
+  return <>{notice && <div className="banner banner--alert" role="alert">{notice}</div>}{children}</>
+}
+
+/** The id of an entry an answer says was created although not every field was set (code PARTIAL), else "". */
+export function partialId(e: unknown, key: 'entryId' | 'recordId' = 'entryId'): string {
+  if (!(e instanceof ApiError) || e.code !== 'PARTIAL') return ''
+  const id = e.data[key]
+  return typeof id === 'string' ? id : ''
 }
 
 export function Back() {

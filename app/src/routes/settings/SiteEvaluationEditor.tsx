@@ -4,7 +4,7 @@ import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaes
 import type { Entry } from '../../lib/fields'
 import { Button, Card, DataTable, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
 import InfoEditor, { type EditForm, type InfoEditorForm } from '../contractors/InfoEditor'
-import { Gate, classicUrl, useCatalog } from './SettingsPages'
+import { Gate, classicUrl, partialId, useCatalog } from './SettingsPages'
 import './settingsLists.css'
 
 /*
@@ -236,6 +236,12 @@ function NewEntry() {
         }
         return maestroPost<Node>('siteEvalTemplateSave', { kind, ...(parentId ? { parentId } : {}), values: { ...defaults, ...values } })
           .then(n => { navigate(`${BASE}/${n.id}`, { replace: true }); return n })
+          .catch(e => {
+            // Created, but not every field was set: open the new entry instead of offering Save again.
+            const created = partialId(e)
+            if (created) navigate(`${BASE}/${encodeURIComponent(created)}`, { replace: true, state: { notice: errText(e) } })
+            throw e
+          })
       },
     }
   }, [kind, parentId])

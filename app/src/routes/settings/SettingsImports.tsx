@@ -150,6 +150,12 @@ function ProjectImports({ kind }: { kind: Kind }) {
       setPicked({})
       setMessage({ kind: 'ok', text: `Saved ${d.saved} project${d.saved === 1 ? '' : 's'}.` })
     } catch (e) {
+      // Some rows were written before one failed: show the list as it is now, so only the rest are picked again.
+      const list = e instanceof ApiError && e.code === 'PARTIAL' ? (e.data.list as { rows?: ImportRow[] } | undefined) : undefined
+      if (list && Array.isArray(list.rows)) {
+        setRows(list.rows)
+        setPicked({})
+      }
       setMessage({ kind: 'error', text: e instanceof ApiError ? e.message : String(e) })
     } finally {
       setSaving(false)

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, maestroPost, useMaestro } from '../../lib/useMaestro'
 import { cleanHtml, setSafeHtml } from '../../lib/safeHtml'
 import { Button, Card, Checkbox, DataTable, ErrorState, Modal, PageHeader, Select, Spinner, TextArea, TextInput, type Column } from '../../ui'
-import { Gate, classicUrl, useCatalog } from './SettingsPages'
+import { Gate, classicUrl, partialId, useCatalog } from './SettingsPages'
 import {
   DATABASE_FIELD_TAGS, DATABASE_FIELDS, FIELD_TYPES, fieldsInUse, formatDateTime, maxCustomCounter, mergeTagFor,
   renderPreview, setContractAmountRole, type FieldDefinition, type TemplateData,
@@ -121,7 +121,7 @@ function TemplateList() {
     setMsg(null)
     maestroPost<{ entryId: string }>('agreementTemplateCopy', { entryId: r.entryId })
       .then(() => { setMsg({ ok: true, text: 'Template copied successfully' }); reload() })
-      .catch(e => setMsg({ ok: false, text: errText(e) }))
+      .catch(e => { setMsg({ ok: false, text: errText(e) }); if (partialId(e)) reload() })
       .finally(() => setBusy(''))
   }
   const archive = (r: ListRow) => {
@@ -419,7 +419,12 @@ function Builder(props: { entryId: string; template: TemplateData; agreementType
       discontinued: meta.discontinued,
     })
       .then(() => { e.setDirty(false); navigate(BASE) })
-      .catch(err => setMsg({ ok: false, text: errText(err) }))
+      .catch(err => {
+        // Created, but not every field was set: open the new template instead of offering Save again.
+        const created = partialId(err)
+        if (created && !props.entryId) { e.setDirty(false); navigate(`${BASE}/${encodeURIComponent(created)}`, { replace: true, state: { notice: errText(err) } }); return }
+        setMsg({ ok: false, text: errText(err) })
+      })
       .finally(() => setSaving(false))
   }
 

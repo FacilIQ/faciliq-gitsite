@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import {
   displayText, formLabel, isEmptyField,
@@ -28,6 +28,8 @@ export default function PropertyDetail() {
   const { id = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const { data, error, loading, reload } = useMaestro<RecordData>('record', { recordId: id })
+  // A message from the page that sent us here (Add Property when some fields were not set).
+  const notice = (useLocation().state as { notice?: string } | null)?.notice
 
   const forms = data?.forms ?? []
   const requested = params.get('tab') || OVERVIEW
@@ -75,6 +77,7 @@ export default function PropertyDetail() {
   return (
     <>
       <PageHeader title={propertyTitle(data?.info ?? null, id)} subtitle={<Link to="/properties">All properties</Link>} />
+      {notice && <div className="banner banner--alert" role="alert">{notice}</div>}
       <Card flush>
         <Tabs tabs={tabs} value={active} onChange={selectTab} label="Property sections">
           {[...visited].map(tab => (

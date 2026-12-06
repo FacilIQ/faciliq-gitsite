@@ -88,6 +88,17 @@ function AddProperty() {
       navigate(`/properties/${encodeURIComponent(r.recordId)}`, { replace: true })
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError(err instanceof Error ? err.message : 'Save failed.')
+      // Created, but some fields were not set: never offer Add again; open the new property.
+      if (apiErr.code === 'PARTIAL' && typeof apiErr.data.recordId === 'string' && apiErr.data.recordId) {
+        setUnsure(true)
+        navigate(`/properties/${encodeURIComponent(apiErr.data.recordId)}`, { replace: true, state: { notice: apiErr.message } })
+        return
+      }
+      if (apiErr.code === 'PARTIAL') {
+        setUnsure(true)
+        setBanner(apiErr.message)
+        return
+      }
       const keys = badKeys(apiErr.message, entry)
       const labels = keys.map(k => entry.fields[k]?.label || k)
       if (apiErr.code === 'REQUIRED') {
