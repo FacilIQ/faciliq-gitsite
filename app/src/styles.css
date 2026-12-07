@@ -2231,10 +2231,25 @@ a.rhead__photo:focus-visible {
     gap: 16px;
     padding: 14px 16px;
   }
+  /* A phone: a short photo band, so the tabs stay near the top. */
   .rhead__photo {
-    max-width: 360px;
+    aspect-ratio: auto;
+    height: 160px;
   }
   .rhead__photo--logo {
-    max-width: 160px;
+    width: 120px;
+    height: 120px;
+  }
+  .rhead__photo--empty {
+    flex-direction: row;
+    height: 56px;
+  }
+  .rhead__mgmt {
+    max-height: 180px;
+  }
+  .rhead__facts,
+  .rhead__mgmt {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px 16px;
   }
 }
