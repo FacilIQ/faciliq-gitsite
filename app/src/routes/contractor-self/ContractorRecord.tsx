@@ -357,6 +357,14 @@ function FolderBlock({ folder, all, files, depth }: { folder: TrainingFolder; al
   )
 }
 
+/** The training page's folders and files (shared by the contractor's own Training and the staff contractor Training tab). */
+export function TrainingTree({ data }: { data: Training }) {
+  const roots = folderChildren(data.folders, null)
+  if (!data.setUp) return <EmptyState title="No training yet" message="No contractor training page is set up yet." />
+  if (roots.length === 0) return <EmptyState title="No training yet" message="The training page has no folders yet." />
+  return <div className="ctrain">{roots.map(f => <FolderBlock key={f.id} folder={f} all={data.folders} files={data.filesByFolderId} depth={0} />)}</div>
+}
+
 export function SelfTrainingPage({ contractorId }: { contractorId: string }) {
   const [data, setData] = useState<Training | null>(null)
   const [error, setError] = useState<unknown>(null)
@@ -369,7 +377,6 @@ export function SelfTrainingPage({ contractorId }: { contractorId: string }) {
     return () => { live = false }
   }, [contractorId, attempt])
 
-  const roots = data ? folderChildren(data.folders, null) : []
   return (
     <Shell contractorId={contractorId} title="Training">
       <Card>
@@ -377,12 +384,8 @@ export function SelfTrainingPage({ contractorId }: { contractorId: string }) {
           <Refusal error={error} onRetry={() => setAttempt(n => n + 1)} />
         ) : !data ? (
           <div className="dt__state"><Spinner /></div>
-        ) : !data.setUp ? (
-          <EmptyState title="No training yet" message="No contractor training page is set up yet." />
-        ) : roots.length === 0 ? (
-          <EmptyState title="No training yet" message="The training page has no folders yet." />
         ) : (
-          <div className="ctrain">{roots.map(f => <FolderBlock key={f.id} folder={f} all={data.folders} files={data.filesByFolderId} depth={0} />)}</div>
+          <TrainingTree data={data} />
         )}
       </Card>
     </Shell>

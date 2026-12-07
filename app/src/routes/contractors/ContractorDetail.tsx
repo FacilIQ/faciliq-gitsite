@@ -10,6 +10,9 @@ import { ContractorHeader } from '../../components/RecordHeader'
 import NotesTab from './NotesTab'
 import DocumentsTab from './DocumentsTab'
 import PropertiesTab from './PropertiesTab'
+import TrainingTab from './TrainingTab'
+import RecordListTab from '../properties/RecordListTab'
+import { useSession } from '../../session'
 import {
   Button, Card, Checkbox, DataTable, EmptyState, ErrorState, PageHeader, Pill, Spinner, Tabs,
   type Column, type TabItem,
@@ -46,14 +49,17 @@ interface ContractorData {
 
 const INFO_FORM = 'vendorContractorInfo'
 /*
- * The classic contractor tab bar's order and names (Vendor/Contractor Info, Contacts, Projects;
- * Training and Contracts are not in the SPA yet), then the parts of the classic Vendor/Contractor
- * Info page that have their own tab here.
+ * The classic contractor tab bar's order and names (Vendor/Contractor Info, Contacts, Projects,
+ * Training, Contracts menu), then the parts of the classic Vendor/Contractor Info page that have
+ * their own tab here. Contracts > Agreements is for supers (classic shows that folder to supers
+ * only; the Maestro refuses everyone else).
  */
 const TABS: TabItem[] = [
   { id: 'info', label: 'Vendor/Contractor Info' },
   { id: 'contacts', label: 'Contacts' },
   { id: 'projects', label: 'Projects' },
+  { id: 'training', label: 'Training' },
+  { id: 'agreements', label: 'Agreements', group: 'Contracts' },
   { id: 'notes', label: 'Notes' },
   { id: 'documents', label: 'Documents' },
   { id: 'properties', label: 'Properties' },
@@ -73,9 +79,11 @@ export default function ContractorDetail() {
   const { id = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const { data, error, loading, reload } = useMaestro<ContractorData>('contractor', { contractorId: id })
+  const { session } = useSession()
+  const shownTabs = TABS.filter(t => t.id !== 'agreements' || !!session?.isSuper)
 
   const requested = params.get('tab') || 'info'
-  const active = TABS.some(t => t.id === requested) ? requested : 'info'
+  const active = shownTabs.some(t => t.id === requested) ? requested : 'info'
   // Tabs stay mounted once opened, so switching back does not reload them.
   const [visited, setVisited] = useState<Set<string>>(() => new Set([active]))
   if (!visited.has(active)) setVisited(new Set(visited).add(active))
@@ -111,7 +119,7 @@ export default function ContractorDetail() {
   }
 
   const classic = classicRecordUrl(data.classicUrl)
-  const tabs = TABS.map(t => (t.id === 'contacts' ? { ...t, count: data.contacts.length } : t))
+  const tabs = shownTabs.map(t => (t.id === 'contacts' ? { ...t, count: data.contacts.length } : t))
 
   return (
     <>
@@ -137,6 +145,10 @@ export default function ContractorDetail() {
               {tab === 'notes' && <NotesTab contractorId={data.id} />}
               {tab === 'documents' && <DocumentsTab contractorId={data.id} />}
               {tab === 'properties' && <PropertiesTab contractorId={data.id} />}
+              {tab === 'training' && <TrainingTab contractorId={data.id} />}
+              {tab === 'agreements' && (
+                <RecordListTab action="contractorAgreements" params={{ contractorId: data.id }} label="Agreements" noun="agreements" />
+              )}
               {tab === 'projects' && (
                 <div className="tabpad">
                   <Suspense fallback={<div className="dt__state"><Spinner /></div>}>

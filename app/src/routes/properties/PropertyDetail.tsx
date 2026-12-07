@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import FieldValue from '../../components/FieldValue'
 import {
   displayText, formLabel, isEmptyField,
-  type Entry, type FormData, type RecordData, type RecordForm,
+  type Entry, type FormData, type PropertyTabRules, type RecordData, type RecordForm,
 } from '../../lib/fields'
 import { listColumns, valuesOf, viewSections } from '../../lib/manifest'
 import useMaestro from '../../lib/useMaestro'
@@ -14,6 +14,7 @@ import AssetsTab from './AssetsTab'
 import BuildingSystemsTab from './BuildingSystemsTab'
 import PropertySummaryTab from '../../ported/property-summary/PropertySummaryTab'
 import { EntryEditor } from './EntryEditor'
+import RecordListTab from './RecordListTab'
 import { PropertyHeader } from '../../components/RecordHeader'
 
 /** The classic Information tab: the Property Information entry (view, and Edit for those who may). */
@@ -30,9 +31,9 @@ const INFO_FORM = 'propertyInformation'
 /*
  * Tabs in the classic property tab bar's order (Summary, Information, Capex Details, R&M Details,
  * Site Visits, Incident Reports, Ops Budget, Action Items, Building Systems, Site Evaluations,
- * Notes, Documents, Photos, Contracts, EOM), with the classic names. Classic tabs the SPA does not
- * have yet (Site Visits, Ops Budget) are skipped; the classic Summary page is two tabs here
- * (Summary, then its asset tree). Forms classic has no tab for follow, in the Maestro's order.
+ * Notes, Documents, Photos, Contracts menu, EOM menu), with the classic names. The classic Summary
+ * page is two tabs here (Summary, then its asset tree). Forms classic has no tab for follow, in the
+ * Maestro's order.
  */
 const CLASSIC_TABS: Array<[string, string]> = [
   [SUMMARY_TAB, 'Summary'],
@@ -40,7 +41,9 @@ const CLASSIC_TABS: Array<[string, string]> = [
   [OVERVIEW, 'Information'],
   ['projects', 'Capex Details'],
   ['maintenanceReq', 'R&M Details'],
+  ['site-visits', 'Site Visits'],
   ['incidentReport', 'Incident Reports'],
+  ['ops-budget', 'Ops Budget'],
   ['actionItemsForm', 'Action Items'],
   [SYSTEMS_TAB, 'Building Systems'],
   ['siteAuditForm', 'Site Evaluations'],
@@ -48,24 +51,52 @@ const CLASSIC_TABS: Array<[string, string]> = [
   ['globalDocuments', 'Documents'],
   ['globalPhotos', 'Photos'],
   // Classic's Contracts and EOM menus.
-  ['externalAgreements', 'Agreements'],
-  ['deposits', 'Deposits'],
-  ['financialSummaries', 'Financial summaries'],
+  ['agreements', 'Agreements'],
+  ['eom-deposit', 'Deposit'],
+  ['eom-mimo', 'MIMO Graphs'],
+  ['externalAgreements', 'External agreements'],
 ]
 const CLASSIC_RANK = new Map(CLASSIC_TABS.map(([id], i) => [id, i]))
 const CLASSIC_LABEL = new Map(CLASSIC_TABS)
-/** Old ?tab= values that now open another tab. */
-const TAB_ALIASES: Record<string, string> = { [INFO_FORM]: OVERVIEW }
+/** Menu of each tab that classic files under a tab-bar folder. */
+const TAB_GROUP: Record<string, string> = { agreements: 'Contracts', 'eom-deposit': 'EOM', 'eom-mimo': 'EOM' }
 
-/** The record's tabs in the classic order (visible forms only, as before). */
-export function propertyTabs(forms: RecordForm[]): TabItem[] {
+/** Classic list tabs the Maestro serves as rows (`recordList`), with the rule that shows each. */
+const LIST_TABS: Record<string, { list: string; rule: keyof PropertyTabRules; label: string; noun: string }> = {
+  'site-visits': { list: 'siteVisits', rule: 'siteVisits', label: 'Site Visits', noun: 'site visits' },
+  'ops-budget': { list: 'opsBudget', rule: 'opsBudget', label: 'Ops Budget', noun: 'budgets' },
+  agreements: { list: 'agreements', rule: 'agreements', label: 'Agreements', noun: 'agreements' },
+  'eom-deposit': { list: 'deposits', rule: 'eom', label: 'Deposit', noun: 'deposits' },
+  'eom-mimo': { list: 'mimoGraphs', rule: 'eom', label: 'MIMO Graphs', noun: 'MIMO graphs' },
+}
+/** Forms the EOM lists replace as tabs (their rows open from EOM > Deposit and MIMO Graphs). */
+const REPLACED_FORMS = new Set(['deposits', 'financialSummaries'])
+/** Forms classic leaves out of the tab bar when CapEx and R&M are both No Access. */
+const NOTES_DOCUMENTS = new Set(['globalNotes', 'globalDocuments'])
+
+/** Old ?tab= values that now open another tab. */
+const TAB_ALIASES: Record<string, string> = {
+  [INFO_FORM]: OVERVIEW,
+  deposits: 'eom-deposit',
+  financialSummaries: 'eom-mimo',
+}
+
+/** The record's tabs in the classic order: visible forms, and the classic list tabs the rules allow. */
+export function propertyTabs(forms: RecordForm[], rules?: PropertyTabRules): TabItem[] {
   const fixed = [SUMMARY_TAB, ASSETS_TAB, OVERVIEW, SYSTEMS_TAB].map(id => ({ id, label: CLASSIC_LABEL.get(id) || id }))
+  const lists = Object.entries(LIST_TABS)
+    .filter(([, t]) => rules?.[t.rule] === true)
+    .map(([id]) => ({ id, label: CLASSIC_LABEL.get(id) || id }))
   const formTabs = forms
-    .filter(f => f.name !== INFO_FORM)
+    .filter(f => f.name !== INFO_FORM && !REPLACED_FORMS.has(f.name))
+    .filter(f => !(NOTES_DOCUMENTS.has(f.name) && rules?.notesDocuments === false))
     .map(f => ({ id: f.name, label: CLASSIC_LABEL.get(f.name) || formLabel(f.name), count: f.multi ? f.count : undefined }))
-  const all: TabItem[] = [...fixed, ...formTabs]
+  const all: TabItem[] = [...fixed, ...lists, ...formTabs]
   const rank = (id: string, i: number) => CLASSIC_RANK.has(id) ? CLASSIC_RANK.get(id)! : CLASSIC_TABS.length + i
-  return all.map((t, i) => ({ t, r: rank(t.id, i) })).sort((a, b) => a.r - b.r).map(x => x.t)
+  return all
+    .map((t, i) => ({ t, r: rank(t.id, i) }))
+    .sort((a, b) => a.r - b.r)
+    .map(x => (TAB_GROUP[x.t.id] ? { ...x.t, group: TAB_GROUP[x.t.id] } : x.t))
 }
 
 function propertyTitle(info: Entry | null, id: string): string {
@@ -83,7 +114,8 @@ export default function PropertyDetail() {
   const forms = data?.forms ?? []
   const asked = params.get('tab') || SUMMARY_TAB
   const requested = TAB_ALIASES[asked] || asked
-  const active = requested === OVERVIEW || requested === SUMMARY_TAB || requested === ASSETS_TAB || requested === SYSTEMS_TAB || (requested !== INFO_FORM && forms.some(f => f.name === requested)) ? requested : SUMMARY_TAB
+  const tabs = propertyTabs(forms, data?.tabs)
+  const active = tabs.some(t => t.id === requested) ? requested : SUMMARY_TAB
   // Tabs stay mounted once opened, so switching back does not reload them.
   const [visited, setVisited] = useState<Set<string>>(() => new Set([requested]))
   if (!visited.has(active)) setVisited(new Set(visited).add(active))
@@ -118,7 +150,6 @@ export default function PropertyDetail() {
     )
   }
 
-  const tabs = propertyTabs(forms)
   const infoForm = forms.find(f => f.name === INFO_FORM)
 
   return (
@@ -138,6 +169,8 @@ export default function PropertyDetail() {
                 ? <AssetsTab recordId={id} onChanged={reload} />
                 : tab === SYSTEMS_TAB
                 ? <BuildingSystemsTab recordId={id} />
+                : LIST_TABS[tab]
+                ? <RecordListTab action="recordList" params={{ recordId: id, list: LIST_TABS[tab].list }} label={LIST_TABS[tab].label} noun={LIST_TABS[tab].noun} />
                 : <FormTab recordId={id} form={forms.find(f => f.name === tab)} onChanged={reload} />}
             </div>
           ))}

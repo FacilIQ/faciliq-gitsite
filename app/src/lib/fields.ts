@@ -62,6 +62,16 @@ export interface RecordData {
   id: string
   info: Entry | null
   forms: RecordForm[]
+  /** The classic property tab bar's rules for the caller (which of these tabs to show). */
+  tabs?: PropertyTabRules
+}
+
+export interface PropertyTabRules {
+  siteVisits: boolean
+  opsBudget: boolean
+  agreements: boolean
+  eom: boolean
+  notesDocuments: boolean
 }
 
 export interface FormData {
