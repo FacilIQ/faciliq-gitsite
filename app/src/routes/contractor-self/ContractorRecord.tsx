@@ -9,6 +9,7 @@ import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
 import { FieldInput, badKeys, initialValues, outgoing, same } from '../properties/EntryEditor'
 import InfoEditor, { type EditForm } from '../contractors/InfoEditor'
 import DocumentsTab from '../contractors/DocumentsTab'
+import { ContractorHeader } from '../../components/RecordHeader'
 import { Button, Card, DataTable, EmptyState, ErrorState, Modal, PageHeader, Spinner, type Column } from '../../ui'
 import {
   getSelfContact, getSelfContacts, getSelfDocs, getSelfInfo, getTraining, saveSelfContact, saveSelfInfo, uploadSelfFiles,
@@ -69,6 +70,7 @@ function Shell({ contractorId, title, actions, children }: { contractorId: strin
   return (
     <>
       <PageHeader title={title} actions={actions} />
+      <ContractorHeader contractorId={contractorId} />
       <ContractorRecordNav contractorId={contractorId} />
       {children}
     </>

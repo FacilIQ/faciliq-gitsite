@@ -6,11 +6,12 @@ import { valuesOf, viewSections } from '../../lib/manifest'
 import useMaestro from '../../lib/useMaestro'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
 import InfoEditor from './InfoEditor'
+import { ContractorHeader } from '../../components/RecordHeader'
 import NotesTab from './NotesTab'
 import DocumentsTab from './DocumentsTab'
 import PropertiesTab from './PropertiesTab'
 import {
-  Button, Card, Checkbox, DataTable, EmptyState, ErrorState, PageHeader, Pill, Spinner, StatusBadge, Tabs,
+  Button, Card, Checkbox, DataTable, EmptyState, ErrorState, PageHeader, Pill, Spinner, Tabs,
   type Column, type TabItem,
 } from '../../ui'
 
@@ -44,13 +45,18 @@ interface ContractorData {
 }
 
 const INFO_FORM = 'vendorContractorInfo'
+/*
+ * The classic contractor tab bar's order and names (Vendor/Contractor Info, Contacts, Projects;
+ * Training and Contracts are not in the SPA yet), then the parts of the classic Vendor/Contractor
+ * Info page that have their own tab here.
+ */
 const TABS: TabItem[] = [
-  { id: 'info', label: 'Info' },
+  { id: 'info', label: 'Vendor/Contractor Info' },
   { id: 'contacts', label: 'Contacts' },
+  { id: 'projects', label: 'Projects' },
   { id: 'notes', label: 'Notes' },
   { id: 'documents', label: 'Documents' },
   { id: 'properties', label: 'Properties' },
-  { id: 'projects', label: 'Projects' },
 ]
 
 // The Projects table is the Preact port (typed with Preact's JSX; React is preact/compat at runtime).
@@ -106,7 +112,6 @@ export default function ContractorDetail() {
 
   const classic = classicRecordUrl(data.classicUrl)
   const tabs = TABS.map(t => (t.id === 'contacts' ? { ...t, count: data.contacts.length } : t))
-  const status = data.row?.status?.trim() ?? ''
 
   return (
     <>
@@ -115,8 +120,6 @@ export default function ContractorDetail() {
         subtitle={(
           <span className="contractor-sub">
             <Back />
-            {status && <StatusBadge status={status} />}
-            {data.row?.recordsOnly && <Pill tone="neutral" title="This contractor does not log in. Your team maintains their information.">Records only</Pill>}
             {data.row?.national && <Pill tone="info">National vendor</Pill>}
           </span>
         )}
@@ -124,6 +127,7 @@ export default function ContractorDetail() {
           ? <a className="btn btn--secondary" href={classic} target="_blank" rel="noopener noreferrer">Open in classic</a>
           : undefined}
       />
+      <ContractorHeader contractorId={data.id} />
       <Card flush>
         <Tabs tabs={tabs} value={active} onChange={selectTab} label="Contractor sections">
           {[...visited].map(tab => (

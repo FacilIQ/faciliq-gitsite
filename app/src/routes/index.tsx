@@ -11,6 +11,7 @@ import EntryEditorPage from './properties/EntryEditor'
 import FinancialHub from './FinancialHub'
 import ReportsHub from './ReportsHub'
 import PropertyDetail from './properties/PropertyDetail'
+import { ContractorHeader, PropertyHeader } from '../components/RecordHeader'
 import ContractorDetail from './contractors/ContractorDetail'
 import { ContractorRecordNav, SelfContactsPage, SelfInfoPage, SelfTrainingPage } from './contractor-self/ContractorRecord'
 
@@ -94,7 +95,12 @@ const ClaimRecord = lazy(() => import('../ported/claim-record/ClaimRecordPage'))
 /** One claim (the classic claim record page); key: another claim starts fresh. */
 function ClaimRecordView() {
   const { id = '', entryId = '' } = useParams()
-  return <ClaimRecord key={id + '|' + entryId} propertyId={id} claimId={entryId} />
+  return (
+    <>
+      <PropertyHeader recordId={id} />
+      <ClaimRecord key={id + '|' + entryId} propertyId={id} claimId={entryId} />
+    </>
+  )
 }
 
 const SiteEvaluation = lazy(() => import('../ported/site-evaluation/SiteEvaluationPage'))
@@ -103,7 +109,12 @@ const SiteEvaluation = lazy(() => import('../ported/site-evaluation/SiteEvaluati
 function SiteEvaluationView() {
   const { id = '', entryId = '' } = useParams()
   if (entryId === 'new') return <EntryEditorPage />
-  return <SiteEvaluation key={id + '|' + entryId} propertyId={id} entryId={entryId} />
+  return (
+    <>
+      <PropertyHeader recordId={id} />
+      <SiteEvaluation key={id + '|' + entryId} propertyId={id} entryId={entryId} />
+    </>
+  )
 }
 
 const ContractorRfp = lazy(() => import('../ported/contractor-rfp/ContractorRfpPage'))
@@ -177,6 +188,7 @@ function ContractorProjectsView() {
   const { contractorId = '' } = useParams()
   return (
     <>
+      <ContractorHeader contractorId={contractorId} />
       <ContractorRecordNav contractorId={contractorId} />
       <ContractorProjects key={contractorId} contractorId={contractorId} />
     </>
@@ -194,7 +206,12 @@ function ContractorSelfView({ tab }: { tab: 'info' | 'contacts' | 'training' }) 
 /** One of a company's projects (an RFP or contract); key: another row starts fresh. */
 function ContractorRfpView() {
   const { contractorId = '', entryId = '' } = useParams()
-  return <ContractorRfp key={contractorId + '|' + entryId} contractorId={contractorId} entryId={entryId} />
+  return (
+    <>
+      <ContractorHeader contractorId={contractorId} />
+      <ContractorRfp key={contractorId + '|' + entryId} contractorId={contractorId} entryId={entryId} />
+    </>
+  )
 }
 
 /** A contractor contact's routes: their Home, a company's record tabs and one project. Every staff path goes Home. */

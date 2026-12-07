@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { PropertyHeader } from '../../components/RecordHeader'
 import FieldValue from '../../components/FieldValue'
 import EntryAttachments, { ATTACHMENT_FORMS } from './EntryAttachments'
 import BuildingSystemPanel from './BuildingSystemPanel'
@@ -649,6 +650,7 @@ export default function EntryEditorPage() {
         title={entryId === 'new' ? `New ${label} entry` : entryName || label}
         subtitle={<>{entryName && <>{label} · </>}<Link to={back}>Back to the property</Link></>}
       />
+      <PropertyHeader recordId={id} />
       <Card>
         <EntryEditor
           key={`${id}|${form}|${entryId}|${revision}`}

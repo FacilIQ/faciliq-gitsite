@@ -14,7 +14,9 @@ import AssetsTab from './AssetsTab'
 import BuildingSystemsTab from './BuildingSystemsTab'
 import PropertySummaryTab from '../../ported/property-summary/PropertySummaryTab'
 import { EntryEditor } from './EntryEditor'
+import { PropertyHeader } from '../../components/RecordHeader'
 
+/** The classic Information tab: the Property Information entry (view, and Edit for those who may). */
 const OVERVIEW = 'overview'
 /** The classic Property Summary page: Budget Summary, the KPI cards and the budget table. */
 const SUMMARY_TAB = 'summary'
@@ -24,6 +26,47 @@ const ASSETS_TAB = 'asset-summary'
 const SYSTEMS_TAB = 'building-systems'
 /** The Maestro's `record.info` is the Property Information entry. */
 const INFO_FORM = 'propertyInformation'
+
+/*
+ * Tabs in the classic property tab bar's order (Summary, Information, Capex Details, R&M Details,
+ * Site Visits, Incident Reports, Ops Budget, Action Items, Building Systems, Site Evaluations,
+ * Notes, Documents, Photos, Contracts, EOM), with the classic names. Classic tabs the SPA does not
+ * have yet (Site Visits, Ops Budget) are skipped; the classic Summary page is two tabs here
+ * (Summary, then its asset tree). Forms classic has no tab for follow, in the Maestro's order.
+ */
+const CLASSIC_TABS: Array<[string, string]> = [
+  [SUMMARY_TAB, 'Summary'],
+  [ASSETS_TAB, 'Assets & buildings'],
+  [OVERVIEW, 'Information'],
+  ['projects', 'Capex Details'],
+  ['maintenanceReq', 'R&M Details'],
+  ['incidentReport', 'Incident Reports'],
+  ['actionItemsForm', 'Action Items'],
+  [SYSTEMS_TAB, 'Building Systems'],
+  ['siteAuditForm', 'Site Evaluations'],
+  ['globalNotes', 'Notes'],
+  ['globalDocuments', 'Documents'],
+  ['globalPhotos', 'Photos'],
+  // Classic's Contracts and EOM menus.
+  ['externalAgreements', 'Agreements'],
+  ['deposits', 'Deposits'],
+  ['financialSummaries', 'Financial summaries'],
+]
+const CLASSIC_RANK = new Map(CLASSIC_TABS.map(([id], i) => [id, i]))
+const CLASSIC_LABEL = new Map(CLASSIC_TABS)
+/** Old ?tab= values that now open another tab. */
+const TAB_ALIASES: Record<string, string> = { [INFO_FORM]: OVERVIEW }
+
+/** The record's tabs in the classic order (visible forms only, as before). */
+export function propertyTabs(forms: RecordForm[]): TabItem[] {
+  const fixed = [SUMMARY_TAB, ASSETS_TAB, OVERVIEW, SYSTEMS_TAB].map(id => ({ id, label: CLASSIC_LABEL.get(id) || id }))
+  const formTabs = forms
+    .filter(f => f.name !== INFO_FORM)
+    .map(f => ({ id: f.name, label: CLASSIC_LABEL.get(f.name) || formLabel(f.name), count: f.multi ? f.count : undefined }))
+  const all: TabItem[] = [...fixed, ...formTabs]
+  const rank = (id: string, i: number) => CLASSIC_RANK.has(id) ? CLASSIC_RANK.get(id)! : CLASSIC_TABS.length + i
+  return all.map((t, i) => ({ t, r: rank(t.id, i) })).sort((a, b) => a.r - b.r).map(x => x.t)
+}
 
 function propertyTitle(info: Entry | null, id: string): string {
   const name = displayText(info?.fields.propertyName)
@@ -38,15 +81,16 @@ export default function PropertyDetail() {
   const notice = (useLocation().state as { notice?: string } | null)?.notice
 
   const forms = data?.forms ?? []
-  const requested = params.get('tab') || OVERVIEW
-  const active = requested === OVERVIEW || requested === SUMMARY_TAB || requested === ASSETS_TAB || requested === SYSTEMS_TAB || forms.some(f => f.name === requested) ? requested : OVERVIEW
+  const asked = params.get('tab') || SUMMARY_TAB
+  const requested = TAB_ALIASES[asked] || asked
+  const active = requested === OVERVIEW || requested === SUMMARY_TAB || requested === ASSETS_TAB || requested === SYSTEMS_TAB || (requested !== INFO_FORM && forms.some(f => f.name === requested)) ? requested : SUMMARY_TAB
   // Tabs stay mounted once opened, so switching back does not reload them.
   const [visited, setVisited] = useState<Set<string>>(() => new Set([requested]))
   if (!visited.has(active)) setVisited(new Set(visited).add(active))
 
   function selectTab(tab: string) {
     const next = new URLSearchParams(params)
-    if (tab === OVERVIEW) next.delete('tab')
+    if (tab === SUMMARY_TAB) next.delete('tab')
     else next.set('tab', tab)
     setParams(next, { replace: true })
   }
@@ -74,24 +118,20 @@ export default function PropertyDetail() {
     )
   }
 
-  const tabs: TabItem[] = [
-    { id: OVERVIEW, label: 'Overview' },
-    { id: SUMMARY_TAB, label: 'Budget summary' },
-    { id: ASSETS_TAB, label: 'Assets & buildings' },
-    { id: SYSTEMS_TAB, label: 'Building systems' },
-    ...forms.map(f => ({ id: f.name, label: formLabel(f.name), count: f.multi ? f.count : undefined })),
-  ]
+  const tabs = propertyTabs(forms)
+  const infoForm = forms.find(f => f.name === INFO_FORM)
 
   return (
     <>
       <PageHeader title={propertyTitle(data?.info ?? null, id)} subtitle={<Link to="/properties">All properties</Link>} />
       {notice && <div className="banner banner--alert" role="alert">{notice}</div>}
+      <PropertyHeader recordId={id} />
       <Card flush>
         <Tabs tabs={tabs} value={active} onChange={selectTab} label="Property sections">
           {[...visited].map(tab => (
             <div key={tab} hidden={tab !== active}>
               {tab === OVERVIEW
-                ? <Overview info={data?.info ?? null} />
+                ? <Overview recordId={id} info={data?.info ?? null} canEdit={!!infoForm && infoForm.canEdit !== false} onSaved={reload} />
                 : tab === SUMMARY_TAB
                 ? <PropertySummaryTab recordId={id} />
                 : tab === ASSETS_TAB
@@ -107,8 +147,16 @@ export default function PropertyDetail() {
   )
 }
 
-function Overview({ info }: { info: Entry | null }) {
+function Overview({ recordId, info, canEdit, onSaved }: { recordId: string; info: Entry | null; canEdit: boolean; onSaved: () => void }) {
   const [showEmpty, setShowEmpty] = useState(false)
+  const [editing, setEditing] = useState(false)
+  if (editing) {
+    return (
+      <div className="tabpad">
+        <EntryEditor recordId={recordId} form={INFO_FORM} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); onSaved() }} />
+      </div>
+    )
+  }
   if (!info) {
     return <div className="tabpad"><EmptyState title="No property info" message="This property has no info entry you can see." /></div>
   }
@@ -121,9 +169,10 @@ function Overview({ info }: { info: Entry | null }) {
 
   return (
     <div className="tabpad">
-      {emptyCount > 0 && (
+      {(emptyCount > 0 || canEdit) && (
         <div className="tabtools">
-          <Checkbox label={`Show empty fields (${emptyCount})`} checked={showEmpty} onChange={setShowEmpty} />
+          {emptyCount > 0 && <Checkbox label={`Show empty fields (${emptyCount})`} checked={showEmpty} onChange={setShowEmpty} />}
+          {canEdit && <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Edit</Button>}
         </div>
       )}
       {shown.length === 0 ? (
