@@ -54,14 +54,16 @@ const CLASSIC_TABS: Array<[string, string]> = [
   ['globalPhotos', 'Photos'],
   // Classic's Contracts and EOM menus.
   ['agreements', 'Agreements'],
+  ['externalAgreements', 'External agreements'],
   ['eom-deposit', 'Deposit'],
   ['eom-mimo', 'MIMO Graphs'],
-  ['externalAgreements', 'External agreements'],
 ]
 const CLASSIC_RANK = new Map(CLASSIC_TABS.map(([id], i) => [id, i]))
 const CLASSIC_LABEL = new Map(CLASSIC_TABS)
 /** Menu of each tab that classic files under a tab-bar folder. */
-const TAB_GROUP: Record<string, string> = { agreements: 'Contracts', 'eom-deposit': 'EOM', 'eom-mimo': 'EOM' }
+const TAB_GROUP: Record<string, string> = { agreements: 'Contracts', externalAgreements: 'Contracts', 'eom-deposit': 'EOM', 'eom-mimo': 'EOM' }
+/** Forms classic has no tab for sit under one menu at the end, so the bar stays one row as on classic. */
+const MORE_GROUP = 'More'
 
 /** Classic list tabs the Maestro serves as rows (`recordList`), with the rule that shows each. */
 const LIST_TABS: Record<string, { list: string; rule: keyof PropertyTabRules; label: string; noun: string }> = {
@@ -98,7 +100,7 @@ export function propertyTabs(forms: RecordForm[], rules?: PropertyTabRules): Tab
   return all
     .map((t, i) => ({ t, r: rank(t.id, i) }))
     .sort((a, b) => a.r - b.r)
-    .map(x => (TAB_GROUP[x.t.id] ? { ...x.t, group: TAB_GROUP[x.t.id] } : x.t))
+    .map(x => (TAB_GROUP[x.t.id] ? { ...x.t, group: TAB_GROUP[x.t.id] } : CLASSIC_RANK.has(x.t.id) ? x.t : { ...x.t, group: MORE_GROUP }))
 }
 
 function propertyTitle(info: Entry | null, id: string): string {
