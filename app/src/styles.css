@@ -182,19 +182,17 @@ textarea:focus-visible,
   color: var(--brand-700);
 }
 
-.brand__mark {
+.brand__logo {
+  display: block;
   flex: none;
 }
 
 .brand__name {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--ink);
+  fill: var(--ink);
 }
 
 .brand__iq {
-  color: var(--brand-700);
+  fill: var(--brand-700);
 }
 
 /* ------------------------------------------------------------------ buttons */
@@ -533,11 +531,11 @@ textarea:focus-visible,
 }
 
 .signin__hero .brand__name {
-  color: var(--white);
+  fill: var(--white);
 }
 
 .signin__hero .brand__iq {
-  color: var(--brand-500);
+  fill: var(--brand-500);
 }
 
 .signin__pitch {
@@ -820,13 +818,13 @@ textarea:focus-visible,
   text-decoration: none;
 }
 
-.topnav .brand,
-.topnav .brand__iq {
-  color: var(--white);
+/* Classic top bar logo colors: black Facil, white IQ. */
+.topnav .brand__name {
+  fill: #020000;
 }
 
-.topnav .brand__mark path {
-  stroke: var(--classic-sky);
+.topnav .brand__iq {
+  fill: var(--white);
 }
 
 .topnav__spacer {
