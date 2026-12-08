@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
-import type { AdminLink, NavItem } from '../api'
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import type { AdminLink, Session } from '../api'
+import { classicMenu, isActiveItem, settingsChildren, type MenuItem } from '../classicNav'
 import { CLASSIC_ORIGIN } from '../lib/classic'
-import { isContractor, navFor } from '../nav'
+import { maestroGet } from '../lib/useMaestro'
+import { contractorNav, isAdmin, isContractor } from '../nav'
+import type { CatalogItem } from '../routes/settings/SettingsPages'
 import { useLastCompany } from '../lib/contractorCompany'
 import { useSession } from '../session'
 import Brand from './Brand'
@@ -11,94 +14,160 @@ import OmniSearch from './OmniSearch'
 import { useShellPings } from '../lib/shellPings'
 
 /*
- * The signed-in frame: left sidebar (an off-canvas drawer at 767px and below) and a top
- * bar with Omni Search and the user menu.
+ * The signed-in frame, laid out like the classic manage site: a blue top bar (brand, Omni Search,
+ * Tools for supers, the user menu) over a white main menu whose sections drop down the same
+ * choices classic does. At 767px and below the main menu collapses behind a menu button.
  */
 export default function Shell({ children }: { children: ReactNode }) {
   const { session } = useSession()
   const [navOpen, setNavOpen] = useState(false)
   const location = useLocation()
   const company = useLastCompany()
-  const items = navFor(session, company)
+  const items = useMenu(session, company)
 
   // The classic site script's per-page pings (login count) and the bug report widget.
   useShellPings(location.pathname)
 
-  // Close the drawer on navigation.
-  useEffect(() => { setNavOpen(false) }, [location.pathname])
-
-  // Escape closes the drawer.
-  useEffect(() => {
-    if (!navOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setNavOpen(false) }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [navOpen])
+  // Close the collapsed menu on navigation.
+  useEffect(() => { setNavOpen(false) }, [location.pathname, location.search])
 
   return (
     <div className={`app${navOpen ? ' app--nav-open' : ''}`}>
       <a className="skip-link" href="#main">Skip to content</a>
 
-      <aside className="sidebar" id="app-sidebar" aria-label="Main navigation">
-        <div className="sidebar__brand">
-          <Brand />
-          <button
-            type="button"
-            className="iconbtn sidebar__close"
-            aria-label="Close navigation"
-            onClick={() => setNavOpen(false)}
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-        <nav className="sidebar__nav">
-          <NavList items={items} />
-          {session?.isSuper && <AdminLinks links={session.adminLinks || []} />}
-        </nav>
-      </aside>
+      <header className="topnav">
+        <button
+          type="button"
+          className="topnav__toggle"
+          aria-label={navOpen ? 'Close menu' : 'Open menu'}
+          aria-controls="app-mainnav"
+          aria-expanded={navOpen}
+          onClick={() => setNavOpen(o => !o)}
+        >
+          <Icon name={navOpen ? 'close' : 'menu'} size={20} />
+        </button>
+        <Link to="/" className="topnav__brand" aria-label="Home"><Brand compact /></Link>
+        <div className="topnav__spacer" />
+        <OmniSearch contractor={isContractor(session)} />
+        {session?.isSuper && <ToolsMenu links={session.adminLinks || []} />}
+        <UserMenu />
+      </header>
 
-      {navOpen && <div className="sidebar__scrim" aria-hidden="true" onClick={() => setNavOpen(false)} />}
+      <nav className="mainnav" id="app-mainnav" aria-label="Main navigation">
+        <MainMenu items={items} pathname={location.pathname} />
+      </nav>
 
-      <div className="app__main">
-        <header className="topbar">
-          <button
-            type="button"
-            className="iconbtn topbar__menu"
-            aria-label="Open navigation"
-            aria-controls="app-sidebar"
-            aria-expanded={navOpen}
-            onClick={() => setNavOpen(true)}
-          >
-            <Icon name="menu" />
-          </button>
-
-          <OmniSearch contractor={isContractor(session)} />
-
-          <UserMenu />
-        </header>
-
-        <main className="content" id="main" tabIndex={-1}>
-          {children}
-        </main>
-      </div>
+      <main className="content" id="main" tabIndex={-1}>
+        <div className="cbox">{children}</div>
+      </main>
     </div>
   )
 }
 
-function NavList({ items, depth = 0 }: { items: NavItem[]; depth?: number }) {
+/** Staff: the classic menu (dashboards and settings filled from the Maestro). Contractors: their own list. */
+function useMenu(session: Session | null | undefined, company: string): MenuItem[] {
+  const contractor = isContractor(session)
+  const admin = isAdmin(session)
+  const signedIn = !!session
+  const [dashboards, setDashboards] = useState<string[] | null>(null)
+  const [settings, setSettings] = useState<MenuItem[]>([])
+
+  useEffect(() => {
+    if (!signedIn || contractor) return
+    let live = true
+    maestroGet<{ dashboards?: unknown }>('otherReports', {})
+      .then(d => {
+        if (live && Array.isArray(d.dashboards)) setDashboards(d.dashboards.filter((x): x is string => typeof x === 'string'))
+      })
+      .catch(() => {})
+    return () => { live = false }
+  }, [signedIn, contractor])
+
+  useEffect(() => {
+    if (!signedIn || contractor || !admin) { setSettings([]); return }
+    let live = true
+    maestroGet<{ items?: CatalogItem[] }>('settings', {})
+      .then(d => { if (live) setSettings(settingsChildren(d.items, classicHref)) })
+      .catch(() => {})
+    return () => { live = false }
+  }, [signedIn, contractor, admin])
+
+  if (contractor) return contractorNav(company).map(n => ({ id: n.id, label: n.label, path: n.path }))
+  return classicMenu({ admin, dashboards, settings })
+}
+
+/** Close a dropdown on an outside click or Escape. */
+function useDismiss(open: boolean, close: () => void, root: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) close()
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open, close, root])
+}
+
+function MainMenu({ items, pathname }: { items: MenuItem[]; pathname: string }) {
+  const [open, setOpen] = useState<string | null>(null)
+  const root = useRef<HTMLUListElement>(null)
+  const close = useCallback(() => setOpen(null), [])
+  useDismiss(open !== null, close, root)
+  // A route change closes any open dropdown.
+  useEffect(() => { setOpen(null) }, [pathname])
+
   return (
-    <ul className={`navlist${depth ? ' navlist--sub' : ''}`}>
-      {items.map(item => (
-        <li key={item.id}>
-          <NavLink
-            to={item.path}
-            end={item.path === '/'}
-            className={({ isActive }) => `navlist__link${isActive ? ' is-active' : ''}`}
-          >
-            {depth === 0 && <Icon name={item.icon} />}
-            <span>{item.label}</span>
-          </NavLink>
-          {item.children && item.children.length > 0 && <NavList items={item.children} depth={depth + 1} />}
+    <ul className="mainnav__list" ref={root}>
+      {items.map(item => {
+        const active = isActiveItem(item, pathname)
+        if (!item.children?.length) {
+          return (
+            <li key={item.id} className="mainnav__item">
+              <Link
+                to={item.path || '/'}
+                className={`mainnav__link${active ? ' is-active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            </li>
+          )
+        }
+        const isOpen = open === item.id
+        const menuId = `mainnav-${item.id}`
+        return (
+          <li key={item.id} className={`mainnav__item${isOpen ? ' is-open' : ''}`}>
+            <button
+              type="button"
+              className={`mainnav__link${active ? ' is-active' : ''}`}
+              aria-haspopup="true"
+              aria-expanded={isOpen}
+              aria-controls={menuId}
+              onClick={() => setOpen(o => (o === item.id ? null : item.id))}
+            >
+              {item.label}
+            </button>
+            {isOpen && <DropMenu id={menuId} items={item.children} onPick={close} />}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function DropMenu({ id, items, onPick }: { id: string; items: MenuItem[]; onPick: () => void }) {
+  return (
+    <ul className="dropmenu" id={id}>
+      {items.map(c => (
+        <li key={c.id}>
+          {c.path
+            ? <Link to={c.path} className="dropmenu__item" onClick={onPick}>{c.label}</Link>
+            : <a href={c.href} className="dropmenu__item" target="_blank" rel="noopener noreferrer" onClick={onPick}>{c.label}</a>}
         </li>
       ))}
     </ul>
@@ -110,97 +179,95 @@ function classicHref(path: string): string {
   return /^\/(?![\/\\])[^\s\\]*$/.test(path || '') ? CLASSIC_ORIGIN + path : ''
 }
 
-/** Supers: the classic super menu's platform admin pages (Relate, Temporary Login, Cache Stats...). */
-function AdminLinks({ links }: { links: AdminLink[] }) {
+/** Supers: classic's Tools menu, the platform admin pages (Relate, Temporary Login, Cache Stats...). */
+function ToolsMenu({ links }: { links: AdminLink[] }) {
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(open, close, root)
   const shown = links.filter(l => classicHref(l.path))
   if (shown.length === 0) return null
   return (
-    <div className="navadmin">
-      <p className="navadmin__title">Platform admin</p>
-      <ul className="navlist navlist--sub">
-        {shown.map(l => {
-          // A popup (Temporary Login) opens on this site's own host, as classic opens it on its own:
-          // the sign-in it makes is this site's session, and the platform's close step reloads this
-          // page through window.opener (same origin, so the opener is kept).
-          const href = l.popup ? location.origin + l.path : classicHref(l.path)
-          return (
-            <li key={l.id}>
-              <a
-                className="navlist__link"
-                href={href}
-                target="_blank"
-                rel={l.popup ? undefined : 'noopener noreferrer'}
-                onClick={l.popup ? (e => {
-                  e.preventDefault()
-                  // The platform's close step (refreshandclose.jsp: genericClose) calls
-                  // opener.genericRefresh() before window.close(); without it the popup throws and
-                  // stays on "Please Wait". Reload this page so it picks up the new sign-in.
-                  ;(window as any).genericRefresh = () => location.reload()
-                  window.open(href, 'fiqTempLogin', 'width=560,height=440')
-                }) : undefined}
-              >
-                <span>{l.label}</span>
-                <Icon name="external" />
-              </a>
-            </li>
-          )
-        })}
-      </ul>
+    <div className="topnav__menu" ref={root}>
+      <button
+        type="button"
+        className="topnav__link"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls="tools-menu"
+        onClick={() => setOpen(o => !o)}
+      >
+        Tools <span className="caret" aria-hidden="true" />
+      </button>
+      {open && (
+        <ul className="dropmenu dropmenu--right" id="tools-menu">
+          {shown.map(l => {
+            // A popup (Temporary Login) opens on this site's own host, as classic opens it on its own:
+            // the sign-in it makes is this site's session, and the platform's close step reloads this
+            // page through window.opener (same origin, so the opener is kept).
+            const href = l.popup ? location.origin + l.path : classicHref(l.path)
+            return (
+              <li key={l.id}>
+                <a
+                  className="dropmenu__item"
+                  href={href}
+                  target="_blank"
+                  rel={l.popup ? undefined : 'noopener noreferrer'}
+                  onClick={e => {
+                    close()
+                    if (!l.popup) return
+                    e.preventDefault()
+                    // The platform's close step (refreshandclose.jsp: genericClose) calls
+                    // opener.genericRefresh() before window.close(); without it the popup throws and
+                    // stays on "Please Wait". Reload this page so it picks up the new sign-in.
+                    ;(window as any).genericRefresh = () => location.reload()
+                    window.open(href, 'fiqTempLogin', 'width=560,height=440')
+                  }}
+                >
+                  {l.label}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }
 
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return '?'
-  return ((parts[0][0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase()
-}
-
+/** The user menu: classic's My Account (classic page) and Logout. */
 function UserMenu() {
   const { session, signOut } = useSession()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(open, close, root)
   const name = session?.name || 'Signed in'
-
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (root.current && !root.current.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
+  const account = isContractor(session) ? '' : classicHref('/shared/user/myprofile.jsp')
 
   return (
-    <div className="usermenu" ref={root}>
+    <div className="topnav__menu" ref={root}>
       <button
         type="button"
-        className="usermenu__button"
-        aria-haspopup="menu"
+        className="topnav__link"
+        aria-haspopup="true"
         aria-expanded={open}
         aria-controls="user-menu"
         onClick={() => setOpen(o => !o)}
       >
-        <span className="avatar" aria-hidden="true">{initials(session?.name || '')}</span>
-        <span className="usermenu__name">{name}</span>
-        <Icon name="chevronDown" size={14} />
+        <span className="topnav__name">{name}</span> <span className="caret" aria-hidden="true" />
       </button>
       {open && (
-        <div className="usermenu__panel" id="user-menu" role="menu">
-          <div className="usermenu__who">
-            <span className="usermenu__who-name">{name}</span>
-            {session?.isSuper && <span className="pill pill--info">Super</span>}
-          </div>
-          <button type="button" role="menuitem" className="usermenu__item" onClick={signOut}>
-            <Icon name="logout" size={16} />
-            Sign out
-          </button>
-        </div>
+        <ul className="dropmenu dropmenu--right" id="user-menu">
+          {account && (
+            <li>
+              <a className="dropmenu__item" href={account} target="_blank" rel="noopener noreferrer" onClick={close}>My Account</a>
+            </li>
+          )}
+          <li>
+            <button type="button" className="dropmenu__item" onClick={() => { close(); signOut() }}>Logout</button>
+          </li>
+        </ul>
       )}
     </div>
   )

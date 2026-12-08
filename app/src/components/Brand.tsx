@@ -1,6 +1,6 @@
 /**
  * The FacilIQ wordmark: a simple mark plus the product name. Text and inline SVG only, so
- * no request leaves this host. Shared by the sidebar and the sign-in screens.
+ * no request leaves this host. Shared by the top bar and the sign-in screens.
  */
 export default function Brand({ compact = false }: { compact?: boolean }) {
   return (
