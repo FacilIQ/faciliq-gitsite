@@ -17,6 +17,7 @@ import { EntryEditor } from './EntryEditor'
 import RecordListTab from './RecordListTab'
 import { PropertyHeader } from '../../components/RecordHeader'
 import Icon from '../../components/Icon'
+import { SiteEvaluationsTab } from './SiteEvaluationsTab'
 
 import {
   ASSETS_TAB, INFO_FORM, LIST_TABS, OVERVIEW, SUMMARY_TAB, SYSTEMS_TAB, TAB_ALIASES, propertyTabs, propertyTitle,
@@ -105,6 +106,8 @@ export default function PropertyDetail() {
                     form={tab}
                     canCreate={forms.find(f => f.name === tab)?.canEdit !== false}
                   /></Suspense>
+                : tab === 'siteAuditForm'
+                ? <SiteEvaluationsTab recordId={id} />
                 : <FormTab recordId={id} form={forms.find(f => f.name === tab)} onChanged={reload} />}
             </div>
           ))}

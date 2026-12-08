@@ -506,3 +506,206 @@
     width: 100%;
   }
 }
+
+/* Property Site Evaluations tab: the classic Site Audits merge report (header row, then the form's
+   platform list: #CFDBE6 header in #195080 bold, 7.5px cells, #F9F9F9 stripes, #E5E5E5 rules). */
+.ph-page .sev {
+  padding: 16px 0 24px;
+  font-size: 13.33px;
+  color: #333333;
+}
+
+.ph-page .sev__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+
+.ph-page .sev__title h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+  color: #333333;
+}
+
+.ph-page .sev__print,
+.ph-page .sev__export {
+  border: 0;
+  background: none;
+  color: #777777;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ph-page .sev__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ph-page .sev__dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  justify-content: center;
+}
+
+.ph-page .sev__dates label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.ph-page .sev .form-control.input-sm {
+  width: 130px;
+  height: 30px;
+  padding: 5px 10px;
+  border: 1px solid #CCCCCC;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.ph-page .sev .btn {
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 1px solid #CCCCCC;
+  border-radius: 4px;
+  background: linear-gradient(#FFFFFF 0, #E0E0E0 100%);
+  color: #333333;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ph-page .sev .btn:hover:not(:disabled) {
+  background: #E0E0E0;
+}
+
+.ph-page .sev .btn-primary {
+  border-color: #2E6DA4;
+  background: #337AB7;
+  color: #FFFFFF;
+}
+
+.ph-page .sev__plus {
+  font-weight: 700;
+}
+
+.ph-page .sev__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ph-page .sev__scroll {
+  overflow-x: auto;
+}
+
+.ph-page .sev__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ph-page .sev__table th {
+  padding: 7.5px;
+  background: #CFDBE6;
+  color: #195080;
+  font-weight: 700;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ph-page .sev__table td {
+  padding: 7.5px;
+  border-right: 1px solid #E5E5E5;
+  border-bottom: 1px solid #E5E5E5;
+  vertical-align: middle;
+}
+
+.ph-page .sev__table tbody tr:nth-child(odd) td {
+  background: #F9F9F9;
+}
+
+.ph-page .sev__row {
+  cursor: pointer;
+}
+
+.ph-page .sev__row:hover td {
+  background: #F0F4F8;
+}
+
+.ph-page .sev__table .sev__num {
+  text-align: right;
+}
+
+.ph-page .sev__table .sev__edit {
+  width: 40px;
+  text-align: center;
+}
+
+.ph-page .sev__edit a {
+  color: #555555;
+}
+
+.ph-page .sev__empty {
+  color: #777777;
+  font-style: italic;
+  text-align: center;
+}
+
+.ph-page .sev__state,
+.ph-page .sev__error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.ph-page .sev__error {
+  color: #A94442;
+}
+
+.ph-page .sev__dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.ph-page .sev__dialog-box {
+  width: min(480px, calc(100vw - 32px));
+  padding: 24px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  text-align: center;
+}
+
+.ph-page .sev__dialog-box h3 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #595959;
+}
+
+.ph-page .sev__dialog-box select {
+  width: 100%;
+  height: 34px;
+}
+
+.ph-page .sev__dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
