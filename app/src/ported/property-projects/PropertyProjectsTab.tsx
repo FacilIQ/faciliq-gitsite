@@ -24,6 +24,8 @@ import "./styles.css";
  */
 
 const ENDPOINT = "/b/projectsSearch";
+/** Change orders share the project list but classic Capex/R&M Details leaves them out. */
+const CHANGE_ORDER_TICKET = /-CO\d+$/;
 
 /** The saved Expected Date range (classic kept it in user data: minDateCap / maxDateCap). */
 function rangeKey(source: PropertySource): string {
@@ -144,7 +146,7 @@ export function PropertyProjectsTab({ recordId, propertyName, source, form, canC
     setState({ rows: null, enrichment: null, error: "" });
     loadEnrichment({ source, propertyName, from: range.from, to: range.to } as PropertyProjectsPayload, ctl.signal)
       .then((enrichment) => {
-        const mine = [...enrichment.byId.values()].filter((p) => p.propertyId === recordId);
+        const mine = [...enrichment.byId.values()].filter((p) => p.propertyId === recordId && !CHANGE_ORDER_TICKET.test(p.ticketNumber));
         setState({ rows: applyEnrichment(mine.map((p) => toRow(p, source)), enrichment), enrichment, error: "" });
       })
       .catch((err) => {
