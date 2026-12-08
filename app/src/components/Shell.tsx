@@ -132,6 +132,10 @@ function AdminLinks({ links }: { links: AdminLink[] }) {
                 rel={l.popup ? undefined : 'noopener noreferrer'}
                 onClick={l.popup ? (e => {
                   e.preventDefault()
+                  // The platform's close step (refreshandclose.jsp: genericClose) calls
+                  // opener.genericRefresh() before window.close(); without it the popup throws and
+                  // stays on "Please Wait". Reload this page so it picks up the new sign-in.
+                  ;(window as any).genericRefresh = () => location.reload()
                   window.open(href, 'fiqTempLogin', 'width=560,height=440')
                 }) : undefined}
               >
