@@ -382,14 +382,25 @@
   color: #333333;
 }
 
-/* Checkboxes: no label column on the left; the box and its text sit in the control column. */
-.cform .field--check {
-  padding: 7.5px 0;
+/* Checkboxes as classic: the field name in the left column, the box alone on the right. */
+.cform .field--check > .check {
+  display: contents;
 }
 
-.cform .field--check > .check {
+.cform .field--check > .check > span {
+  grid-column: 1;
+  grid-row: 1;
+  padding-top: 2px;
+  color: #333333;
+  font-size: 13.333px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cform .field--check > .check > input {
   grid-column: 2;
-  padding-top: 4px;
+  grid-row: 1;
+  margin: 3px 0 0;
 }
 
 /* Option and relationship groups: the legend is the left label. */
@@ -479,7 +490,8 @@
 
   .cform .field > *,
   .cform .field > .field__label,
-  .cform .field--check > .check {
+  .cform .field--check > .check > span,
+  .cform .field--check > .check > input {
     grid-column: 1;
     grid-row: auto;
   }

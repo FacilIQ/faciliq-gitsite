@@ -1,1 +1,0 @@
-import{B as o}from"./index-DMZJ9rUD.js";function n(r){const t=String(r??"").trim();return t?`/contractors/${encodeURIComponent(t)}`:""}function a(r){const t=n(r);return t?o+t:""}function i(r){const t=String(r??"").split("|");return t[0]==="contractor"&&t[1]?t[1].trim():""}export{a,i as b,n as c};
