@@ -23,14 +23,31 @@ export type PropertyProjectRow = {
   /** MM/DD/YYYY. */
   expectedDate: string;
   finalCost: number | null;
+  supervisor: string;
+  priority: string;
+  /** MM/DD/YYYY. */
+  completionDate: string;
+  source: PropertySource;
+  propertyName: string;
+  propertyNumber: string;
+  /** The property's lowest unit, as the CapEx report shows it. */
+  unit: string;
+  /** Null until the CapEx report endpoint answers (projectEnrichment.ts). */
+  internalNoteCount: number | null;
+  /** Unit head title holders, `title:<Unit Heads entry id>`, from the same endpoint. */
+  [titleKey: `title:${string}`]: string | undefined;
 };
 
 export interface PropertyProjectsPayload {
   source: PropertySource;
   propertyId: string;
+  /** As the CapEx report names this property; the browser asks its endpoint for this property's notes and unit heads. */
+  propertyName: string;
   rows: PropertyProjectRow[];
   /** The org's Project type and Status picklists (server.ts readFilterOptions), whatever the date range. */
   typeOptions: string[];
+  /** Project types that are hidden, obsolete or disabled on the form: never offered as a pill. */
+  hiddenTypeOptions?: string[];
   statusOptions: string[];
   /** yyyy-mm-dd, the saved per-user range on Expected Date. */
   from: string;

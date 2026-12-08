@@ -1,33 +1,56 @@
-import { matchesSearch, type CsvColumn } from "../table-preact/report";
+import { keepKnown, matchesSearch, type CsvColumn } from "../table-preact/report";
 import { STATUS_OPTIONS, samePicklist, sameStatus, statusSearchValue } from "../projects-search/lib/staticFilterOptions";
 import type { ProjectGroup, PropertyProjectRow, PropertySource } from "./types";
 
 type ColumnKey = keyof PropertyProjectRow & string;
 
-/** Columns named as on the CapEx project report; the order follows the page's old list. */
-export function propertyColumns(source: PropertySource): Array<{ key: ColumnKey; label: string }> {
+/** A unit head title offered as a column (the CapEx report's reportTitles). */
+export interface UnitHeadTitle {
+  id: string;
+  name: string;
+}
+
+/**
+ * Columns named as on the CapEx project report, in the master column order the report uses.
+ * Unit head title columns sit right after Unit, as on the report.
+ */
+export function propertyColumns(source: PropertySource, titles: readonly UnitHeadTitle[] = []): Array<{ key: ColumnKey; label: string }> {
   return [
     { key: "ticketNumber", label: "Ticket #" },
-    { key: "createdDate", label: "Creation Date" },
     { key: "type", label: "Project type" },
+    { key: "createdDate", label: "Creation Date" },
     { key: "createdBy", label: "Created by" },
-    { key: "description", label: "Description" },
+    { key: "propertyName", label: "Property" },
+    { key: "propertyNumber", label: "Property #" },
+    { key: "unit", label: "Unit" },
+    ...titles.map((title) => ({ key: `title:${title.id}` as ColumnKey, label: title.name })),
+    { key: "supervisor", label: "Project Supervisor" },
     { key: "asset", label: "Asset" },
+    { key: "description", label: "Description" },
+    { key: "priority", label: "Priority" },
     { key: "status", label: "Status" },
-    { key: "pendingWith", label: "Pending approval with" },
-    { key: "assignedContractor", label: "Assigned/Contracted Contractor" },
+    { key: "expectedDate", label: "Expected Date" },
+    { key: "internalNoteCount", label: "Internal Notes" },
     ...(source === "capex" ? [{ key: "budget" as const, label: "Budget" }] : []),
     { key: "estimate", label: "Cost" },
+    { key: "assignedContractor", label: "Assigned/Contracted Contractor" },
     { key: "contractedAmount", label: "Contracted Amount" },
-    { key: "expectedDate", label: "Expected Date" },
+    { key: "pendingWith", label: "Pending approval with" },
     { key: "finalCost", label: "Final" },
+    { key: "completionDate", label: "Completed Date" },
+    { key: "source", label: "Source" },
   ];
 }
 
 export const MONEY_KEYS = new Set<string>(["budget", "estimate", "contractedAmount", "finalCost"]);
 
 /** Offered in the Columns menu but off until the user turns it on. */
-export const HIDDEN_BY_DEFAULT = new Set<string>(["budget"]);
+export const HIDDEN_BY_DEFAULT = new Set<string>(["createdDate", "createdBy", "unit", "priority", "budget", "pendingWith"]);
+
+/** Off by default too, as on the report: every unit head title column. */
+export function hiddenByDefault(key: string): boolean {
+  return HIDDEN_BY_DEFAULT.has(key) || key.startsWith("title:");
+}
 
 /** The Projects switch: All (the default, every status), then the workflow stages and Inactive. */
 export const GROUPS: ReadonlyArray<{ value: ProjectGroup | "all"; label: string }> = [
@@ -80,6 +103,19 @@ export interface PropertyFilters {
 
 export const DEFAULT_FILTERS: PropertyFilters = { group: "all", types: [], statuses: [], excludedStatuses: [] };
 
+/** Remembered filters (Remember my filters), with project types and statuses that no longer exist dropped. */
+export function restoreFilters(saved: unknown, types: readonly string[], statuses: readonly string[]): PropertyFilters {
+  if (!saved || typeof saved !== "object") return DEFAULT_FILTERS;
+  const record = saved as Partial<Record<keyof PropertyFilters, unknown>>;
+  const group = GROUPS.find((option) => option.value === record.group)?.value ?? "all";
+  return {
+    group,
+    types: keepKnown(record.types as string[], types),
+    statuses: keepKnown(record.statuses as string[], statuses),
+    excludedStatuses: keepKnown(record.excludedStatuses as string[], statuses),
+  };
+}
+
 /**
  * Status order for sorting: the stages' order, "Proposed not submitted" first and "Completed, closed"
  * (paid) last, with Cancelled, Rejected and Converted before it (the ticket's order).
@@ -111,9 +147,15 @@ export function filterChoices(base: readonly string[], rowValues: readonly strin
   return choices;
 }
 
-/** Project type choices, A–Z: the org's picklist plus the rows' types. */
-export function typeChoices(base: readonly string[], rows: readonly PropertyProjectRow[]): string[] {
-  return filterChoices(base, rows.map((row) => row.type), samePicklist).sort((a, b) => a.localeCompare(b));
+/** Project type choices, A–Z: the org's picklist plus the rows' types, never a hidden (hidden, obsolete or disabled) type. */
+export function typeChoices(base: readonly string[], rows: readonly PropertyProjectRow[], hidden: readonly string[] = []): string[] {
+  const rowTypes = rows.map((row) => row.type).filter((type) => !hidden.some((h) => samePicklist(type, h)));
+  return filterChoices(base, rowTypes, samePicklist).sort((a, b) => a.localeCompare(b));
+}
+
+/** How many rows have each type, matched as the filter matches (samePicklist). */
+export function typeCounts(types: readonly string[], rows: readonly PropertyProjectRow[]): Record<string, number> {
+  return Object.fromEntries(types.map((type) => [type, rows.filter((row) => samePicklist(row.type, type)).length]));
 }
 
 /** Status filter choices in workflow order: the org's picklist plus the rows' statuses. */
@@ -129,6 +171,8 @@ export function moneyText(value: number | null): string {
 
 export function cellText(row: PropertyProjectRow, key: string): string {
   if (MONEY_KEYS.has(key)) return moneyText(row[key as "estimate"]);
+  if (key === "source") return row.source === "rm" ? "R&M" : "CapEx";
+  if (key === "internalNoteCount") return row.internalNoteCount == null ? "" : String(row.internalNoteCount);
   return String(row[key as ColumnKey] ?? "");
 }
 
@@ -152,11 +196,18 @@ export function groupLabel(group: PropertyFilters["group"]): string {
 }
 
 const collator = new Intl.Collator("en-US", { numeric: true, sensitivity: "base" });
-const DATE_KEYS = new Set(["createdDate", "expectedDate"]);
+const DATE_KEYS = new Set(["createdDate", "expectedDate", "completionDate"]);
 
 function dateKey(value: string): number | null {
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(value);
   return match ? Number(match[3]) * 10000 + Number(match[1]) * 100 + Number(match[2]) : null;
+}
+
+/** Same order as the CapEx report's Ticket # sort (`ticketSortKey` in projects-search-preact `projectView.ts`). */
+function compareTicket(left: string, right: string): number {
+  const a = left.toLowerCase().replace(/['-]/g, "");
+  const b = right.toLowerCase().replace(/['-]/g, "");
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /** Sort by one column: amounts and dates as numbers, text A–Z; blanks last both ways; ties keep order. */
@@ -173,7 +224,11 @@ export function sortProjects(rows: PropertyProjectRow[], key: string, dir: numbe
     .sort((a, b) => {
       if (a.value === null || b.value === null) return a.value === b.value ? a.index - b.index : a.value === null ? 1 : -1;
       const primary =
-        typeof a.value === "number" && typeof b.value === "number" ? a.value - b.value : collator.compare(String(a.value), String(b.value));
+        typeof a.value === "number" && typeof b.value === "number"
+          ? a.value - b.value
+          : key === "ticketNumber"
+            ? compareTicket(String(a.value), String(b.value))
+            : collator.compare(String(a.value), String(b.value));
       return primary * dir || a.index - b.index;
     })
     .map((entry) => entry.row);

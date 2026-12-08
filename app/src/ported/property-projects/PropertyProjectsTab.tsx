@@ -2,46 +2,28 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { useNavigate } from "react-router-dom";
 import { BASENAME, stripBase } from "../../lib/base";
-import type { FormData } from "../../lib/fields";
+import type { Entry, FormData } from "../../lib/fields";
 import { maestroGet } from "../../lib/useMaestro";
-import { EMPTY_PROJECT_FILTERS } from "../projects-search/lib/projectFilters";
-import { EMPTY_PROJECT_VIEW, serializeProjectView } from "../projects-search/lib/projectView";
-import { STATUS_OPTIONS, TYPE_OPTIONS } from "../projects-search/lib/staticFilterOptions";
+import { STATUS_OPTIONS } from "../projects-search/lib/staticFilterOptions";
 import { htmlToText, isPlainClick, spaProjectPath } from "../projects-search/lib/spaLinks";
-import type { ApPayload, Project } from "../projects-search/types";
-import { PropertyProjects } from "./PropertyProjects";
+import type { Project } from "../projects-search/types";
+import { PropertyProjectsPage } from "./PropertyProjects";
+import { applyEnrichment, loadEnrichment, type Enrichment } from "./projectEnrichment";
 import type { PropertyProjectRow, PropertyProjectsPayload, PropertySource } from "./types";
+import "../projects-search/styles.css";
 import "./styles.css";
 
 /*
- * A property's Capex Details or R&M Details tab (classic merge reports current-year-capex and
- * repair-and-maintenance, both vanilla/shared/propertyProjects). Classic read the property's own
- * platform lists with the CapEx report's row reader (toProjectRow). The SPA asks that report's
- * endpoint, /b/projectsSearch, for the same rows: the view names this property and the Expected
- * Date range, the endpoint filters on the server, and rows from another property of the same
- * name are dropped here by id.
+ * A property's Capex Details or R&M Details tab: classic merge reports current-year-capex and
+ * repair-and-maintenance (vanilla/shared/propertyProjects). Classic read the property's platform
+ * lists on the server, then asked the CapEx report's endpoint (/b/projectsSearch) for the same
+ * projects' notes and unit heads. Here that one endpoint read gives the rows too: the view names this
+ * property and the Expected Date range, and rows of another property with the same name are dropped
+ * by id. Picklists come from the project form (Maestro `form`), Property Settings' hidden project
+ * types from Maestro `propertySettings` when the caller may read it.
  */
 
 const ENDPOINT = "/b/projectsSearch";
-
-/** Classic's Project type picklists split by source (the org picklist is not readable here). */
-const RM_TYPES = new Set(["Break/fix", "Preventive maintenance"]);
-
-/**
- * The org's Project type and Status picklists and whether the caller may add a project, from the
- * project form as the Maestro serves it (an entry's field options). Null when it cannot be read.
- */
-async function readPicklists(recordId: string, form: string): Promise<{ types: string[]; statuses: string[]; canEdit: boolean } | null> {
-  const list = await maestroGet<FormData>("form", { recordId, form });
-  const canEdit = list.canEdit !== false;
-  const first = list.entries[0];
-  if (!first) return { types: [], statuses: [], canEdit };
-  const one = await maestroGet<FormData>("form", { recordId, form, entryId: first.id });
-  const fields = (one.entries[0] ?? first).fields;
-  const labels = (key: string) => (fields[key]?.options ?? []).map((o) => o.label.trim()).filter(Boolean);
-  // Scheduled is retired but still an option on some orgs (classic readFilterOptions drops it).
-  return { types: labels("typeOfProject"), statuses: labels("status").filter((s) => s.toLowerCase() !== "scheduled"), canEdit };
-}
 
 /** The saved Expected Date range (classic kept it in user data: minDateCap / maxDateCap). */
 function rangeKey(source: PropertySource): string {
@@ -60,6 +42,7 @@ function savedRange(source: PropertySource): { from: string; to: string } {
   }
 }
 
+/** The report's row as classic's server built it (shared/propertyProjects/server.ts readPropertyProjects). */
 function toRow(project: Project, source: PropertySource): PropertyProjectRow {
   const path = spaProjectPath({ viewUrl: project.viewUrl, source });
   return {
@@ -79,28 +62,58 @@ function toRow(project: Project, source: PropertySource): PropertyProjectRow {
     contractedAmount: project.contractedAmount,
     expectedDate: project.expectedDate,
     finalCost: project.finalCost,
+    supervisor: project.supervisor,
+    priority: project.priority,
+    completionDate: project.completionDate,
+    source,
+    propertyName: project.propertyName,
+    propertyNumber: project.propertyNumber,
+    unit: project.unit || "",
+    internalNoteCount: null,
   };
 }
 
-async function loadRows(source: PropertySource, recordId: string, propertyName: string, from: string, to: string, signal: AbortSignal): Promise<PropertyProjectRow[]> {
-  const view = {
-    ...EMPTY_PROJECT_VIEW,
-    source,
-    filters: { ...EMPTY_PROJECT_FILTERS, properties: [propertyName], expectedDateFrom: from, expectedDateTo: to },
-  };
-  const params = new URLSearchParams({ offset: "0", source, view: serializeProjectView(view) });
-  const response = await fetch(`${ENDPOINT}?${params}`, { credentials: "same-origin", headers: { Accept: "application/json" }, signal });
-  const text = await response.text();
-  let body: (ApPayload & { error?: string }) | null = null;
+interface Picklists {
+  types: string[];
+  hiddenTypes: string[];
+  statuses: string[];
+  canEdit: boolean;
+}
+
+/** Option labels of a field on one entry. */
+function optionLabels(entry: Entry | undefined, key: string): string[] {
+  return (entry?.fields[key]?.options ?? []).map((o) => o.label.trim()).filter(Boolean);
+}
+
+/** Property Settings "Hide project types", by label; [] when this user may not read Property Settings. */
+async function settingsHiddenTypes(): Promise<string[]> {
   try {
-    body = JSON.parse(text);
+    const data = await maestroGet<{ entry: Entry }>("propertySettings", {});
+    const field = data.entry?.fields.hideProjectTypes;
+    const ids = Array.isArray(field?.value) ? (field!.value as unknown[]).map(String) : [];
+    const byId = new Map((field?.options ?? []).map((o) => [o.value, o.label.trim()]));
+    return ids.map((id) => byId.get(id) || "").filter(Boolean);
   } catch {
-    body = null;
+    return [];
   }
-  if (!response.ok || !body || !Array.isArray(body.projects)) {
-    throw new Error(body?.error || `The projects did not load (${response.status}).`);
-  }
-  return body.projects.filter((p) => p.propertyId === recordId).map((p) => toRow(p, source));
+}
+
+/** The project form's Project type and Status picklists, and whether the caller may add a project. */
+async function readPicklists(recordId: string, form: string): Promise<Picklists> {
+  const [list, hiddenTypes] = await Promise.all([maestroGet<FormData>("form", { recordId, form }), settingsHiddenTypes()]);
+  const canEdit = list.canEdit !== false;
+  const first = list.entries[0];
+  if (!first) return { types: [], hiddenTypes, statuses: [], canEdit };
+  const one = await maestroGet<FormData>("form", { recordId, form, entryId: first.id });
+  const entry = one.entries[0] ?? first;
+  const hidden = hiddenTypes.map((t) => t.toLowerCase());
+  return {
+    types: optionLabels(entry, "typeOfProject").filter((t) => !hidden.includes(t.toLowerCase())),
+    hiddenTypes,
+    // Scheduled is retired but still an option on some orgs (classic readFilterOptions drops it).
+    statuses: optionLabels(entry, "status").filter((s) => s.toLowerCase() !== "scheduled"),
+    canEdit,
+  };
 }
 
 export interface PropertyProjectsTabProps {
@@ -108,9 +121,9 @@ export interface PropertyProjectsTabProps {
   /** The property's name: the endpoint's property filter matches on it. */
   propertyName: string;
   source: PropertySource;
-  /** The form the create button opens (projects / maintenanceReq). */
+  /** The form "+ Capex Project" opens (projects / maintenanceReq). */
   form: string;
-  /** False hides "+ Capex Project" (view-only access or no create). */
+  /** False hides "+ Capex Project" (view-only access). */
   canCreate: boolean;
 }
 
@@ -118,17 +131,24 @@ export function PropertyProjectsTab({ recordId, propertyName, source, form, canC
   const navigate = useNavigate();
   const rootRef = useRef<HTMLDivElement>(null);
   const [range, setRange] = useState(() => savedRange(source));
-  const [lists, setLists] = useState<{ types: string[]; statuses: string[]; canEdit: boolean } | null>(null);
-  const [state, setState] = useState<{ rows: PropertyProjectRow[] | null; error: string }>({ rows: null, error: "" });
+  const [lists, setLists] = useState<Picklists | null | undefined>(undefined); // undefined: loading; null: unreadable
+  const [state, setState] = useState<{ rows: PropertyProjectRow[] | null; enrichment: Enrichment | null; error: string }>({
+    rows: null,
+    enrichment: null,
+    error: "",
+  });
 
   useEffect(() => {
     if (!propertyName) return;
     const ctl = new AbortController();
-    setState((s) => ({ rows: s.rows, error: "" }));
-    loadRows(source, recordId, propertyName, range.from, range.to, ctl.signal)
-      .then((rows) => setState({ rows, error: "" }))
+    setState({ rows: null, enrichment: null, error: "" });
+    loadEnrichment({ source, propertyName, from: range.from, to: range.to } as PropertyProjectsPayload, ctl.signal)
+      .then((enrichment) => {
+        const mine = [...enrichment.byId.values()].filter((p) => p.propertyId === recordId);
+        setState({ rows: applyEnrichment(mine.map((p) => toRow(p, source)), enrichment), enrichment, error: "" });
+      })
       .catch((err) => {
-        if (!ctl.signal.aborted) setState({ rows: [], error: err instanceof Error ? err.message : String(err) });
+        if (!ctl.signal.aborted) setState({ rows: [], enrichment: null, error: err instanceof Error ? err.message : String(err) });
       });
     return () => ctl.abort();
   }, [source, recordId, propertyName, range.from, range.to]);
@@ -136,9 +156,11 @@ export function PropertyProjectsTab({ recordId, propertyName, source, form, canC
   useEffect(() => {
     let live = true;
     readPicklists(recordId, form)
-      .then((l) => { if (live) setLists(l); })
-      .catch(() => { if (live) setLists(null); });
-    return () => { live = false; };
+      .then((l) => live && setLists(l))
+      .catch(() => live && setLists(null));
+    return () => {
+      live = false;
+    };
   }, [recordId, form]);
 
   // Plain clicks on the ticket links go through the router instead of a full reload.
@@ -158,21 +180,26 @@ export function PropertyProjectsTab({ recordId, propertyName, source, form, canC
     return () => root.removeEventListener("click", onClick);
   }, [navigate]);
 
-  const onRange = useCallback((from: string, to: string) => {
-    try {
-      localStorage.setItem(rangeKey(source), JSON.stringify({ from, to }));
-    } catch {
-      /* private mode: the range lasts for this visit */
-    }
-    setRange({ from, to });
-  }, [source]);
+  const onRange = useCallback(
+    (from: string, to: string) => {
+      try {
+        localStorage.setItem(rangeKey(source), JSON.stringify({ from, to }));
+      } catch {
+        /* private mode: the range lasts for this visit */
+      }
+      setRange({ from, to });
+    },
+    [source],
+  );
 
   const payload: PropertyProjectsPayload | null = state.rows
     ? {
         source,
         propertyId: recordId,
+        propertyName,
         rows: state.rows,
-        typeOptions: lists?.types.length ? lists.types : TYPE_OPTIONS.filter((t) => (source === "rm") === RM_TYPES.has(t)),
+        typeOptions: lists?.types ?? [],
+        hiddenTypeOptions: lists?.hiddenTypes ?? [],
         statusOptions: lists?.statuses.length ? lists.statuses : [...STATUS_OPTIONS],
         from: range.from,
         to: range.to,
@@ -184,11 +211,12 @@ export function PropertyProjectsTab({ recordId, propertyName, source, form, canC
     : null;
 
   return (
-    <div id="ap-root" data-app="property-projects" ref={rootRef}>
-      {payload ? (
-        <PropertyProjects
+    <div id="ap-root" data-app="property-projects" data-endpoint={ENDPOINT} ref={rootRef}>
+      {payload && lists !== undefined ? (
+        <PropertyProjectsPage
           key={`${range.from}|${range.to}`}
           payload={payload}
+          initialEnrichment={state.enrichment}
           onRange={onRange}
           onOpen={(href) => navigate(stripBase(href))}
           onCreate={() => navigate(`/properties/${encodeURIComponent(recordId)}/${form}/new`)}

@@ -1,6 +1,14 @@
+/*
+ * GitSite port of faciliq-relate-apps apps/merge-reports/vanilla/shared/propertyProjects/PropertyProjects.tsx
+ * as Config runs it (branch deploy/no-profile-repair-and-maintenance-config). Changes: the Expected
+ * Date range, row clicks and "+ Capex Project" go through props (PropertyProjectsActions), and the
+ * rows may arrive with their notes and unit heads already read (initialEnrichment).
+ */
 /** @jsxImportSource preact */
-import { useMemo, useState } from "preact/hooks";
-import { Printer } from "lucide-preact";
+import { statusStyle } from "../projects-search/shared/statusBadge";
+import { statusBadgeStyle } from "../claims/lib/statusPill";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import { MessageSquareText, Printer } from "lucide-preact";
 import { FilterPanel, VirtualDataTable, fitTicketColumn, printPage, type TableColumn } from "../table-preact";
 import {
   CellText,
@@ -15,15 +23,20 @@ import {
   exportFilename,
   filterVisibleColumns,
   formatDateRangeLabel,
-  toggleColumnKey,
+  NO_TABLE_PREFS,
+  TablePrefsGate,
+  useRememberedColumns,
+  useRememberedFilters,
+  type TablePrefsApi,
 } from "../table-preact/report";
-import { statusStyle } from "../projects-search/shared/statusBadge";
-import { statusBadgeStyle } from "../claims/lib/statusPill";
+import { ProjectNotesDialog } from "../projects-search/components/ProjectNotesDialog";
+import type { Project, ProjectTableRow } from "../projects-search/types";
+import { applyEnrichment, loadEnrichment, type Enrichment } from "./projectEnrichment";
 import type { PropertyProjectRow, PropertyProjectsPayload } from "./types";
 import {
   DEFAULT_FILTERS,
   GROUPS,
-  HIDDEN_BY_DEFAULT,
+  hiddenByDefault,
   MONEY_KEYS,
   cellText,
   csvColumns,
@@ -31,20 +44,13 @@ import {
   groupLabel,
   moneyText,
   propertyColumns,
+  restoreFilters,
   sortProjects,
   statusOptions,
   typeChoices,
+  typeCounts,
   type PropertyFilters,
 } from "./view";
-
-/*
- * GitSite port of faciliq-relate-apps apps/merge-reports/vanilla/shared/propertyProjects
- * PropertyProjects.tsx: a property's Capex Details or R&M Details tab. Changes from the classic
- * page: the Expected Date range is a prop the route keeps (classic reloaded the page with
- * ?from=&to=), rows open the SPA project page (classic: window.location to the Relate edit page),
- * and "+ Capex Project" opens the SPA new-project page, which has the asset picker (classic: a
- * SweetAlert asset dialog posting to /b/propertyAssets).
- */
 
 /** Project status pill (shared/statusBadge.ts); plain text when the status is unknown. */
 function StatusPill({ status }: { status: string }) {
@@ -70,13 +76,54 @@ const WIDTHS: Partial<Record<string, string>> = {
   contractedAmount: "170px",
   expectedDate: "150px",
   finalCost: "130px",
+  propertyName: "220px",
+  propertyNumber: "120px",
+  unit: "180px",
+  supervisor: "180px",
+  priority: "120px",
+  internalNoteCount: "170px",
+  completionDate: "150px",
+  source: "110px",
 };
+
+const TITLE_WIDTH = "190px";
+
+/** Internal Notes, as on the CapEx report: "View Notes (n)" opens the report's notes dialog. */
+function NotesCell({ row, onOpen }: { row: PropertyProjectRow; onOpen: (row: PropertyProjectRow) => void }) {
+  if (row.internalNoteCount == null) return <CellText value="" />;
+  const count = row.internalNoteCount;
+  return (
+    <button
+      type="button"
+      class={"ap-notes-btn" + (count > 0 ? " ap-notes-btn--active" : "")}
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen(row);
+      }}
+    >
+      {count > 0 ? <MessageSquareText size={14} strokeWidth={2} aria-hidden={true} /> : null}
+      {count > 0 ? `View Notes (${count})` : "No notes"}
+    </button>
+  );
+}
 
 /**
  * Project type pills: any number on; none on means every type. Drawn twice, above the filter panel
  * and inside it, from the same state, so a click in one shows in the other.
  */
-function TypePills({ id, options, selected, onChange }: { id: string; options: string[]; selected: string[]; onChange: (types: string[]) => void }) {
+function TypePills({
+  id,
+  options,
+  counts,
+  selected,
+  onChange,
+}: {
+  id: string;
+  options: string[];
+  counts: Record<string, number>;
+  selected: string[];
+  onChange: (types: string[]) => void;
+}) {
   return (
     <div class="ap-filter-field">
       <span class="ap-filters-popover__label" id={id}>
@@ -85,15 +132,18 @@ function TypePills({ id, options, selected, onChange }: { id: string; options: s
       <div class="pp-type-pills" role="group" aria-labelledby={id}>
         {options.map((type) => {
           const on = selected.includes(type);
+          const count = counts[type] ?? 0;
           return (
             <button
               key={type}
               type="button"
               aria-pressed={on}
+              aria-label={`${type}, ${count} ${count === 1 ? "project" : "projects"}`}
               class={"pp-type-pill" + (on ? " pp-type-pill--on" : "")}
               onClick={() => onChange(on ? selected.filter((t) => t !== type) : [...selected, type])}
             >
               {type}
+              <span class="pp-type-pill__count">{count}</span>
             </button>
           );
         })}
@@ -102,20 +152,48 @@ function TypePills({ id, options, selected, onChange }: { id: string; options: s
   );
 }
 
-export interface PropertyProjectsProps {
-  payload: PropertyProjectsPayload;
-  /** A new Expected Date range: the route reloads the rows for it. */
-  onRange: (from: string, to: string) => void;
-  /** Open a row (an SPA path in viewUrl). */
-  onOpen: (path: string) => void;
-  /** "+ Capex Project" / "+ R&M Project". */
-  onCreate: () => void;
+/** Capex Details or R&M Details on a property, in the CapEx project report's table. */
+/** Table id for /b/tablePrefs: one saved layout and filter set per tab. */
+export function propertyTableId(source: PropertyProjectsPayload["source"]): string {
+  return source === "capex" ? "capexDetails" : "rmDetails";
 }
 
-/** Capex Details or R&M Details on a property, in the CapEx project report's table. */
-export function PropertyProjects({ payload, onRange, onOpen, onCreate }: PropertyProjectsProps) {
-  const { rows, source, from, to, viewOnly, error } = payload;
-  const pageColumns = useMemo(() => propertyColumns(source), [source]);
+/** GitSite: what the classic page did with window.location and its create dialog. */
+export interface PropertyProjectsActions {
+  /** A new Expected Date range (classic reloaded the page with ?from=&to=). */
+  onRange: (from: string, to: string) => void;
+  /** Open a row: its viewUrl is the SPA project page. */
+  onOpen: (href: string) => void;
+  /** "+ Capex Project" / "+ R&M Project": the SPA new-project page, which has the asset picker. */
+  onCreate: () => void;
+  /** The rows were read with the report endpoint already: notes and unit heads come with them. */
+  initialEnrichment?: Enrichment | null;
+}
+
+export function PropertyProjects({ payload, prefs = NO_TABLE_PREFS, onRange, onOpen, onCreate, initialEnrichment = null }: { payload: PropertyProjectsPayload; prefs?: TablePrefsApi } & PropertyProjectsActions) {
+  const reloadWithRange = onRange;
+  const { source, from, to, viewOnly, error } = payload;
+  const [enrichment, setEnrichment] = useState<Enrichment | null>(initialEnrichment);
+  const [rows, setRows] = useState(payload.rows);
+  const [notesProject, setNotesProject] = useState<Project | null>(null);
+  // Notes and unit heads come from the CapEx report's endpoint after the page shows.
+  useEffect(() => {
+    if (initialEnrichment || !payload.propertyName || payload.rows.length === 0) return;
+    const controller = new AbortController();
+    loadEnrichment(payload, controller.signal)
+      .then((next) => {
+        setEnrichment(next);
+        setRows((current) => applyEnrichment(current, next));
+      })
+      .catch((e) => console.warn("Property projects: notes and unit heads did not load", e));
+    return () => controller.abort();
+  }, [payload, initialEnrichment]);
+  const titles = useMemo(() => enrichment?.titles ?? [], [enrichment]);
+  const pageColumns = useMemo(() => propertyColumns(source, titles), [source, titles]);
+  const openNotes = (row: PropertyProjectRow) => {
+    const project = enrichment?.byId.get(row.id);
+    if (project) setNotesProject(project);
+  };
   // The ticket is never cut: it takes what its longest value needs, and Description gives way.
   const widths = useMemo<Partial<Record<string, string>>>(() => {
     const fit = fitTicketColumn(rows.map((row) => row.ticketNumber), { ticketPx: parseFloat(WIDTHS.ticketNumber!), descriptionPx: parseFloat(WIDTHS.description!) });
@@ -126,42 +204,49 @@ export function PropertyProjects({ payload, onRange, onOpen, onCreate }: Propert
       pageColumns.map((column) => ({
         key: column.key,
         label: column.label,
-        width: widths[column.key],
-        minWidth: widths[column.key],
+        width: widths[column.key] ?? (column.key.startsWith("title:") ? TITLE_WIDTH : undefined),
+        minWidth: widths[column.key] ?? (column.key.startsWith("title:") ? TITLE_WIDTH : undefined),
         ...(MONEY_KEYS.has(column.key)
           ? { sum: (row: PropertyProjectRow) => row[column.key as "estimate"], formatTotal: (total: number) => moneyText(total) }
           : {}),
         render: (row: PropertyProjectRow) =>
           column.key === "ticketNumber" ? <TicketLink text={row.ticketNumber} href={row.viewUrl} />
             : column.key === "status" ? <StatusPill status={row.status} />
+            : column.key === "internalNoteCount" ? <NotesCell row={row} onOpen={openNotes} />
             : <CellText value={cellText(row, column.key)} />,
       })),
-    [pageColumns, widths],
+    [pageColumns, widths, enrichment],
   );
   const toggleable = useMemo(() => pageColumns.slice(1).map((column) => column.key as string), [pageColumns]);
 
-  const [filters, setFilters] = useState<PropertyFilters>(DEFAULT_FILTERS);
+  // The org's full picklists (not only what is in range), plus any value stored on a row.
+  const typeOptions = useMemo(() => typeChoices(payload.typeOptions, rows, payload.hiddenTypeOptions), [payload.typeOptions, payload.hiddenTypeOptions, rows]);
+  // Every project in the date range, whatever the other filters.
+  const counts = useMemo(() => typeCounts(typeOptions, rows), [typeOptions, rows]);
+  const statusChoices = useMemo(() => statusOptions(payload.statusOptions, rows), [payload.statusOptions, rows]);
+  const [filters, setFilters] = useState<PropertyFilters>(() =>
+    prefs.rememberFilters ? restoreFilters(prefs.initial.filters, typeOptions, statusChoices) : DEFAULT_FILTERS,
+  );
+  useRememberedFilters(prefs, filters);
   const [search, setSearch] = useState("");
   // Closed by default; the Project type pills above it stay in view.
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
-  const [visibleKeys, setVisibleKeys] = useState<Set<string>>(() => new Set(toggleable.filter((key) => !HIDDEN_BY_DEFAULT.has(key))));
-  // Opens sorted by status, from "Proposed not submitted" to "Completed, closed".
-  const [sortKey, setSortKey] = useState<string | null>("status");
+  const defaultColumns = useMemo(() => toggleable.filter((key) => !hiddenByDefault(key)), [toggleable]);
+  const { visibleKeys, toggle: toggleColumn, reset: resetColumns } = useRememberedColumns(prefs, toggleable, defaultColumns);
+  // Opens sorted by Ticket # ascending, as the CapEx and R&M reports do.
+  const [sortKey, setSortKey] = useState<string | null>("ticketNumber");
   const [sortDir, setSortDir] = useState(1);
   const [range, setRange] = useState({ from, to });
 
   const filtered = useMemo(() => filterProjects(rows, filters, search, pageColumns), [rows, filters, search, pageColumns]);
   const columns = useMemo(() => filterVisibleColumns(tableColumns, toggleable, visibleKeys), [tableColumns, toggleable, visibleKeys]);
-  // The org's full picklists (not only what is in range), plus any value stored on a row.
-  const typeOptions = useMemo(() => typeChoices(payload.typeOptions, rows), [payload.typeOptions, rows]);
-  const statusChoices = useMemo(() => statusOptions(payload.statusOptions, rows), [payload.statusOptions, rows]);
   const year = new Date().getFullYear();
   const setTypes = (types: string[]) => setFilters((f) => ({ ...f, types }));
   const title = source === "capex" ? "Capex Details" : "R&M Details";
 
   const chips = [
-    { id: "date", label: `Expected Date: ${formatDateRangeLabel(from, to)}`, onRemove: () => onRange(`${year}-01-01`, `${year}-12-31`) },
+    { id: "date", label: `Expected Date: ${formatDateRangeLabel(from, to)}`, onRemove: () => reloadWithRange(`${year}-01-01`, `${year}-12-31`) },
     ...(filters.group !== "all" ? [{ id: "group", label: `Projects: ${groupLabel(filters.group)}`, onRemove: () => setFilters((f) => ({ ...f, group: "all" as const })) }] : []),
     ...(filters.types.length ? [{ id: "types", label: `Project type: ${filters.types.join(", ")}`, onRemove: () => setFilters((f) => ({ ...f, types: [] })) }] : []),
     ...(filters.statuses.length ? [{ id: "statuses", label: `Status: ${filters.statuses.join(", ")}`, onRemove: () => setFilters((f) => ({ ...f, statuses: [] })) }] : []),
@@ -198,7 +283,7 @@ export function PropertyProjects({ payload, onRange, onOpen, onCreate }: Propert
             </div>
           </div>
           <div class="ap-report-header__actions">
-            <button type="button" class="ap-toolbar-btn" onClick={printPage}>
+                        <button type="button" class="ap-toolbar-btn" onClick={printPage}>
               <Printer {...ICON} />
               Print
             </button>
@@ -215,13 +300,15 @@ export function PropertyProjects({ payload, onRange, onOpen, onCreate }: Propert
         <div class="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Data load warning: {error}</div>
       ) : null}
 
-      <TypePills id="pp-type-label-top" options={typeOptions} selected={filters.types} onChange={setTypes} />
+      <TypePills id="pp-type-label-top" options={typeOptions} counts={counts} selected={filters.types} onChange={setTypes} />
 
       <FilterPanel
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
         chips={chips}
         onClearAll={() => setFilters({ ...DEFAULT_FILTERS, group: "all" })}
+        rememberFilters={prefs.rememberFilters}
+        onRememberFiltersChange={(on) => prefs.setRememberFilters(on, filters)}
         controls={
           <>
             <SearchField value={search} onChange={setSearch} placeholder={source === "capex" ? "Search Capex projects" : "Search R&M projects"} />
@@ -231,7 +318,8 @@ export function PropertyProjects({ payload, onRange, onOpen, onCreate }: Propert
               visibleKeys={visibleKeys}
               open={columnsOpen}
               onOpenChange={setColumnsOpen}
-              onToggle={(key) => setVisibleKeys((current) => toggleColumnKey(current, key))}
+              onToggle={toggleColumn}
+              onReset={resetColumns}
             />
             <ExportMenu disabled={filtered.length === 0} title="Export the projects in this list" linkLabel="Project link" onExport={exportList} />
           </>
@@ -251,7 +339,7 @@ export function PropertyProjects({ payload, onRange, onOpen, onCreate }: Propert
                   label="Expected Date"
                   onChange={(next) => {
                     setRange(next);
-                    if (next.from && next.to) onRange(next.from, next.to);
+                    if (next.from && next.to) reloadWithRange(next.from, next.to);
                   }}
                 />
               </div>
@@ -281,7 +369,7 @@ export function PropertyProjects({ payload, onRange, onOpen, onCreate }: Propert
               Project
             </h3>
             <div class="ap-filter-group__fields">
-              <TypePills id="pp-type-label" options={typeOptions} selected={filters.types} onChange={setTypes} />
+              <TypePills id="pp-type-label" options={typeOptions} counts={counts} selected={filters.types} onChange={setTypes} />
               <CheckboxDropdown
                 id="pp-status"
                 label="Status"
@@ -316,6 +404,24 @@ export function PropertyProjects({ payload, onRange, onOpen, onCreate }: Propert
           if (row.viewUrl) onOpen(row.viewUrl);
         }}
       />
+      {notesProject ? (
+        <ProjectNotesDialog
+          project={notesProject as ProjectTableRow}
+          onClose={() => setNotesProject(null)}
+          onPosted={(count) =>
+            setRows((current) => current.map((row) => (row.id === notesProject.id ? { ...row, internalNoteCount: count } : row)))
+          }
+        />
+      ) : null}
     </div>
+  );
+}
+
+/** The tab as mounted on the page: waits for this user's remembered columns and filters first. */
+export function PropertyProjectsPage({ payload, ...actions }: { payload: PropertyProjectsPayload } & PropertyProjectsActions) {
+  return (
+    <TablePrefsGate tableId={propertyTableId(payload.source)}>
+      {(prefs) => <PropertyProjects payload={payload} prefs={prefs} {...actions} />}
+    </TablePrefsGate>
   );
 }
