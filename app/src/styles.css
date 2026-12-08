@@ -795,6 +795,10 @@ textarea:focus-visible,
   color: var(--white);
 }
 
+.topnav .brand__mark path {
+  stroke: var(--classic-sky);
+}
+
 .topnav__spacer {
   flex: 1;
 }
