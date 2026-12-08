@@ -1,14 +1,14 @@
-import { Suspense, lazy, useMemo, useState, type ComponentType } from 'react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Suspense, lazy, useState, type ComponentType } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import {
   displayText, formLabel, isEmptyField,
-  type Entry, type FormData, type RecordData, type RecordForm,
+  type Entry, type RecordData, type RecordForm,
 } from '../../lib/fields'
-import { listColumns, valuesOf, viewSections } from '../../lib/manifest'
+import { valuesOf, viewSections } from '../../lib/manifest'
 import useMaestro from '../../lib/useMaestro'
 import {
-  Button, Card, Checkbox, DataTable, EmptyState, ErrorState, PageHeader, Spinner, Tabs, type Column,
+  Button, Card, Checkbox, EmptyState, ErrorState, PageHeader, Spinner, Tabs,
 } from '../../ui'
 import AssetsTab from './AssetsTab'
 import BuildingSystemsTab from './BuildingSystemsTab'
@@ -18,6 +18,7 @@ import RecordListTab from './RecordListTab'
 import { PropertyHeader } from '../../components/RecordHeader'
 import Icon from '../../components/Icon'
 import { SiteEvaluationsTab } from './SiteEvaluationsTab'
+import { ClassicListTab } from './ClassicListTab'
 
 import {
   ASSETS_TAB, INFO_FORM, LIST_TABS, OVERVIEW, SUMMARY_TAB, SYSTEMS_TAB, TAB_ALIASES, propertyTabs, propertyTitle,
@@ -185,47 +186,6 @@ function FormTab({ recordId, form, onChanged }: { recordId: string; form: Record
       </div>
     )
   }
-  return <MultiFormTab recordId={recordId} form={form} />
+  return <ClassicListTab recordId={recordId} form={form} title={formLabel(form.name)} />
 }
 
-function MultiFormTab({ recordId, form }: { recordId: string; form: RecordForm }) {
-  const navigate = useNavigate()
-  const { data, error, loading, reload } = useMaestro<FormData>('form', { recordId, form: form.name })
-  const entries = data?.entries ?? []
-  const base = `/properties/${encodeURIComponent(recordId)}/${encodeURIComponent(form.name)}`
-
-  const columns = useMemo<Column<Entry>[]>(() => listColumns(form.name, entries).map(f => ({
-    key: f.key,
-    header: f.label || f.key,
-    sortable: true,
-    value: (row: Entry) => displayText(row.fields[f.key]),
-    render: (row: Entry) => <FieldValue field={row.fields[f.key]} />,
-  })), [form.name, entries])
-
-  if (error) {
-    return <ErrorState title={`${formLabel(form.name)} did not load`} message={error.message} onRetry={reload} />
-  }
-
-  return (
-    <>
-      <div className="tabtools tabpad tabpad--tools">
-        {data?.canEdit !== false && form.canEdit !== false && (
-          <Button size="sm" onClick={() => navigate(`${base}/new`)}>New entry</Button>
-        )}
-      </div>
-      <DataTable
-        caption={formLabel(form.name)}
-        columns={columns.length ? columns : [{ key: 'id', header: 'Entry', value: r => r.id }]}
-        rows={entries}
-        rowKey={r => r.id}
-        loading={loading}
-        filterable
-        filterPlaceholder={`Filter ${formLabel(form.name).toLowerCase()}…`}
-        emptyTitle="No entries yet"
-        emptyMessage={`This property has no ${formLabel(form.name)} entries you can see.`}
-        onRowClick={r => navigate(`${base}/${encodeURIComponent(r.id)}`)}
-        maxHeight="60vh"
-      />
-    </>
-  )
-}
