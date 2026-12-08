@@ -115,12 +115,22 @@ h1, h2, h3, p {
   margin: 0;
 }
 
+/* Bootstrap 3 links, as on the classic site; pages that underline set it themselves. */
 a {
   color: var(--link);
 }
 
+:where(a) {
+  text-decoration: none;
+}
+
 a:hover {
-  color: var(--brand-800);
+  color: #23527C;
+}
+
+/* No specificity: any class that sets text-decoration (buttons, menus, pills) wins. */
+:where(a:hover) {
+  text-decoration: underline;
 }
 
 a:focus-visible,

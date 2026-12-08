@@ -33,10 +33,11 @@
   box-sizing: border-box;
 }
 
+/* Classic .reportBody: flush to the page box (margin -13px covers its padding and border), no title. */
 #ap-root[data-dash] .cdash-page {
   background: #e4e8ed;
-  border-radius: 12px;
-  padding: 16px;
+  margin: -13px;
+  padding: 16px 0;
   min-height: 60vh;
 }
 
@@ -44,14 +45,18 @@
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin: 0 0 8px;
+  margin: 0;
 }
 
+/* Classic shows no title (the breadcrumb names the org); kept for screen readers. */
 #ap-root[data-dash] .cdash-title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: #1b2f4e;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 #ap-root[data-dash] .cdash-status {
