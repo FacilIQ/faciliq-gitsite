@@ -6,7 +6,7 @@ import { BASENAME } from "../../lib/base";
 import { CACHE_KEYS, KIND_COLORS, loadNav, mountApprovalPage, pendingDots, type ApprovalPageData, type NavInfo } from "./lib/approvalCards";
 import { mountContractorApprovalPage, type ContractorPageData } from "./lib/contractorApprovalCards";
 import { isPlainClick, type ResolvedLink } from "./lib/spaLinks";
-import { APPROVAL_TYPES, isNotice, typeInfo, type ApprovalPayload } from "./lib/types";
+import { APPROVAL_TYPES, CAPEX_PILLS, isNotice, typeInfo, type ApprovalPayload } from "./lib/types";
 import "./styles.css";
 
 /*
@@ -120,12 +120,17 @@ export function ApprovalsRoute({ type }: { type: string }) {
   }, [state, info, openHref, reload]);
 
   // Tabs wait for the nav answer (cached for 10 minutes), so a user does not see tabs flash away.
-  const tabs = nav === undefined ? [] : APPROVAL_TYPES.filter((t) => t.type === type || tabVisible(nav, t.kind));
+  // Classic: only the CapEx page has pills (its six types), drawn under the title.
+  const capexPage = CAPEX_PILLS.some((p) => p.type === type);
+  const tabs =
+    nav === undefined || !capexPage
+      ? []
+      : CAPEX_PILLS.map((p) => ({ ...p, kind: typeInfo(p.type)!.kind })).filter((t) => t.type === type || tabVisible(nav, t.kind));
 
   return (
     <div id="ap-root" data-app="approvals" ref={rootRef}>
-      <div class="apr-wrap">
-        <nav class="apr-tabs" aria-label="Approval types">
+      <div class={`apr-wrap${tabs.length ? " apr-wrap--pills" : ""}`}>
+        <nav class="apr-tabs" hidden={!tabs.length} aria-label="Approval types">
           {tabs.map((t) => {
             const on = t.type === type;
             const work = !on && !!dots[CACHE_KEYS[t.kind]];

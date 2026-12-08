@@ -9,6 +9,15 @@
 /* The SPA route shell: type tabs and load states. */
 #ap-root[data-app="approvals"] { color: #1B2F4E; font-size: 14px; }
 #ap-root[data-app="approvals"] .apr-wrap { box-sizing: border-box; width: 100%; }
+#ap-root[data-app="approvals"] .apr-tabs[hidden] { display: none; }
+/* Classic draws the CapEx pills under the title: the mounted page joins this column so the pills sit between. */
+#ap-root[data-app="approvals"] .apr-wrap--pills { display: flex; flex-direction: column; }
+#ap-root[data-app="approvals"] .apr-wrap--pills > * { order: 2; }
+#ap-root[data-app="approvals"] .apr-wrap--pills > .apr-tabs { order: 1; }
+#ap-root[data-app="approvals"] .apr-wrap--pills > .approvalPage { display: contents; }
+#ap-root[data-app="approvals"] .apr-wrap--pills > .approvalPage > * { order: 2; }
+#ap-root[data-app="approvals"] .apr-wrap--pills > .approvalPage > .apTitle,
+#ap-root[data-app="approvals"] .apr-wrap--pills > .approvalPage > .apIntro { order: 0; }
 #ap-root[data-app="approvals"] .apr-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 14px; }
 #ap-root[data-app="approvals"] .apr-tab { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid #C1C0BD; border-left: 4px solid var(--kind); border-radius: 6px; background: #fff; color: #1B2F4E; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 #ap-root[data-app="approvals"] .apr-tab:hover, #ap-root[data-app="approvals"] .apr-tab:focus { border-color: var(--kind); color: #1B2F4E; text-decoration: none; }

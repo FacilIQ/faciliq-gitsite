@@ -22,6 +22,19 @@ export const APPROVAL_TYPES: ReadonlyArray<{ type: string; label: string; kind: 
   { type: "contractors", label: "Contractors", kind: "contractor" },
 ];
 
+/**
+ * The CapEx page's type pills, in classic's order and wording (shared/approvalCards.ts PILLS): every
+ * CapEx type shows them; every other approval type is its own page with no pills.
+ */
+export const CAPEX_PILLS: ReadonlyArray<{ type: string; label: string }> = [
+  { type: "capex", label: "OBR / Lender" },
+  { type: "nextYearCapex", label: "Budgeted CapEx" },
+  { type: "revenueAdd", label: "Revenue Add" },
+  { type: "solar", label: "Solar" },
+  { type: "pca", label: "PCA" },
+  { type: "insurance", label: "Insurance" },
+];
+
 export function typeInfo(type: string) {
   return APPROVAL_TYPES.find((t) => t.type === type) ?? null;
 }
