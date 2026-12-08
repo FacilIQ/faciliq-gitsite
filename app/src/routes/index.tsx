@@ -10,6 +10,7 @@ import NotFound from './NotFound'
 import EntryEditorPage from './properties/EntryEditor'
 import FinancialHub from './FinancialHub'
 import ReportsHub from './ReportsHub'
+import { IncidentReportsList, OtherReportsList } from './ClassicLinkList'
 import PropertyDetail from './properties/PropertyDetail'
 import { ContractorHeader, PropertyHeader } from '../components/RecordHeader'
 import ContractorDetail from './contractors/ContractorDetail'
@@ -272,6 +273,8 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/financial/deposits" element={<Financial key="deposits" kind="deposits" />} />
       <Route path="/reports/staff-user-logins" element={<StaffUserLogins />} />
       <Route path="/reports/action-items" element={<ActionItems />} />
+      <Route path="/reports/other" element={<OtherReportsList />} />
+      <Route path="/reports/incidents" element={<IncidentReportsList />} />
       <Route path="/reports/other/projectsExport" element={<OtherProjectsExport />} />
       <Route path="/reports/other/:name" element={<OtherReportPage />} />
       <Route path="/reports/module/:id" element={<OtherReportModule />} />

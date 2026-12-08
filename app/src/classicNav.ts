@@ -27,9 +27,9 @@ const DASHBOARDS: Array<MenuItem & { name: string }> = [
 const REPORTS: MenuItem[] = [
   { id: 'rep-capex', label: 'CapEx / R&M', path: '/capex?reports=all' },
   { id: 'rep-action-items', label: 'Action Items', path: '/reports/action-items' },
-  { id: 'rep-incidents', label: 'Incident Reports', path: '/incidents' },
+  { id: 'rep-incidents', label: 'Incident Reports', path: '/reports/incidents' },
   { id: 'rep-site-evaluations', label: 'Site Evaluations', path: '/site-evaluations' },
-  { id: 'rep-other', label: 'Other', path: '/reports' },
+  { id: 'rep-other', label: 'Other', path: '/reports/other' },
 ]
 
 const APPROVALS: MenuItem[] = [

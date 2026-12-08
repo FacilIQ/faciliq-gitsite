@@ -1254,6 +1254,49 @@ textarea:focus-visible,
   color: var(--red-700);
 }
 
+/* ------------------------------------------------------------------ classic submenu list */
+
+/* The platform's submenu module page (Reports > Other, Incident Reports): Bootstrap 3 striped table. */
+.cll__title {
+  margin: 0 0 12px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid #E5E5E5;
+  color: #333333;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.cll__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cll__table td {
+  padding: 5px;
+  border-top: 1px solid #E5E5E5;
+  border-bottom: 1px solid #E5E5E5;
+}
+
+.cll__table tr:nth-child(odd) td {
+  background: #F9F9F9;
+}
+
+.cll__item {
+  margin: 10px 0;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.cll__item a {
+  color: var(--classic-menu);
+}
+
+.cll__state {
+  color: #777777;
+}
+
 /* ------------------------------------------------------------------ page header */
 
 .page-header {
