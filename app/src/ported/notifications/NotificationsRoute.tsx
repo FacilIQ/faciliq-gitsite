@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useMaestro } from '../../lib/useMaestro'
-import { Button, Card, Checkbox, DateInput, EmptyState, ErrorState, PageHeader, Select, TextInput } from '../../ui'
 import { genericLink, propertyLink, type HomeLink } from '../home/lib/links'
 import { parseNotificationsHtml, type NotificationRow } from './lib/parse'
 import './styles.css'
@@ -88,6 +87,7 @@ export default function NotificationsRoute() {
   const applied = useMemo(() => readFilters(searchParams), [searchParams])
   const [draft, setDraft] = useState<Filters>(applied)
   const [open, setOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   /** A mark in flight (its message), or the last mark's error. */
   const [working, setWorking] = useState<string | null>(null)
   const [markError, setMarkError] = useState<string | null>(null)
@@ -100,8 +100,6 @@ export default function NotificationsRoute() {
   }, [applied])
   const { data, error, loading, reload } = useMaestro<{ html: string }>('notifications', params)
   const page = useMemo(() => (data ? parseNotificationsHtml(data.html || '') : null), [data])
-
-  const activeCount = FILTER_KEYS.filter(k => applied[k] && (k !== 'viewRead' || applied[k] === 'true')).length
 
   const apply = (next: Filters) => {
     const p = new URLSearchParams()
@@ -134,143 +132,195 @@ export default function NotificationsRoute() {
 
   const title = page?.title || (applied.viewRead === 'true' ? 'All Notifications' : 'Unread Notifications')
 
+  // The classic page's filter chips (same labels), each removable.
+  const chips: Array<{ label: string; key: keyof Filters }> = []
+  if (applied.dateFrom) chips.push({ label: `From: ${chipDate(applied.dateFrom)}`, key: 'dateFrom' })
+  if (applied.dateTo) chips.push({ label: `To: ${chipDate(applied.dateTo)}`, key: 'dateTo' })
+  if (applied.notificationType) chips.push({ label: TYPE_OPTIONS.find(o => o.value === applied.notificationType)?.label ?? applied.notificationType, key: 'notificationType' })
+  if (applied.subject) chips.push({ label: `Subject: ${applied.subject}`, key: 'subject' })
+  if (applied.viewRead === 'true') chips.push({ label: 'View: Read Messages', key: 'viewRead' })
+
   return (
     <div className="notif-page">
-      <PageHeader title="Notifications" subtitle={page?.kind === "message" && page.title === "Notifications" ? undefined : title} />
-
-      <Card>
+      <div className="notif-filter-wrapper">
         <div className="notif-filter-bar">
-          <Button variant="secondary" size="sm" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-            {open ? '▲' : '▼'} Filter Notifications{activeCount ? ` (${activeCount})` : ''}
-          </Button>
-          {activeCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => apply({ dateFrom: '', dateTo: '', notificationType: '', subject: '', viewRead: '' })}>
-              Clear all
-            </Button>
-          )}
+          <button type="button" className="notif-btn" onClick={() => setOpen(o => !o)} aria-expanded={open}>
+            <span className="notif-arrow" aria-hidden="true">▼</span> Filter Notifications
+            {chips.length > 0 && <span className="notif-badge">{chips.length}</span>}
+          </button>
         </div>
+        {chips.length > 0 && (
+          <div className="notif-chips">
+            {chips.map(c => (
+              <span key={c.key} className="notif-chip">
+                {c.label}{' '}
+                <button type="button" className="notif-chip__remove" aria-label="Remove filter" onClick={() => apply({ ...applied, [c.key]: '' })}>✕</button>
+              </span>
+            ))}
+          </div>
+        )}
         {open && (
           <form
-            className="notif-filters"
+            className="notif-panel"
             onSubmit={e => {
               e.preventDefault()
               apply(draft)
+              setOpen(false)
             }}
           >
-            <DateInput label="From" value={draft.dateFrom} onChange={v => setDraft({ ...draft, dateFrom: v })} />
-            <DateInput label="To" value={draft.dateTo} onChange={v => setDraft({ ...draft, dateTo: v })} />
-            <Select
-              label="Notification Type"
-              value={draft.notificationType}
-              onChange={v => setDraft({ ...draft, notificationType: v })}
-              options={[{ label: 'All Types', value: '' }, ...TYPE_OPTIONS]}
-            />
-            <TextInput
-              label="Subject Search"
-              value={draft.subject}
-              placeholder="Search subjects..."
-              onChange={v => setDraft({ ...draft, subject: v })}
-            />
-            <Checkbox
-              label="View Read Messages"
-              checked={draft.viewRead === 'true'}
-              onChange={c => setDraft({ ...draft, viewRead: c ? 'true' : '' })}
-            />
-            <div className="notif-filters__actions">
-              <Button type="submit" size="sm">Apply filters</Button>
+            <div className="notif-panel__header">
+              <span className="notif-panel__title">Filter Notifications</span>
+              <button type="button" className="notif-linkbtn" onClick={() => setDraft({ dateFrom: '', dateTo: '', notificationType: '', subject: '', viewRead: '' })}>
+                Clear all
+              </button>
+            </div>
+            <div className="notif-panel__label">Date Range</div>
+            <div className="notif-panel__dates">
+              <input type="date" className="notif-input" aria-label="From" value={draft.dateFrom} onChange={e => setDraft({ ...draft, dateFrom: e.target.value })} />
+              <span className="notif-panel__sep">to</span>
+              <input type="date" className="notif-input" aria-label="To" value={draft.dateTo} onChange={e => setDraft({ ...draft, dateTo: e.target.value })} />
+            </div>
+            <hr className="notif-panel__rule" />
+            <div className="notif-panel__row">
+              <label className="notif-panel__col">
+                <span className="notif-panel__label">Notification Type</span>
+                <select className="notif-input" value={draft.notificationType} onChange={e => setDraft({ ...draft, notificationType: e.target.value })}>
+                  <option value="">All Types</option>
+                  {TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </label>
+              <label className="notif-panel__col">
+                <span className="notif-panel__label">Subject Search</span>
+                <input type="text" className="notif-input" placeholder="Search subjects..." value={draft.subject} onChange={e => setDraft({ ...draft, subject: e.target.value })} />
+              </label>
+            </div>
+            <div className="notif-panel__footer">
+              <label className="notif-panel__check">
+                <input type="checkbox" checked={draft.viewRead === 'true'} onChange={e => setDraft({ ...draft, viewRead: e.target.checked ? 'true' : '' })} /> View Read Messages
+              </label>
+              <button type="submit" className="notif-btn">Apply filters</button>
             </div>
           </form>
         )}
-      </Card>
+      </div>
 
-      <Card
-        title={title}
-        flush
-        actions={
-          unreadIds.length > 0 ? (
-            <Button variant="secondary" size="sm" onClick={markAll} disabled={!!working}>
-              Mark all read
-            </Button>
-          ) : undefined
-        }
-      >
-        {(working || markError) && (
-          <div className={`notif-status${markError ? ' is-error' : ''}`} role="status" aria-live="polite">
-            {markError || working}
+      {unreadIds.length > 0 && (
+        <button type="button" className="notif-markall" onClick={markAll} disabled={!!working}>
+          <EnvelopeOpen size={24} /> Mark all read
+        </button>
+      )}
+
+      {(working || markError) && (
+        <div className={`notif-status${markError ? ' is-error' : ''}`} role="status" aria-live="polite">
+          {markError || working}
+        </div>
+      )}
+
+      {error ? (
+        <p className="notif-message is-error">
+          Notifications could not load: {error.message}{' '}
+          <button type="button" className="notif-linkbtn" onClick={reload}>Try again</button>
+        </p>
+      ) : loading || !page ? (
+        <p className="notif-message">Loading…</p>
+      ) : page.kind === 'message' ? (
+        <p className="notif-message">{page.message}</p>
+      ) : (
+        <>
+          <div className="notif-section" role="button" tabIndex={0} aria-expanded={!collapsed}
+            onClick={() => setCollapsed(c => !c)}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCollapsed(c => !c) } }}>
+            <span className="notif-twisty" aria-hidden="true">{collapsed ? '+' : '−'}</span>
+            <span>{title}</span>
           </div>
-        )}
-        {error ? (
-          <ErrorState title="Notifications could not load" message={error.message} onRetry={reload} />
-        ) : loading || !page ? (
-          <EmptyState icon="list" title="Loading" message="Reading your notifications." />
-        ) : page.kind === 'message' ? (
-          <EmptyState icon="list" title={page.message} />
-        ) : page.rows.length === 0 ? (
-          <EmptyState icon="list" title="No Unread Notifications" />
-        ) : (
-          <div className="notif-table-wrap">
-            <table className="notif-table">
-              <thead>
-                <tr>
-                  <th>Date/Time</th>
-                  <th>Subject</th>
-                  <th>Content</th>
-                  <th>Link</th>
-                  <th>Mark Read/Unread</th>
-                </tr>
-              </thead>
-              <tbody>
-                {page.rows.map((row: NotificationRow, i: number) => {
-                  const link = row.link ? rowLink(row.link.href) : null
-                  return (
-                    <tr key={i} className={row.read ? 'is-read' : ''}>
-                      <td className="notif-when">{row.dateTime}</td>
-                      <td className="notif-subject">{row.subject}</td>
-                      {/* safeHtml keeps only plain formatting tags, no attributes. */}
-                      <td className="notif-content" dangerouslySetInnerHTML={{ __html: row.contentHtml }} />
-                      <td className="notif-link">
-                        {row.link && link?.href ? (
-                          <a
-                            className="btn btn--secondary btn--sm"
-                            href={link.href}
-                            {...(link.spa ? {} : { target: '_blank', rel: 'noopener' })}
-                            onClick={e => openLink(e, link)}
-                          >
-                            {row.link.label}
-                          </a>
-                        ) : null}
-                      </td>
-                      <td className="notif-mark">
-                        {row.relId ? (
-                          row.read ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled={!!working}
-                              onClick={() => mark('Marking notification as unread…', `action=markUnread&entryId=${encodeURIComponent(row.relId)}`)}
+          {!collapsed && (
+            <div className="notif-table-wrap">
+              <table className="notif-table">
+                <thead>
+                  <tr>
+                    <th className="notif-when">Date/Time</th>
+                    <th className="notif-subject">Subject</th>
+                    <th>Content</th>
+                    <th className="notif-link">Link</th>
+                    <th className="notif-mark">Mark Read/Unread</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {page.rows.map((row: NotificationRow, i: number) => {
+                    const link = row.link ? rowLink(row.link.href) : null
+                    return (
+                      <tr key={i}>
+                        <td className="notif-when">{row.dateTime}</td>
+                        <td className="notif-subject">{row.subject}</td>
+                        {/* safeHtml keeps only plain formatting tags, no attributes. */}
+                        <td className="notif-content" dangerouslySetInnerHTML={{ __html: row.contentHtml }} />
+                        <td className="notif-link">
+                          {row.link && link?.href ? (
+                            <a
+                              className="notif-linkbutton"
+                              href={link.href}
+                              {...(link.spa ? {} : { target: '_blank', rel: 'noopener' })}
+                              onClick={e => openLink(e, link)}
                             >
-                              Mark unread
-                            </Button>
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="sm"
+                              {row.link.label}
+                            </a>
+                          ) : null}
+                        </td>
+                        <td className="notif-mark">
+                          {row.relId ? (
+                            <button
+                              type="button"
+                              className="notif-markbtn"
                               disabled={!!working}
-                              onClick={() => mark('Marking notification as read…', `action=markRead&entryId=${encodeURIComponent(row.relId)}`)}
+                              onClick={() =>
+                                row.read
+                                  ? mark('Marking notification as unread…', `action=markUnread&entryId=${encodeURIComponent(row.relId)}`)
+                                  : mark('Marking notification as read…', `action=markRead&entryId=${encodeURIComponent(row.relId)}`)
+                              }
                             >
-                              Mark read
-                            </Button>
-                          )
-                        ) : null}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+                              {row.read ? <EnvelopeClosed /> : <EnvelopeOpen />} {row.read ? 'Mark unread' : 'Mark read'}
+                            </button>
+                          ) : null}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                  {page.rows.length === 0 && (
+                    <tr><td colSpan={5} className="notif-empty">No {title}</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
     </div>
+  )
+}
+
+/** The classic chip date: "Nov 4th 2026". */
+function chipDate(iso: string): string {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const [y, m, d] = iso.split('-')
+  const day = parseInt(d, 10)
+  const month = months[parseInt(m, 10) - 1]
+  if (!y || !month || !day) return iso
+  const suffix = day === 1 || day === 21 || day === 31 ? 'st' : day === 2 || day === 22 ? 'nd' : day === 3 || day === 23 ? 'rd' : 'th'
+  return `${month} ${day}${suffix} ${y}`
+}
+
+function EnvelopeOpen({ size = 16 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="notif-icon">
+      <path fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" d="M3 10l9-6 9 6v10H3z M3 10l9 6 9-6" />
+    </svg>
+  )
+}
+
+function EnvelopeClosed({ size = 16 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="notif-icon">
+      <path fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" d="M3 6h18v12H3z M3 6l9 7 9-7" />
+    </svg>
   )
 }
