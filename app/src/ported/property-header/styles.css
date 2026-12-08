@@ -315,7 +315,7 @@
 }
 
 /* Classic section headers (.sectionHeader): blue, uppercase, a blue rule under them. */
-.ph-page .ph-body .fsection__title {
+.ph-page .fsection__title {
   margin: 0 0 5px;
   padding: 18px 0 0;
   border-bottom: 1px solid var(--faciliq-blue-med);
@@ -326,7 +326,7 @@
   text-transform: uppercase;
 }
 
-.ph-page .ph-body .fsection__title--nested {
+.ph-page .fsection__title--nested {
   padding-top: 10px;
   border-bottom: 0;
   color: #333333;
@@ -334,7 +334,7 @@
   text-transform: none;
 }
 
-.ph-page .ph-body .fsection + .fsection {
+.ph-page .fsection + .fsection {
   margin-top: 8px;
 }
 
