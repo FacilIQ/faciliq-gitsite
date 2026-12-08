@@ -46,8 +46,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setAttempt(n => n + 1)
   }, [])
 
+  // Ask the platform again after logout: ending a Temporary Login signs the super back in (as classic
+  // does). Then reload the page, so nothing read as the temporary user stays in memory.
   const signOut = useCallback(() => {
-    logout().then(() => setState({ ...INITIAL, loading: false, signedOut: true }))
+    logout()
+      .then(() => getSession())
+      .then(s => {
+        if (s.loggedIn) location.reload()
+        else setState({ ...INITIAL, loading: false, signedOut: true })
+      })
+      .catch(() => setState({ ...INITIAL, loading: false, signedOut: true }))
   }, [])
 
   const setRefusal = useCallback((refusal: SessionRefusal | null) => {
