@@ -40,7 +40,7 @@ interface ContractorHeaderData {
   contact: LabelValue[]
 }
 
-/** Only a picture this org serves (a relative /download path) is shown. */
+/** Only a picture this org serves (a relative /download path, or the platform's /static file icon) is shown. */
 function localPath(url: string | undefined | null): string {
   const u = String(url || '')
   return /^\/download\/[^\s"'<>]+$/.test(u) ? u : ''
