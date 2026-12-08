@@ -119,17 +119,20 @@ function AdminLinks({ links }: { links: AdminLink[] }) {
       <p className="navadmin__title">Platform admin</p>
       <ul className="navlist navlist--sub">
         {shown.map(l => {
-          const href = classicHref(l.path)
+          // A popup (Temporary Login) opens on this site's own host, as classic opens it on its own:
+          // the sign-in it makes is this site's session, and the platform's close step reloads this
+          // page through window.opener (same origin, so the opener is kept).
+          const href = l.popup ? location.origin + l.path : classicHref(l.path)
           return (
             <li key={l.id}>
               <a
                 className="navlist__link"
                 href={href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={l.popup ? undefined : 'noopener noreferrer'}
                 onClick={l.popup ? (e => {
                   e.preventDefault()
-                  window.open(href, '_blank', 'noopener,noreferrer,width=560,height=440')
+                  window.open(href, 'fiqTempLogin', 'width=560,height=440')
                 }) : undefined}
               >
                 <span>{l.label}</span>
