@@ -102,7 +102,10 @@ async function settingsHiddenTypes(): Promise<string[]> {
 
 /** The project form's Project type and Status picklists, and whether the caller may add a project. */
 async function readPicklists(recordId: string, form: string): Promise<Picklists> {
-  const [list, hiddenTypes] = await Promise.all([maestroGet<FormData>("form", { recordId, form }), settingsHiddenTypes()]);
+  const list = await maestroGet<FormData & { hiddenProjectTypes?: string[] }>("form", { recordId, form });
+  // The form list carries the setting for any staff caller; older Maestro builds do not, so fall
+  // back to Property Settings (admins only).
+  const hiddenTypes = Array.isArray(list.hiddenProjectTypes) ? list.hiddenProjectTypes : await settingsHiddenTypes();
   const canEdit = list.canEdit !== false;
   const first = list.entries[0];
   if (!first) return { types: [], hiddenTypes, statuses: [], canEdit };
