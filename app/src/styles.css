@@ -1035,6 +1035,15 @@ textarea:focus-visible,
   border-radius: 5px;
 }
 
+/* Classic site style: #contentArea:has(#ap-root) { padding: 40px } (the report kit pages: Home,
+   Properties, Claims, Contractors, Project Reports...). Classic's approvals and dashboards are not
+   on the kit there, so they keep 12px. */
+@media (min-width: 768px) {
+  .cbox:has(#ap-root:not([data-app="approvals"]):not([data-dash])) {
+    padding: 40px;
+  }
+}
+
 @media (max-width: 767px) {
   .topnav {
     padding: 0 8px;
