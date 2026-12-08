@@ -6,6 +6,7 @@ import { setSafeHtml } from '../lib/safeHtml'
 import useMaestro from '../lib/useMaestro'
 import { Pill, StatusBadge } from '../ui'
 import Icon from './Icon'
+import '../ported/property-header/styles.css'
 
 /*
  * The classic record headers (property header, contractor header) at the top of every property

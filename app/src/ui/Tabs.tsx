@@ -109,6 +109,8 @@ export default function Tabs({ tabs, value, onChange, children, label }: {
 
   const slots = slotsOf(tabs)
   const openSlot = open ? slots.find(s => s.kind === 'group' && s.name === open.name) : undefined
+  // No tab selected (a page below the record tabs): the first tab takes keyboard focus instead.
+  const noneSelected = !tabs.some(t => t.id === value)
 
   return (
     <div className="tabs">
@@ -126,7 +128,7 @@ export default function Tabs({ tabs, value, onChange, children, label }: {
                 id={`${base}-tab-${t.id}`}
                 aria-selected={selected}
                 aria-controls={`${base}-panel`}
-                tabIndex={selected ? 0 : -1}
+                tabIndex={selected || (noneSelected && slot.index === 0) ? 0 : -1}
                 className={`tabs__tab${selected ? ' is-active' : ''}`}
                 onClick={() => onChange(t.id)}
               >

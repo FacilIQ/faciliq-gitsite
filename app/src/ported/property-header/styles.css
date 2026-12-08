@@ -275,3 +275,222 @@
   color: #2F3539;
   font-weight: 600;
 }
+
+/* ---------------------------------------------------------------- page below the record tabs */
+
+/*
+ * A page opened from the property (an entry, a claim, a site evaluation) sits under the record
+ * tabs as classic's editdatarecord.jsp does: inset 20px from the page box, sections one after
+ * another with no cards around them.
+ */
+.ph-page .ph-body {
+  padding: 0 20px 20px;
+}
+
+.ph-page .ph-body > .page-header {
+  margin: 0 0 4px;
+  padding: 12px 0 8px;
+  border-bottom: 1px solid #EEEEEE;
+}
+
+.ph-page .ph-body > .page-header .page-header__title {
+  color: #333333;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.ph-page .ph-body .card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.ph-page .ph-body .card + .card {
+  margin-top: 0;
+}
+
+.ph-page .ph-body .card__body {
+  padding: 0;
+}
+
+/* Classic section headers (.sectionHeader): blue, uppercase, a blue rule under them. */
+.ph-page .ph-body .fsection__title {
+  margin: 0 0 5px;
+  padding: 18px 0 0;
+  border-bottom: 1px solid var(--faciliq-blue-med);
+  color: var(--faciliq-blue-med);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 25.7px;
+  text-transform: uppercase;
+}
+
+.ph-page .ph-body .fsection__title--nested {
+  padding-top: 10px;
+  border-bottom: 0;
+  color: #333333;
+  font-size: 14px;
+  text-transform: none;
+}
+
+.ph-page .ph-body .fsection + .fsection {
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------- classic form rows */
+
+/*
+ * The entry form as classic lays it out: one column, the label on the left (129px, bold) and the
+ * control on the right at its own width, Bootstrap 3 inputs.
+ */
+.cform .formgrid {
+  display: block;
+}
+
+.cform .field,
+.cform .formgrid .field + .field {
+  display: grid;
+  grid-template-columns: 129px minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 2px;
+  align-items: start;
+  margin: 0;
+  padding: 7.5px 0;
+}
+
+.cform .field > * {
+  grid-column: 2;
+}
+
+.cform .field > .field__label {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  padding-top: 7px;
+  color: #333333;
+  font-size: 13.333px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cform .field__static {
+  min-height: 0;
+  padding: 7px 0 0;
+}
+
+.cform .field__req {
+  color: #333333;
+}
+
+/* Checkboxes: no label column on the left; the box and its text sit in the control column. */
+.cform .field--check {
+  padding: 7.5px 0;
+}
+
+.cform .field--check > .check {
+  grid-column: 2;
+  padding-top: 4px;
+}
+
+/* Option and relationship groups: the legend is the left label. */
+.cform fieldset.field {
+  min-width: 0;
+}
+
+.cform fieldset.field > legend.field__label {
+  float: left;
+  width: 129px;
+  margin: 0;
+}
+
+.cform fieldset.field > :not(legend) {
+  grid-column: 2;
+}
+
+.cform .input {
+  width: 320px;
+  max-width: 100%;
+  min-height: 34px;
+  height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #CCCCCC;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+  color: #555555;
+  font-size: 14px;
+}
+
+.cform .input:focus-visible {
+  border-color: #66AFE9;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6);
+}
+
+.cform .input--area {
+  width: 750px;
+  height: auto;
+  min-height: 134px;
+}
+
+.cform .input-affix {
+  width: 320px;
+  max-width: 100%;
+}
+
+.cform .input-affix .input {
+  width: 100%;
+}
+
+.cform .field--error .input {
+  border-color: #A94442;
+}
+
+/* Classic's form footer: Save and Cancel centered, stuck to the bottom of the window. */
+.cform .formactions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  justify-content: center;
+  margin: 16px -20px 0;
+  padding: 10px;
+  border-top: 2px solid #E4E8ED;
+  background: #FFFFFF;
+}
+
+.cform .formactions .btn {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #CCCCCC;
+  border-radius: 4px;
+  background: linear-gradient(#FFFFFF 0, #E0E0E0 100%);
+  color: #333333;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.cform .formactions .btn:hover:not(:disabled) {
+  background: #E0E0E0;
+}
+
+@media (max-width: 767px) {
+  .cform .field,
+  .cform .formgrid .field + .field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cform .field > *,
+  .cform .field > .field__label,
+  .cform .field--check > .check {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .cform fieldset.field > legend.field__label {
+    float: none;
+    width: auto;
+  }
+
+  .cform .input,
+  .cform .input--area {
+    width: 100%;
+  }
+}

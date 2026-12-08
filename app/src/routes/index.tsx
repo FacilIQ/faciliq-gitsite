@@ -12,7 +12,8 @@ import FinancialHub from './FinancialHub'
 import ReportsHub from './ReportsHub'
 import { IncidentReportsList, OtherReportsList } from './ClassicLinkList'
 import PropertyDetail from './properties/PropertyDetail'
-import { ContractorHeader, PropertyHeader } from '../components/RecordHeader'
+import { ContractorHeader } from '../components/RecordHeader'
+import PropertyFrame from './properties/PropertyFrame'
 import ContractorDetail from './contractors/ContractorDetail'
 import { ContractorRecordNav, SelfContactsPage, SelfInfoPage, SelfTrainingPage } from './contractor-self/ContractorRecord'
 
@@ -98,8 +99,9 @@ function ClaimRecordView() {
   const { id = '', entryId = '' } = useParams()
   return (
     <>
-      <PropertyHeader recordId={id} />
+      <PropertyFrame recordId={id} tab="claims">
       <ClaimRecord key={id + '|' + entryId} propertyId={id} claimId={entryId} />
+      </PropertyFrame>
     </>
   )
 }
@@ -112,8 +114,9 @@ function SiteEvaluationView() {
   if (entryId === 'new') return <EntryEditorPage />
   return (
     <>
-      <PropertyHeader recordId={id} />
+      <PropertyFrame recordId={id} tab="siteAuditForm">
       <SiteEvaluation key={id + '|' + entryId} propertyId={id} entryId={entryId} />
+      </PropertyFrame>
     </>
   )
 }

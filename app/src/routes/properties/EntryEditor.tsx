@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { PropertyHeader } from '../../components/RecordHeader'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import PropertyFrame from './PropertyFrame'
 import FieldValue from '../../components/FieldValue'
 import EntryAttachments, { ATTACHMENT_FORMS } from './EntryAttachments'
 import BuildingSystemPanel from './BuildingSystemPanel'
@@ -529,7 +529,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   }
 
   return (
-    <form onSubmit={save} noValidate>
+    <form className="cform" onSubmit={save} noValidate>
       {banner && (
         <div className={`banner banner--${banner.tone}`} role={banner.tone === 'alert' ? 'alert' : 'status'}>
           {banner.text}
@@ -644,13 +644,13 @@ export default function EntryEditorPage() {
   const incident = form === 'incidentReport' && entryId !== 'new'
   const asset = form === 'assets' && entryId !== 'new'
 
+  // Classic draws the entry under the property's record page: name bar, header, record tabs.
   return (
-    <>
+    <PropertyFrame recordId={id} tab={form}>
       <PageHeader
         title={entryId === 'new' ? `New ${label} entry` : entryName || label}
-        subtitle={<>{entryName && <>{label} · </>}<Link to={back}>Back to the property</Link></>}
+        subtitle={entryName ? label : undefined}
       />
-      <PropertyHeader recordId={id} />
       <Card>
         <EntryEditor
           key={`${id}|${form}|${entryId}|${revision}`}
@@ -709,6 +709,6 @@ export default function EntryEditorPage() {
           </ProjectPanels>
         </Suspense>
       ) : attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} />}
-    </>
+    </PropertyFrame>
   )
 }
