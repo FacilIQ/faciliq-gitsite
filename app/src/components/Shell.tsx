@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import type { NavItem } from '../api'
+import type { AdminLink, NavItem } from '../api'
+import { CLASSIC_ORIGIN } from '../lib/classic'
 import { isContractor, navFor } from '../nav'
 import { useLastCompany } from '../lib/contractorCompany'
 import { useSession } from '../session'
@@ -52,6 +53,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
         <nav className="sidebar__nav">
           <NavList items={items} />
+          {session?.isSuper && <AdminLinks links={session.adminLinks || []} />}
         </nav>
       </aside>
 
@@ -100,6 +102,44 @@ function NavList({ items, depth = 0 }: { items: NavItem[]; depth?: number }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** A classic path only: one leading slash, no scheme or protocol-relative host. */
+function classicHref(path: string): string {
+  return /^\/(?![\/\\])[^\s\\]*$/.test(path || '') ? CLASSIC_ORIGIN + path : ''
+}
+
+/** Supers: the classic super menu's platform admin pages (Relate, Temporary Login, Cache Stats...). */
+function AdminLinks({ links }: { links: AdminLink[] }) {
+  const shown = links.filter(l => classicHref(l.path))
+  if (shown.length === 0) return null
+  return (
+    <div className="navadmin">
+      <p className="navadmin__title">Platform admin</p>
+      <ul className="navlist navlist--sub">
+        {shown.map(l => {
+          const href = classicHref(l.path)
+          return (
+            <li key={l.id}>
+              <a
+                className="navlist__link"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={l.popup ? (e => {
+                  e.preventDefault()
+                  window.open(href, '_blank', 'noopener,noreferrer,width=560,height=440')
+                }) : undefined}
+              >
+                <span>{l.label}</span>
+                <Icon name="external" />
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
   )
 }
 

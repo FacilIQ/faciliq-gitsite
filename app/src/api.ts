@@ -179,6 +179,18 @@ export interface Session {
   classicOrigin?: string
   /** The org's form manifest set (lib/manifest.ts loadManifests); "" when the org has none. */
   manifestVersion?: string
+  /** Platform admin pages (the classic super menu), sent for global supers only. */
+  adminLinks?: AdminLink[]
+}
+
+/** A classic platform admin page, opened on the org's classic origin in a new tab. */
+export interface AdminLink {
+  id: string
+  label: string
+  /** Classic path, e.g. /shared/login/templogin.jsp */
+  path: string
+  /** Classic opens it as a small popup window. */
+  popup?: boolean
 }
 
 export const getSession = (): Promise<Session> => maestroGet<Session>('session')

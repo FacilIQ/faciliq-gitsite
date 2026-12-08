@@ -827,6 +827,37 @@ textarea:focus-visible,
   font-size: 13px;
 }
 
+/* Supers: platform admin links (classic pages, new tab). */
+.navadmin {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.navadmin__title {
+  margin: 0 0 4px;
+  padding: 0 12px;
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.navadmin .navlist--sub {
+  margin-left: 0;
+}
+
+.navadmin .navlist__link {
+  justify-content: space-between;
+}
+
+.navadmin .navlist__link svg {
+  width: 14px;
+  height: 14px;
+  color: var(--faint);
+}
+
 .app__main {
   margin-left: var(--sidebar-w);
   min-width: 0;
