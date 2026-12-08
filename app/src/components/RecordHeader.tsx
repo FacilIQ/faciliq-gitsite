@@ -78,20 +78,6 @@ function Section({ title, extra, children }: { title: string; extra?: ReactNode;
   )
 }
 
-/** Label / value rows (inside a dl.rhead__facts). */
-function FactRows({ rows }: { rows: LabelValue[] }) {
-  return (
-    <>
-      {rows.map(r => (
-        <div key={r.label} className="rhead__fact">
-          <dt>{r.label}</dt>
-          <dd>{r.value || <span className="rhead__empty">—</span>}</dd>
-        </div>
-      ))}
-    </>
-  )
-}
-
 function Address({ label, lines }: { label: string; lines: string[] }) {
   return (
     <div className="rhead__fact">
@@ -113,39 +99,78 @@ function ManagementHtml({ html }: { html: string }) {
 
 // ------------------------------------------------------------------ property
 
+/** Classic's section icons (property-header scripts/app.ts). */
+const PH_ICONS: Record<string, ReactNode> = {
+  property: <path d="M9 5h6M9 3h6v4H9zM7 5H5v16h14V5h-2M8 11h8M8 15h8" />,
+  management: <><circle cx="12" cy="8" r="4" /><path d="M4.5 21c.7-4.2 3.2-6.5 7.5-6.5s6.8 2.3 7.5 6.5" /></>,
+  providers: <path d="M5 21V4h14v17M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-5h4v5M3 21h18" />,
+}
+
+function PhTitle({ icon, children }: { icon: keyof typeof PH_ICONS; children: ReactNode }) {
+  return (
+    <h3 className="ph-section__title">
+      <svg className="ph-section__icon" viewBox="0 0 24 24" aria-hidden="true">{PH_ICONS[icon]}</svg>
+      {children}
+    </h3>
+  )
+}
+
+/**
+ * The property header, drawn with the classic property-header report's layout and look
+ * (ported/property-header/styles.css): photo, Property Information, Management, Service Providers.
+ */
 export function PropertyHeader({ recordId }: { recordId: string }) {
   const { data } = useMaestro<PropertyHeaderData>(recordId ? 'propertyHeader' : null, { recordId })
+  const [thumbFailed, setThumbFailed] = useState(false)
   if (!data) return null
   const [number, contact, ...rest] = data.fields
   const flowHref = data.approvalFlowUrl && /^\/shared\//.test(data.approvalFlowUrl) ? CLASSIC_ORIGIN + data.approvalFlowUrl : ''
+  const thumb = localPath(data.photo?.thumb)
+  const full = localPath(data.photo?.full)
+  const row = (r: LabelValue | undefined) => r ? <div key={r.label} className="ph-row"><label>{r.label}:</label> <span>{r.value}</span></div> : null
   return (
-    <div className="rhead rhead--property" aria-label="Property header">
-      <Photo picture={data.photo} label="Property photo" />
-      <Section
-        title="Property information"
-        extra={flowHref ? <a className="rhead__link" href={flowHref} target="_blank" rel="noopener noreferrer">See approval flow</a> : undefined}
-      >
-        <dl className="rhead__facts">
-          <FactRows rows={[number, contact].filter(Boolean)} />
-          <Address label="Property Address" lines={data.address} />
-          <FactRows rows={rest} />
-        </dl>
-      </Section>
-      <Section title="Management">
-        <ManagementHtml html={data.management} />
-      </Section>
-      <Section title="Service providers">
-        {data.providers.length ? (
-          <dl className="rhead__facts">
-            {data.providers.map((p, i) => (
-              <div key={p.contractorId + i} className="rhead__fact">
-                <dt>{p.category}</dt>
-                <dd>{p.contractorId ? <Link to={`/contractors/${encodeURIComponent(p.contractorId)}`}>{p.name}</Link> : p.name}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : <p className="rhead__empty">No active service providers</p>}
-      </Section>
+    <div className="ph-header" aria-label="Property header">
+      <div className="ph-photo">
+        {thumb && !thumbFailed ? (
+          <a className="ph-photo__img" href={full || undefined} target="_blank" rel="noopener noreferrer" title="Open the full property photo">
+            <img src={thumb} alt="Property photo" width={280} height={224} onError={() => setThumbFailed(true)} />
+          </a>
+        ) : <div className="ph-photo__img ph-photo__none" role="img" aria-label="No property photo" />}
+      </div>
+      <section className="ph-section ph-section--name">
+        <PhTitle icon="property">
+          Property Information
+          {flowHref && <a className="ph-flow" href={flowHref} target="_blank" rel="noopener noreferrer">See approval flow</a>}
+        </PhTitle>
+        <div className="ph-section__content">
+          {row(number)}
+          {row(contact)}
+          <div className="ph-address">
+            <div><label>Property Address:</label></div>
+            {data.address.length ? data.address.map((l, i) => <div key={i}>{l}</div>) : <div><i className="ph-inactive">[no data]</i></div>}
+          </div>
+          {rest.map(row)}
+        </div>
+      </section>
+      <section className="ph-section ph-section--contacts">
+        <PhTitle icon="management">Management</PhTitle>
+        <div className="ph-section__content"><ManagementHtml html={data.management} /></div>
+      </section>
+      <section className="ph-section ph-section--providers">
+        <PhTitle icon="providers">Service Providers</PhTitle>
+        <div className="ph-section__content ph-providers">
+          {data.providers.length ? (
+            <div>
+              {data.providers.map((p, i) => (
+                <div key={p.contractorId + i}>
+                  <label>{p.category}:</label>
+                  {p.contractorId ? <Link to={`/contractors/${encodeURIComponent(p.contractorId)}`}>{p.name}</Link> : <span>{p.name}</span>}
+                </div>
+              ))}
+            </div>
+          ) : <div className="ph-empty"><i className="ph-inactive">No active service providers</i></div>}
+        </div>
+      </section>
     </div>
   )
 }

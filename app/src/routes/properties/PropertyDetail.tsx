@@ -16,6 +16,8 @@ import PropertySummaryTab from '../../ported/property-summary/PropertySummaryTab
 import { EntryEditor } from './EntryEditor'
 import RecordListTab from './RecordListTab'
 import { PropertyHeader } from '../../components/RecordHeader'
+import Icon from '../../components/Icon'
+import '../../ported/property-header/styles.css'
 
 /** The classic Information tab: the Property Information entry (view, and Edit for those who may). */
 const OVERVIEW = 'overview'
@@ -154,10 +156,17 @@ export default function PropertyDetail() {
 
   return (
     <>
-      <PageHeader title={propertyTitle(data?.info ?? null, id)} subtitle={<Link to="/properties">All properties</Link>} />
+      {/* Classic record page: the record name bar, the property header, then the record tabs, flush to the page box. */}
+      <div className="ph-page">
+      <div className="ph-titlebar">
+        <h1 className="ph-name">
+          <Icon name="building" size={24} />
+          {propertyTitle(data?.info ?? null, id)}
+        </h1>
+      </div>
       {notice && <div className="banner banner--alert" role="alert">{notice}</div>}
       <PropertyHeader recordId={id} />
-      <Card flush>
+      <div className="ph-nav">
         <Tabs tabs={tabs} value={active} onChange={selectTab} label="Property sections">
           {[...visited].map(tab => (
             <div key={tab} hidden={tab !== active}>
@@ -175,7 +184,8 @@ export default function PropertyDetail() {
             </div>
           ))}
         </Tabs>
-      </Card>
+      </div>
+      </div>
     </>
   )
 }
