@@ -20,6 +20,10 @@ The SPA bundle is the same for every org. It names no org host and carries no re
 5. **Classic ids.** Add the org's module and Settings page ids to the Maestro's per-org table (read from the org's classic menus).
 6. **Deploy and verify.** Deploy the Maestro to the org, then check the session answer names the org's classic origin and a manifest version.
 
+## Releases
+
+Config's GitSite builds `main`. Every other org's GitSite builds `release` (Git Ref on the site's edit page). A push to `main` goes live on Config only; to ship it to the other orgs, fast-forward `release`: `git push origin main:release`. Deploy any Maestro change those orgs need first. To roll an org back, set its Git Ref to an older commit and press Pull.
+
 ## Checklist
 
 - [ ] GitSite host serves the current `main`; webhook delivers
