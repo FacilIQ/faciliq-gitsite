@@ -43,7 +43,7 @@ interface ContractorHeaderData {
 /** Only a picture this org serves (a relative /download path, or the platform's /static file icon) is shown. */
 function localPath(url: string | undefined | null): string {
   const u = String(url || '')
-  return /^\/download\/[^\s"'<>]+$/.test(u) ? u : ''
+  return /^\/(download|static)\/[^\s"'<>]+$/.test(u) ? u : ''
 }
 
 function Photo({ picture, label, wide }: { picture: Picture | null; label: string; wide?: boolean }) {
