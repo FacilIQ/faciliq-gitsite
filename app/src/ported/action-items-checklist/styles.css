@@ -1,58 +1,86 @@
 /*
- * Action Items Checklist (classic markup from the Maestro's checklist action), FacilIQ house style.
- * Scoped under .ck-root; the classic page's own sheet (action-items-checklist static/styles.css)
- * is not loaded.
+ * Action Items Checklist (classic markup from the Maestro's checklist action), drawn as the classic
+ * page draws it: faciliq-relate-apps action-items-checklist static/styles.css, scoped under .ck-root,
+ * with rem written as px (classic's root font size is 10px), plus the classic site's Bootstrap 3
+ * button and table look and its section header.
  */
-.ck-root { color: #1B2F4E; font-size: 14px; }
-.ck-root a { color: #0664BA; }
-.ck-root a:hover { color: #033D72; }
-.ck-root #noActionItems { margin: 8px 0; font-size: 16px; font-weight: 600; color: #5B6B7C; }
+.ck-root { color: #333333; font-size: 14px; }
+.ck-root a { color: var(--faciliq-blue); }
+.ck-root a:hover { color: var(--faciliq-blue-med); }
 .ck-root br { display: none; }
 
 /* Property headers fold their cards. */
-.ck-root .propHeader { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #E2E7EC; font-size: 16px; font-weight: 700; cursor: pointer; user-select: none; }
-.ck-root .propHeader:first-child { margin-top: 0; }
-.ck-root .propHeader:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
-.ck-root .caret { display: inline-block; width: 8px; height: 8px; border-right: 2px solid #5B6B7C; border-bottom: 2px solid #5B6B7C; transform: rotate(45deg); margin: 0 4px 4px 2px; transition: transform .15s; }
-.ck-root .caret.up { transform: rotate(-45deg); margin-bottom: 0; }
+.ck-root .propHeader { margin: 10px 0; cursor: pointer; user-select: none; color: var(--faciliq-blue-med); text-transform: uppercase; font-size: 20px; font-weight: 600; }
+.ck-root .propHeader:focus-visible { outline: 2px solid var(--faciliq-blue); outline-offset: 2px; }
+.ck-root .caret { display: inline-block; width: 0; height: 6px; margin-right: 8px; vertical-align: middle; border-top: 4px dashed; border-right: 4px solid transparent; border-left: 4px solid transparent; transition: transform 0.3s ease; color: #000; }
+.ck-root .caret.up { transform: rotate(-90deg); }
 
 /* Cards */
-.ck-root .action-items-container { display: flex; flex-direction: column; gap: 12px; margin: 8px 0 16px; }
-.ck-root .action-item-card { border: 1px solid #E2E7EC; border-left: 4px solid #59ADFA; border-radius: 8px; background: #fff; overflow: hidden; }
-.ck-root .card-header { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; background: #F2F1EE; border-bottom: 1px solid #E2E7EC; font-size: 13px; }
-.ck-root .header-label,
-.ck-root .body-label { color: #5B6B7C; font-size: 12px; font-weight: 600; margin-right: 6px; }
-.ck-root .header-value { font-weight: 600; }
-.ck-root .card-body { padding: 10px 14px; }
-.ck-root .body-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; }
-.ck-root .body-asset { margin-top: 6px; }
-.ck-root .body-row { margin: 2px 0; }
-.ck-root .body-value { white-space: pre-wrap; overflow-wrap: anywhere; }
-.ck-root .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid #E2E7EC; }
-.ck-root .footer-left { display: flex; flex-wrap: wrap; gap: 8px; }
-.ck-root .icon-edit-btn { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; text-decoration: none; }
-.ck-root .icon-edit-btn svg { width: 18px; height: 18px; }
+.ck-root .action-items-container { display: flex; flex-direction: column; gap: 15px; margin: 10px 0; }
+.ck-root .action-item-card { border: 2px solid #333; border-radius: 8px; background: white; overflow: hidden; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); transition: all 0.3s ease; }
+.ck-root .action-item-card:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); transform: translateY(-2px); }
+
+.ck-root .card-header { padding: 12px 16px; background: var(--faciliq-gray-med); border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.ck-root .card-header.property { background: var(--faciliq-blue-med); }
+.ck-root .card-header.project { background: var(--faciliq-blue); }
+.ck-root .card-header.maintenanceRequest { background: var(--faciliq-yellow); }
+.ck-root .card-header.siteAudit { background: var(--faciliq-green); }
+.ck-root .card-header.incidentReport { background: var(--faciliq-red); }
+
+.ck-root .header-left,
+.ck-root .header-right { display: flex; align-items: center; gap: 8px; }
+.ck-root .header-label { font-weight: 700; font-size: 14px; color: #000; letter-spacing: 0.5px; }
+.ck-root .header-value { font-weight: 500; font-size: 14px; color: #333; }
+.ck-root .header-right .header-value { font-weight: 700; letter-spacing: 0.3px; }
+
+.ck-root .card-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #e0e0e0; }
+.ck-root .body-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+.ck-root .body-asset { border-top: 1px solid #f0f0f0; padding-top: 12px; }
+.ck-root .body-asset .body-row { border-bottom: none; padding-bottom: 0; }
+.ck-root .body-column { display: flex; flex-direction: column; gap: 12px; }
+.ck-root .body-row { display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid #f0f0f0; padding-bottom: 8px; }
+.ck-root .body-row:last-child { border-bottom: none; padding-bottom: 0; }
+.ck-root .body-label { font-weight: 700; font-size: 14px; color: #000; letter-spacing: 0.5px; flex: 0 0 132px; }
+.ck-root .body-value { font-weight: 400; font-size: 14px; color: #555; word-break: break-word; white-space: pre-line; }
+
+.ck-root .card-footer { padding: 12px 16px; background: white; display: flex; justify-content: space-between; align-items: center; }
+.ck-root .footer-left { display: flex; align-items: center; gap: 8px; }
+.ck-root .footer-label { font-weight: 600; font-size: 13px; color: #000; letter-spacing: 0.5px; }
+.ck-root .footer-right { display: flex; align-items: center; }
+
+.ck-root .icon-edit-btn { display: flex; align-items: center; gap: 6px; padding: 6px 8px; color: var(--faciliq-blue); text-decoration: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s ease; letter-spacing: 0.5px; }
+.ck-root .icon-edit-btn:hover { opacity: 0.7; color: var(--faciliq-blue-med); }
+.ck-root .icon-edit-btn svg { display: inline-block; width: 18px; height: 18px; }
 .ck-root .icon-edit-btn svg path { fill: currentColor; }
 
-/* Buttons: Add R&M Project is secondary, Complete is primary. */
-.ck-root .btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border: 1px solid #C9E4FD; border-radius: 6px; background: #EFF6FE; color: #0664BA; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.4; cursor: pointer; white-space: nowrap; }
-.ck-root .btn:hover:not(:disabled) { background: #C9E4FD; color: #033D72; }
-.ck-root .btn.ck-complete { background: #0664BA; border-color: #0664BA; color: #fff; }
-.ck-root .btn.ck-complete:hover:not(:disabled) { background: #033D72; border-color: #033D72; color: #fff; }
-.ck-root .btn:disabled { opacity: .5; cursor: default; }
-.ck-root .btn:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
+/* Bootstrap 3 .btn.btn-default (classic's Add R&M Project; the SPA's Complete matches it). */
+.ck-root .btn { display: inline-block; padding: 6px 12px; border: 1px solid #CCCCCC; border-radius: 4px; background: #FFFFFF; color: #333333; font: inherit; font-size: 14px; font-weight: 400; line-height: 20px; text-align: center; white-space: nowrap; cursor: pointer; }
+.ck-root .btn:hover:not(:disabled) { background: #E6E6E6; border-color: #ADADAD; color: #333333; }
+.ck-root .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+.ck-root .btn:focus-visible { outline: 2px solid var(--faciliq-blue); outline-offset: 2px; }
 
-/* Completed Action Items (headF: collapsible section + table). */
+/* No Action Items message */
+.ck-root #noActionItems { text-align: center; color: #888888; padding: 20px; font-size: 22px; }
+
+/* Completed Action Items (headF: collapsible section + table), as the classic site draws it. */
 .ck-root .relate_header { margin: 20px 0 6px; }
-.ck-root .sectionHeader { display: flex; align-items: center; gap: 12px; padding: 0 0 6px; border-bottom: 1px solid #E2E7EC; }
+.ck-root .sectionHeader { display: flex; align-items: center; gap: 12px; padding: 0; border-bottom: 1px solid var(--faciliq-blue-med); color: var(--faciliq-blue-med); font-size: 16px; font-weight: 700; }
 .ck-root .sectionTitle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-.ck-root .sectionTitle label { margin: 0; font-size: 16px; font-weight: 700; cursor: pointer; }
-.ck-root .sectionTitle::before { content: ""; width: 8px; height: 8px; border-right: 2px solid #5B6B7C; border-bottom: 2px solid #5B6B7C; transform: rotate(45deg); margin: 0 4px 4px 2px; transition: transform .15s; }
-.ck-root .sectionTitle.is-closed::before { transform: rotate(-45deg); margin-bottom: 0; }
+.ck-root .sectionTitle label { margin: 0; color: var(--faciliq-blue-med); font-size: 18px; font-weight: 700; cursor: pointer; }
+.ck-root .sectionTitle::before { content: ""; width: 0; height: 0; border-top: 6px solid var(--faciliq-blue-med); border-right: 5px solid transparent; border-left: 5px solid transparent; transition: transform 0.2s; }
+.ck-root .sectionTitle.is-closed::before { transform: rotate(-90deg); }
 .ck-root .sectionTitle img { display: none; }
 .ck-root .groupedRow { margin: 8px 0 4px; overflow-x: auto; }
 .ck-root .groupedRow.is-closed { display: none; }
-.ck-root .table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.ck-root .table th { padding: 6px 8px; border-bottom: 1px solid #E2E7EC; color: #5B6B7C; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
-.ck-root .table td { padding: 6px 8px; border-bottom: 1px solid #E2E7EC; vertical-align: top; }
-.ck-root .table-striped tr:nth-child(even) td { background: #F2F1EE; }
+.ck-root .table { width: 100%; border-collapse: collapse; font-size: 13.333px; color: #333333; }
+.ck-root .table th { padding: 5px; border-bottom: 2px solid #DDDDDD; font-weight: 700; text-align: left; white-space: nowrap; }
+.ck-root .table td { padding: 5px; border-top: 1px solid #E5E5E5; border-bottom: 1px solid #E5E5E5; vertical-align: top; }
+
+@media (max-width: 767px) {
+  .ck-root .action-items-container { gap: 10px; }
+  .ck-root .card-header { flex-direction: column; align-items: flex-start; padding: 10px 14px; gap: 8px; }
+  .ck-root .card-body { padding: 12px 14px; gap: 12px; }
+  .ck-root .body-grid { grid-template-columns: 1fr; }
+  .ck-root .card-footer { padding: 10px 14px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ck-root .icon-edit-btn { font-size: 13px; }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiError, maestroGet } from '../../lib/useMaestro'
-import { Card, ErrorState, PageHeader, Spinner } from '../../ui'
+import { ErrorState, Spinner } from '../../ui'
 import { mountChecklist } from './mount'
 import '../project-contracting/styles.css'
 import './styles.css'
@@ -41,15 +41,16 @@ export default function ChecklistRoute() {
 
   return (
     <>
-      <PageHeader title="Action Items" subtitle="Your open action items, by property." />
-      <Card>
+      {/* Classic draws no title or card here: the property headers start the page. */}
+      <h1 className="sr-only">Action Items</h1>
+      <div>
         {error ? (
           <ErrorState title="Action items did not load" message={error.message} onRetry={() => setAttempt(n => n + 1)} />
         ) : html === null ? (
           <div className="dt__state"><Spinner /></div>
         ) : null}
         <div className="ck-root" ref={hostRef} />
-      </Card>
+      </div>
     </>
   )
 }
