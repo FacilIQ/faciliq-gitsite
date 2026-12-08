@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState, type ComponentType } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import {
@@ -97,6 +97,14 @@ export default function PropertyDetail() {
                 ? <BuildingSystemsTab recordId={id} />
                 : LIST_TABS[tab]
                 ? <RecordListTab action="recordList" params={{ recordId: id, list: LIST_TABS[tab].list }} label={LIST_TABS[tab].label} noun={LIST_TABS[tab].noun} />
+                : PROJECT_TABS[tab]
+                ? <Suspense fallback={<div className="dt__state"><Spinner /></div>}><PropertyProjectsTab
+                    recordId={id}
+                    propertyName={displayText(data?.info?.fields.propertyName)}
+                    source={PROJECT_TABS[tab]}
+                    form={tab}
+                    canCreate={forms.find(f => f.name === tab)?.canEdit !== false}
+                  /></Suspense>
                 : <FormTab recordId={id} form={forms.find(f => f.name === tab)} onChanged={reload} />}
             </div>
           ))}
@@ -155,6 +163,15 @@ function Overview({ recordId, info, canEdit, onSaved }: { recordId: string; info
     </div>
   )
 }
+
+/** The Preact port of classic's property projects report, typed for this React tree (as routes/index.tsx ported()). */
+const PropertyProjectsTab = lazy(() =>
+  import('../../ported/property-projects/PropertyProjectsTab').then(m => ({ default: m.PropertyProjectsTab as unknown as ComponentType<{
+    recordId: string; propertyName: string; source: 'capex' | 'rm'; form: string; canCreate: boolean
+  }> })))
+
+/** Capex Details and R&M Details: classic's property projects report (current-year-capex, repair-and-maintenance). */
+const PROJECT_TABS: Record<string, 'capex' | 'rm'> = { projects: 'capex', maintenanceReq: 'rm' }
 
 function FormTab({ recordId, form, onChanged }: { recordId: string; form: RecordForm | undefined; onChanged: () => void }) {
   if (!form) return null
