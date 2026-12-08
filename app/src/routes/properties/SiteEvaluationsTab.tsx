@@ -164,7 +164,8 @@ export function SiteEvaluationsTab({ recordId }: { recordId: string }) {
       const res = await fetch('/b/homepage?action=properties', { credentials: 'same-origin', cache: 'no-store' })
       types = ((await res.json())?.auditTypes ?? []) as AuditType[]
     } catch {
-      types = []
+      setError('The evaluation types could not load. Try again.')
+      return
     }
     if (types.length > 1) setTypeChoice({ types, picked: types[0].id })
     else void create(types.length === 1 ? types[0].id : 'defaultAuditIdVal')
