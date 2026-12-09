@@ -282,3 +282,4 @@ Plan: docs/FORM-PARITY-PLAN.md. Jerem 12-09: Projects (and other forms) do not m
   - Approval Signatures: the Ownership approval block (third-party properties) is not ported.
   - Change Cost host quirk flag stays off (the classic regex was org-specific).
   - Fonts: classic uses Lato; the SPA does not, so widths of text and buttons differ slightly.
+- (12-09 PM) Individuals / Witnesses (fields without a formula id now read and save by field id) and Action Items (attachments, groups, linked claim, Add R&M Project, Status box) match. Exceptions: a completed action item's Status can be unticked on classic, and its groups merge tag stays editable there although the field control makes it read-only; the GitSite keeps both locked.

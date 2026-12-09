@@ -140,7 +140,7 @@ export const SUBMIT_SIGNATURES: Record<string, string> = { projects: 'fsmSubmit'
  * Signatures the classic edit page signs in place (a box + Save), as the Maestro's BOX_SIGNATURES:
  * the save sends true to sign. Every other signature is signed by its own flow.
  */
-export const BOX_SIGNATURES: Record<string, string[]> = { vendorContractorInfo: ['authorizedSignature'], incidentReport: ['jobCompleted'] }
+export const BOX_SIGNATURES: Record<string, string[]> = { vendorContractorInfo: ['authorizedSignature'], incidentReport: ['jobCompleted'], actionItemsForm: ['actionItemComplete'] }
 
 /** Forms whose new entries hang off an asset (the classic "New project" starts from one). */
 export const ASSET_LINKED_FORMS = ['projects', 'maintenanceReq']

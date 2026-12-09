@@ -52,7 +52,7 @@ function rowIcon(name: 'pencil' | 'trash', title: string): HTMLElement {
  * section follows (ExternalNotes).
  */
 
-export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets']
+export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm']
 
 interface Rows {
   notes: Array<{ id: string; date: string; note: string }>

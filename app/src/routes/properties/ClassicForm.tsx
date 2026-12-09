@@ -229,7 +229,7 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       const ids = toIds(value)
       return (
         <div className="rform__opts" role="group" aria-label={field.label}>
-          {(field.options ?? []).filter(o => !o.inactive || ids.includes(o.value)).map(o => (
+          {(field.options ?? []).filter(o => ids.includes(o.value) || !(o.inactive || (hiddenOptions ?? []).some(h => h.toLowerCase() === o.value.toLowerCase() || h.toLowerCase() === o.label.toLowerCase()))).map(o => (
             <span key={o.value} className="rform__opt">
               <input
                 id={`${id}-${o.value}`}
