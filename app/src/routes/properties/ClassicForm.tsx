@@ -101,15 +101,17 @@ function HelpIcon({ label, html }: { label: string; html: string }) {
 
 function Signature({ field, value, editable, onChange, caption: boxLabel }: { field: Field; value: unknown; editable: boolean; onChange: (v: unknown) => void; caption?: string }) {
   const s = (value || {}) as SignatureValue & { pending?: boolean }
-  const caption = s.signed
+  // pending: the box as ticked here (a box signature can be unticked to clear it, as classic).
+  const on = s.pending ?? !!s.signed
+  const caption = s.signed && on
     ? classicSigText(s)
     : boxLabel || field.label
   return (
     <label className={`rform__btn rform__sig${!editable ? ' rform__btn--off' : ''}`}>
       <input
         type="checkbox"
-        checked={!!s.signed || !!s.pending}
-        disabled={!editable || !!s.signed}
+        checked={on}
+        disabled={!editable}
         onChange={e => onChange({ ...s, pending: e.target.checked })}
       />
       {caption}
@@ -352,6 +354,8 @@ export interface ClassicFormProps {
   hiddenOptions?: Record<string, string[]>
   /** Read-only Status prints as the classic status pill (Projects, R&M). */
   pillStatus?: boolean
+  /** Whether the label cell prints the field help (classic: the field is writable, even when a field control locks it). Default: editable. */
+  helpShown?: (item: ViewItem) => boolean
 }
 
 function StaticContent({ html }: { html: string }) {
@@ -360,7 +364,7 @@ function StaticContent({ html }: { html: string }) {
   return <div ref={ref} />
 }
 
-export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions, pillStatus }: ClassicFormProps) {
+export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions, pillStatus, helpShown }: ClassicFormProps) {
   return (
     <div className="rform">
       <table className="rform__table">
@@ -420,7 +424,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
             }
             return (
               <tr key={r.id} className={`rform__row rform__row--d${r.depth}`} data-key={f.key} data-topid={mf?.topId} data-kind={kind}>
-                <td className="rform__label"><label htmlFor={`rf-${f.key}`}>{f.label}</label>{mf?.help && !mf.popupHint && isEditable ? <><br /><span className="hint" dangerouslySetInnerHTML={{ __html: cleanHtml(mf.help) }} /></> : null}</td>
+                <td className="rform__label"><label htmlFor={`rf-${f.key}`}>{f.label}</label>{mf?.help && !mf.popupHint && (helpShown ? helpShown(item) : isEditable) ? <><br /><span className="hint" dangerouslySetInnerHTML={{ __html: cleanHtml(mf.help) }} /></> : null}</td>
                 <td className="rform__help">{mf?.help && mf.popupHint ? <HelpIcon label={f.label} html={mf.help} /> : null}</td>
                 <td className="rform__req">{isReq ? '*' : ''}</td>
                 <td className="rform__val">{cell}</td>

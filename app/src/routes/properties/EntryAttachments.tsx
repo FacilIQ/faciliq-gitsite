@@ -52,7 +52,7 @@ function rowIcon(name: 'pencil' | 'trash', title: string): HTMLElement {
  * section follows (ExternalNotes).
  */
 
-export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm']
+export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings']
 
 interface Rows {
   notes: Array<{ id: string; date: string; note: string }>
@@ -80,7 +80,7 @@ interface Attachments {
   docTypes: string[]
   errors: string[]
   /** Assets: the Capex Projects / R&M Projects lists (null where the caller cannot reach the form). */
-  projectLists?: { capex: ProjectList | null; rm: ProjectList | null } | null
+  projectLists?: { capex?: ProjectList | null; rm?: ProjectList | null; building?: ProjectList | null } | null
 }
 
 interface ProjectList {
@@ -89,9 +89,9 @@ interface ProjectList {
   rows: Array<{ id: string }>
 }
 
-type Kind = 'note' | 'document' | 'photo' | 'actionItem' | 'project' | 'rmItem'
+type Kind = 'note' | 'document' | 'photo' | 'actionItem' | 'project' | 'rmItem' | 'buildingProject'
 /** The form a project list's rows open in. */
-const LIST_ENTRY_FORM: Partial<Record<Kind, string>> = { actionItem: 'actionItemsForm', project: 'projects', rmItem: 'maintenanceReq' }
+const LIST_ENTRY_FORM: Partial<Record<Kind, string>> = { actionItem: 'actionItemsForm', project: 'projects', rmItem: 'maintenanceReq', buildingProject: 'projects' }
 type RowAction = { act: 'edit' | 'delete'; kind: Kind; id: string } | { act: 'share'; kind: 'photo'; id: string; show: boolean }
 type Target = { recordId: string; form: string; entryId: string }
 
@@ -477,7 +477,7 @@ function EditDialog({ kind, row, target, onClose, onDone }: {
   )
 }
 
-const NOUN: Record<Kind, string> = { note: 'note', document: 'document', photo: 'photo', actionItem: 'action item', project: 'project', rmItem: 'R&M item' }
+const NOUN: Record<Kind, string> = { note: 'note', document: 'document', photo: 'photo', actionItem: 'action item', project: 'project', rmItem: 'R&M item', buildingProject: 'project' }
 
 function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
   kind: Kind
@@ -522,7 +522,7 @@ function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
 }
 
 /** The form row (merge report) each list draws in on the classic page. */
-const SLOT_OF: Record<Kind, string> = { note: 'notes', document: 'documents', photo: 'photos', actionItem: 'actionItems', project: 'capexProjects', rmItem: 'rmProjects' }
+const SLOT_OF: Record<Kind, string> = { note: 'notes', document: 'documents', photo: 'photos', actionItem: 'actionItems', project: 'capexProjects', rmItem: 'rmProjects', buildingProject: 'buildingProjects' }
 
 export default function EntryAttachments({ recordId, form, entryId }: { recordId: string; form: string; entryId: string }) {
   const [data, setData] = useState<Attachments | null>(null)
@@ -578,8 +578,10 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
 
   const pl = data.projectLists
   const projectSections: Array<{ kind: Kind; title: string; list: ProjectList | null; add: string; form: string }> = pl ? [
-    { kind: 'project', title: 'Capex Projects', list: pl.capex, add: 'Capex Project', form: 'projects' },
-    { kind: 'rmItem', title: 'R&M Projects', list: pl.rm, add: 'R&M Project', form: 'maintenanceReq' },
+    { kind: 'project' as Kind, title: 'Capex Projects', list: pl.capex ?? null, add: 'Capex Project', form: 'projects' },
+    { kind: 'rmItem' as Kind, title: 'R&M Projects', list: pl.rm ?? null, add: 'R&M Project', form: 'maintenanceReq' },
+    // building-projects: one table over the building's assets, no + button.
+    { kind: 'buildingProject' as Kind, title: 'Projects', list: pl.building ?? null, add: '', form: 'projects' },
   ] : []
   const sections: Array<{ kind: Kind; title: string; html: string | null; add: string; ids: string }> = [
     { kind: 'actionItem', title: 'Attached Action Items', html: data.actionItems ?? null, add: '+ Action Item', ids: (data.rows.actionItems ?? []).map(r => r.id).join(' ') },
@@ -636,7 +638,7 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
         // Classic (global-projects-merge / global-rmitems-merge): + opens a new entry on this asset;
         // asset-header empties Edit / Delete and hides + for View Only.
         const list = <ClassicList html={l.html} label={s.title} kind={s.kind} rowIds={l.rows.map(r => r.id).join(' ')} canEdit={l.canEdit} canDelete={false} onAction={onAction} />
-        const add = l.canEdit ? (
+        const add = l.canEdit && s.add ? (
           <button type="button" className="btn btn-default" onClick={() => navigate(`/properties/${recordId}/${s.form}/new?asset=${encodeURIComponent(entryId)}`)}>
             <span className="boldPlus">+</span> {s.add}
           </button>

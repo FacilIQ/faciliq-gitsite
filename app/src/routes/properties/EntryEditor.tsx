@@ -507,6 +507,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         return editable({ field, mf, visibility: 'shown' })
       },
       owned: k => ownedFields(form, k, draft),
+      hiddenOptions,
       fieldNode,
       submit: { key: submitKey, can: canSubmit && !submitInfo?.blocked, start: startSubmit },
     })
@@ -514,11 +515,10 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   const editable = (item: ViewItem) => {
     const k = item.field.key
     if (viewOnly || fieldKind(item.field.type) !== 'signature') return !viewOnly && canEdit(item, entry.fields[k], base, lockedKeys)
-    const signed = !!(entry.fields[k]?.value as SignatureValue | undefined)?.signed
     // Submit IR: its box is the submit (confirm, then save with submit), as classic's box + Save.
     if (form === 'incidentReport' && k === submitKey) return canSubmit && !submitInfo?.blocked
-    // A box signature (Completed on an incident): signed in place while unsigned.
-    if ((BOX_SIGNATURES[form] ?? []).includes(k)) return !signed && !lockedKeys.includes(k) && !!item.field.writable && !controlLock(item.field, base)
+    // A box signature (Completed on an incident): ticked or unticked in place, as classic.
+    if ((BOX_SIGNATURES[form] ?? []).includes(k)) return !lockedKeys.includes(k) && !!item.field.writable && !controlLock(item.field, base)
     return false
   }
   const submitKey = submitInfo?.key ?? SUBMIT_SIGNATURES[form]
@@ -643,6 +643,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         draft={draft}
         errors={fieldErrors}
         editable={editable}
+        helpShown={item => editable(item) || (!viewOnly && !!item.field.writable && !lockedKeys.includes(item.field.key) && item.field.control?.type === 'CUSTOM' && !!controlLock(item.field, base))}
         required={isRequired}
         onChange={change}
         renderMerge={renderMerge}

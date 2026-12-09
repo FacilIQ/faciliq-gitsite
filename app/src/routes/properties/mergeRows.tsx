@@ -82,6 +82,7 @@ const SLOT_BY_REPORT: Record<string, string> = {
   globalProjectsMerge: 'capexProjects',
   globalRMItemsMerge: 'rmProjects',
   assetInfoPopulation: 'buildingSystem',
+  buildingProjects: 'buildingProjects',
 }
 
 export interface MergeCtx {
@@ -102,6 +103,8 @@ export interface MergeCtx {
   canEditKey: (key: string) => boolean
   /** The manifest fields a group report lays out, shown for the current values. */
   owned: (reportKey: string) => ManifestField[]
+  /** Option ids or labels a classic page script hides, per field (Maestro hiddenOptions). */
+  hiddenOptions?: Record<string, string[]>
   /** The SPA input (or read-only text) for one field. */
   fieldNode: (key: string) => ReactNode
   /** Submit for approval (the form's Submit signature), when the caller can. */
@@ -275,7 +278,7 @@ function WorkDateParts({ ctx }: { ctx: MergeCtx }) {
 export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
   // R&M's FSM signature report has no FID; it is the same widget as the Projects one.
   const label = r.mf.mergeReport?.label ?? ''
-  const fid = reportFid(r.mf) || (/fsm signature/i.test(label) ? 'fsmSignature' : /^action item r&m add$/i.test(label) ? 'actionItemRmAdd' : /^asset header$/i.test(label) ? 'assetHeader' : '')
+  const fid = reportFid(r.mf) || (/fsm signature/i.test(label) ? 'fsmSignature' : /^action item r&m add$/i.test(label) ? 'actionItemRmAdd' : /^asset header$/i.test(label) ? 'assetHeader' : /^building header$/i.test(label) ? 'buildingHeader' : /^building projects$/i.test(label) ? 'buildingProjects' : /^invoice breadcrumb$/i.test(label) ? 'invoiceBreadcrumb' : '')
   const slot = SLOT_BY_REPORT[fid]
   if (slot) return { node: <SlotTarget name={slot} /> }
   switch (fid) {
@@ -301,6 +304,28 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     case 'changeHistoryRm':
       if (ctx.form !== 'projects' && ctx.form !== 'maintenanceReq') return null
       return { label: r.mf.label, node: <ChangeHistoryButton recordId={ctx.recordId} form={ctx.form} entryId={ctx.entry.id} onChanged={ctx.reload} /> }
+    case 'buildingHeader':
+      // Building Header (building-header): the breadcrumb back to the property summary.
+      return {
+        node: (
+          <ol className="breadcrumb">
+            <li><Link to={`/properties/${ctx.recordId}`}>Property Summary</Link></li>
+            <li className="active">{String(ctx.entry.fields.buildingName?.value ?? '')}</li>
+          </ol>
+        ),
+      }
+    case 'invoiceBreadcrumb': {
+      // Invoice Breadcrumb (invoice-breadcrumb): the linked project's / R&M item's ticket number.
+      const f = ctx.facts
+      const route = FORM_ROUTE[f.linkedForm ?? '']
+      return {
+        node: (
+          <ol className="breadcrumb">
+            <li>{route && f.linkedId ? <Link to={`/properties/${ctx.recordId}/${route}/${f.linkedId}`}>{f.linkedTicket ?? ''}</Link> : null}</li>
+          </ol>
+        ),
+      }
+    }
     case 'assetHeader': {
       // Asset Header (asset-header): the breadcrumb back to the property summary.
       const f = ctx.entry.fields
@@ -318,7 +343,27 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
       // Action Item Groups (action-item-groups-mr): the groups field, offering only the groups the
       // top-level Property Settings turn on (Maestro hiddenOptions).
       if (!ctx.entry.fields.actionItemGroups) return null
-      return { label: r.mf.label, node: ctx.fieldNode('actionItemGroups') }
+      if (ctx.canEditKey('actionItemGroups')) return { label: r.mf.label, node: ctx.fieldNode('actionItemGroups') }
+      {
+        // Locked (a completed item): classic's mergeTag("F") still prints the checkbox group.
+        const f = ctx.entry.fields.actionItemGroups
+        const ids = Array.isArray(f.value) ? f.value.map(String) : []
+        const hide = (ctx.hiddenOptions?.actionItemGroups ?? []).map(h => h.toLowerCase())
+        const opts = (f.options ?? []).filter(o => ids.includes(o.value) || !(o.inactive || hide.includes(o.value.toLowerCase()) || hide.includes(o.label.toLowerCase())))
+        return {
+          label: r.mf.label,
+          node: (
+            <div className="rform__opts" role="group" aria-label={r.mf.label}>
+              {opts.map(o => (
+                <span key={o.value} className="rform__opt">
+                  <input id={`aig-${o.value}`} type="checkbox" checked={ids.includes(o.value)} disabled readOnly />
+                  <label className="rform__btn rform__btn--off" htmlFor={`aig-${o.value}`}>{o.label}</label>
+                </span>
+              ))}
+            </div>
+          ),
+        }
+      }
     case 'actionItemRmAdd': {
       if (ctx.form !== 'actionItemsForm' || !ctx.canWrite) return null
       const f = ctx.entry.fields
