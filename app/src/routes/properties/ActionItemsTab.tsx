@@ -2,7 +2,7 @@ import { useMemo, useState, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BASENAME } from '../../lib/base'
 import { displayText, type Entry } from '../../lib/fields'
-import { useMaestro } from '../../lib/useMaestro'
+import { maestroPost, useMaestro } from '../../lib/useMaestro'
 import Spinner from '../../ui/Spinner'
 import { classicText } from './ClassicListTab'
 
@@ -10,11 +10,11 @@ import { classicText } from './ClassicListTab'
  * The property's Action Items tab as the classic action-items merge report draws it: Search,
  * "+ Action Item" and Export on top, then collapsible OPEN ACTION ITEMS and CLOSED ACTION ITEMS
  * sections, each a striped table (Ticket #, Description, Asset, Location, Date Created, Created by,
- * Assigned To, Status, Edit). "Assign Internally" items are left out by the Maestro, as classic does.
+ * Assigned To, Status, Edit, Delete). "Assign Internally" items are left out by the Maestro, as classic does.
  */
 
 interface ActionItemEntry extends Entry {
-  meta?: { created?: string; asset?: string; location?: string }
+  meta?: { created?: string; asset?: string; location?: string; canDelete?: boolean }
 }
 
 interface FormData {
@@ -34,6 +34,7 @@ interface Row {
   assignedTo: string
   status: string
   closed: boolean
+  canDelete: boolean
 }
 
 const COLUMNS: Array<{ key: keyof Row; label: string }> = [
@@ -75,6 +76,7 @@ function toRow(e: ActionItemEntry): Row {
     assignedTo: displayText(f.assignedUserRel),
     status: closed ? status : '',
     closed,
+    canDelete: !!e.meta?.canDelete,
   }
 }
 
@@ -88,6 +90,8 @@ export function ActionItemsTab({ recordId }: { recordId: string }) {
   const [search, setSearch] = useState('')
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [sort, setSort] = useState<{ key: keyof Row; dir: 1 | -1 } | null>(null)
+  const [deleting, setDeleting] = useState('')
+  const [deleteError, setDeleteError] = useState('')
   const base = `/properties/${encodeURIComponent(recordId)}/actionItemsForm`
   const canEdit = data?.canEdit !== false
 
@@ -108,6 +112,21 @@ export function ActionItemsTab({ recordId }: { recordId: string }) {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
     navigate(`${base}/${encodeURIComponent(id)}`)
+  }
+
+  // The classic Delete link: confirm, then the platform deletes the entry.
+  const remove = async (r: Row) => {
+    if (!window.confirm('Delete this action item?')) return
+    setDeleting(r.id)
+    setDeleteError('')
+    try {
+      await maestroPost('actionItemDelete', { recordId, entryId: r.id })
+      reload()
+    } catch (err) {
+      setDeleteError(`${r.ticket || 'The action item'} was not deleted: ${(err as Error)?.message || err}`)
+    } finally {
+      setDeleting('')
+    }
   }
 
   const exportCsv = () => {
@@ -146,6 +165,7 @@ export function ActionItemsTab({ recordId }: { recordId: string }) {
                     </th>
                   ))}
                   <th className="sev__edit">Edit</th>
+                  <th className="sev__edit">Delete</th>
                 </tr>
               </thead>
               <tbody>
@@ -155,10 +175,17 @@ export function ActionItemsTab({ recordId }: { recordId: string }) {
                     <td className="sev__edit">
                       <a href={`${BASENAME}${base}/${encodeURIComponent(r.id)}`} onClick={e => open(e, r.id)}>{canEdit ? 'Edit' : 'View'}</a>
                     </td>
+                    <td className="sev__edit">
+                      {r.canDelete && (
+                        <button type="button" className="sev__linkbtn" disabled={deleting === r.id} onClick={() => void remove(r)}>
+                          {deleting === r.id ? 'Deleting…' : 'Delete'}
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
                 {list.length === 0 && (
-                  <tr><td className="sev__empty" colSpan={COLUMNS.length + 1}>No Entries Found</td></tr>
+                  <tr><td className="sev__empty" colSpan={COLUMNS.length + 2}>No Entries Found</td></tr>
                 )}
               </tbody>
             </table>
@@ -184,6 +211,7 @@ export function ActionItemsTab({ recordId }: { recordId: string }) {
           <button type="button" className="sev__export" onClick={exportCsv} disabled={rows.length === 0}>Export</button>
         </div>
       </div>
+      {deleteError && <div className="sev__error" role="alert">{deleteError}</div>}
       {error ? (
         <div className="sev__error" role="alert">
           Action Items did not load: {error.message}{' '}

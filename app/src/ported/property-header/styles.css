@@ -753,3 +753,8 @@
 }
 .ph-page .ai-section__twisty { display: inline-block; transition: transform 0.15s; }
 .ph-page .ai-section__twisty.is-shut { transform: rotate(-90deg); }
+
+/* Delete in the classic Action Items table: a plain link, as classic's. */
+.ph-page .sev__linkbtn { padding: 0; border: 0; background: none; color: #195080; font: inherit; cursor: pointer; }
+.ph-page .sev__linkbtn:hover:not(:disabled) { text-decoration: underline; }
+.ph-page .sev__linkbtn:disabled { color: #777; cursor: default; }

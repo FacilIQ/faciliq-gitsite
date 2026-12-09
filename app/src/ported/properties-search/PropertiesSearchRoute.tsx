@@ -5,7 +5,8 @@ import { stripBase } from "../../lib/base";
 import { App } from "./app";
 import { TablePrefsGate } from "../table-preact/report";
 import { PROPERTIES_TABLE_ID } from "./lib/propertyTablePrefs";
-import { fetchTabCounts, isAccessDenied } from "./lib/fetchPayload";
+import { fetchPropertyPage, fetchTabCounts, isAccessDenied } from "./lib/fetchPayload";
+import { EMPTY_PROPERTY_FILTERS } from "./lib/propertyFilters";
 import { isPlainClick, setSpaNavigate } from "./lib/spaLinks";
 import type { PropertyTabCounts } from "./types";
 import "./styles.css";
@@ -62,6 +63,19 @@ export function PropertiesSearchRoute() {
     fetchTabCounts(controller.signal)
       .then((summary) => {
         setTabCounts(summary.tabCounts);
+        // One-property users go straight to their property, as the classic page did
+        // (redirectSingleProperty). ?list=1 keeps the list, as there.
+        const total = Object.values(summary.tabCounts).reduce((sum, n) => sum + (Number(n) || 0), 0);
+        if (total === 1 && new URLSearchParams(window.location.search).get("list") !== "1") {
+          fetchPropertyPage({ tab: "all", sortKey: "name", sortDir: "asc", q: "", filters: EMPTY_PROPERTY_FILTERS }, controller.signal)
+            .then((page) => {
+              const only = page.properties.length === 1 ? page.properties[0].id : "";
+              if (only) navigate(`/properties/${encodeURIComponent(only)}`, { replace: true });
+            })
+            .catch(() => {
+              /* stay on the list */
+            });
+        }
         if (summary.error) setError((current) => current ?? summary.error);
       })
       .catch((caught) => {
@@ -77,7 +91,7 @@ export function PropertiesSearchRoute() {
         if (!controller.signal.aborted) setCountsLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [navigate]);
 
   return (
     <div id="ap-root" ref={rootRef} data-app="properties-search" data-endpoint={ENDPOINT}>
