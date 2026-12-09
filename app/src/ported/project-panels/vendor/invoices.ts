@@ -2,7 +2,7 @@
 // Vendored from faciliq-relate-apps apps/merge-reports/vanilla/global-invoices/static/script.ts (comments and types stripped,
 // GitSite port edits applied by the vendoring script). Do not edit by hand: change the classic file
 // and vendor again. Hand edit (12-09): selfSaveProject calls __spa.resave (re-apply after vendoring).
-const __spa = { reload: () => {}, resave: null, isDirty: () => false, discardGate: () => Promise.resolve({ value: true }), classicUrl: (u) => u };
+const __spa = { reload: () => {}, resave: null, isDirty: () => false, discardGate: () => Promise.resolve({ value: true }), classicUrl: (u) => u, openChild: (u) => window.open(u, "_blank") };
 const initInvoicesPage = () => {
   document.querySelectorAll(".giApprStatusOpts").forEach((wrap) => {
     if (wrap.querySelector(".giApprStatusInner")) return;
@@ -61,7 +61,8 @@ const initInvoicesPage = () => {
   };
   const openChildThenSelfSave = (href) => {
     dirtyForceEdit();
-    const w = window.open(__spa.classicUrl(href), "_blank");
+    // Hand edit (12-09): __spa.openChild opens + Invoice's new invoice in the SPA.
+    const w = __spa.openChild(href);
     if (!w) return;
     try {
       w.opener = null;

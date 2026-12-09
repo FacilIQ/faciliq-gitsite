@@ -29,6 +29,7 @@ import ChangeCostButton from '../../ported/change-cost/ChangeCostButton'
 import { maestroGet } from '../../lib/useMaestro'
 import { cleanHtml } from '../../lib/safeHtml'
 import AddRmProject from '../../ported/action-item-rm/AddRmProject'
+import InvoiceSubmit from '../../ported/invoice-submit/InvoiceSubmit'
 
 type CostReport = 'cost' | 'obr' | 'ins' | 'pca' | 'rev' | 'sol' | 'rm'
 /** One read of the entry's Change Cost buttons per loaded entry (every cost row shares it). */
@@ -83,6 +84,7 @@ const SLOT_BY_REPORT: Record<string, string> = {
   globalRMItemsMerge: 'rmProjects',
   assetInfoPopulation: 'buildingSystem',
   buildingProjects: 'buildingProjects',
+  invoiceLienUpload: 'documents',
 }
 
 export interface MergeCtx {
@@ -109,6 +111,8 @@ export interface MergeCtx {
   fieldNode: (key: string) => ReactNode
   /** Submit for approval (the form's Submit signature), when the caller can. */
   submit?: { key: string; can: boolean; start: () => void }
+  /** Save the draft once the fields just set have rendered (a report's own Submit). */
+  saveSoon?: () => void
 }
 
 function cssObject(css: string): CSSProperties {
@@ -364,6 +368,10 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
           ),
         }
       }
+    case 'invoiceSubmissionPrecheck': {
+      if (ctx.form !== 'propertyInvoices') return null
+      return { label: r.mf.label, node: <InvoiceSubmit ctx={ctx} saveSoon={ctx.saveSoon ?? (() => {})} /> }
+    }
     case 'actionItemRmAdd': {
       if (ctx.form !== 'actionItemsForm' || !ctx.canWrite) return null
       const f = ctx.entry.fields

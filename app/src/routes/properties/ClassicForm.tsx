@@ -76,7 +76,9 @@ export function classicText(field: Field, value: unknown, rawType?: string): str
   if (kind === 'boolean') return value === true ? 'Yes' : ''
   if (kind === 'select' || kind === 'multiselect' || kind === 'relationship') {
     const ids = toIds(value)
-    const labels = ids.map(id => field.options?.find(o => o.value === id)?.label).filter(Boolean)
+    const labels = ids.map(id => field.options?.find(o => o.value === id)?.label).filter((l): l is string => !!l)
+    // Classic prints a relationship's entries sorted by name, case ignored (building Asset).
+    if (kind === 'relationship') labels.sort((a, b) => { const x = a.toLowerCase(), y = b.toLowerCase(); return x < y ? -1 : x > y ? 1 : 0 })
     return labels.length === ids.length && labels.length ? labels.join(', ') : (field.display ?? '')
   }
   if (field.display && !looksLikeHtml(field.display)) return field.display
@@ -103,6 +105,8 @@ function Signature({ field, value, editable, onChange, caption: boxLabel }: { fi
   const s = (value || {}) as SignatureValue & { pending?: boolean }
   // pending: the box as ticked here (a box signature can be unticked to clear it, as classic).
   const on = s.pending ?? !!s.signed
+  // A signed box: only its signer (or a super) may untick it; everyone else sees the signer's name.
+  const locked = !!s.signed && (s as { canClear?: boolean }).canClear === false
   const caption = s.signed && on
     ? classicSigText(s)
     : boxLabel || field.label
@@ -111,7 +115,7 @@ function Signature({ field, value, editable, onChange, caption: boxLabel }: { fi
       <input
         type="checkbox"
         checked={on}
-        disabled={!editable}
+        disabled={!editable || locked}
         onChange={e => onChange({ ...s, pending: e.target.checked })}
       />
       {caption}

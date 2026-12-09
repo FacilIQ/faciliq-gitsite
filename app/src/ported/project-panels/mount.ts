@@ -16,6 +16,8 @@
 import Swal from 'sweetalert2'
 import 'sweetalert2/dist/sweetalert2.min.css'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
+import { BASENAME } from '../../lib/base'
+import { maestroPost } from '../../lib/useMaestro'
 import { setSafeHtml } from '../../lib/safeHtml'
 import { closeWait, contractingSwal, popupWait, sanitize, wireCollapse } from '../project-contracting/mount'
 import { initCompleteCancel } from './vendor/completeCancel'
@@ -46,6 +48,47 @@ export interface PanelOptions {
 }
 
 const classicUrl = (u: string): string => (u.startsWith('/') ? CLASSIC_ORIGIN + u : u)
+
+/**
+ * + Invoice: /b/invoice commits a blank invoice and opens its classic edit page. The Maestro's
+ * invoiceCreate does the same and answers with the new invoice, which opens in the SPA (close=1: the
+ * tab closes after a save, as classic's refreshandclose does, so the panel's close watcher re-saves
+ * the project). The tab opens at once (a popup must open inside the click). Any other child URL opens
+ * on the classic site.
+ */
+export function openChild(href: string): Window | null {
+  let u: URL
+  try {
+    u = new URL(href, CLASSIC_ORIGIN || location.origin)
+  } catch {
+    return window.open(classicUrl(href), '_blank')
+  }
+  const q = u.searchParams
+  if (u.pathname !== '/b/invoice' || q.get('action') || !q.get('formEntryId')) return window.open(classicUrl(href), '_blank')
+  const w = window.open('about:blank', '_blank')
+  if (!w) return null
+  const say = (text: string) => {
+    try {
+      w.document.title = 'Invoice'
+      w.document.body.style.cssText = 'font-family:sans-serif;padding:24px;'
+      w.document.body.textContent = text
+    } catch {
+      /* the tab is gone */
+    }
+  }
+  say('Adding the invoice…')
+  maestroPost<{ recordId: string; invoiceId: string }>('invoiceCreate', {
+    projectEntryId: q.get('formEntryId'),
+    ...(q.get('rfpEntryId') ? { rfpEntryId: q.get('rfpEntryId') } : {}),
+    ...(q.get('noContract') === 'true' ? { noContract: true } : {}),
+    ...(q.get('historical') === 'true' ? { historical: true } : {}),
+  })
+    .then(r => {
+      w.location.href = `${location.origin}${BASENAME}/properties/${encodeURIComponent(r.recordId)}/propertyInvoices/${encodeURIComponent(r.invoiceId)}?close=1`
+    })
+    .catch(e => say((e instanceof Error ? e.message : String(e)) + ' Close this tab and use + Invoice again.'))
+  return w
+}
 
 /** "Unsaved changes" before a classic tab opens: the SPA reads the entry again when it closes. */
 function discardGate(): Promise<{ value?: boolean }> {
@@ -99,7 +142,7 @@ export function mountPanels(hosts: PanelHosts, html: PanelHtml, opts: PanelOptio
   hosts.invoices.addEventListener('click', openMaster)
   hosts.changeOrders.addEventListener('click', openMaster)
 
-  const spa = { reload: opts.reload, resave: opts.resave ?? null, isDirty: opts.isDirty, discardGate, classicUrl }
+  const spa = { reload: opts.reload, resave: opts.resave ?? null, isDirty: opts.isDirty, discardGate, classicUrl, openChild }
   const added: Array<[string, EventListenerOrEventListenerObject, boolean | AddEventListenerOptions | undefined]> = []
   const orig = document.addEventListener
   document.addEventListener = function (this: Document, type: string, fn: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions) {

@@ -313,6 +313,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [saveQueued, setSaveQueued] = useState(false)
   const [base, setBase] = useState<Values>({})
   const [draft, setDraft] = useState<Values>({})
   const [saving, setSaving] = useState(false)
@@ -454,6 +455,14 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   const setSlotsReady = useSetSlotsReady()
   useEffect(() => { if (load.state !== 'loading') setSlotsReady(true) }, [load.state, setSlotsReady])
 
+  // A report's own Submit sets fields, then saves once they are in the draft (save is read through a ref:
+  // it is declared after the early returns).
+  const saveRef = useRef<((e: FormEvent | null) => Promise<void>) | null>(null)
+  useEffect(() => {
+    if (!saveQueued) return
+    setSaveQueued(false)
+    void saveRef.current?.(null)
+  }, [saveQueued])
   if (load.state === 'loading') return <div className="dt__state"><Spinner /></div>
   if (load.state === 'error') {
     const title = load.error.code === 'NOT_FOUND' ? 'Not found' : 'This entry did not load'
@@ -510,6 +519,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
       hiddenOptions,
       fieldNode,
       submit: { key: submitKey, can: canSubmit && !submitInfo?.blocked, start: startSubmit },
+      saveSoon: () => setSaveQueued(true),
     })
   }
   const editable = (item: ViewItem) => {
@@ -540,6 +550,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
       && fieldKind(i.field.type) !== 'boolean' && isBlankValue(draft[i.field.key]))
   }
 
+  saveRef.current = (e: FormEvent | null) => save(e)
   async function save(e: FormEvent | null, submit = false) {
     e?.preventDefault()
     setConfirmSubmit(false)
@@ -577,6 +588,9 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
       if (submit) setSubmitInfo(null)
       setBanner({ tone: 'good', text: submit ? 'Saved and submitted for approval.' : 'Saved.' })
       onSaved?.(saved, creating)
+      // Opened by a project's + Invoice (close=1): close after the save, as classic's refreshandclose
+      // does; the project page re-saves when this tab closes.
+      if (new URLSearchParams(window.location.search).get('close') === '1') setTimeout(() => window.close(), 600)
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError(err instanceof Error ? err.message : 'Save failed.')
       if (apiErr.code === 'REQUIRED') {
@@ -643,7 +657,6 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         draft={draft}
         errors={fieldErrors}
         editable={editable}
-        helpShown={item => editable(item) || (!viewOnly && !!item.field.writable && !lockedKeys.includes(item.field.key) && item.field.control?.type === 'CUSTOM' && !!controlLock(item.field, base))}
         required={isRequired}
         onChange={change}
         renderMerge={renderMerge}

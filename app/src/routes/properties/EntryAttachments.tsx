@@ -52,7 +52,14 @@ function rowIcon(name: 'pencil' | 'trash', title: string): HTMLElement {
  * section follows (ExternalNotes).
  */
 
-export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings']
+export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings', 'propertyInvoices']
+/** Forms whose document uploads carry a fixed type per button (invoice: + Invoice, + Lien Release). */
+const FIXED_DOC_TYPES: Record<string, Array<{ type: string; label: string; title: string }>> = {
+  propertyInvoices: [
+    { type: 'invoice', label: 'Invoice', title: 'Add an invoice' },
+    { type: 'Lien release', label: 'Lien Release', title: 'Add a lien release' },
+  ],
+}
 
 interface Rows {
   notes: Array<{ id: string; date: string; note: string }>
@@ -63,8 +70,9 @@ interface Rows {
 }
 
 interface Attachments {
-  notes: string
-  documents: string
+  /** null where the form's page has no such list (buildings: no documents; invoices: no notes). */
+  notes: string | null
+  documents: string | null
   photos: string | null
   /** Attached Action Items (global-action-items), or null where the form has none. */
   actionItems?: string | null
@@ -271,7 +279,8 @@ function AddDialog({ kind, recordId, form, entryId, docTypes, initialType, onClo
   onClose: () => void
   onDone: (message: string) => void
 }) {
-  const typed = docTypes.some(t => t !== '')
+  const fixed = FIXED_DOC_TYPES[form]?.find(f => f.type === initialType)
+  const typed = !fixed && docTypes.some(t => t !== '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [date, setDate] = useState(today())
@@ -310,6 +319,7 @@ function AddDialog({ kind, recordId, form, entryId, docTypes, initialType, onClo
       Object.assign(base, { documentType: 'photo', photoType, requirePhotoType: '1' })
     } else {
       base.documentType = 'document'
+      if (fixed) base.fileType = fixed.type
       if (typed) {
         base.fileType = docType
         base.showInRfp = String(show)
@@ -348,7 +358,7 @@ function AddDialog({ kind, recordId, form, entryId, docTypes, initialType, onClo
     onDone(failed.length ? `${done} of ${files.length} uploaded. Not uploaded: ${failed.join(' ')}` : `${done} ${noun}${done === 1 ? '' : 's'} uploaded.`)
   }
 
-  const title = kind === 'note' ? 'Add a note' : kind === 'photo' ? 'Add photos' : 'Add a document'
+  const title = fixed ? fixed.title : kind === 'note' ? 'Add a note' : kind === 'photo' ? 'Add photos' : 'Add a document'
   return (
     <Modal
       open
@@ -586,7 +596,7 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
   const sections: Array<{ kind: Kind; title: string; html: string | null; add: string; ids: string }> = [
     { kind: 'actionItem', title: 'Attached Action Items', html: data.actionItems ?? null, add: '+ Action Item', ids: (data.rows.actionItems ?? []).map(r => r.id).join(' ') },
     { kind: 'note', title: 'Internal Notes', html: data.notes, add: '+ Note', ids: data.rows.notes.map(r => r.id).join(' ') },
-    { kind: 'document', title: 'Attached Documents', html: data.documents, add: '+ Document', ids: data.rows.documents.map(r => r.id).join(' ') },
+    { kind: 'document', title: FIXED_DOC_TYPES[form] ? 'Attached Invoices / Lien Release Documents' : 'Attached Documents', html: data.documents, add: '+ Document', ids: data.rows.documents.map(r => r.id).join(' ') },
     { kind: 'photo', title: 'Attached Photos', html: data.photos, add: '+ Photo', ids: data.rows.photos.map(r => r.id).join(' ') },
   ]
   const done = (msg: string) => {
@@ -615,7 +625,10 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
           }}><span className="boldPlus">+</span> {label}</button>
         )
         const canAddHere = ai ? !!data.canEditActionItems : data.canAdd
-        const add = canAddHere ? <>{plus(s.add.replace(/^\+ /, ''), s.kind)}{s.kind === 'document' && data.docTypes.includes('warranty') && plus('Warranty', 'document', 'warranty')}</> : undefined
+        const fixedTypes = s.kind === 'document' ? FIXED_DOC_TYPES[form] : undefined
+        const add = !canAddHere ? undefined
+          : fixedTypes ? <>{fixedTypes.map(f => <span key={f.type}>{plus(f.label, 'document', f.type)}</span>)}</>
+          : <>{plus(s.add.replace(/^\+ /, ''), s.kind)}{s.kind === 'document' && data.docTypes.includes('warranty') && plus('Warranty', 'document', 'warranty')}</>
         return (
           <InSlot key={s.kind} name={SLOT_OF[s.kind]} fallback={
             <Card
