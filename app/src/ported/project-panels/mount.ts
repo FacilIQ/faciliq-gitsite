@@ -9,7 +9,7 @@
 // - Server <script>, <link> and inline handlers are dropped; section collapse is wired here.
 // - Delete links (classic javascript: calls) are removed: deleting an invoice stays on the classic page.
 // - + Invoice and the invoice pencils open the classic form in a new tab; when that tab closes,
-//   the SPA reads the entry and the panels again.
+//   the SPA saves the project (Force Edit, as classic's Save and Refresh) and reads it again.
 // - Unsaved edits are the SPA editor's: the classic "discard?" gates ask the editor.
 // - Change order documents use a plain file input (no Dropzone).
 // - Document-level listeners the classic code adds are removed when the panels unmount.
@@ -39,6 +39,8 @@ export interface PanelOptions {
   reload: () => void
   /** Whether the entry editor has unsaved edits. */
   isDirty: () => boolean
+  /** After the classic invoice form closes: save the project (its post-save recomputes Final cost), then reload. */
+  resave?: () => void
 }
 
 const classicUrl = (u: string): string => (u.startsWith('/') ? CLASSIC_ORIGIN + u : u)
@@ -77,7 +79,7 @@ export function mountPanels(hosts: PanelHosts, html: PanelHtml, opts: PanelOptio
   prepare(hosts.invoices, html.invoices)
   prepare(hosts.changeOrders, html.changeOrders)
 
-  const spa = { reload: opts.reload, isDirty: opts.isDirty, discardGate, classicUrl }
+  const spa = { reload: opts.reload, resave: opts.resave ?? null, isDirty: opts.isDirty, discardGate, classicUrl }
   const added: Array<[string, EventListenerOrEventListenerObject, boolean | AddEventListenerOptions | undefined]> = []
   const orig = document.addEventListener
   document.addEventListener = function (this: Document, type: string, fn: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions) {

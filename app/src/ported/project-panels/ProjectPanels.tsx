@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ApiError, maestroGet } from '../../lib/useMaestro'
+import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Spinner } from '../../ui'
 import { mountPanels, type PanelHtml } from './mount'
 import './styles.css'
@@ -64,6 +64,18 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
         reload: () => {
           if (changedRef.current) changedRef.current()
           else setAttempt(n => n + 1)
+        },
+        // Classic saved the project when the invoice form closed (Force Edit + Save and Refresh),
+        // so the project post-save recomputed Final cost.
+        resave: () => {
+          const reread = () => {
+            if (changedRef.current) changedRef.current()
+            else setAttempt(n => n + 1)
+          }
+          maestroPost('projectResave', { recordId, form, entryId }).then(reread, (e: unknown) => {
+            console.warn('project save after invoice failed', e)
+            reread()
+          })
         },
       },
     )
