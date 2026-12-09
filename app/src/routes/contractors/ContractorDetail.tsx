@@ -6,6 +6,8 @@ import { valuesOf, viewSections } from '../../lib/manifest'
 import useMaestro from '../../lib/useMaestro'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
 import InfoEditor from './InfoEditor'
+import NewContactModal from './NewContactModal'
+import { createContact, getNewContact } from './staffApi'
 import { ContractorHeader } from '../../components/RecordHeader'
 import NotesTab from './NotesTab'
 import DocumentsTab from './DocumentsTab'
@@ -141,7 +143,7 @@ export default function ContractorDetail() {
           {[...visited].map(tab => (
             <div key={tab} hidden={tab !== active}>
               {tab === 'info' && <InfoTab info={data.info} contractorId={data.id} classicUrl={classic} onSaved={reload} />}
-              {tab === 'contacts' && <ContactsTab contacts={data.contacts} classicUrl={classic} />}
+              {tab === 'contacts' && <ContactsTab contacts={data.contacts} contractorId={data.id} onAdded={reload} />}
               {tab === 'notes' && <NotesTab contractorId={data.id} />}
               {tab === 'documents' && <DocumentsTab contractorId={data.id} />}
               {tab === 'properties' && <PropertiesTab contractorId={data.id} />}
@@ -214,7 +216,9 @@ function InfoTab({ info, contractorId, classicUrl, onSaved }: { info: Entry | nu
 /** Contractor Contacts columns, in the classic list's order, then ToS & Conduct. */
 const CONTACT_KEYS = ['firstName', 'lastName', 'title', 'mobilePhone', 'email', 'user', 'location', 'dateSent']
 
-function ContactsTab({ contacts, classicUrl }: { contacts: ContactRow[]; classicUrl: string }) {
+function ContactsTab({ contacts, contractorId, onAdded }: { contacts: ContactRow[]; contractorId: string; onAdded: () => void }) {
+  const [adding, setAdding] = useState(false)
+  const [notice, setNotice] = useState('')
   const columns = useMemo<Column<ContactRow>[]>(() => {
     const present = CONTACT_KEYS.filter(k => contacts.some(c => c.fields[k] && !isEmptyField(c.fields[k])))
     const cols: Column<ContactRow>[] = present.map(k => {
@@ -238,11 +242,22 @@ function ContactsTab({ contacts, classicUrl }: { contacts: ContactRow[]; classic
 
   return (
     <>
-    {classicUrl && (
-      <div className="tabtools">
-        <a className="btn btn--secondary btn--sm" href={classicUrl} target="_blank" rel="noopener noreferrer">+ Contact on classic</a>
-        <span className="muted">Adding a contact sends them the FacilIQ invite, so it stays on the classic page.</span>
-      </div>
+    <div className="tabtools">
+      <button type="button" className="btn btn--secondary btn--sm" onClick={() => { setNotice(''); setAdding(true) }}>+ Contact</button>
+    </div>
+    {notice && <div className="banner banner--good" role="status">{notice}</div>}
+    {adding && (
+      <NewContactModal
+        load={() => getNewContact(contractorId)}
+        create={values => createContact(contractorId, values)}
+        onClose={saved => {
+          setAdding(false)
+          if (saved) {
+            setNotice('Contact added.')
+            onAdded()
+          }
+        }}
+      />
     )}
     <DataTable
       caption="Contacts"

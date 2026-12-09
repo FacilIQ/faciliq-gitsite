@@ -9,10 +9,11 @@ import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
 import { FieldInput, badKeys, initialValues, outgoing, same } from '../properties/EntryEditor'
 import InfoEditor, { type EditForm } from '../contractors/InfoEditor'
 import DocumentsTab from '../contractors/DocumentsTab'
+import NewContactModal from '../contractors/NewContactModal'
 import { ContractorHeader } from '../../components/RecordHeader'
 import { Button, Card, DataTable, EmptyState, ErrorState, Modal, PageHeader, Spinner, type Column } from '../../ui'
 import {
-  getSelfContact, getSelfContacts, getSelfDocs, getSelfInfo, getTraining, saveSelfContact, saveSelfInfo, uploadSelfFiles,
+  createSelfContact, getSelfContact, getSelfContacts, getSelfDocs, getSelfInfo, getSelfNewContact, getTraining, saveSelfContact, saveSelfInfo, uploadSelfFiles,
   type SelfContactRow, type SelfContacts, type Training, type TrainingFile, type TrainingFolder,
 } from './selfApi'
 
@@ -20,7 +21,7 @@ import {
  * A contractor contact's own company: the classic record tabs Vendor/Contractor Info, Contacts,
  * Projects and Training. Info is the classic edit form (the fields a contractor may type, the
  * tenant's Required) with Attached Documents and the vendor packet under it. Contacts lists the
- * company's contacts; rows with a login can be edited here, the rest and + Contact open on
+ * company's contacts; + Contact adds one here (the classic post-save sends the invite); rows with a login are edited here, the rest open on
  * classic (saving them can send the FacilIQ invite). Training is the Shared Links page the
  * contractor tile opens, read-only. The Maestro checks every call.
  */
@@ -135,6 +136,7 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
   const [error, setError] = useState<unknown>(null)
   const [attempt, setAttempt] = useState(0)
   const [editing, setEditing] = useState<SelfContactRow | null>(null)
+  const [adding, setAdding] = useState(false)
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
@@ -170,7 +172,6 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
     return cols
   }, [data])
 
-  const addUrl = data?.addUrl ? classicRecordUrl(data.addUrl) : ''
   return (
     <Shell contractorId={contractorId} title="Contacts">
       <Card flush>
@@ -181,8 +182,8 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
         ) : (
           <>
             <div className="tabtools">
-              {addUrl && <a className="btn btn--secondary btn--sm" href={addUrl} target="_blank" rel="noopener noreferrer">+ Contact on classic</a>}
-              <span className="muted">Adding a contact sends them the FacilIQ invite, so it stays on the classic page. Contacts without a login are edited there too.</span>
+              <Button size="sm" variant="secondary" onClick={() => { setNotice(''); setAdding(true) }}>+ Contact</Button>
+              <span className="muted">Contacts without a login are edited on the classic page.</span>
             </div>
             {notice && <div className="banner banner--good" role="status">{notice}</div>}
             <DataTable
@@ -199,6 +200,19 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
           </>
         )}
       </Card>
+      {adding && (
+        <NewContactModal
+          load={() => getSelfNewContact(contractorId)}
+          create={values => createSelfContact(contractorId, values)}
+          onClose={saved => {
+            setAdding(false)
+            if (saved) {
+              setNotice('Contact added.')
+              setAttempt(n => n + 1)
+            }
+          }}
+        />
+      )}
       {editing && (
         <ContactEditor
           contractorId={contractorId}

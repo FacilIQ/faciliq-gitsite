@@ -66,6 +66,10 @@ export const getSelfContacts = (contractorId: string) => maestroGet<SelfContacts
 export const getSelfContact = (contractorId: string, contactId: string) =>
   maestroGet<EditForm>('contractorSelfContact', { contractorId, contactId })
 
+export const getSelfNewContact = (contractorId: string) => maestroGet<EditForm>('contractorSelfContactNew', { contractorId })
+export const createSelfContact = (contractorId: string, values: Values) =>
+  maestroPost<{ id: string }>('contractorSelfContactCreate', { contractorId, values })
+
 export const saveSelfContact = (contractorId: string, contactId: string, values: Values) =>
   maestroPost<EditForm>('contractorSelfContactSave', { contractorId, contactId, values })
 
