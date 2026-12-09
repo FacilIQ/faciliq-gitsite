@@ -1,0 +1,43 @@
+/* Copied from faciliq-relate-apps apps/merge-reports/vanilla/approval-signatures-merge/static/styles.css: the signature table (only its table.asTable rules; the page-wide ones are left out). */
+.asWrap { margin: 8px 0 16px; max-width: 1100px; padding: 8px 12px 12px 15px; border-left: 3px solid #74ACDF; background: #fff; color: #1B2F4E; }
+.asHeading { font-size: 12px; font-weight: 700; color: #1B2F4E; margin: 0 0 6px; }
+table.asTable { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.asTable th { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: #6b7280; font-weight: 700; padding: 6px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+table.asTable td { padding: 8px 10px; border-bottom: 1px solid #eef0f2; vertical-align: top; }
+table.asTable .asName { font-weight: 600; color: #1B2F4E; }
+table.asTable .asTitle { color: #6b7280; font-size: 11px; }
+table.asTable .asNotes { font-style: italic; color: #374151; }
+table.asTable .asCost { white-space: nowrap; font-weight: 600; }
+table.asTable .asMuted { color: #9aa1aa; }
+table.asTable tr.asRow-current .asMuted { color: #5b6573; }
+table.asTable tr.asRow-active > td, table.asTable tr.asRow-current > td { background: #eef5fc; }
+table.asTable tr.asRow-active > td:first-child, table.asTable tr.asRow-current > td:first-child { border-left: 3px solid #2470b3; }
+table.asTable tr.asRow-waiting > td, table.asTable tr.asRow-waiting .asName,
+table.asTable tr.asRow-upcoming > td, table.asTable tr.asRow-upcoming .asName { color: #9aa1aa; }
+table.asTable tr.asDivider > td { padding: 10px 10px 6px; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; font-weight: 700; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
+table.asTable textarea { width: 100%; min-height: 60px; }
+.asStatus { font-weight: 600; white-space: nowrap; }
+.asStatus-rejected { color: #B91C1C; }
+.asStatus-next, .asStatus-waiting { color: #2470b3; }
+.asDecision { display: inline-flex; gap: 6px; }
+.asEnhanced .asNative { display: none; }
+.asBtn { border: 1px solid; border-radius: 3px; padding: 3px 14px; font-size: 12px; line-height: 18px; font-weight: 600; background: #fff; cursor: pointer; }
+.asBtn-approve { color: #16A34A; border-color: #16A34A; }
+.asBtn-reject { color: #DC2626; border-color: #DC2626; }
+.asBtn-approve:hover, .asBtn-approve.asBtn-on { background: #16A34A; color: #fff; }
+.asBtn-reject:hover, .asBtn-reject.asBtn-on { background: #DC2626; color: #fff; }
+.asBtn-approve.asBtn-on:hover { background: #15803D; border-color: #15803D; }
+.asBtn-reject.asBtn-on:hover { background: #B91C1C; border-color: #B91C1C; }
+table.asTable tr.asRow-admin.asAdminLocked > td { background: #eef5fc; }
+table.asTable tr.asAdminLocked .asCtl, table.asTable tr.asAdminLocked .asAdminNote { display: none; }
+table.asTable tr.asRow-admin:not(.asAdminLocked) .asAdminBar { display: none; }
+.asAdminNote { margin-bottom: 6px; font-size: 11px; color: #5b6573; }
+.asBtn-admin { color: #2470b3; border-color: #2470b3; }
+.asBtn-admin:hover { background: #2470b3; color: #fff; }
+.asBtn:disabled { opacity: .6; cursor: default; }
+.asDecisionMsg { margin-top: 4px; font-size: 11px; color: #DC2626; }
+.asOnBehalf { font-style: italic; }
+.asFootnote { margin-top: 6px; font-size: 11px; color: #6b7280; }
+@media only screen and (max-width: 767px) {
+  .asWrap { overflow-x: auto; }
+}

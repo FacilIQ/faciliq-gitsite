@@ -963,3 +963,19 @@ export function mountApprovalPage(root: HTMLElement, data: ApprovalPageData, o: 
     root.classList.remove("approvalPage");
   };
 }
+
+/**
+ * The same Approve / Reject dialog for one row of a record's Approval Signatures table (the classic
+ * report's page script opens the Pending Approvals dialog too). `host` must sit inside
+ * #ap-root[data-app="approvals"] so the dialog styles reach it.
+ */
+export function openRowDecision(
+  host: HTMLElement,
+  card: { title: string; decide: DecideTarget; asAdmin?: boolean; pendingWith?: string },
+  approve: boolean,
+  signerName: string,
+  onDecided: (res: any) => void | Promise<void>,
+): void {
+  const ctx: MountCtx = { host, disposed: false, open: () => {}, reload: () => {}, observers: [] };
+  openDecisionDialog(ctx, card as never, approve, signerName, undefined as never, onDecided);
+}

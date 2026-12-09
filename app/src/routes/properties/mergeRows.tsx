@@ -23,6 +23,8 @@ import { statusBadgeStyle } from '../../ported/incident-reports/lib/statusPill'
 import { classicSigText, type MergeSlot } from './ClassicForm'
 import { SlotTarget } from './slots'
 import Reallocations from '../../ported/reallocation/Reallocations'
+import ApprovalSignatures from '../../ported/approval-signatures/ApprovalSignatures'
+import ChangeHistoryButton from '../../ported/change-history/ChangeHistoryButton'
 
 type MergeRow = Extract<ClassicRow, { kind: 'merge' }>
 
@@ -254,6 +256,12 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
       if (ctx.submit?.can) return { label: r.mf.label, node: <button type="button" className="btn btn-default" onClick={ctx.submit.start}>Submit for approval</button> }
       return null
     }
+    case 'approvalSignaturesMerge':
+      return { label: r.mf.label, node: <ApprovalSignatures recordId={ctx.recordId} form={ctx.form} entryId={ctx.entry.id} onChanged={ctx.reload} /> }
+    case 'changeHistoryCapex':
+    case 'changeHistoryRm':
+      if (ctx.form !== 'projects' && ctx.form !== 'maintenanceReq') return null
+      return { label: r.mf.label, node: <ChangeHistoryButton recordId={ctx.recordId} form={ctx.form} entryId={ctx.entry.id} onChanged={ctx.reload} /> }
     case 'reallocation':
       // Rows only when the project has moves (the row hides itself while empty).
       return { label: r.mf.label, node: <Reallocations entryId={ctx.entry.id} /> }
