@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../../lib/useMaestro'
-import { controlLock, fieldKind, isEditableKind, type Entry, type Field } from '../../lib/fields'
+import { controlLock, fieldKind, isEditableKind, type Entry, type Field, type SignatureValue } from '../../lib/fields'
 import { viewSections } from '../../lib/manifest'
 import { FieldInput, badKeys, initialValues, outgoing, same } from '../properties/EntryEditor'
-import { Button, ErrorState, Spinner } from '../../ui'
+import { Button, Checkbox, ErrorState, Spinner } from '../../ui'
 import { getInfoForm, saveInfo } from './staffApi'
 
 /*
@@ -27,6 +27,20 @@ export interface EditForm {
 export interface InfoEditorApi {
   load: () => Promise<EditForm>
   save: (values: Values) => Promise<EditForm>
+}
+
+/**
+ * A signature the caller may sign here (Authorized Signature), as the classic signature box: tick
+ * to sign as yourself on Save, untick to clear. The draft holds true / false.
+ */
+function SignField({ field, checked, onChange, error }: { field: Field; checked: boolean; onChange: (v: boolean) => void; error?: string }) {
+  const s = (field.value || {}) as SignatureValue
+  return (
+    <div className="field">
+      <span className="field__label">{field.label}</span>
+      <Checkbox label={checked && s.signed ? `Signed${s.by ? ` by ${s.by}` : ''}${s.at ? ` on ${new Date(s.at).toLocaleString()}` : ''}` : 'Sign'} name={field.key} error={error} checked={checked} onChange={v => onChange(v === true)} />
+    </div>
+  )
 }
 
 const isBlank = (v: unknown) =>
@@ -73,6 +87,10 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec
 
   const adopt = (f: EditForm) => {
     const v = initialValues(f.entry, false)
+    // Signatures edit as a box: signed or not.
+    for (const fl of Object.values(f.entry.fields)) {
+      if (fieldKind(fl.type) === 'signature') v[fl.key] = !!(fl.value as SignatureValue | null)?.signed
+    }
     setForm(f)
     setBase(v)
     setDraft(v)
@@ -96,7 +114,8 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec
   const fields = Object.values(entry.fields).filter(f => !exclude.includes(f.key))
   const ak = spec.archiveKey
   const archiving = !!ak && (base[ak] === true || draft[ak] === true)
-  const editable = (f: Field) => f.writable && form.editKeys.includes(f.key) && isEditableKind(fieldKind(f.type), f) && !controlLock(f, base)
+  const signable = (f: Field) => fieldKind(f.type) === 'signature'
+  const editable = (f: Field) => f.writable && form.editKeys.includes(f.key) && (isEditableKind(fieldKind(f.type), f) || signable(f)) && !controlLock(f, base)
   const required = (f: Field) => !!f.required && !archiving
   const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
   const sections = viewSections(spec.form, { ...entry, fields: Object.fromEntries(fields.map(f => [f.key, f])) }, draft)
@@ -156,7 +175,9 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec
         <section key={s.id} className="fsection">
           {s.label && <h3 className={`fsection__title${s.nested ? ' fsection__title--nested' : ''}`}>{s.label}</h3>}
           <div className="formgrid">
-            {s.items.map(({ field }) => (
+            {s.items.map(({ field }) => signable(field) && editable(field) ? (
+              <SignField key={field.key} field={field} checked={draft[field.key] === true} error={errors[field.key]} onChange={v => change(field.key, v)} />
+            ) : (
               <FieldInput
                 key={field.key}
                 field={field}

@@ -253,3 +253,5 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Non-TLA staff can see contractor bank and tax details (classic does the same).
 - Every + Contact save sends the FacilIQ invite; there is no way to add a contact without inviting.
 - Incidents / R&M dashboard saved searches do not save from the SPA: the classic reports endpoint would need a change.
+- (done 12-09) Contractor Tax ID, ACH answer, bank fields and Authorized Signature: edited in the SPA by staff (any who can open the contractor, as classic) and by the contractor on Company Info. Authorized Signature is a box, as classic's: tick signs as you on Save. Checked: the staff (super and non-TLA) and contractor forms carry all 8 fields; a contractor save of Bank Name stored and was put back. Clearing a signature someone else signed is refused by the platform (Kirk's signature on the test company stayed). Signing a blank signature is to be checked on the second test contractor. Still classic: Contractor logo, Accounting code (no formula id).
+- (done 12-09) Action Items Delete run end to end on an E2E item (8 → 7).

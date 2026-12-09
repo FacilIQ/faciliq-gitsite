@@ -23,8 +23,8 @@ import {
  * Notes (internal + vendor correspondence), Documents and the vendor packet, Selected Properties
  * (picker + property review) and Projects. The Maestro gates every call (the contractor is on the
  * caller's Contractors list, or the caller is a super; otherwise 404). Still on the classic page:
- * + Contact (its save sends the FacilIQ invite), Tax ID / EIN / ACH and bank / Authorized
- * Signature / logo / Active / Records only, and deleting documents.
+ * + Contact (its save sends the FacilIQ invite),
+ * logo / Active / Records only, and deleting documents.
  */
 
 interface ContractorRowSummary {
