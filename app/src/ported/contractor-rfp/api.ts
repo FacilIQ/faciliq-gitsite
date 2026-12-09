@@ -180,6 +180,40 @@ export async function clearStaleResponse(rfpId: string): Promise<void> {
   if (!r.body || r.body.success !== true) throw new Error((r.body && r.body.error) || 'Could not get this job ready for your answer.')
 }
 
+export interface AgreementSignature {
+  fieldId: string
+  fieldLabel: string
+  signatureType: 'contractor' | 'staff' | string
+  isSigned: boolean
+  required: boolean
+}
+
+export interface Agreement {
+  agreementId: string
+  agreementName: string
+  mergedContent: string
+  signatureMetadata: AgreementSignature[]
+}
+
+/** The contract as the classic View/Sign dialog shows it: /b/agreements getAgreement. */
+export async function getAgreement(agreementId: string): Promise<Agreement> {
+  let res: Response
+  try {
+    res = await fetch('/b/agreements?action=getAgreement&agreementId=' + encodeURIComponent(agreementId), { credentials: 'same-origin', cache: 'no-store' })
+  } catch {
+    throw new ApiError('Could not reach the server. Check your connection.', { code: 'NETWORK' })
+  }
+  const body = await readJson(res)
+  if (!res.ok || !body || typeof body.mergedContent !== 'string') throw new Error('Failed to load agreement')
+  return body as Agreement
+}
+
+/** Sign one contractor signature on a contract (classic: one POST per ticked signature). */
+export async function signAgreement(agreementId: string, fieldId: string): Promise<void> {
+  const r = await postJson('/b/agreements?action=signAgreement&agreementId=' + encodeURIComponent(agreementId) + '&fieldId=' + encodeURIComponent(fieldId), {})
+  if (!r.body || r.body.success !== true) throw new Error((r.body && r.body.error) || 'Some signatures failed to save')
+}
+
 /** True while the vendor account is still under review for this contractor (classic: blocks answers). */
 export async function projectWorkBlocked(contractorId: string): Promise<boolean> {
   try {

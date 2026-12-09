@@ -28,3 +28,7 @@
 .crfp__noteText { white-space: pre-wrap; }
 .crfp__grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .crfp__fileHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+
+/* Contract dialog: the merged contract as classic shows it. */
+.crfp__contract { max-height: 60vh; overflow: auto; }
+.crfp__contract .relateSig { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }

@@ -10,11 +10,14 @@ import {
   clearStaleResponse,
   money,
   projectWorkBlocked,
+  signAgreement,
   updateBid,
   uploadFiles,
   type RfpChangeOrder,
+  type RfpContract,
   type RfpPayload,
 } from './api'
+import ContractDialog from './ContractDialog'
 import Correspondence from './Correspondence'
 import Invoices from './Invoices'
 import './styles.css'
@@ -23,7 +26,8 @@ import './styles.css'
  * A contractor's project (one RFP or contract), ported from the classic contractor edit page and
  * the merge reports on it: the response section (Submit bid, Accept / Reject job, bid change), the
  * attached documents, and change orders. Writes post what the classic page posts (see api.ts).
- * Invoices and lien releases: Invoices.tsx. Contract signing, photos and notes still open on the classic page.
+ * Invoices and lien releases: Invoices.tsx. Contract signing: ContractDialog.tsx. Photos and notes
+ * still open on the classic page.
  */
 
 const CONTRACTOR_TERMS =
@@ -152,7 +156,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
       <Invoices data={data} busy={busy} act={act} reload={load} />
       <Correspondence contractorId={contractorId} />
       <Card title="Also on the classic page">
-        <p className="crfp__muted">Contract signing, photos and project notes for this job are still on the classic page.</p>
+        <p className="crfp__muted">Photos and project notes for this job are still on the classic page.</p>
         {classic && <p><a href={classic} target="_blank" rel="noopener noreferrer">Open this job on the classic site</a></p>}
       </Card>
       <Modal
@@ -259,19 +263,51 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
   const r = data.response
   const [bid, setBid] = useState<number | null>(data.bidAmount)
   const [problem, setProblem] = useState('')
+  const [viewing, setViewing] = useState<RfpContract | null>(null)
   const nte = data.nteAmount || 0
+  const unsigned = data.contracts.filter(c => c.active && !c.signed)
 
-  const respond = (answer: 'submitBid' | 'accept' | 'reject', withBid: boolean) =>
-    act(async () => {
-      if (r.staleResponse) await clearStaleResponse(data.id)
-      await maestroPost('contractorRfpRespond', {
-        contractorId: data.contractorId,
-        entryId: data.id,
-        answer,
-        ...(withBid && bid != null ? { bidAmount: bid } : {}),
-      })
-      return answer === 'submitBid' ? 'Bid submitted' : answer === 'accept' ? 'Job accepted' : r.mode === 'contracted' ? 'Contract rejected' : 'Job rejected'
+  const send = async (answer: 'submitBid' | 'accept' | 'reject', withBid: boolean) => {
+    if (r.staleResponse) await clearStaleResponse(data.id)
+    await maestroPost('contractorRfpRespond', {
+      contractorId: data.contractorId,
+      entryId: data.id,
+      answer,
+      ...(withBid && bid != null ? { bidAmount: bid } : {}),
     })
+    return answer === 'submitBid' ? 'Bid submitted' : answer === 'accept' ? 'Job accepted' : r.mode === 'contracted' ? 'Contract rejected' : 'Job rejected'
+  }
+  const respond = (answer: 'submitBid' | 'accept' | 'reject', withBid: boolean) => act(() => send(answer, withBid))
+
+  const amountKnown = () => data.contractAmount != null || data.bidAmount != null || bid != null
+
+  /**
+   * Classic: signing is accepting. Save each ticked signature; once the last contract is signed,
+   * accept the job (signing was the confirmation). Otherwise say what is left.
+   */
+  const confirmContract = (contract: RfpContract, fieldIds: string[]) => {
+    if (!fieldIds.length) { setViewing(null); return }
+    act(async () => {
+      for (const id of fieldIds) await signAgreement(contract.id, id)
+      setViewing(null)
+      if (r.mode !== 'contracted' || r.acceptJob.signed) return 'Agreement confirmed successfully'
+      const left = unsigned.filter(c => c.id !== contract.id).length
+      if (left) return `Contract signed. You have ${left} more contract${left > 1 ? 's' : ''} to sign before the job is accepted.`
+      if (!amountKnown()) return 'Contract signed. Enter your bid amount, then click Sign contract to accept the job.'
+      if (blocked) return 'Contract signed. ' + REVIEW_MESSAGE
+      await send('accept', data.bidAmount == null && data.contractAmount == null)
+      return 'Contract signed and job accepted'
+    })
+  }
+
+  /** Classic Sign contract: open the next unsigned contract; with none left, accept the job. */
+  const signContract = () => {
+    setProblem('')
+    if (blocked) { setProblem(REVIEW_MESSAGE); return }
+    if (!amountKnown()) { setProblem('This contract has no amount. Enter your bid amount above before signing.'); return }
+    if (unsigned.length) { setViewing(unsigned[0]); return }
+    accept()
+  }
 
   const guard = (): boolean => {
     setProblem('')
@@ -344,25 +380,23 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
           {r.mode === 'assigned' ? 'Accept it to begin work, or reject it to return it.' : 'Review the contract, then sign or reject it.'}</p>
         {data.contracts.length > 0 && (
           <table className="crfp__table">
-            <thead><tr><th>Contract</th><th>Contract amount</th><th>Status</th></tr></thead>
+            <thead><tr><th>Contract</th><th>Contract amount</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {data.contracts.map(c => (
                 <tr key={c.id}>
                   <td>{c.label || c.name}</td>
                   <td>{data.contractAmount != null ? money(data.contractAmount) : data.bidAmount != null ? money(data.bidAmount) : 'Not set'}</td>
                   <td><Pill tone={!c.active ? 'neutral' : c.signed ? 'good' : 'pending'}>{!c.active ? 'Cancelled' : c.signed ? 'Signed' : 'Awaiting signature'}</Pill></td>
+                  <td>{c.active && <Button variant="secondary" size="sm" onClick={() => setViewing(c)}>View</Button>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-        {r.mode === 'contracted' && r.unsignedContracts > 0 && (
-          <p className="crfp__muted">Signing a contract is still on the classic page (Open in classic). Once every contract is signed, accept the job here.</p>
-        )}
         {needsBid && <MoneyInput id="crfp-bid-accept" label="Bid amount" value={bid} onChange={setBid} required />}
         <div className="crfp__actions">
-          <Button variant="approve" loading={busy} onClick={accept} disabled={r.mode === 'contracted' && r.unsignedContracts > 0}>
-            {r.mode === 'assigned' ? 'Accept job' : 'Accept job (contracts signed)'}
+          <Button variant="approve" loading={busy} onClick={r.mode === 'assigned' ? accept : signContract}>
+            {r.mode === 'assigned' ? 'Accept job' : 'Sign contract'}
           </Button>
           <Button variant="danger" loading={busy} onClick={reject}>{r.mode === 'assigned' ? 'Reject job' : 'Reject contract'}</Button>
         </div>
@@ -377,6 +411,15 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
       {blocked && <p className="crfp__warn" role="alert">{REVIEW_MESSAGE}</p>}
       {body}
       {problem && <p className="crfp__warn" role="alert">{problem}</p>}
+      {viewing && (
+        <ContractDialog
+          agreementId={viewing.id}
+          title={viewing.name || viewing.label}
+          busy={busy}
+          onClose={() => setViewing(null)}
+          onConfirm={ids => confirmContract(viewing, ids)}
+        />
+      )}
     </Card>
   )
 }
