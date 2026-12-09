@@ -5,12 +5,14 @@ import { contractorProjectsPath, rememberCompany } from '../lib/contractorCompan
 import { useMaestro } from '../lib/useMaestro'
 import { useSession } from '../session'
 import { Button, Card, EmptyState, ErrorState, PageHeader } from '../ui'
+import LegalGate from './LegalGate'
 
 /*
  * Home for a contractor contact. The Maestro runs the classic contractor homepage's server code
  * (GET /b/faciliqMaestro?action=contractorHome[&company=<id>] -> { html, redirectTo }):
  *   - redirectTo = the company's Projects tab (onboarded)  -> the SPA Projects route
- *   - redirectTo = a singleblock.jsp page (legal gate)     -> a card that opens it on the classic site
+ *   - redirectTo = a singleblock.jsp page (legal gate)     -> LegalGate (the classic acknowledgment,
+ *                                                             ported); signed or not required -> classic card
  *   - html = the multi-company chooser                     -> ported chooser
  *   - neither                                              -> a card that opens the classic Home
  * Signing documents, the vendor packet and every other write stay on the classic site.
@@ -94,7 +96,7 @@ export default function ContractorHome() {
     const projectsFor = projectsCompany(redirectTo)
     if (projectsFor) return <ToProjects company={projectsFor} />
     if (/singleblock\.jsp/i.test(redirectTo)) {
-      return (
+      const classicCard = (
         <>
           <Welcome subtitle="One step before you can see your projects." />
           <Card>
@@ -107,6 +109,7 @@ export default function ContractorHome() {
           </Card>
         </>
       )
+      return <LegalGate onDone={reload} fallback={classicCard} />
     }
     return (
       <>

@@ -1,0 +1,8 @@
+.lg__lead { margin: 0 0 12px; color: var(--muted); }
+.lg__doc { border: 1px solid var(--line); border-radius: var(--radius-sm); margin: 0 0 10px; background: var(--surface, #fff); }
+.lg__doc > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+.lg__body { padding: 0 14px 12px; max-height: 360px; overflow: auto; }
+.lg__body h4 { margin: 12px 0 4px; }
+.lg__ack { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 14px; }
+.lg__check { display: flex; gap: 8px; align-items: flex-start; }
+.lg__error { margin: 0; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--red-50); color: var(--red-700); }
