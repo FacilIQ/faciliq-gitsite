@@ -272,3 +272,13 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 Plan: docs/FORM-PARITY-PLAN.md. Jerem 12-09: Projects (and other forms) do not match classic in styling or in which fields show; classic hides by project type, checkboxes and scripts. Every form, front end and Relate side.
 - (12-09) Comparison: classic must be viewed with its real CSS (a proxy that forwards every GET as admin), not as text. tools/compare/classic-rows.js lists classic's visible rows (field, label, value, editable, grouped indent).
 - (12-09) First finding, Projects (OBR, Approved): SPA shows OBR / Lender requirements (children of the "Type of project master merge" merge-report group), Category (script-hidden in classic), and lacks Status pill, Asset link, Reschedule project, OBR cost line, Edit work details, Convert to R&M, the Work Status section. Expected date shows ISO, not MM/DD/YYYY.
+- (12-09 PM) Harness: tools/compare/compare-form.mjs, run per entry. Projects (7 entries), R&M (4), Incident reports (5) now match row for row, apart from the exceptions below.
+- (12-09 PM) Fixed along the way: radio Yes / No fields (labels, order, unanswered = placeholder), retired options hidden, Store Info, incident panels in their form rows, Completed shown only with the incident completion permission and no unsigned approvals, incident Status pill and row order, Action Items Delete column, relationship cells without brackets, signature captions ("Submit", "This IR is Complete"), Change Cost / Edit work details dialogs at classic size (classic runs SweetAlert2 8 at a 10px root), cost inputs 93px, the change order "return to the master project" link opens the master in the SPA.
+- Exceptions (classic differs, the GitSite follows main):
+  - Projects / R&M description: "Draft / Improve from photos" is on Config from an unmerged teammate branch.
+  - R&M RFP widget (bid documents link, View contract): Config runs PR #461 (RFP-level bids), not merged.
+  - Incident cancel lock and its note: from feat/rejected-incident-report, not merged.
+  - A signed Submit IR / Completed can be unticked on classic (clears the signature). The GitSite keeps it locked: unsigning would leave the approval rows it started.
+  - Approval Signatures: the Ownership approval block (third-party properties) is not ported.
+  - Change Cost host quirk flag stays off (the classic regex was org-specific).
+  - Fonts: classic uses Lato; the SPA does not, so widths of text and buttons differ slightly.
