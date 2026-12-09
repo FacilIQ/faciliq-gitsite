@@ -99,11 +99,11 @@ function HelpIcon({ label, html }: { label: string; html: string }) {
   )
 }
 
-function Signature({ field, value, editable, onChange }: { field: Field; value: unknown; editable: boolean; onChange: (v: unknown) => void }) {
+function Signature({ field, value, editable, onChange, caption: boxLabel }: { field: Field; value: unknown; editable: boolean; onChange: (v: unknown) => void; caption?: string }) {
   const s = (value || {}) as SignatureValue & { pending?: boolean }
   const caption = s.signed
     ? classicSigText(s)
-    : field.label
+    : boxLabel || field.label
   return (
     <label className={`rform__btn rform__sig${!editable ? ' rform__btn--off' : ''}`}>
       <input
@@ -140,7 +140,7 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
   if (kind === 'signature') {
     // An unsigned signature the viewer cannot sign prints the platform's placeholder.
     if (!editable && !(value as SignatureValue | null)?.signed) return <div className="rform__static"><span className="inactive">[<i>no data</i>]</span></div>
-    return <><Signature field={field} value={value} editable={editable} onChange={onChange} />{errEl}</>
+    return <><Signature field={field} value={value} editable={editable} onChange={onChange} caption={mf?.checkboxLabel} />{errEl}</>
   }
 
   // A radio Yes / No field: two labelled radios (labels and order from the field), read-only as
@@ -180,6 +180,7 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
     const text = classicText(field, value, mf?.rawType)
     // The status reports (view-only capex / R&M project status) badge the read-only Status field.
     if (pillStatus && field.key === 'status' && text) return <div className="rform__static"><StatusPill label={text} /></div>
+    if (pillStatus && field.key === 'irStatus' && text) return <div className="rform__static"><StatusPill label={text} kind="incident" /></div>
     // An empty read-only field prints the platform's placeholder.
     if (!text) return <div className="rform__static"><span className="inactive">[<i>no data</i>]</span></div>
     return <div className="rform__static">{text}</div>
@@ -322,7 +323,7 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       const size = mf?.size && mf.size > 0 ? mf.size : 40
       return (
         <>
-          <input id={id} type="text" className={`rform__input${invalid}`} style={{ width: `${Math.min(size * 7.6 + 15, 640)}px` }}
+          <input id={id} type="text" className={`rform__input${invalid}`} style={{ width: `${Math.min(Math.round(size * 7.06 + 36.5), 640)}px` }}
             placeholder={mf?.placeholder} value={value === null || value === undefined ? '' : String(value)} onChange={e => onChange(e.target.value)} />
           {errEl}
         </>

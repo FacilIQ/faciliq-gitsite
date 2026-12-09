@@ -18,6 +18,8 @@ export interface Field {
   type: string
   value: unknown
   display: string | null
+  /** A radio Yes / No nobody answered (value false): classic shows no choice / the placeholder. */
+  unset?: boolean
   writable: boolean
   options?: FieldOption[]
   /** The tenant's Required checkbox (single-entry reads). */
@@ -134,6 +136,12 @@ export function isEditableKind(kind: FieldKind, field?: Field): boolean {
 /** The form's Submit signature, signed through save `submit: true` (Maestro SUBMIT_SIGNATURES). */
 export const SUBMIT_SIGNATURES: Record<string, string> = { projects: 'fsmSubmit', maintenanceReq: 'rmFsmSubmit', incidentReport: 'submitSig' }
 
+/**
+ * Signatures the classic edit page signs in place (a box + Save), as the Maestro's BOX_SIGNATURES:
+ * the save sends true to sign. Every other signature is signed by its own flow.
+ */
+export const BOX_SIGNATURES: Record<string, string[]> = { vendorContractorInfo: ['authorizedSignature'], incidentReport: ['jobCompleted'] }
+
 /** Forms whose new entries hang off an asset (the classic "New project" starts from one). */
 export const ASSET_LINKED_FORMS = ['projects', 'maintenanceReq']
 
@@ -147,6 +155,8 @@ export function controlHolds(c: FieldControl, controller: unknown): boolean {
     return want === 'signed' || want === 'true' ? signed : want === 'unsigned' || want === 'false' ? !signed : false
   }
   if (typeof controller === 'boolean') return String(controller) === want
+  // An unanswered radio Yes / No reads as No, as the platform's own control does.
+  if (controller === null && (want === 'true' || want === 'false')) return want === 'false'
   const ids = Array.isArray(controller) ? controller.map(String) : controller == null || controller === '' ? [] : [String(controller)]
   return ids.includes(want)
 }

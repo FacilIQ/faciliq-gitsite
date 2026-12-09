@@ -161,7 +161,16 @@ function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }
         a.appendChild(rowIcon('pencil', 'Edit'))
         cell.appendChild(a)
       }
-      if (canDelete) cell.appendChild(rowButton('delete', id, 'Delete'))
+      if (canDelete && kind !== 'actionItem') cell.appendChild(rowButton('delete', id, 'Delete'))
+    })
+    // Action items keep classic's own Delete column: its trash runs the SPA delete.
+    list.querySelectorAll<HTMLElement>('td.Delete').forEach(cell => {
+      // Classic: href="JavaScript:delAndPersist(..., '<row id>')" (the sanitizer keeps it as data-js-href).
+      const link = cell.querySelector('a')
+      const raw = link?.getAttribute('data-js-href') || link?.getAttribute('href') || ''
+      const id = /'([0-9A-Za-z_]+)'\)\s*$/.exec(raw)?.[1] || ''
+      cell.replaceChildren()
+      if (kind === 'actionItem' && canEdit && id && listed.has(id)) cell.appendChild(rowButton('delete', id, 'Delete'))
     })
     // Files and the classic photo Edit open in a new tab.
     list.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
@@ -474,7 +483,8 @@ function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
     setError('')
     setBusy(true)
     try {
-      await maestroPost('entryAttachmentDelete', { ...target, kind, rowId })
+      if (kind === 'actionItem') await maestroPost('actionItemDelete', { recordId: target.recordId, entryId: rowId })
+      else await maestroPost('entryAttachmentDelete', { ...target, kind, rowId })
       onDone(`The ${NOUN[kind]} was deleted.`)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))

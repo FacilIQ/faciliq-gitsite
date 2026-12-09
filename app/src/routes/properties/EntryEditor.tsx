@@ -11,7 +11,7 @@ import { defaultMerge, reportFid } from './mergeRows'
 import { InSlot, SlotHost, useSetSlotsReady } from './slots'
 import type { ClassicRow } from '../../lib/manifest'
 import {
-  ASSET_LINKED_FORMS, SUBMIT_SIGNATURES, controlLock, fieldKind, formLabel, isEditableKind, looksLikeHtml,
+  ASSET_LINKED_FORMS, BOX_SIGNATURES, SUBMIT_SIGNATURES, controlLock, fieldKind, formLabel, isEditableKind, looksLikeHtml,
   type Entry, type Field, type FieldKind, type FormData, type SignatureValue,
 } from '../../lib/fields'
 import {
@@ -78,6 +78,7 @@ function localToIso(s: string): string | null {
 
 /** What the Maestro is sent for one key: blanks become null except for text. */
 export function outgoing(kind: FieldKind, v: unknown): unknown {
+  if (kind === 'signature') return !!(v && typeof v === 'object' && (v as { pending?: boolean }).pending)
   if (v === '' && kind !== 'text' && kind !== 'memo') return null
   return v
 }
@@ -85,7 +86,7 @@ export function outgoing(kind: FieldKind, v: unknown): unknown {
 export function initialValues(entry: Entry, blank: boolean): Values {
   const out: Values = {}
   for (const f of Object.values(entry.fields)) {
-    out[f.key] = blank ? blankValue(fieldKind(f.type)) : f.value ?? null
+    out[f.key] = blank ? blankValue(fieldKind(f.type)) : f.unset ? null : f.value ?? null
   }
   return out
 }
@@ -469,7 +470,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   // Manifest sections, evaluated against the live draft so showWhen follows the user's edits.
   // Fields the tenant's field control hides (HIDDEN_DEFAULT, or CUSTOM hidden for the stored values).
   // Classic rows: headers, fields, merge-report slots, in layout order, for the live draft.
-  const rows = classicRows(form, entry, draft, hiddenKeys, base)
+  const rows = incidentLayout(form, classicRows(form, entry, draft, hiddenKeys, base), hiddenKeys)
     .filter(r => r.kind !== 'field' || controlLock(r.item.field, base) !== 'hidden')
   const items = rows.flatMap(r => r.kind === 'field' ? [r.item] : [])
   const startSubmit = () => {
@@ -510,7 +511,16 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
       submit: { key: submitKey, can: canSubmit && !submitInfo?.blocked, start: startSubmit },
     })
   }
-  const editable = (item: ViewItem) => !viewOnly && canEdit(item, entry.fields[item.field.key], base, lockedKeys)
+  const editable = (item: ViewItem) => {
+    const k = item.field.key
+    if (viewOnly || fieldKind(item.field.type) !== 'signature') return !viewOnly && canEdit(item, entry.fields[k], base, lockedKeys)
+    const signed = !!(entry.fields[k]?.value as SignatureValue | undefined)?.signed
+    // Submit IR: its box is the submit (confirm, then save with submit), as classic's box + Save.
+    if (form === 'incidentReport' && k === submitKey) return canSubmit && !submitInfo?.blocked
+    // A box signature (Completed on an incident): signed in place while unsigned.
+    if ((BOX_SIGNATURES[form] ?? []).includes(k)) return !signed && !lockedKeys.includes(k) && !!item.field.writable && !controlLock(item.field, base)
+    return false
+  }
   const submitKey = submitInfo?.key ?? SUBMIT_SIGNATURES[form]
   const submitSigned = !!(entry.fields[submitKey]?.value as SignatureValue | undefined)?.signed
   const canSubmit = !!submitInfo && !viewOnly && !submitSigned
@@ -590,6 +600,10 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   }
 
   function change(key: string, v: unknown) {
+    if (form === 'incidentReport' && key === submitKey) {
+      if ((v as { pending?: boolean } | null)?.pending) startSubmit()
+      return
+    }
     setDraft(d => ({ ...d, [key]: v }))
     if (fieldErrors[key]) {
       setFieldErrors(errs => {
@@ -634,7 +648,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         renderMerge={renderMerge}
         sectionTools={sectionTools}
         hiddenOptions={hiddenOptions}
-        pillStatus={form === 'projects' || form === 'maintenanceReq'}
+        pillStatus={form === 'projects' || form === 'maintenanceReq' || form === 'incidentReport'}
       />
       {(anyWritable || onCancel) && (
         <div className="formactions">
@@ -671,10 +685,33 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
           <Button loading={saving} onClick={() => void save(null, true)}>Submit</Button>
         </>}
       >
-        <p>You won't be able to undo this after submitting, and will no longer be able to edit the {form === 'projects' ? 'project' : 'request'}.</p>
+        <p>You won't be able to undo this after submitting, and will no longer be able to edit the {form === 'projects' ? 'project' : form === 'incidentReport' ? 'incident report' : 'request'}.</p>
       </Modal>
     </form>
   )
+}
+
+/**
+ * The incident report page as incident-report-master-merge arranges it: Claims above the
+ * Submit / Complete Report section, Status above Submit IR, and the Complete Report header gone
+ * when the Completed signature is hidden.
+ */
+function incidentLayout<R extends { kind: string; id: string; label?: string; item?: ViewItem; mf?: { mergeReport?: { id?: string } } }>(form: string, rows: R[], hidden: string[]): R[] {
+  if (form !== 'incidentReport') return rows
+  let out = rows.slice()
+  const isSect = (r: R, re: RegExp) => r.kind === 'section' && re.test(String(r.label ?? '').trim())
+  if (hidden.includes('jobCompleted')) out = out.filter(r => !isSect(r, /^complete report$/i))
+  const move = (pick: (r: R) => boolean, before: (r: R) => boolean) => {
+    const i = out.findIndex(pick)
+    if (i < 0) return
+    const [row] = out.splice(i, 1)
+    const j = out.findIndex(before)
+    if (j < 0) out.splice(i, 0, row)
+    else out.splice(j, 0, row)
+  }
+  move(r => r.kind === 'merge' && /incidentReportMasterMerge/.test(String(r.mf?.mergeReport?.id ?? '')), r => isSect(r, /^(submit|complete) report$/i))
+  move(r => r.item?.field.key === 'irStatus', r => r.item?.field.key === 'submitSig')
+  return out
 }
 
 /** Route: /properties/:id/:form/:entryId ('new' creates on a multi form). */

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Spinner } from '../../ui'
 import { mountPanels, type PanelHtml } from './mount'
@@ -32,6 +33,9 @@ const hasButtons = (html: string) => /id="(completeProjectButton|cancelProjectBu
  * Complete / Cancel stays at the bottom, as on the classic page.
  */
 export default function ProjectPanels({ recordId, form, entryId, revision, isDirty, onChanged, children }: ProjectPanelsProps) {
+  const navigate = useNavigate()
+  const navRef = useRef(navigate)
+  navRef.current = navigate
   const [data, setData] = useState<PanelsData | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -63,6 +67,7 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
       data,
       {
         isDirty: () => dirtyRef.current(),
+        openEntry: (pid, eid) => navRef.current(`/properties/${encodeURIComponent(pid)}/${form}/${encodeURIComponent(eid)}`),
         // The page bumps `revision` for every panel and the entry; with no page, read this panel again.
         reload: () => {
           if (changedRef.current) changedRef.current()

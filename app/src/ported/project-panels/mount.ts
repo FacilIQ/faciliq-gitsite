@@ -41,6 +41,8 @@ export interface PanelOptions {
   isDirty: () => boolean
   /** After the classic invoice form closes: save the project (its post-save recomputes Final cost), then reload. */
   resave?: () => void
+  /** Open another entry of this form in the SPA (the change order's "return to the master project" link). */
+  openEntry?: (propertyId: string, entryId: string) => void
 }
 
 const classicUrl = (u: string): string => (u.startsWith('/') ? CLASSIC_ORIGIN + u : u)
@@ -78,6 +80,24 @@ export function mountPanels(hosts: PanelHosts, html: PanelHtml, opts: PanelOptio
   prepare(hosts.completeCancel, html.completeCancel)
   prepare(hosts.invoices, html.invoices)
   prepare(hosts.changeOrders, html.changeOrders)
+  // "Click here to return to the master project" (global-invoices on a change order) is the master's
+  // classic viewUrl: open the master in the SPA instead.
+  const openMaster = (e: Event) => {
+    const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null
+    if (!a || !opts.openEntry || !/return to the master project/i.test(a.textContent || '')) return
+    try {
+      const q = new URL(a.getAttribute('href') || '', CLASSIC_ORIGIN).searchParams
+      const pid = q.get('_id') || ''
+      const eid = q.get('_id2') || ''
+      if (!pid || !eid) return
+      e.preventDefault()
+      opts.openEntry(pid, eid)
+    } catch {
+      /* leave the link as it is */
+    }
+  }
+  hosts.invoices.addEventListener('click', openMaster)
+  hosts.changeOrders.addEventListener('click', openMaster)
 
   const spa = { reload: opts.reload, resave: opts.resave ?? null, isDirty: opts.isDirty, discardGate, classicUrl }
   const added: Array<[string, EventListenerOrEventListenerObject, boolean | AddEventListenerOptions | undefined]> = []
@@ -103,6 +123,8 @@ export function mountPanels(hosts: PanelHosts, html: PanelHtml, opts: PanelOptio
     document.querySelectorAll('.co-status-overlay').forEach(el => el.remove())
     closeWait()
     if (Swal.isVisible()) Swal.close()
+    hosts.invoices.removeEventListener('click', openMaster)
+    hosts.changeOrders.removeEventListener('click', openMaster)
     hosts.changeOrders.innerHTML = ''
     hosts.invoices.innerHTML = ''
     hosts.completeCancel.innerHTML = ''

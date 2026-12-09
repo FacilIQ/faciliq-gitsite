@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import Swal from 'sweetalert2'
 // The package's module entry has no styles (the classic page loads the .all build, which injects them).
 import 'sweetalert2/dist/sweetalert2.min.css'
+import '../shared/swal-classic.css'
 import { maestroGet } from '../../lib/useMaestro'
 import { setSafeHtml } from '../../lib/safeHtml'
 import { initChangeHistory as initCapex } from './vendor/capex'

@@ -116,8 +116,8 @@ function cssObject(css: string): CSSProperties {
 }
 
 /** The project status as classic's status report draws it: the shared pill, or plain text. */
-export function StatusPill({ label }: { label: string }) {
-  const s = label ? statusStyle('project', label) : null
+export function StatusPill({ label, kind = 'project' }: { label: string; kind?: 'project' | 'incident' }) {
+  const s = label ? statusStyle(kind, label) : null
   if (!s) return <span>{label}</span>
   return <span className="fqStatusBadge" style={cssObject(statusBadgeStyle(s.tone))}>{s.label}</span>
 }

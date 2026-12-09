@@ -1,0 +1,41 @@
+/*
+ * Classic SweetAlert2 metrics for the ported Change Cost / Change History dialogs. The classic
+ * page runs SweetAlert2 8.x under the shell's html { font-size: 10px }; this SPA bundles 11.x at a
+ * 16px root, so its rem/em sizes came out ~60% larger and its radios stacked. Measured on the
+ * classic "What would you like to change?" dialog (12-09): popup 10px base, title 25px, radio
+ * labels 15px inline in one centered row, buttons ~14px, popup as wide as its content.
+ */
+.cc-swal .swal2-popup,
+.ch-swal .swal2-popup { font-size: 10px; padding: 12.5px; }
+.cc-swal .swal2-popup.swal2-modal.swal2-show,
+.ch-swal .swal2-popup.swal2-modal.swal2-show { min-width: fit-content; }
+.cc-swal .swal2-title,
+.ch-swal .swal2-title { font-size: 25px; font-weight: 600; color: #595959; margin: 0 0 10px; padding: 0; }
+.cc-swal .swal2-html-container,
+.ch-swal .swal2-html-container { font-size: 11.25px; margin: 0; padding: 0; }
+.cc-swal .swal2-radio,
+.ch-swal .swal2-radio { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; margin: 13.33px 0; padding: 0; background: transparent; }
+.cc-swal .swal2-radio label,
+.ch-swal .swal2-radio label { display: block; margin: 0 9px; font-size: 15px; white-space: nowrap; }
+.cc-swal .swal2-radio input,
+.ch-swal .swal2-radio input { display: inline-block; margin: 3px 5px 3px 0; width: 13px; height: 13px; vertical-align: middle; }
+.cc-swal .swal2-radio .swal2-label,
+.ch-swal .swal2-radio .swal2-label { display: inline; margin: 0; font-size: 15px; }
+.cc-swal .swal2-input,
+.ch-swal .swal2-input { height: 39px; font-size: 15px; padding: 0 11.25px; }
+.cc-swal select.swal2-input,
+.ch-swal select.swal2-input { padding: 10px !important; }
+.cc-swal textarea,
+.ch-swal textarea { font-size: 15px; padding: 11.25px; }
+.cc-swal .swal2-actions,
+.ch-swal .swal2-actions { margin: 16.67px auto 0; }
+.cc-swal .swal2-styled,
+.ch-swal .swal2-styled { font-size: 14.17px; padding: 8.85px 28.33px; margin: 4.43px; border-radius: 3.54px; }
+.cc-swal .swal2-validation-message,
+.ch-swal .swal2-validation-message { font-size: 14px; }
+/* The dialog body: classic .swal2-content at 11.25px, its text (divs, labels, strong) at the shell's
+   13.33px (measured on the classic Change Cost dialog). */
+.cc-swal .swal2-content,
+.ch-swal .swal2-content { font-size: 11.25px; margin: 0; padding: 0; }
+.cc-swal :is(.swal2-content, .swal2-html-container) :is(div, label, strong, span, p),
+.ch-swal :is(.swal2-content, .swal2-html-container) :is(div, label, strong, span, p) { font-size: 13.33px; }

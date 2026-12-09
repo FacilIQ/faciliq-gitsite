@@ -37,7 +37,8 @@
 .rform .rform__select { width: auto; min-width: 60px; padding-right: 28px; }
 .rform .rform__textarea { height: auto; width: 520px; min-height: 80px; }
 .rform .rform__input--date { width: 140px; }
-.rform .rform__input--num { width: 140px; }
+/* Classic number inputs: size=8 (93px at 14px). */
+.rform .rform__input--num { width: 93px; }
 .rform .rform__invalid { border-color: #a94442; }
 .rform__err { color: #a94442; font-size: 12px; margin-top: 2px; }
 
@@ -100,7 +101,7 @@
 /* Group reports that lay out their own fields (cost lines, expected life). */
 .rform__costline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .rform__costline > span { display: inline-flex; align-items: center; gap: 4px; }
-.rform__costline .rform__input { width: auto; min-width: 60px; }
+.rform__costline .rform__input--num { width: 93px; }
 .rform__at { font-size: 16px; }
 
 /* Classic list headers inside the form: ours (ClassicSection) and the ported widgets' own markup. */
@@ -128,3 +129,6 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 /* Store Info (incident report): label column, value beside it (store-info styles). */
 .rform .storeInfo { display: flex; align-items: center; }
 .rform .storeInfo > *:first-child { width: 327.73px; padding: 7.5px 0; margin-bottom: 0; }
+
+/* Change Cost button: classic btn-xs at 11px (cost-estimate styles), 23px tall. */
+.rform .btn.btn-default.changeCostBtn { font-size: 11px; padding: 2px 8px; height: auto; min-height: 0; line-height: 1.5; align-self: center; margin-left: 6px; }
