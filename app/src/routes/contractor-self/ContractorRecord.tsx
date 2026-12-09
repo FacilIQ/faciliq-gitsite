@@ -81,6 +81,7 @@ function Shell({ contractorId, title, actions, children }: { contractorId: strin
 // ------------------------------------------------------------------ Vendor/Contractor Info
 
 export function SelfInfoPage({ contractorId }: { contractorId: string }) {
+  const [docsKey, setDocsKey] = useState(0)
   const [name, setName] = useState('')
   const [classicUrl, setClassicUrl] = useState('')
   const [error, setError] = useState<unknown>(null)
@@ -98,7 +99,12 @@ export function SelfInfoPage({ contractorId }: { contractorId: string }) {
         throw e
       }
     },
-    save: (values: Record<string, unknown>) => saveSelfInfo(contractorId, values),
+    // The save runs Vendor/Contractor Info Post-save, which can submit the packet: re-read the packet.
+    save: async (values: Record<string, unknown>) => {
+      const r = await saveSelfInfo(contractorId, values)
+      setDocsKey(n => n + 1)
+      return r
+    },
   }), [contractorId])
   const docsApi = useMemo(() => ({
     getDocs: () => getSelfDocs(contractorId),
@@ -119,7 +125,7 @@ export function SelfInfoPage({ contractorId }: { contractorId: string }) {
           <Card title="Company information">
             <InfoEditor key={attempt} contractorId={contractorId} classicUrl={classicUrl} api={api} />
           </Card>
-          <DocumentsTab contractorId={contractorId} api={docsApi} vendor />
+          <DocumentsTab key={docsKey} contractorId={contractorId} api={docsApi} vendor />
         </>
       )}
     </Shell>

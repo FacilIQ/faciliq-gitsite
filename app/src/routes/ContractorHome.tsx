@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, type ComponentType } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { CLASSIC_ORIGIN } from '../lib/classic'
 import { contractorProjectsPath, rememberCompany } from '../lib/contractorCompany'
 import { useMaestro } from '../lib/useMaestro'
 import { useSession } from '../session'
 import { Button, Card, EmptyState, ErrorState, PageHeader } from '../ui'
 import LegalGate from './LegalGate'
+import './LegalGate.css'
 
 /*
  * Home for a contractor contact. The Maestro runs the classic contractor homepage's server code
@@ -14,13 +15,16 @@ import LegalGate from './LegalGate'
  *   - redirectTo = a singleblock.jsp page (legal gate)     -> LegalGate (the classic acknowledgment,
  *                                                             ported); signed or not required -> classic card
  *   - html = the multi-company chooser                     -> ported chooser
- *   - neither                                              -> a card that opens the classic Home
- * Signing documents, the vendor packet and every other write stay on the classic site.
+ *   - neither, with `onboarding`                           -> packet not done: Company Info (fields +
+ *                                                             vendor packet); else the "under review" home
+ *   - neither, no company                                  -> a card that opens the classic Home
  */
 
 interface ContractorHomePayload {
   html: string
   redirectTo: string
+  /** Present when the classic page neither redirects nor renders: the company still onboarding. */
+  onboarding?: { contractorId: string; name: string; packetComplete: boolean; underReview: boolean } | null
 }
 
 const Chooser = lazy(() =>
@@ -65,6 +69,11 @@ function Loading() {
 function ToProjects({ company }: { company: string }) {
   useEffect(() => { rememberCompany(company) }, [company])
   return <Navigate to={contractorProjectsPath(company)} replace />
+}
+
+function ToInfo({ company }: { company: string }) {
+  useEffect(() => { rememberCompany(company) }, [company])
+  return <Navigate to={`/contractor/${encodeURIComponent(company)}/info`} replace />
 }
 
 function Welcome({ title, subtitle }: { title?: string; subtitle?: string }) {
@@ -134,8 +143,35 @@ export default function ContractorHome() {
     )
   }
 
-  // Nothing to show here: usually a company still onboarding (that homepage is classic), but the
-  // same empty answer comes back when the company could not be read, so the wording stays neutral.
+  // A company still onboarding, as the classic homepage's gate: packet not done -> its
+  // Vendor/Contractor Info (Company Info here, fields + vendor packet); done but not approved ->
+  // "Your vendor packet is under review."
+  const onb = data.onboarding
+  if (onb && onb.contractorId) {
+    if (!onb.packetComplete) return <ToInfo company={onb.contractorId} />
+    if (onb.underReview) {
+      return (
+        <>
+          <Welcome />
+          <div className="ch__review" role="status">
+            <strong>Your vendor packet is under review.</strong>
+            <br />
+            You'll be notified when your account is active.
+          </div>
+          <Card>
+            <EmptyState
+              icon="clipboard"
+              title={onb.name || 'Your company'}
+              message="Your company information and vendor packet."
+              action={<Link className="btn btn--secondary" to={`/contractor/${encodeURIComponent(onb.contractorId)}/info`}>Company info</Link>}
+            />
+          </Card>
+        </>
+      )
+    }
+  }
+
+  // Nothing to show here: the company could not be read, so the wording stays neutral.
   return (
     <>
       <Welcome />
