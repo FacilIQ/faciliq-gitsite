@@ -243,8 +243,8 @@ function blankFor(kind: FieldKind): unknown {
 }
 
 /**
- * A blank entry from the manifest, for a form with no entry to borrow fields from. Fields
- * without a formulaId are left out (the Maestro rejects unknown keys); inactive options are not
+ * A blank entry from the manifest, for a form with no entry to borrow fields from (fields
+ * without a formulaId go by their field id, as the Maestro reads them); inactive options are not
  * offered. Writable is assumed for everything not hidden or read-only: the Maestro decides
  * on save and answers BAD_FIELDS when it refuses.
  */
@@ -252,7 +252,7 @@ export function blankEntry(m: FormManifest): Entry {
   const fields: Record<string, Field> = {}
   for (const s of m.sections) {
     for (const f of s.fields) {
-      if (!isRenderable(f) || f.noFormulaId) continue
+      if (!isRenderable(f)) continue
       const kind = manifestKind(f.type)
       fields[f.key] = {
         key: f.key,
