@@ -725,3 +725,31 @@
 .ph-page .sev__sort:hover { text-decoration: underline; }
 .ph-page .sev__sort[aria-sort="ascending"]::after { content: " \25B2"; font-size: 9px; }
 .ph-page .sev__sort[aria-sort="descending"]::after { content: " \25BC"; font-size: 9px; }
+
+/* Classic Action Items tab: Search on the left, + Action Item and Export on the right, then the
+   collapsible OPEN / CLOSED sections with the classic section header (18px bold uppercase #6CACE4). */
+.ph-page .ai-header { justify-content: space-between; }
+.ph-page .ai-search { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+.ph-page .ai-search input { width: 220px; }
+.ph-page .ai-actions { display: inline-flex; align-items: center; gap: 8px; }
+.ph-page .ai-section { margin-top: 16px; }
+.ph-page .ai-section__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid #6CACE4;
+  background: none;
+  color: #6CACE4;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.ph-page .ai-section__twisty { display: inline-block; transition: transform 0.15s; }
+.ph-page .ai-section__twisty.is-shut { transform: rotate(-90deg); }

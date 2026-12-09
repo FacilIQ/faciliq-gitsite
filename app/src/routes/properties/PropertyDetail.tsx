@@ -19,6 +19,7 @@ import { PropertyHeader } from '../../components/RecordHeader'
 import Icon from '../../components/Icon'
 import { SiteEvaluationsTab } from './SiteEvaluationsTab'
 import { ClassicListTab } from './ClassicListTab'
+import { ActionItemsTab } from './ActionItemsTab'
 
 import {
   ASSETS_TAB, INFO_FORM, LIST_TABS, OVERVIEW, SUMMARY_TAB, SYSTEMS_TAB, TAB_ALIASES, propertyTabs, propertyTitle,
@@ -107,6 +108,10 @@ export default function PropertyDetail() {
                     form={tab}
                     canCreate={forms.find(f => f.name === tab)?.canEdit !== false}
                   /></Suspense>
+                : tab === 'actionItemsForm'
+                ? <ActionItemsTab recordId={id} />
+                : tab === 'incidentReport'
+                ? <Suspense fallback={<div className="dt__state"><Spinner /></div>}><PropertyIncidentsTab recordId={id} /></Suspense>
                 : tab === 'siteAuditForm'
                 ? <SiteEvaluationsTab recordId={id} />
                 : <FormTab recordId={id} form={forms.find(f => f.name === tab)} onChanged={reload} />}
@@ -173,6 +178,10 @@ const PropertyProjectsTab = lazy(() =>
   import('../../ported/property-projects/PropertyProjectsTab').then(m => ({ default: m.PropertyProjectsTab as unknown as ComponentType<{
     recordId: string; propertyName: string; source: 'capex' | 'rm'; form: string; canCreate: boolean
   }> })))
+
+/** Incident Reports: the Preact port of classic's incident-report-merge tab. */
+const PropertyIncidentsTab = lazy(() =>
+  import('../../ported/property-incidents/PropertyIncidentsTab').then(m => ({ default: m.PropertyIncidentsTab as unknown as ComponentType<{ recordId: string }> })))
 
 /** Capex Details and R&M Details: classic's property projects report (current-year-capex, repair-and-maintenance). */
 const PROJECT_TABS: Record<string, 'capex' | 'rm'> = { projects: 'capex', maintenanceReq: 'rm' }

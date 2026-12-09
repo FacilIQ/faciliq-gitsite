@@ -71,11 +71,21 @@ const COLUMNS: Array<{ label: string; value: (r: SiteEvalRow & { unansweredQuest
   { label: 'Completed', value: r => r.completed },
 ]
 
+/** Sort value: MM/DD/YYYY dates by date, numbers by value, the rest by text. */
+function sortValue(v: string): string | number {
+  const d = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(v)
+  if (d) return d[3] + d[1] + d[2] + v.slice(10)
+  const n = Number(v.replace(/[$,%]/g, ''))
+  if (v.trim() && !isNaN(n)) return n
+  return v.toLowerCase()
+}
+
 export function SiteEvaluationsTab({ recordId }: { recordId: string }) {
   const navigate = useNavigate()
   const [range, setRange] = useState<Range>(savedRange)
   const [draft, setDraft] = useState<Range>(range)
   const [search, setSearch] = useState('')
+  const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null)
   const [rows, setRows] = useState<SiteEvalRow[] | null>(null)
   const [canEdit, setCanEdit] = useState(false)
   const [error, setError] = useState('')
@@ -111,9 +121,15 @@ export function SiteEvaluationsTab({ recordId }: { recordId: string }) {
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!rows || !q) return rows ?? []
-    return rows.filter(r => COLUMNS.map(c => c.value(r)).join(' ').toLowerCase().includes(q))
-  }, [rows, search])
+    const hit = !rows ? [] : !q ? rows : rows.filter(r => COLUMNS.map(c => c.value(r)).join(' ').toLowerCase().includes(q))
+    if (!sort) return hit
+    const col = COLUMNS[sort.col]
+    return [...hit].sort((a, b) => {
+      const x = sortValue(col.value(a))
+      const y = sortValue(col.value(b))
+      return (x < y ? -1 : x > y ? 1 : 0) * sort.dir
+    })
+  }, [rows, search, sort])
 
   const changeDates = () => {
     if (!draft.from || !draft.to) return
@@ -236,7 +252,18 @@ export function SiteEvaluationsTab({ recordId }: { recordId: string }) {
           <table className="sev__table">
             <thead>
               <tr>
-                {COLUMNS.map(c => <th key={c.label} className={c.className}>{c.label}</th>)}
+                {COLUMNS.map((c, i) => (
+                  <th key={c.label} className={c.className}>
+                    <button
+                      type="button"
+                      className="sev__sort"
+                      onClick={() => setSort(s => ({ col: i, dir: s?.col === i ? (s.dir === 1 ? -1 : 1) : 1 }))}
+                      aria-sort={sort?.col === i ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
+                    >
+                      {c.label}
+                    </button>
+                  </th>
+                ))}
                 <th className="sev__edit">Edit</th>
               </tr>
             </thead>

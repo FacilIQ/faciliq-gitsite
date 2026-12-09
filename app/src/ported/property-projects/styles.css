@@ -6,7 +6,7 @@
 @source "../table-preact/**/*.{tsx,ts}";
 
 @layer utilities {
-  #ap-root[data-app="property-projects"] {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) {
     @tailwind utilities;
   }
 }
@@ -32,7 +32,7 @@
  * another route is unaffected after this stylesheet has loaded.
  */
 
-#ap-root[data-app="property-projects"] {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -45,23 +45,23 @@
   --ap-head-height: 64px;
 }
 
-#ap-root[data-app="property-projects"],
-#ap-root[data-app="property-projects"] * {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]),
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) * {
   box-sizing: border-box;
 }
 
-#ap-root[data-app="property-projects"] .ap-wrap,
-#ap-root[data-app="property-projects"] .ap-table {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-wrap,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table {
   width: 100%;
   max-width: 100%;
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-table:not(.ap-table--mobile-cards) {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table:not(.ap-table--mobile-cards) {
   overflow: hidden;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-viewport {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-viewport {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -72,30 +72,30 @@
   overflow-anchor: none;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-scroll-sizer {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-scroll-sizer {
   position: relative;
   min-width: max(100%, var(--ap-table-min-width, 0px));
 }
 
-#ap-root[data-app="property-projects"] .ap-table-body-row {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-body-row {
   height: var(--ap-row-height);
   max-height: var(--ap-row-height);
   box-sizing: border-box;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-body-row--striped {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-body-row--striped {
   background: #fbfcfd;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-body-row--clickable {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-body-row--clickable {
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-body-row:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-body-row:hover {
   background: #f6f8fa;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-body-cell {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-body-cell {
   height: var(--ap-row-height);
   max-height: var(--ap-row-height);
   box-sizing: border-box;
@@ -105,7 +105,7 @@
   box-shadow: inset 0 -1px 0 rgba(226, 232, 240, 0.7);
 }
 
-#ap-root[data-app="property-projects"] .ap-table-grid tbody tr.ap-table-spacer-row td {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid tbody tr.ap-table-spacer-row td {
   height: auto;
   max-height: none;
   padding: 0 !important;
@@ -116,36 +116,36 @@
   pointer-events: none;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-empty {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-empty {
   min-height: min(32rem, calc(100vh - 24rem));
 }
 
-#ap-root[data-app="property-projects"] .ap-table-grid {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid {
   table-layout: fixed !important;
   width: max(100%, var(--ap-table-min-width, 0px));
   min-width: max(100%, var(--ap-table-min-width, 0px));
 }
 
 /* Fixed widths for every column except the last, which grows to fill the viewport. */
-#ap-root[data-app="property-projects"] .ap-table-grid col:not(:last-child),
-#ap-root[data-app="property-projects"] .ap-table-grid th[data-col]:not(:last-child),
-#ap-root[data-app="property-projects"] .ap-table-grid td[data-col]:not(:last-child) {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid col:not(:last-child),
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid th[data-col]:not(:last-child),
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid td[data-col]:not(:last-child) {
   width: var(--ap-col-width) !important;
   min-width: var(--ap-col-width) !important;
   max-width: var(--ap-col-width) !important;
   overflow: hidden !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-grid col:last-child,
-#ap-root[data-app="property-projects"] .ap-table-grid th[data-col]:last-child,
-#ap-root[data-app="property-projects"] .ap-table-grid td[data-col]:last-child {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid col:last-child,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid th[data-col]:last-child,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid td[data-col]:last-child {
   width: auto !important;
   min-width: var(--ap-col-width) !important;
   max-width: none !important;
   overflow: hidden !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-cell-ellipsis {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-cell-ellipsis {
   display: block;
   min-width: 0;
   max-width: 100%;
@@ -154,12 +154,12 @@
   white-space: nowrap;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-grid .ap-table-head tr {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid .ap-table-head tr {
   height: var(--ap-head-height, 64px) !important;
   max-height: var(--ap-head-height, 64px) !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-grid .ap-table-head .ap-table-head-cell {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid .ap-table-head .ap-table-head-cell {
   position: sticky;
   top: 0;
   z-index: 3;
@@ -174,7 +174,7 @@
   box-shadow: inset 0 -1px 0 rgba(226, 232, 240, 0.7);
 }
 
-#ap-root[data-app="property-projects"] .ap-table-head-sort {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-head-sort {
   display: flex !important;
   align-items: center;
   gap: 4px;
@@ -190,35 +190,35 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-head-sort__label {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-head-sort__label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-head-sort__icon {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-head-sort__icon {
   flex-shrink: 0;
 }
 
 /* Beat FacilIQ host th/td resets inside merge-report tables. */
-#ap-root[data-app="property-projects"] .ap-table-grid thead th {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid thead th {
   height: var(--ap-head-height, 64px) !important;
   min-height: var(--ap-head-height, 64px) !important;
   padding-top: 18px !important;
   padding-bottom: 18px !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-viewport table td {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-viewport table td {
   vertical-align: middle;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-grid td {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-grid td {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-footer td {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-footer td {
   height: 44px !important;
   min-height: 44px !important;
   max-height: 44px !important;
@@ -231,18 +231,18 @@
   vertical-align: middle;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-footer td.ap-table-footer__label {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-footer td.ap-table-footer__label {
   color: #64748b;
   font-size: 13px;
 }
 
-#ap-root[data-app="property-projects"] .ap-table-footer td.ap-table-footer__pending {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-footer td.ap-table-footer__pending {
   color: #94a3b8;
   font-weight: 500;
 }
 
 
-#ap-root[data-app="property-projects"] .ap-table-spacer-row td {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-spacer-row td {
   padding: 0 !important;
   border: 0 !important;
   background: transparent !important;
@@ -250,7 +250,7 @@
 }
 
 /* Beat FacilIQ host button styles for table sort controls. */
-#ap-root[data-app="property-projects"] .ap-table thead button {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table thead button {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -293,12 +293,12 @@
   }
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field {
   position: relative;
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field__icon {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field__icon {
   pointer-events: none;
   position: absolute;
   left: 12px;
@@ -307,7 +307,7 @@
   color: #64748b;
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field__input {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field__input {
   width: 100%;
   height: 40px;
   border: 1px solid #e2e8f0;
@@ -319,16 +319,16 @@
   outline: none;
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field__input:focus {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field__input:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field:has(.ap-search-field__toggle) .ap-search-field__input {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field:has(.ap-search-field__toggle) .ap-search-field__input {
   padding-right: 44px;
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field__toggle {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field__toggle {
   position: absolute;
   right: 6px;
   top: 50%;
@@ -345,27 +345,27 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field__toggle:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field__toggle:hover {
   background: #f1f5f9;
   color: #475569;
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field__toggle--on {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field__toggle--on {
   background: #fef3c7;
   color: #b45309;
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field__toggle--on:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field__toggle--on:hover {
   background: #fde68a;
   color: #92400e;
 }
 
-#ap-root[data-app="property-projects"] .ap-search-field__toggle:focus-visible {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-search-field__toggle:focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: 1px;
 }
 
-#ap-root[data-app="property-projects"] mark.ap-search-mark {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) mark.ap-search-mark {
   margin: 0;
   padding: 0;
   border: 0;
@@ -377,7 +377,7 @@
   box-shadow: 0 0 0 1px #fde68a;
 }
 
-#ap-root[data-app="property-projects"] .ap-match-note {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-match-note {
   display: block;
   margin-top: 3px;
   overflow: hidden;
@@ -389,11 +389,11 @@
   color: #64748b;
 }
 
-#ap-root[data-app="property-projects"] .ap-desktop-toolbar__search {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-desktop-toolbar__search {
   width: 220px;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-bar__filters-btn {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-bar__filters-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -409,17 +409,17 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-bar__filters-btn--active {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-bar__filters-btn--active {
   border-color: #bfdbfe;
   background: #eff6ff !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-date-range {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-date-range {
   position: relative;
   flex-shrink: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-date-range__trigger {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-date-range__trigger {
   display: inline-flex;
   max-width: 280px;
   align-items: center;
@@ -436,21 +436,21 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-mobile-toolbar .ap-date-range__trigger {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-mobile-toolbar .ap-date-range__trigger {
   height: 44px;
 }
 
-#ap-root[data-app="property-projects"] .ap-date-range__trigger--active {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-date-range__trigger--active {
   border-color: #bfdbfe;
   background: #eff6ff !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-date-range__trigger svg {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-date-range__trigger svg {
   flex-shrink: 0;
   color: #64748b;
 }
 
-#ap-root[data-app="property-projects"] .ap-date-range__label {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-date-range__label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -518,7 +518,7 @@
   background: #f8fafc;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-bar__filters-badge {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-bar__filters-badge {
   display: inline-flex;
   min-width: 20px;
   align-items: center;
@@ -533,7 +533,7 @@
   -webkit-text-fill-color: #fff !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-chip {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -546,7 +546,7 @@
   color: #334155;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-chip__remove {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-chip__remove {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -558,7 +558,7 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-bar__clear {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-bar__clear {
   border: 0;
   background: transparent !important;
   padding: 0 4px;
@@ -570,7 +570,7 @@
   white-space: nowrap;
 }
 
-#ap-root[data-app="property-projects"] .ap-toolbar-btn {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-toolbar-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -586,16 +586,16 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-toolbar-btn:disabled {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-toolbar-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-#ap-root[data-app="property-projects"] .ap-columns-menu {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-columns-menu {
   position: relative;
 }
 
-#ap-root[data-app="property-projects"] .ap-columns-menu__panel,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-columns-menu__panel,
 .ap-columns-menu__panel--portal {
   z-index: 30;
   min-width: 200px;
@@ -607,7 +607,7 @@
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
 
-#ap-root[data-app="property-projects"] .ap-columns-menu__panel {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-columns-menu__panel {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
@@ -622,7 +622,7 @@
   color: #0f172a;
 }
 
-#ap-root[data-app="property-projects"] .ap-columns-menu__option,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-columns-menu__option,
 .ap-columns-menu__panel--portal .ap-columns-menu__option {
   display: flex;
   align-items: center;
@@ -634,12 +634,12 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-columns-menu__option:hover,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-columns-menu__option:hover,
 .ap-columns-menu__panel--portal .ap-columns-menu__option:hover {
   background: #f8fafc;
 }
 
-#ap-root[data-app="property-projects"] .ap-columns-menu__option input,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-columns-menu__option input,
 .ap-columns-menu__panel--portal .ap-columns-menu__option input {
   width: 16px;
   height: 16px;
@@ -648,7 +648,7 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-export-menu {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-export-menu {
   position: relative;
 }
 
@@ -722,14 +722,14 @@
 }
 
 /* Filter panel (desktop): applied chips in the bar, grouped fields when expanded */
-#ap-root[data-app="property-projects"] .ap-filter-panel {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   background: #fff;
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-panel__bar {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -738,24 +738,24 @@
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-panel--open .ap-filter-panel__bar {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel--open .ap-filter-panel__bar {
   border-bottom: 1px solid #e2e8f0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-panel__toggle {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel__toggle {
   flex-shrink: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-panel__chevron {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel__chevron {
   color: #64748b;
   transition: transform 0.15s ease;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-panel--open .ap-filter-panel__chevron {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel--open .ap-filter-panel__chevron {
   transform: rotate(180deg);
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-panel__chips {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel__chips {
   display: flex;
   flex: 1 1 240px;
   flex-wrap: wrap;
@@ -764,18 +764,18 @@
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-panel__chips .ap-filter-chip {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel__chips .ap-filter-chip {
   height: 32px;
   border-radius: 8px;
   background: #f8fafc;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-panel__empty {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel__empty {
   font-size: 13px;
   color: #94a3b8;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-panel__controls {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel__controls {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -784,13 +784,13 @@
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-inline {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline {
   border-radius: 0 0 12px 12px;
   background: #f8fafc;
   padding: 16px;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-groups {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-groups {
   display: grid;
   /* CapEx's report has four fixed groups; the pages on this kit have one to four, so the
      columns fit the groups a page has instead of leaving three of four narrow. */
@@ -798,67 +798,67 @@
   gap: 16px 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-group {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-group {
   padding: 0 16px;
   border-left: 1px solid #e2e8f0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-group:first-child {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-group:first-child {
   padding-left: 0;
   border-left: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-group:last-child {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-group:last-child {
   padding-right: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-pair {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-pair > * {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-pair > * {
   min-width: 0;
 }
 
 @media (max-width: 1100px) {
-  #ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-groups {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  #ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-group:nth-child(odd) {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-group:nth-child(odd) {
     padding-left: 0;
     border-left: 0;
   }
 
-  #ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-group:nth-child(even) {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-group:nth-child(even) {
     padding-right: 0;
   }
 }
 
 @media (max-width: 720px) {
-  #ap-root[data-app="property-projects"] .ap-filters-inline .ap-filter-pair {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-inline .ap-filter-pair {
     grid-template-columns: 1fr;
   }
 }
 
 
 /* Filter groups (shared by the desktop panel and the mobile sheet) */
-#ap-root[data-app="property-projects"] .ap-filter-groups,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-groups,
 .ap-filters-popover-portal .ap-filter-groups {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-group,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-group,
 .ap-filters-popover-portal .ap-filter-group {
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-group__title,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-group__title,
 .ap-filters-popover-portal .ap-filter-group__title {
   margin: 0 0 10px;
   font-size: 11px;
@@ -869,7 +869,7 @@
   color: #64748b;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-group__fields,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-group__fields,
 .ap-filters-popover-portal .ap-filter-group__fields {
   display: flex;
   flex-direction: column;
@@ -877,7 +877,7 @@
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-field,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-field,
 .ap-filters-popover-portal .ap-filter-field {
   display: flex;
   flex-direction: column;
@@ -885,43 +885,43 @@
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-group .ap-source-field,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-group .ap-source-field,
 .ap-filters-popover-portal .ap-filter-group .ap-source-field {
   gap: 8px;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-group .ap-source-field__label,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-group .ap-source-field__label,
 .ap-filters-popover-portal .ap-filter-group .ap-source-field__label {
   font-size: 13px;
   color: #0f172a;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-group .ap-segmented,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-group .ap-segmented,
 .ap-filters-popover-portal .ap-filter-group .ap-segmented {
   display: flex;
   width: 100%;
   background: #fff;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-group .ap-segmented__option--active,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-group .ap-segmented__option--active,
 .ap-filters-popover-portal .ap-filter-group .ap-segmented__option--active {
   background: #eff6ff !important;
   color: #1d4ed8 !important;
   -webkit-text-fill-color: #1d4ed8 !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-group .ap-date-range__trigger {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-group .ap-date-range__trigger {
   width: 100%;
   max-width: none;
 }
 
-#ap-root[data-app="property-projects"] .ap-filter-group .ap-date-range__label {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-group .ap-date-range__label {
   flex: 1;
   text-align: left;
 }
 
 /* Filters popover */
-#ap-root[data-app="property-projects"] .ap-filters-popover,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover,
 .ap-filters-popover-portal {
   position: relative;
   flex-shrink: 0;
@@ -945,11 +945,11 @@
 }
 
 .ap-filters-popover-portal *,
-#ap-root[data-app="property-projects"] .ap-filters-popover * {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover * {
   box-sizing: border-box;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__panel,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__panel,
 .ap-filters-popover-portal .ap-filters-popover__panel {
   position: absolute;
   top: calc(100% + 6px);
@@ -976,7 +976,7 @@
   box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__header,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__header,
 .ap-filters-popover-portal .ap-filters-popover__header {
   display: flex;
   align-items: center;
@@ -986,7 +986,7 @@
   padding: 14px 16px;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__title,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__title,
 .ap-filters-popover-portal .ap-filters-popover__title {
   margin: 0;
   font-size: 16px;
@@ -994,7 +994,7 @@
   color: #0f172a;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__close,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__close,
 .ap-filters-popover-portal .ap-filters-popover__close {
   display: inline-flex;
   align-items: center;
@@ -1009,14 +1009,14 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__body,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__body,
 .ap-filters-popover-portal .ap-filters-popover__body {
   overflow: auto;
   padding: 16px;
   min-height: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__field,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__field,
 .ap-filters-popover-portal .ap-filters-popover__field {
   display: flex;
   flex-direction: column;
@@ -1024,14 +1024,14 @@
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__label,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__label,
 .ap-filters-popover-portal .ap-filters-popover__label {
   font-size: 13px;
   font-weight: 600;
   color: #0f172a;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__input,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__input,
 .ap-filters-popover-portal .ap-filters-popover__input {
   display: block;
   width: 100%;
@@ -1045,12 +1045,12 @@
   outline: none;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__input::placeholder,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__input::placeholder,
 .ap-filters-popover-portal .ap-filters-popover__input::placeholder {
   color: #94a3b8;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__input:focus,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__input:focus,
 .ap-filters-popover-portal .ap-filters-popover__input:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
@@ -1084,7 +1084,7 @@
   order: 7;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__radio,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__radio,
 .ap-filters-popover-portal .ap-filters-popover__radio {
   display: flex;
   align-items: center;
@@ -1095,14 +1095,14 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__radios,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__radios,
 .ap-filters-popover-portal .ap-filters-popover__radios {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 18px;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__footer,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__footer,
 .ap-filters-popover-portal .ap-filters-popover__footer {
   display: flex;
   flex-wrap: wrap;
@@ -1118,7 +1118,7 @@
   align-items: stretch;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__footer-actions,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__footer-actions,
 .ap-filters-popover-portal .ap-filters-popover__footer-actions {
   display: flex;
   gap: 8px;
@@ -1133,7 +1133,7 @@
   min-width: 0;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__btn,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__btn,
 .ap-filters-popover-portal .ap-filters-popover__btn {
   display: inline-flex;
   align-items: center;
@@ -1146,7 +1146,7 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__btn--ghost,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__btn--ghost,
 .ap-filters-popover-portal .ap-filters-popover__btn--ghost {
   border: 0;
   background: transparent !important;
@@ -1154,7 +1154,7 @@
   -webkit-text-fill-color: #64748b !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__btn--secondary,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__btn--secondary,
 .ap-filters-popover-portal .ap-filters-popover__btn--secondary {
   border: 1px solid #e2e8f0;
   background: #fff !important;
@@ -1162,7 +1162,7 @@
   -webkit-text-fill-color: #0f172a !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-filters-popover__btn--primary,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filters-popover__btn--primary,
 .ap-filters-popover-portal .ap-filters-popover__btn--primary {
   border: 1px solid #1e3a5f;
   background: #1e3a5f !important;
@@ -1170,14 +1170,14 @@
   -webkit-text-fill-color: #fff !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown,
 .ap-filters-popover-portal .ap-checkbox-dropdown {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__trigger,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__trigger,
 .ap-filters-popover-portal .ap-checkbox-dropdown__trigger {
   display: flex;
   align-items: center;
@@ -1196,13 +1196,13 @@
   text-align: left;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__trigger--active,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__trigger--active,
 .ap-filters-popover-portal .ap-checkbox-dropdown__trigger--active {
   border-color: #bfdbfe;
   background: #eff6ff !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__value,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__value,
 .ap-filters-popover-portal .ap-checkbox-dropdown__value {
   min-width: 0;
   overflow: hidden;
@@ -1210,13 +1210,13 @@
   white-space: nowrap;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__trigger svg,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__trigger svg,
 .ap-filters-popover-portal .ap-checkbox-dropdown__trigger svg {
   flex-shrink: 0;
   color: #64748b;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__panel,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__panel,
 .ap-filters-popover-portal .ap-checkbox-dropdown__panel {
   z-index: 50;
   max-height: 220px;
@@ -1233,7 +1233,7 @@
 }
 
 .ap-checkbox-dropdown__search,
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__search,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__search,
 .ap-filters-popover-portal .ap-checkbox-dropdown__search {
   position: sticky;
   top: 0;
@@ -1254,7 +1254,7 @@
 }
 
 .ap-checkbox-dropdown__search:focus,
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__search:focus,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__search:focus,
 .ap-filters-popover-portal .ap-checkbox-dropdown__search:focus {
   outline: none;
   border-color: #93c5fd;
@@ -1357,7 +1357,7 @@
   text-decoration: line-through;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__option,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__option,
 .ap-filters-popover-portal .ap-checkbox-dropdown__option {
   display: flex;
   align-items: center;
@@ -1369,12 +1369,12 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__option:hover,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__option:hover,
 .ap-filters-popover-portal .ap-checkbox-dropdown__option:hover {
   background: #f8fafc;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__option input,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__option input,
 .ap-filters-popover-portal .ap-checkbox-dropdown__option input {
   width: 16px;
   height: 16px;
@@ -1383,7 +1383,7 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-checkbox-dropdown__empty,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-checkbox-dropdown__empty,
 .ap-filters-popover-portal .ap-checkbox-dropdown__empty {
   margin: 0;
   padding: 8px 10px;
@@ -1391,14 +1391,14 @@
   color: #94a3b8;
 }
 
-#ap-root[data-app="property-projects"] a.ap-ticket-link {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) a.ap-ticket-link {
   color: #1d4ed8 !important;
   -webkit-text-fill-color: #1d4ed8 !important;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-#ap-root[data-app="property-projects"] .ap-page-title {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-page-title {
   margin: 0;
   font-size: 28px;
   font-weight: 700;
@@ -1406,7 +1406,7 @@
   color: #0f172a;
 }
 
-#ap-root[data-app="property-projects"] .ap-breadcrumb {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-breadcrumb {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1414,7 +1414,7 @@
   font-size: 13px;
 }
 
-#ap-root[data-app="property-projects"] .ap-breadcrumb__link {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-breadcrumb__link {
   border: 0 !important;
   background: transparent !important;
   padding: 0;
@@ -1425,17 +1425,17 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-breadcrumb__link:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-breadcrumb__link:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-#ap-root[data-app="property-projects"] .ap-breadcrumb__sep {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-breadcrumb__sep {
   flex-shrink: 0;
   color: #94a3b8;
 }
 
-#ap-root[data-app="property-projects"] .ap-breadcrumb__current {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-breadcrumb__current {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1443,7 +1443,7 @@
   color: #64748b;
 }
 
-#ap-root[data-app="property-projects"] .ap-report-header {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1452,7 +1452,7 @@
   margin-top: 16px;
 }
 
-#ap-root[data-app="property-projects"] .ap-report-header__row {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -1460,7 +1460,7 @@
   gap: 12px 24px;
 }
 
-#ap-root[data-app="property-projects"] .ap-report-header__titles {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__titles {
   display: flex;
   min-width: 0;
   flex: 1 1 320px;
@@ -1468,33 +1468,33 @@
   gap: 4px;
 }
 
-#ap-root[data-app="property-projects"] .ap-report-header__title-line {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__title-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
 }
 
-#ap-root[data-app="property-projects"] .ap-report-header__description {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__description {
   margin: 0;
   font-size: 14px;
   color: #64748b;
 }
 
-#ap-root[data-app="property-projects"] .ap-report-header__dirty {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__dirty {
   font-size: 12px;
   font-weight: 600;
   color: #d97706;
 }
 
-#ap-root[data-app="property-projects"] .ap-report-header__actions {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-#ap-root[data-app="property-projects"] .ap-icon-btn {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-icon-btn {
   display: inline-flex;
   width: 32px;
   height: 32px;
@@ -1509,17 +1509,17 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-icon-btn:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-icon-btn:hover {
   background: #f1f5f9 !important;
   color: #0f172a !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-toolbar-btn--danger {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-toolbar-btn--danger {
   color: #b91c1c !important;
   -webkit-text-fill-color: #b91c1c !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-primary-btn {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-primary-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1535,11 +1535,11 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-primary-btn:hover:not(:disabled) {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-primary-btn:hover:not(:disabled) {
   background: #1e40af !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-primary-btn:disabled {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-primary-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -1589,9 +1589,9 @@
 
 /* These nodes are mounted before the print dialog opens. They belong to the
    printed page; the print rules below turn them back on. */
-#ap-root[data-app="property-projects"] .ap-print-meta,
-#ap-root[data-app="property-projects"] .ap-table-print-count,
-#ap-root[data-app="property-projects"] .ap-table-print-totals {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-print-meta,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-print-count,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-print-totals {
   display: none;
 }
 
@@ -1603,13 +1603,13 @@
   }
 
   /* Drop the Relate page around the report (Edit Mode, Feedback, nav) and flatten its wrappers. */
-  html:has(#ap-root[data-app="property-projects"]) body *:not(:has(#ap-root[data-app="property-projects"])):not(#ap-root[data-app="property-projects"]):not(#ap-root[data-app="property-projects"] *) {
+  html:has(#ap-root:is([data-app="property-projects"], [data-app="property-incidents"])) body *:not(:has(#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]))):not(#ap-root:is([data-app="property-projects"], [data-app="property-incidents"])):not(#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) *) {
     display: none !important;
   }
 
-  html:has(#ap-root[data-app="property-projects"]),
-  html:has(#ap-root[data-app="property-projects"]) body,
-  body *:has(#ap-root[data-app="property-projects"]) {
+  html:has(#ap-root:is([data-app="property-projects"], [data-app="property-incidents"])),
+  html:has(#ap-root:is([data-app="property-projects"], [data-app="property-incidents"])) body,
+  body *:has(#ap-root:is([data-app="property-projects"], [data-app="property-incidents"])) {
     position: static !important;
     width: auto !important;
     min-width: 0 !important;
@@ -1626,12 +1626,12 @@
     transform: none !important;
   }
 
-  body table:has(#ap-root[data-app="property-projects"]) {
+  body table:has(#ap-root:is([data-app="property-projects"], [data-app="property-incidents"])) {
     width: 100% !important;
     table-layout: auto !important;
   }
 
-  #ap-root[data-app="property-projects"] {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) {
     overflow: visible !important;
     min-height: 0 !important;
     font-size: 10pt;
@@ -1639,39 +1639,39 @@
     print-color-adjust: exact;
   }
 
-  #ap-root[data-app="property-projects"] .ap-wrap {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-wrap {
     gap: 8pt !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-breadcrumb,
-  #ap-root[data-app="property-projects"] .ap-report-header__actions,
-  #ap-root[data-app="property-projects"] .ap-report-header__title-line .ap-icon-btn,
-  #ap-root[data-app="property-projects"] .ap-report-header__dirty,
-  #ap-root[data-app="property-projects"] .ap-mobile-toolbar,
-  #ap-root[data-app="property-projects"] .ap-table-footer,
-  #ap-root[data-app="property-projects"] .ap-table-vbar,
-  #ap-root[data-app="property-projects"] .ap-table-hbar,
-  #ap-root[data-app="property-projects"] .ap-table-scroll-corner,
-  #ap-root[data-app="property-projects"] .ap-filter-panel,
-  #ap-root[data-app="property-projects"] .ap-table-search-bar,
-  #ap-root[data-app="property-projects"] .ap-overview__actions {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-breadcrumb,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__actions,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__title-line .ap-icon-btn,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__dirty,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-mobile-toolbar,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-footer,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-vbar,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-hbar,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-scroll-corner,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-filter-panel,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-search-bar,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-overview__actions {
     display: none !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-page-title {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-page-title {
     font-size: 16pt;
   }
 
-  #ap-root[data-app="property-projects"] .ap-report-header {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header {
     gap: 2pt;
   }
 
-  #ap-root[data-app="property-projects"] .ap-report-header__description {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-header__description {
     font-size: 9pt;
     color: #475569;
   }
 
-  #ap-root[data-app="property-projects"] .ap-print-meta {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-print-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 2pt 16pt;
@@ -1682,25 +1682,25 @@
     color: #334155;
   }
 
-  #ap-root[data-app="property-projects"] .ap-print-meta__item {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-print-meta__item {
     display: flex;
     gap: 4pt;
   }
 
-  #ap-root[data-app="property-projects"] .ap-print-meta dt {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-print-meta dt {
     font-weight: 700;
     color: #64748b;
   }
 
-  #ap-root[data-app="property-projects"] .ap-print-meta dd {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-print-meta dd {
     margin: 0;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table-row-count {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-row-count {
     display: none !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table-print-count {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table-print-count {
     display: block;
     margin: 0 0 4pt;
     font-size: 8.5pt;
@@ -1708,33 +1708,33 @@
     color: #475569;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print {
     overflow: visible !important;
     border: 0 !important;
     border-radius: 0 !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-scroll-shell {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-scroll-shell {
     display: block;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-viewport {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-viewport {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-scroll-sizer {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-scroll-sizer {
     height: auto !important;
     min-width: 0 !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-empty {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-empty {
     min-height: 0;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-grid {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-grid {
     table-layout: auto !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -1742,7 +1742,7 @@
     line-height: 1.3;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-grid :is(col, th, td)[data-col] {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-grid :is(col, th, td)[data-col] {
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -1752,18 +1752,18 @@
     overflow: visible !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-grid tr {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-grid tr {
     height: auto !important;
     max-height: none !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-grid thead {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-grid thead {
     display: table-header-group;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-grid th[data-col] {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-grid th[data-col] {
     position: static !important;
     padding: 5pt 6pt !important;
     border-bottom: 1pt solid #94a3b8 !important;
@@ -1778,23 +1778,23 @@
     color: #334155 !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print thead button {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print thead button {
     text-align: left;
     text-transform: inherit;
     white-space: normal;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-head-sort__label {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-head-sort__label {
     overflow: visible;
     text-overflow: clip;
     white-space: normal;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print thead button .opacity-40 {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print thead button .opacity-40 {
     display: none;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-grid td[data-col] {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-grid td[data-col] {
     padding: 4pt 6pt !important;
     border-bottom: 0.5pt solid #e2e8f0 !important;
     box-shadow: none !important;
@@ -1804,47 +1804,47 @@
     color: #0f172a;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-body-row--striped {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-body-row--striped {
     background: #f8fafc !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-cell-ellipsis {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-cell-ellipsis {
     display: inline;
     overflow: visible;
     text-overflow: clip;
     white-space: normal;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print a.ap-ticket-link {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print a.ap-ticket-link {
     font-weight: 600;
     text-decoration: none;
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print mark.ap-search-mark {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print mark.ap-search-mark {
     background: transparent;
     box-shadow: none;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-match-note,
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-notes-btn__match {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-match-note,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-notes-btn__match {
     display: none;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-status-chip,
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-source-badge {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-status-chip,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-source-badge {
     padding: 0 5pt;
     font-size: 7.5pt;
     white-space: nowrap;
     overflow: visible;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-print-totals {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-print-totals {
     display: table-row-group;
   }
 
-  #ap-root[data-app="property-projects"] .ap-table.ap-table--print .ap-table-print-totals td[data-col] {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-table.ap-table--print .ap-table-print-totals td[data-col] {
     border-top: 1pt solid #94a3b8 !important;
     border-bottom: 0 !important;
     background: #f1f5f9 !important;
@@ -1852,20 +1852,20 @@
     white-space: nowrap !important;
   }
 
-  #ap-root[data-app="property-projects"] .ap-report-card,
-  #ap-root[data-app="property-projects"] .ap-overview-tile {
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-report-card,
+  #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-overview-tile {
     break-inside: avoid;
   }
 }
 
 /* Project type pills: any number on; none on means every type. Colors from the CapEx report's chips. */
-#ap-root[data-app="property-projects"] .pp-type-pills {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .pp-type-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-#ap-root[data-app="property-projects"] button.pp-type-pill {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) button.pp-type-pill {
   display: inline-flex;
   align-items: center;
   height: 32px;
@@ -1881,20 +1881,20 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] button.pp-type-pill:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) button.pp-type-pill:hover {
   border-color: #cbd5e1;
   background: #f8fafc;
 }
 
-#ap-root[data-app="property-projects"] button.pp-type-pill--on,
-#ap-root[data-app="property-projects"] button.pp-type-pill--on:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) button.pp-type-pill--on,
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) button.pp-type-pill--on:hover {
   border-color: #bfdbfe;
   background: #eff6ff;
   color: #1d4ed8;
 }
 
 /* The platform's "+ Capex Project" button: Bootstrap 3 btn-default with a bold "+". */
-#ap-root[data-app="property-projects"] .pp-add-btn {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .pp-add-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1909,16 +1909,16 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .pp-add-btn:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .pp-add-btn:hover {
   background: #e0e0e0;
 }
 
-#ap-root[data-app="property-projects"] .pp-add-btn b {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .pp-add-btn b {
   font-weight: 700;
 }
 
 /* GitSite port: loading and error states. */
-#ap-root[data-app="property-projects"] .ap-route-state {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-route-state {
   margin: 24px 0;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -1929,7 +1929,7 @@
 }
 
 /* Internal Notes button (as on the CapEx report). */
-#ap-root[data-app="property-projects"] .ap-notes-btn {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-notes-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1948,12 +1948,12 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-notes-btn:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-notes-btn:hover {
   border-color: #cbd5e1 !important;
   background: #f1f5f9 !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-notes-btn--active {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-notes-btn--active {
   border-color: #bfdbfe !important;
   background: #eff6ff !important;
   color: #1d4ed8 !important;
@@ -1961,21 +1961,21 @@
   cursor: pointer;
 }
 
-#ap-root[data-app="property-projects"] .ap-notes-btn--active:hover {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-notes-btn--active:hover {
   border-color: #93c5fd !important;
   background: #dbeafe !important;
 }
 
-#ap-root[data-app="property-projects"] .ap-notes-btn--active:focus-visible {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-notes-btn--active:focus-visible {
   outline: 2px solid #1d4ed8;
   outline-offset: 2px;
 }
 
-#ap-root[data-app="property-projects"] .ap-notes-btn--active {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-notes-btn--active {
   position: relative;
 }
 
-#ap-root[data-app="property-projects"] .ap-notes-btn__match {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .ap-notes-btn__match {
   position: absolute;
   top: -3px;
   right: -3px;
@@ -1987,22 +1987,22 @@
 }
 
 
-#ap-root[data-app="property-projects"] button.pp-type-pill {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) button.pp-type-pill {
   gap: 6px;
 }
 
 /* Projects of this type in the Expected Date range: a plain number, lighter than the label. */
-#ap-root[data-app="property-projects"] .pp-type-pill__count {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) .pp-type-pill__count {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: #8a97a5;
 }
 
-#ap-root[data-app="property-projects"] button.pp-type-pill--on .pp-type-pill__count {
+#ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) button.pp-type-pill--on .pp-type-pill__count {
   color: #2563eb;
 }
 
 /* Classic draws the report inset in the page box (#contentArea:has(#ap-root) { padding: 40px }). */
-.ph-page .ph-nav #ap-root[data-app="property-projects"] {
+.ph-page .ph-nav #ap-root:is([data-app="property-projects"], [data-app="property-incidents"]) {
   padding: 24px 32px 32px;
 }

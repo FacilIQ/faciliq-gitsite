@@ -1,0 +1,38 @@
+/* Tailwind v4 WITHOUT preflight (the FacilIQ shell owns global/base styles). The report table CSS
+   comes from ../property-projects/styles.css (imported by PropertyIncidentsTab). */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+
+@source "./**/*.{tsx,ts}";
+@source "../table-preact/**/*.{tsx,ts}";
+
+@layer utilities {
+  #ap-root[data-app="property-incidents"] {
+    @tailwind utilities;
+  }
+}
+
+@theme {
+  --spacing: 4px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+/* The create button is the platform's Bootstrap btn-default, as on the old page; bold "+" as there. */
+#ap-root .customButton .boldPlus {
+  font-weight: 700;
+  margin-right: 0.25rem;
+}
+
+/* Edit, as the old list's pencil. */
+#ap-root .ir-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

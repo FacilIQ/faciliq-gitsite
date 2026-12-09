@@ -33,7 +33,16 @@ const MONTHS_PAD = (n: number) => String(n).padStart(2, '0')
 
 /** Classic list text: dates as MM/DD/YYYY, signatures as "Name, MM/DD/YYYY hh:mm AM". */
 export function classicText(f: Field | undefined): string {
-  const sig = f && fieldKind(f.type) === 'signature' && !f.display ? (f.value as SignatureValue | null) : null
+  let sig: SignatureValue | null = null
+  if (f && fieldKind(f.type) === 'signature') {
+    const v = f.value as SignatureValue | null
+    if (v && typeof v === 'object' && 'signed' in v) sig = v
+    else {
+      // The list read gives the display "Signed by <name> <ISO time>" (or "" when unsigned).
+      const m = /^Signed(?: by (.+?))?(?: (\d{4}-\d{2}-\d{2}T[\d:.]+Z?))?$/.exec(String(f.display ?? '').trim())
+      sig = m ? { signed: true, by: m[1], at: m[2] } : { signed: false }
+    }
+  }
   if (sig) {
     if (!sig.signed) return ''
     const d = sig.at ? new Date(sig.at) : null
