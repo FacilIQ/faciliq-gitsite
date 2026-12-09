@@ -11,11 +11,13 @@ import { saveBuildingSystem, type BsField, type BuildingSystemAsset } from './bu
  * above re-reads after a save, so the two never hold different versions of the asset.
  */
 
-export default function BuildingSystemPanel({ recordId, entryId, isDirty, onSaved }: {
+export default function BuildingSystemPanel({ recordId, entryId, isDirty, onSaved, bare }: {
   recordId: string
   entryId: string
   isDirty: () => boolean
   onSaved: () => void
+  /** In the classic layout: only the Edit Building System button (Asset Info Population row). */
+  bare?: boolean
 }) {
   const { data, error, loading, reload } = useMaestro<BuildingSystemAsset>('buildingSystemAsset', { recordId, entryId })
   const [editing, setEditing] = useState(false)
@@ -26,6 +28,31 @@ export default function BuildingSystemPanel({ recordId, entryId, isDirty, onSave
   if (error) return <Card title="Building system"><ErrorState title="Building system did not load" message={error.message} onRetry={reload} /></Card>
   if (!data) return null
 
+  const dialog = editing && (
+    <EditDialog
+      recordId={recordId}
+      asset={data}
+      dirty={isDirty()}
+      onClose={() => setEditing(false)}
+      onDone={partial => {
+        setEditing(false)
+        setNotice(partial || 'Saved.')
+        setNoticeWarn(!!partial)
+        reload()
+        onSaved()
+      }}
+    />
+  )
+  if (bare) {
+    if (!data.canManage) return null
+    return (
+      <>
+        {notice && <div className={`banner ${noticeWarn ? 'banner--warn' : 'banner--good'}`} role="status">{notice}</div>}
+        <button type="button" className="bs-edit-asset-btn btn btn-default" onClick={() => { setNotice(''); setEditing(true) }}>Edit Building System</button>
+        {dialog}
+      </>
+    )
+  }
   const filled = data.fields.filter(f => f.value !== '')
   return (
     <Card

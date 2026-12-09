@@ -283,3 +283,4 @@ Plan: docs/FORM-PARITY-PLAN.md. Jerem 12-09: Projects (and other forms) do not m
   - Change Cost host quirk flag stays off (the classic regex was org-specific).
   - Fonts: classic uses Lato; the SPA does not, so widths of text and buttons differ slightly.
 - (12-09 PM) Individuals / Witnesses (fields without a formula id now read and save by field id) and Action Items (attachments, groups, linked claim, Add R&M Project, Status box) match. Exceptions: a completed action item's Status can be unticked on classic, and its groups merge tag stays editable there although the field control makes it read-only; the GitSite keeps both locked.
+- (12-09 PM) Assets: breadcrumb header, Edit Building System row, Capex / R&M Projects lists (+ opens the new entry on the asset) match. Exception: the Site Evaluations widget comes from an unmerged branch (freeform site evaluation section); not ported until it merges.

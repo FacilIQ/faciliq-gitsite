@@ -79,6 +79,9 @@ const SLOT_BY_REPORT: Record<string, string> = {
   GlobalInvoices: 'invoices',
   projectCompleteCancelButton: 'completeCancel',
   globalActionItems: 'actionItems',
+  globalProjectsMerge: 'capexProjects',
+  globalRMItemsMerge: 'rmProjects',
+  assetInfoPopulation: 'buildingSystem',
 }
 
 export interface MergeCtx {
@@ -272,7 +275,7 @@ function WorkDateParts({ ctx }: { ctx: MergeCtx }) {
 export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
   // R&M's FSM signature report has no FID; it is the same widget as the Projects one.
   const label = r.mf.mergeReport?.label ?? ''
-  const fid = reportFid(r.mf) || (/fsm signature/i.test(label) ? 'fsmSignature' : /^action item r&m add$/i.test(label) ? 'actionItemRmAdd' : '')
+  const fid = reportFid(r.mf) || (/fsm signature/i.test(label) ? 'fsmSignature' : /^action item r&m add$/i.test(label) ? 'actionItemRmAdd' : /^asset header$/i.test(label) ? 'assetHeader' : '')
   const slot = SLOT_BY_REPORT[fid]
   if (slot) return { node: <SlotTarget name={slot} /> }
   switch (fid) {
@@ -298,6 +301,19 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     case 'changeHistoryRm':
       if (ctx.form !== 'projects' && ctx.form !== 'maintenanceReq') return null
       return { label: r.mf.label, node: <ChangeHistoryButton recordId={ctx.recordId} form={ctx.form} entryId={ctx.entry.id} onChanged={ctx.reload} /> }
+    case 'assetHeader': {
+      // Asset Header (asset-header): the breadcrumb back to the property summary.
+      const f = ctx.entry.fields
+      const name = String(f.displayName?.value || f.assetName?.value || '')
+      return {
+        node: (
+          <ol className="breadcrumb">
+            <li><Link to={`/properties/${ctx.recordId}`}>Property Summary</Link></li>
+            <li className="active">{name}</li>
+          </ol>
+        ),
+      }
+    }
     case 'actionItemGroupsMR':
       // Action Item Groups (action-item-groups-mr): the groups field, offering only the groups the
       // top-level Property Settings turn on (Maestro hiddenOptions).

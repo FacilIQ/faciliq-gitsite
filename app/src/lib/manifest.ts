@@ -411,7 +411,9 @@ export function classicRows(form: string, entry: Entry, values: Record<string, u
       if (manifestControl(mf, stored) === 'hidden') continue
       if (owner(mf)) continue
       // A "hide" / "hidden" style class: the site stylesheet hides the row (its report still runs).
-      if (/(^|\s)(hide|hidden)(\s|$)/.test(mf.styleClass ?? '')) continue
+      // global-projects-merge / global-rmitems-merge take their row's "hide" off on load (No Access
+      // keeps it; the Maestro then sends no list).
+      if (/(^|\s)(hide|hidden)(\s|$)/.test(mf.styleClass ?? '') && !/FID_(globalProjectsMerge|globalRMItemsMerge)$/.test(mf.mergeReport?.id ?? '')) continue
       const depth = indent(mf)
       if (mf.type === 'mergeReport') { rows.push({ kind: 'merge', id: mf.key, mf, depth }); continue }
       if (mf.type === 'other') { rows.push({ kind: 'static', id: mf.key, mf, depth }); continue }

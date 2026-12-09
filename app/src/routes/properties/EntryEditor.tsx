@@ -780,15 +780,19 @@ export default function EntryEditorPage() {
         )
         return <InSlot name="contracting" fallback={<Card>{panel(false)}</Card>}>{panel(true)}</InSlot>
       })()}
-      {asset && (
-        <BuildingSystemPanel
-          key={`${routeKey}|${saves}`}
-          recordId={id}
-          entryId={entryId}
-          isDirty={isDirty}
-          onSaved={() => setRevision(n => n + 1)}
-        />
-      )}
+      {asset && (() => {
+        const panel = (bare: boolean) => (
+          <BuildingSystemPanel
+            key={`${routeKey}|${saves}`}
+            recordId={id}
+            entryId={entryId}
+            isDirty={isDirty}
+            onSaved={() => setRevision(n => n + 1)}
+            bare={bare}
+          />
+        )
+        return <InSlot name="buildingSystem" fallback={panel(false)}>{panel(true)}</InSlot>
+      })()}
       {incident && (
         <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
           <IncidentPanels key={routeKey} recordId={id} entryId={entryId} isDirty={isDirty} />
