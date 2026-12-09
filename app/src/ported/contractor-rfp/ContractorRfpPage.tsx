@@ -146,6 +146,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
       {notice && <div className={`crfp__notice crfp__notice--${notice.tone}`} role={notice.tone === 'alert' ? 'alert' : 'status'}>{notice.text}</div>}
       <Details data={data} busy={busy} act={act} />
       <Respond data={data} blocked={blocked} busy={busy} act={act} setAsk={setAsk} />
+      <MarkComplete data={data} contractorId={contractorId} busy={busy} act={act} setAsk={setAsk} />
       <Documents data={data} busy={busy} act={act} />
       <ChangeOrders data={data} busy={busy} act={act} setAsk={setAsk} />
       <Invoices data={data} busy={busy} act={act} reload={load} />
@@ -172,6 +173,35 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
 }
 
 type Act = (run: () => Promise<string | void>) => Promise<void>
+
+/**
+ * The classic contractor page's completion box (Job complete, labelled "Submit Project as
+ * Complete"): confirm, then save. The pre-save refuses it when completion photos or notes are
+ * required and missing; that message shows as the notice.
+ */
+function MarkComplete({ data, contractorId, busy, act, setAsk }: { data: RfpPayload; contractorId: string; busy: boolean; act: Act; setAsk: (a: Ask | null) => void }) {
+  if (data.status !== 'contractSigned' || data.jobComplete.signed) return null
+  const waiting = (data.changeOrders || []).some(c => c.status === 'awaitingContractorAcceptance')
+  return (
+    <Card title="Job completion">
+      <Button
+        disabled={busy || waiting}
+        title={waiting ? 'A change order on this project is waiting for your review. Accept or reject it before marking the job complete or adding an invoice.' : undefined}
+        onClick={() => setAsk({
+          title: 'Ready to mark complete?',
+          body: 'This tells the property manager your work is finished. If completion verification is set up for this organization, it will be reviewed before the job counts as complete.',
+          confirm: 'Confirm',
+          run: () => act(async () => {
+            await maestroPost('contractorJobComplete', { contractorId, entryId: data.id })
+            return 'Marked complete.'
+          }),
+        })}
+      >Submit Project as Complete</Button>
+      <p className="crfp__muted">Final invoicing will be available after completion is approved</p>
+      {waiting && <p className="crfp__muted">A change order on this project is waiting for your review. Accept or reject it before marking the job complete or adding an invoice.</p>}
+    </Card>
+  )
+}
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
