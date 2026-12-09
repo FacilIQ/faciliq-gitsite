@@ -62,6 +62,10 @@ export interface ManifestField {
   placeholder?: string;
   checkboxLabel?: string;
   boolFormat?: string;
+  /** Radio Yes / No option labels and order (classic prints these). */
+  trueLabel?: string;
+  falseLabel?: string;
+  trueFirst?: boolean;
   selectFormat?: string;
   textFormat?: string;
   dateFormat?: string;

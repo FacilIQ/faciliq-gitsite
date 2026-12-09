@@ -7,6 +7,8 @@
 export interface FieldOption {
   value: string
   label: string
+  /** No longer offered by the form (classic lists it only when the entry holds it). */
+  inactive?: boolean
 }
 
 export interface Field {

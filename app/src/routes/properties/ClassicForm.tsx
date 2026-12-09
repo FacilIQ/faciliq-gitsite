@@ -143,6 +143,29 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
     return <><Signature field={field} value={value} editable={editable} onChange={onChange} />{errEl}</>
   }
 
+  // A radio Yes / No field: two labelled radios (labels and order from the field), read-only as
+  // the chosen label or the platform's placeholder.
+  if (kind === 'boolean' && mf?.boolFormat === 'RADIO') {
+    const yes = mf.trueLabel || 'Yes'
+    const no = mf.falseLabel || 'No'
+    if (!editable) {
+      if (value !== true && value !== false) return <div className="rform__static"><span className="inactive">[<i>no data</i>]</span></div>
+      return <div className="rform__static">{value ? yes : no}</div>
+    }
+    const opts: Array<[boolean, string]> = mf.trueFirst === false ? [[false, no], [true, yes]] : [[true, yes], [false, no]]
+    return (
+      <div className="rform__opts" role="radiogroup" aria-label={field.label}>
+        {opts.map(([v, label]) => (
+          <span key={String(v)} className="rform__opt">
+            <input id={`${id}-${v}`} type="radio" name={id} checked={value === v} onChange={() => onChange(v)} />
+            <label htmlFor={`${id}-${v}`}>{label}</label>
+          </span>
+        ))}
+        {errEl}
+      </div>
+    )
+  }
+
   if (!editable) {
     if (kind === 'boolean') {
       return (
@@ -176,7 +199,7 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
     case 'select': {
       const current = value === null || value === undefined ? '' : String(value)
       const hid = (hiddenOptions ?? []).map(h => h.toLowerCase())
-      const options = (field.options ?? []).filter(o => o.value === current || !(hid.includes(o.value.toLowerCase()) || hid.includes(o.label.toLowerCase())))
+      const options = (field.options ?? []).filter(o => o.value === current || !(o.inactive || hid.includes(o.value.toLowerCase()) || hid.includes(o.label.toLowerCase())))
       if (current && !options.some(o => o.value === current)) options.unshift({ value: current, label: field.display || current })
       if (mf?.selectFormat === 'RADIO_BUTTONS' || mf?.selectFormat === 'RADIO') {
         return (
@@ -205,7 +228,7 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       const ids = toIds(value)
       return (
         <div className="rform__opts" role="group" aria-label={field.label}>
-          {(field.options ?? []).map(o => (
+          {(field.options ?? []).filter(o => !o.inactive || ids.includes(o.value)).map(o => (
             <span key={o.value} className="rform__opt">
               <input
                 id={`${id}-${o.value}`}

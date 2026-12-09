@@ -5,6 +5,7 @@ import { Button, Card, Modal, Spinner } from '../../ui'
 import { EntryEditor } from '../../routes/properties/EntryEditor'
 import { mountIncidentClaims } from './claims'
 import { mountIncidentWidgets, type IncidentHtml, type PersonForm } from './mount'
+import { InSlot } from '../../routes/properties/slots'
 import '../project-contracting/styles.css'
 import './styles.css'
 
@@ -35,10 +36,11 @@ export default function IncidentPanels({ recordId, entryId, isDirty }: IncidentP
   const [attempt, setAttempt] = useState(0)
   const [person, setPerson] = useState<{ form: PersonForm; entryId: string } | null>(null)
   const [claimsOn, setClaimsOn] = useState(false)
-  const indRef = useRef<HTMLDivElement>(null)
-  const witRef = useRef<HTMLDivElement>(null)
-  const projRef = useRef<HTMLDivElement>(null)
-  const claimsRef = useRef<HTMLDivElement>(null)
+  // Callback refs in state: each host moves between its form row (slot) and the stand-alone card.
+  const [indEl, indRef] = useState<HTMLDivElement | null>(null)
+  const [witEl, witRef] = useState<HTMLDivElement | null>(null)
+  const [projEl, projRef] = useState<HTMLDivElement | null>(null)
+  const [claimsEl, claimsRef] = useState<HTMLDivElement | null>(null)
   const navRef = useRef(navigate)
   navRef.current = navigate
   const dirtyRef = useRef(isDirty)
@@ -56,9 +58,9 @@ export default function IncidentPanels({ recordId, entryId, isDirty }: IncidentP
   }, [recordId, entryId, attempt])
 
   useEffect(() => {
-    if (!data || !indRef.current || !witRef.current || !projRef.current) return
+    if (!data || !indEl || !witEl || !projEl) return
     return mountIncidentWidgets(
-      { individuals: indRef.current, witnesses: witRef.current, projects: projRef.current },
+      { individuals: indEl, witnesses: witEl, projects: projEl },
       data,
       {
         canEdit: data.canEdit,
@@ -67,12 +69,12 @@ export default function IncidentPanels({ recordId, entryId, isDirty }: IncidentP
         isDirty: () => dirtyRef.current(),
       },
     )
-  }, [data])
+  }, [data, indEl, witEl, projEl])
 
   useEffect(() => {
-    if (!claimsRef.current) return
-    return mountIncidentClaims(claimsRef.current, recordId, entryId, setClaimsOn, p => navRef.current(p))
-  }, [recordId, entryId])
+    if (!claimsEl) return
+    return mountIncidentClaims(claimsEl, recordId, entryId, setClaimsOn, p => navRef.current(p))
+  }, [recordId, entryId, claimsEl])
 
   const state = error ? (
     <div className="pc-state" role="alert">
@@ -84,28 +86,26 @@ export default function IncidentPanels({ recordId, entryId, isDirty }: IncidentP
 
   return (
     <>
-      <Card>
-        <section className="fsection" aria-label="Individuals involved">
-          <div className="iw-root">{state}<div ref={indRef} /></div>
-        </section>
-      </Card>
-      <Card>
-        <section className="fsection" aria-label="Witnesses">
-          <div className="iw-root">{state}<div ref={witRef} /></div>
-        </section>
-      </Card>
-      <Card>
-        <section className="fsection" aria-label="Projects created">
-          <div className="iw-root">{state}<div ref={projRef} /></div>
-        </section>
-      </Card>
-      <div hidden={!claimsOn}>
-        <Card>
-          <section className="fsection" aria-label="Claims">
-            <div className="iw-root" ref={claimsRef} />
-          </section>
-        </Card>
-      </div>
+      <InSlot name="individuals" fallback={
+        <Card><section className="fsection" aria-label="Individuals involved"><div className="iw-root">{state}<div ref={indRef} /></div></section></Card>
+      }>
+        <div className="iw-root">{state}<div ref={indRef} /></div>
+      </InSlot>
+      <InSlot name="witnesses" fallback={
+        <Card><section className="fsection" aria-label="Witnesses"><div className="iw-root">{state}<div ref={witRef} /></div></section></Card>
+      }>
+        <div className="iw-root">{state}<div ref={witRef} /></div>
+      </InSlot>
+      <InSlot name="irProjects" fallback={
+        <Card><section className="fsection" aria-label="Projects created"><div className="iw-root">{state}<div ref={projRef} /></div></section></Card>
+      }>
+        <div className="iw-root">{state}<div ref={projRef} /></div>
+      </InSlot>
+      <InSlot name="claims" fallback={
+        <div hidden={!claimsOn}><Card><section className="fsection" aria-label="Claims"><div className="iw-root" ref={claimsRef} /></section></Card></div>
+      }>
+        <div className="iw-root" hidden={!claimsOn} ref={claimsRef} />
+      </InSlot>
       <Modal
         open={!!person}
         title={person ? `${person.entryId === 'new' ? 'Add' : data?.canEdit ? 'Edit' : 'View'} ${PERSON_LABEL[person.form]}` : ''}

@@ -27,6 +27,7 @@ import ApprovalSignatures from '../../ported/approval-signatures/ApprovalSignatu
 import ChangeHistoryButton from '../../ported/change-history/ChangeHistoryButton'
 import ChangeCostButton from '../../ported/change-cost/ChangeCostButton'
 import { maestroGet } from '../../lib/useMaestro'
+import { cleanHtml } from '../../lib/safeHtml'
 
 type CostReport = 'cost' | 'obr' | 'ins' | 'pca' | 'rev' | 'sol' | 'rm'
 /** One read of the entry's Change Cost buttons per loaded entry (every cost row shares it). */
@@ -64,6 +65,10 @@ export function reportFid(mf: ManifestField): string {
 /** Reports whose ported panel draws in the row (slot name). */
 const SLOT_BY_REPORT: Record<string, string> = {
   globalPhotosMerge: 'photos',
+  IndividualsInvolved: 'individuals',
+  witnesses: 'witnesses',
+  incidentRmAdd: 'irProjects',
+  incidentReportMasterMerge: 'claims',
   globalDocumentsMerge: 'documents',
   globalFormsMerge: 'notes',
   externalNotesMerge: 'externalNotes',
@@ -290,6 +295,17 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     case 'changeHistoryRm':
       if (ctx.form !== 'projects' && ctx.form !== 'maintenanceReq') return null
       return { label: r.mf.label, node: <ChangeHistoryButton recordId={ctx.recordId} form={ctx.form} entryId={ctx.entry.id} onChanged={ctx.reload} /> }
+    case 'storeInfo': {
+      // Store Info (store-info): the property's Email and Phone number, label then value.
+      const f = ctx.facts
+      const line = (k: string) => f['store' + k + 'Label'] ? (
+        <div className="storeInfo" key={k}>
+          <label>{f['store' + k + 'Label']}</label>
+          <div dangerouslySetInnerHTML={{ __html: cleanHtml(f['store' + k] || '<span class="inactive">[<i>no data</i>]</span>') }} />
+        </div>
+      ) : null
+      return { label: r.mf.label, node: <>{line('Email')}{line('Phone')}</> }
+    }
     case 'reallocation':
       // Rows only when the project has moves (the row hides itself while empty).
       return { label: r.mf.label, node: <Reallocations entryId={ctx.entry.id} /> }

@@ -124,3 +124,7 @@
 /* Row Edit / Delete icons in the attachment lists (classic relate-icons pencil / trash). */
 .eatt__rowbtn, td.Edit .linkCol { background: none; border: 0; padding: 0 3px; cursor: pointer; }
 td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
+
+/* Store Info (incident report): label column, value beside it (store-info styles). */
+.rform .storeInfo { display: flex; align-items: center; }
+.rform .storeInfo > *:first-child { width: 327.73px; padding: 7.5px 0; margin-bottom: 0; }
