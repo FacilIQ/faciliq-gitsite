@@ -10,7 +10,8 @@
  * - Group reports that lay out their own fields: the cost lines ("Qty: _ UOM: _ @ _ Per Unit = _
  *   Total (USD)") and Expected life, with the SPA's inputs in place of the classic merge tags.
  */
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { applyWorkDateEvent, coerceMonth, isBudgetedCapex, limitsForContext, MONTH_LABELS, monthBlocked, nativeToRelate, relateToNative, workingYearHint, type WorkDateContext, type WorkDateSnapshot } from '../../ported/capex-work-date/workDatePolicy'
 import { maestroPost } from '../../lib/useMaestro'
 import { Button, Modal } from '../../ui'
 import { Link } from 'react-router-dom'
@@ -21,6 +22,7 @@ import { statusStyle } from '../../ported/projects-search/shared/statusBadge'
 import { statusBadgeStyle } from '../../ported/incident-reports/lib/statusPill'
 import { classicSigText, type MergeSlot } from './ClassicForm'
 import { SlotTarget } from './slots'
+import Reallocations from '../../ported/reallocation/Reallocations'
 
 type MergeRow = Extract<ClassicRow, { kind: 'merge' }>
 
@@ -57,6 +59,10 @@ export interface MergeCtx {
   canWrite: boolean
   /** Read the entry again (after a write a report made). */
   reload: () => void
+  /** Set a field in the draft (a report's own control writes a field). */
+  setField: (key: string, v: unknown) => void
+  /** Whether a field is editable here. */
+  canEditKey: (key: string) => boolean
   /** The manifest fields a group report lays out, shown for the current values. */
   owned: (reportKey: string) => ManifestField[]
   /** The SPA input (or read-only text) for one field. */
@@ -169,6 +175,61 @@ function Reschedule({ ctx }: { ctx: MergeCtx }) {
 }
 
 /**
+ * Work date (capex-work-date): Month and Year selects in place of the date, under the classic
+ * widget's own rules (workDatePolicy): Budgeted Capex only in a future budget year, other types
+ * in the current working year; a month stores its first (or last) day, a blank month January.
+ */
+function WorkDateParts({ ctx }: { ctx: MergeCtx }) {
+  const typeField = ctx.entry.fields.typeOfProject
+  const typeId = String(ctx.draft.typeOfProject ?? '')
+  const projectType = typeField?.options?.find(o => o.value === typeId)?.label ?? (typeId ? String(typeField?.display ?? '') : '')
+  const wctx: WorkDateContext = useMemo(() => ({
+    projectType,
+    budgetedMinIso: ctx.facts.wdBudgetedMin || '',
+    currentYear: Number(ctx.facts.wdCurrentYear) || new Date().getFullYear(),
+    monthDayAnchor: ctx.facts.wdMonthDay || 'start',
+  }), [projectType, ctx.facts.wdBudgetedMin, ctx.facts.wdCurrentYear, ctx.facts.wdMonthDay])
+  const iso = String(ctx.draft.workDate ?? '').slice(0, 10)
+  const snap = (relate: string, year = '', month = ''): WorkDateSnapshot => ({ relate, native: '', typed: '', year, month, showHint: false })
+  const [state, setState] = useState<WorkDateSnapshot>(() => applyWorkDateEvent(snap(nativeToRelate(iso)), wctx, { type: 'load' }))
+  const write = (next: WorkDateSnapshot) => {
+    setState(next)
+    const nextIso = relateToNative(next.relate)
+    if (nextIso !== iso) ctx.setField('workDate', nextIso || null)
+  }
+  // A project type change re-applies the window (Budgeted → future budget year only).
+  const lastType = useRef(projectType)
+  useEffect(() => {
+    if (lastType.current === projectType) return
+    lastType.current = projectType
+    write(applyWorkDateEvent(snap(nativeToRelate(iso), state.year, state.month), wctx, { type: 'projectTypeChange', projectType }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectType])
+  const limits = limitsForContext(wctx, state.year)
+  const editable = ctx.canEditKey('workDate')
+  const onParts = (year: string, month: string) => {
+    const lim = limitsForContext(wctx, year)
+    const m = coerceMonth(lim, year, month)
+    write(applyWorkDateEvent(snap(nativeToRelate(iso), state.year, state.month), wctx, { type: 'userParts', year, month: m }))
+  }
+  const yearValue = state.year && limits.years.indexOf(parseInt(state.year, 10)) !== -1 ? state.year : limits.locked ? String(limits.years[0]) : ''
+  return (
+    <div className="workDateParts">
+      <select className="rform__select workDateMonth" aria-label="Work date month" disabled={!editable} value={state.month} onChange={e => onParts(yearValue, e.target.value)}>
+        <option value="" disabled={monthBlocked(limits, yearValue, null)}>Month</option>
+        {MONTH_LABELS.map((label, i) => <option key={label} value={String(i + 1)} disabled={monthBlocked(limits, yearValue, i + 1)}>{label}</option>)}
+      </select>
+      <select className="rform__select workDateYear" aria-label="Work date year" disabled={!editable || limits.locked} value={yearValue} onChange={e => onParts(e.target.value, state.month)}>
+        {!limits.locked && <option value="">Year</option>}
+        {limits.years.map(y => <option key={y} value={String(y)}>{y}</option>)}
+      </select>
+      {state.showHint && <span className="rform__hint">* Budgeted Capex projects can only be scheduled for a future budget year.</span>}
+      {!isBudgetedCapex(projectType) && projectType && <span className="rform__hint">{workingYearHint(projectType)}</span>}
+    </div>
+  )
+}
+
+/**
  * The row for a merge report: a slot for a ported panel, a computed display, a group's own
  * layout, or null when the SPA has nothing for it yet (the harness reports those as MISSING).
  */
@@ -190,9 +251,14 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
       const key = ctx.submit?.key ?? 'fsmSubmit'
       const sig = ctx.entry.fields[key]?.value as SignatureValue | undefined
       if (sig?.signed) return { label: r.mf.label, node: <span>{classicSigText(sig)}</span> }
-      if (ctx.submit?.can) return { label: r.mf.label, node: <button type="button" className="rform__btn" onClick={ctx.submit.start}>Submit</button> }
+      if (ctx.submit?.can) return { label: r.mf.label, node: <button type="button" className="btn btn-default" onClick={ctx.submit.start}>Submit for approval</button> }
       return null
     }
+    case 'reallocation':
+      // Rows only when the project has moves (the row hides itself while empty).
+      return { label: r.mf.label, node: <Reallocations entryId={ctx.entry.id} /> }
+    case 'capexWorkDate':
+      return { label: r.mf.label, node: <WorkDateParts ctx={ctx} /> }
     case 'moveProjectTimeline':
       // Classic shows the button to anyone viewing an approved project; the write needs edit access.
       return ctx.facts.status === 'approved' && ctx.canWrite ? { node: <Reschedule ctx={ctx} /> } : null
@@ -203,6 +269,9 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
   }
   // Group reports that lay out their own fields (cost lines have no FID on older orgs).
   const owned = ctx.owned(r.mf.key)
+  // A project Reallocate Funds created ($0 budget, money in reallocatedBudget): the cost report
+  // prints nothing and hides Budget (cost-estimate; the Maestro hides budget).
+  if (ctx.entry.fields.reallocation?.value === true && owned.some(f => f.key === 'costEstimate')) return null
   if (owned.length) {
     const line = costLine(owned, ctx)
     if (line) return { label: r.mf.label, node: line }

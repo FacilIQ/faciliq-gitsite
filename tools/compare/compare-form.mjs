@@ -92,7 +92,9 @@ function readSpa(list) {
     const valueCell = cells[cells.length - 1]
     const input = tr.querySelector('input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])')
     const sel = valueCell && valueCell.querySelector('select')
-    const value = sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.type === 'text' ? input.value : clean(valueCell?.innerText)
+    // A report row reads as classic's does: its text, select options included.
+    const isMerge = tr.dataset.kind === 'merge'
+    const value = isMerge ? clean(valueCell?.innerText) : sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.type === 'text' ? input.value : clean(valueCell?.innerText)
     out[key] = {
       state: tr.offsetParent ? 'visible' : 'hidden',
       label: cells.length > 1 ? clean(cells[0].innerText) : '',

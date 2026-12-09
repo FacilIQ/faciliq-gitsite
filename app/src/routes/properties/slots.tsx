@@ -6,7 +6,7 @@
  * stand-alone card) when the form has no such row (the report is hidden on this org, or the form
  * has no manifest).
  */
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 type SetSlot = (name: string, el: HTMLElement | null) => void
@@ -37,12 +37,52 @@ export function SlotHost({ children }: { children: ReactNode }) {
   )
 }
 
-/** The place in the form where slot `name` renders. */
+/** Whether a slot's content shows anything: text, or a control or image that is not hidden. */
+function hasContent(el: HTMLElement): boolean {
+  if ((el.innerText || '').trim()) return true
+  return Array.from(el.querySelectorAll<HTMLElement>('button, input:not([type=hidden]), select, textarea, img, svg')).some(x => x.offsetParent !== null)
+}
+
+/**
+ * The place in the form where slot `name` renders. Classic prints nothing in a report's row when
+ * the report has nothing to show (change orders before approval, Complete / Cancel with no
+ * buttons): the row is hidden while its panel draws nothing.
+ */
 export function SlotTarget({ name }: { name: string }) {
   const reg = useContext(RegisterCtx)
   const set = reg?.set
-  const ref = useCallback((el: HTMLDivElement | null) => set?.(name, el), [set, name])
+  const watch = useEmptyRowRef()
+  const ref = useCallback((el: HTMLDivElement | null) => {
+    set?.(name, el)
+    watch(el)
+  }, [set, name, watch])
   return <div className="rform__slotbody" data-slot={name} ref={ref} />
+}
+
+/** A report row's content: the row hides while this draws nothing. */
+export function AutoHide({ children }: { children: ReactNode }) {
+  const watch = useEmptyRowRef()
+  return <div className="rform__mergebody" ref={watch}>{children}</div>
+}
+
+/** A ref callback that marks the element's table row data-empty while it shows nothing. */
+function useEmptyRowRef(): (el: HTMLElement | null) => void {
+  const obs = useRef<MutationObserver | null>(null)
+  return useCallback((el: HTMLElement | null) => {
+    obs.current?.disconnect()
+    obs.current = null
+    if (!el) return
+    const row = el.closest('tr')
+    // Measured with the row shown (a hidden row's content does not render).
+    const check = () => {
+      if (!row) return
+      row.removeAttribute('data-empty')
+      if (!hasContent(el)) row.setAttribute('data-empty', '')
+    }
+    check()
+    obs.current = new MutationObserver(check)
+    obs.current.observe(el, { childList: true, subtree: true, attributes: true, characterData: true })
+  }, [])
 }
 
 /** Tell the host the form has drawn (or will not): panels outside a slot render only after this. */

@@ -1,0 +1,1 @@
+import{C as i}from"./index-DAGpopHw.js";function o(n){let t=(n==null?void 0:n.trim())??"";return t?(t=t.replace(/([?&])_dest=[^&#]*(&?)/g,(e,r,s)=>s?r:"").replace(/[?&]$/,""),/^https?:\/\//i.test(t)?t:i+(t.startsWith("/")?t:`/${t}`)):""}function c(n){const t=o(n);t&&window.open(t,"_blank","noopener")}export{o as c,c as o};

@@ -11,6 +11,7 @@ import { fieldKind, looksLikeHtml, type Field, type SignatureValue } from '../..
 import { setSafeHtml } from '../../lib/safeHtml'
 import { Modal } from '../../ui'
 import './classic-form.css'
+import { AutoHide } from './slots'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -147,6 +148,8 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       )
     }
     const text = classicText(field, value, mf?.rawType)
+    // An empty read-only field prints the platform's placeholder.
+    if (!text) return <div className="rform__static"><span className="inactive">[<i>no data</i>]</span></div>
     return <div className="rform__static">{text}</div>
   }
 
@@ -354,9 +357,9 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
                         <td className="rform__label"><span className="rform__lbl">{slot.label}</span></td>
                         <td className="rform__help" />
                         <td className="rform__req" />
-                        <td className="rform__val">{slot.node}</td>
+                        <td className="rform__val"><AutoHide>{slot.node}</AutoHide></td>
                       </>
-                    : <td colSpan={4}>{slot.node}</td>}
+                    : <td colSpan={4}><AutoHide>{slot.node}</AutoHide></td>}
                 </tr>
               )
             }

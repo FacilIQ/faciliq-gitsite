@@ -1,0 +1,28 @@
+/* Copied from faciliq-relate-apps apps/merge-reports/vanilla/reallocation/static/styles.css (fund reallocation history). */
+/* Reallocation history on a project. FacilIQ Color System; px sizes (the shell sets html 10px). */
+.fr-history { max-width: 760px; color: #1B2F4E; font-size: 13px; line-height: 1.45; text-align: left; }
+.fr-history * { box-sizing: border-box; }
+.fr-history__section { margin: 4px 0 12px; border: 1px solid #E2E7EC; border-radius: 10px; background: #FFFFFF; overflow: hidden; }
+.fr-history__head { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #E2E7EC; background: #F2F1EE; color: #0664BA; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.fr-history__total { color: #1B2F4E; font-size: 14px; letter-spacing: 0; text-transform: none; }
+.fr-history__table { width: 100%; margin: 0; border-collapse: collapse; }
+.fr-history__table th { padding: 8px 14px; border-bottom: 1px solid #E2E7EC; color: #5B6B7C; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-align: left; text-transform: uppercase; }
+.fr-history__table td { padding: 8px 14px; border-bottom: 1px solid #E2E7EC; vertical-align: top; }
+.fr-history__table tr:last-child td { border-bottom: 0; }
+.fr-history__table a { color: #0664BA; font-weight: 600; text-decoration: none; }
+.fr-history__table a:hover { text-decoration: underline; }
+.fr-history__table a:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; border-radius: 3px; }
+.fr-history__num { text-align: right; white-space: nowrap; }
+.fr-history__sub { color: #5B6B7C; font-size: 12px; }
+.fr-history__muted { color: #5B6B7C; font-style: italic; }
+.fr-history__error { padding: 8px 12px; border: 1px solid #FECACA; border-radius: 6px; background: #FEF2F2; color: #B91C1C; }
+/* Collapsible: the table opens from its header. */
+.fr-history__head::-webkit-details-marker { display: none; }
+.fr-history__section:not([open]) .fr-history__head { border-bottom: 0; }
+.fr-history__head:hover { background: #EFF6FE; }
+.fr-history__head:focus-visible { outline: 2px solid #0664BA; outline-offset: -2px; }
+.fr-history__title { display: inline-flex; align-items: center; gap: 8px; }
+.fr-history__count { color: #5B6B7C; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.fr-history__chev { display: inline-block; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 6px solid #0664BA; transition: transform 0.15s; }
+.fr-history__section[open] .fr-history__chev { transform: rotate(90deg); }
+/* No moves: hide the whole form row, label included, until the history arrives. */

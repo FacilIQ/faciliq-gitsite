@@ -402,6 +402,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
       locked = list.readOnlyKeys ?? []
       hidden = list.hiddenKeys ?? []
       hiddenOpts = list.hiddenOptions ?? {}
+      fact = list.facts ?? {}
       const first = list.entries[0]
       if (isNew && readOnly) return { none: 'You have view-only access to this form.' }
       if (!isNew) {
@@ -497,6 +498,13 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
       recordId, form, entry, draft, linked, facts,
       canWrite: !viewOnly,
       reload: () => setAttempt(n => n + 1),
+      setField: change,
+      canEditKey: (key: string) => {
+        const field = entry.fields[key]
+        if (!field) return false
+        const mf = mIdx?.get(key)
+        return editable({ field, mf, visibility: 'shown' })
+      },
       owned: k => ownedFields(form, k, draft),
       fieldNode,
       submit: { key: submitKey, can: canSubmit && !submitInfo?.blocked, start: startSubmit },
