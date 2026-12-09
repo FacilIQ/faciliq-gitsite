@@ -122,7 +122,7 @@ export function isEditableKind(kind: FieldKind, field?: Field): boolean {
 }
 
 /** The form's Submit signature, signed through save `submit: true` (Maestro SUBMIT_SIGNATURES). */
-export const SUBMIT_SIGNATURES: Record<string, string> = { projects: 'fsmSubmit', maintenanceReq: 'rmFsmSubmit' }
+export const SUBMIT_SIGNATURES: Record<string, string> = { projects: 'fsmSubmit', maintenanceReq: 'rmFsmSubmit', incidentReport: 'submitSig' }
 
 /** Forms whose new entries hang off an asset (the classic "New project" starts from one). */
 export const ASSET_LINKED_FORMS = ['projects', 'maintenanceReq']
