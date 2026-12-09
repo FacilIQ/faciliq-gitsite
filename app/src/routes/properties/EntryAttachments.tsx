@@ -4,6 +4,8 @@ import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { cleanInPlace } from '../../lib/safeHtml'
 import { Button, Card, Checkbox, DateInput, ErrorState, FormField, Modal, Select, Spinner, TextArea, TextInput } from '../../ui'
 import ExternalNotes from './ExternalNotes'
+import { useNavigate } from 'react-router-dom'
+import { ClassicSection, InSlot } from './slots'
 
 /*
  * Notes, documents and photos on a CapEx project, R&M item, incident or asset: the classic edit
@@ -24,12 +26,18 @@ interface Rows {
   notes: Array<{ id: string; date: string; note: string }>
   documents: Array<{ id: string; name: string }>
   photos: Array<{ id: string; show: boolean }>
+  /** Attached Action Items (projects, R&M) the caller can open. */
+  actionItems?: Array<{ id: string }>
 }
 
 interface Attachments {
   notes: string
   documents: string
   photos: string | null
+  /** Attached Action Items (global-action-items), or null where the form has none. */
+  actionItems?: string | null
+  /** Whether the caller may change action items (their pencils open the SPA editor). */
+  canEditActionItems?: boolean
   canAdd: boolean
   canEdit: boolean
   canDelete: boolean
@@ -41,7 +49,7 @@ interface Attachments {
   errors: string[]
 }
 
-type Kind = 'note' | 'document' | 'photo'
+type Kind = 'note' | 'document' | 'photo' | 'actionItem'
 type RowAction = { act: 'edit' | 'delete'; kind: Kind; id: string } | { act: 'share'; kind: 'photo'; id: string; show: boolean }
 type Target = { recordId: string; form: string; entryId: string }
 
@@ -188,8 +196,10 @@ function FilesInput({ multiple, accept, files, onFiles }: { multiple: boolean; a
   )
 }
 
-function AddDialog({ kind, recordId, form, entryId, docTypes, onClose, onDone }: {
+function AddDialog({ kind, recordId, form, entryId, docTypes, initialType, onClose, onDone }: {
   kind: Kind
+  /** The document type to start on (+ Warranty). */
+  initialType?: string | null
   recordId: string
   form: string
   entryId: string
@@ -202,7 +212,7 @@ function AddDialog({ kind, recordId, form, entryId, docTypes, onClose, onDone }:
   const [error, setError] = useState('')
   const [date, setDate] = useState(today())
   const [note, setNote] = useState('')
-  const [docType, setDocType] = useState(typed ? 'Other' : '')
+  const [docType, setDocType] = useState(initialType && docTypes.includes(initialType) ? initialType : typed ? 'Other' : '')
   const [name, setName] = useState('')
   const [show, setShow] = useState(false)
   const [contractor, setContractor] = useState('')
@@ -403,7 +413,7 @@ function EditDialog({ kind, row, target, onClose, onDone }: {
   )
 }
 
-const NOUN: Record<Kind, string> = { note: 'note', document: 'document', photo: 'photo' }
+const NOUN: Record<Kind, string> = { note: 'note', document: 'document', photo: 'photo', actionItem: 'action item' }
 
 function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
   kind: Kind
@@ -446,10 +456,15 @@ function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
   )
 }
 
+/** The form row (merge report) each list draws in on the classic page. */
+const SLOT_OF: Record<Kind, string> = { note: 'notes', document: 'documents', photo: 'photos', actionItem: 'actionItems' }
+
 export default function EntryAttachments({ recordId, form, entryId }: { recordId: string; form: string; entryId: string }) {
   const [data, setData] = useState<Attachments | null>(null)
   const [error, setError] = useState('')
   const [adding, setAdding] = useState<Kind | null>(null)
+  const [addType, setAddType] = useState<string | null>(null)
+  const navigate = useNavigate()
   const [editing, setEditing] = useState<{ kind: 'note' | 'document'; row: { id: string; date?: string; note?: string; name?: string } } | null>(null)
   const [deleting, setDeleting] = useState<{ kind: Kind; id: string; label: string } | null>(null)
   const [notice, setNotice] = useState('')
@@ -475,6 +490,10 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
       return
     }
     if (a.act === 'edit') {
+      if (a.kind === 'actionItem') {
+        navigate(`/properties/${recordId}/actionItemsForm/${a.id}`)
+        return
+      }
       if (a.kind === 'note') {
         const row = data.rows.notes.find(r => r.id === a.id)
         if (row) setEditing({ kind: 'note', row })
@@ -486,12 +505,13 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
     }
     const label = a.kind === 'note' ? data.rows.notes.find(r => r.id === a.id)?.note || '' : a.kind === 'document' ? data.rows.documents.find(r => r.id === a.id)?.name || '' : ''
     setDeleting({ kind: a.kind, id: a.id, label: label.length > 200 ? label.slice(0, 200) + '…' : label })
-  }, [data, recordId, form, entryId, load])
+  }, [data, recordId, form, entryId, load, navigate])
 
   if (error && !data) return <ErrorState title="Notes, documents and photos did not load" message={error} onRetry={load} />
   if (!data) return <div className="dt__state"><Spinner /></div>
 
   const sections: Array<{ kind: Kind; title: string; html: string | null; add: string; ids: string }> = [
+    { kind: 'actionItem', title: 'Attached Action Items', html: data.actionItems ?? null, add: '+ Action Item', ids: (data.rows.actionItems ?? []).map(r => r.id).join(' ') },
     { kind: 'note', title: 'Internal Notes', html: data.notes, add: '+ Note', ids: data.rows.notes.map(r => r.id).join(' ') },
     { kind: 'document', title: 'Attached Documents', html: data.documents, add: '+ Document', ids: data.rows.documents.map(r => r.id).join(' ') },
     { kind: 'photo', title: 'Attached Photos', html: data.photos, add: '+ Photo', ids: data.rows.photos.map(r => r.id).join(' ') },
@@ -508,16 +528,43 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
       {notice && <div className="banner banner--good" role="status">{notice}</div>}
       {rowError && <div className="banner banner--alert" role="alert">{rowError}</div>}
       {data.errors.length > 0 && <div className="banner banner--alert" role="alert">Could not show: {data.errors.map(e => e.split(':')[0]).join(', ')}.</div>}
-      {sections.filter(s => s.html !== null).map(s => (
-        <Card
-          key={s.kind}
-          title={s.title}
-          actions={data.canAdd ? <Button size="sm" variant="secondary" onClick={() => { setNotice(''); setAdding(s.kind) }}>{s.add}</Button> : undefined}
-        >
-          <ClassicList html={s.html || ''} label={s.title} kind={s.kind} rowIds={s.ids} canEdit={data.canEdit} canDelete={data.canDelete} onAction={onAction} />
-        </Card>
-      ))}
-      {data.external && <ExternalNotes recordId={recordId} form={form} entryId={entryId} />}
+      {sections.filter(s => s.html !== null).map(s => {
+        const ai = s.kind === 'actionItem'
+        const list = <ClassicList html={s.html || ''} label={s.title} kind={s.kind} rowIds={s.ids} canEdit={ai ? !!data.canEditActionItems : data.canEdit} canDelete={ai ? false : data.canDelete} onAction={onAction} />
+        // Classic: + Note / + Photo / + Document, and + Warranty beside + Document where warranties file.
+        const plus = (label: string, kind: Kind, type?: string) => (
+          <button type="button" className="btn btn-default" onClick={() => {
+            setNotice('')
+            // + Action Item opens the action item editor, linked to this entry (classic createAndNav).
+            if (kind === 'actionItem') { navigate(`/properties/${recordId}/actionItemsForm/new?link=${encodeURIComponent(entryId)}`); return }
+            setAddType(type ?? null)
+            setAdding(kind)
+          }}><span className="boldPlus">+</span> {label}</button>
+        )
+        const canAddHere = ai ? !!data.canEditActionItems : data.canAdd
+        const add = canAddHere ? <>{plus(s.add.replace(/^\+ /, ''), s.kind)}{s.kind === 'document' && data.docTypes.includes('warranty') && plus('Warranty', 'document', 'warranty')}</> : undefined
+        return (
+          <InSlot key={s.kind} name={SLOT_OF[s.kind]} fallback={
+            <Card
+              title={s.title}
+              actions={canAddHere ? <Button size="sm" variant="secondary" onClick={() => {
+                setNotice('')
+                if (ai) navigate(`/properties/${recordId}/actionItemsForm/new?link=${encodeURIComponent(entryId)}`)
+                else setAdding(s.kind)
+              }}>{s.add}</Button> : undefined}
+            >
+              {list}
+            </Card>
+          }>
+            <ClassicSection title={s.title} actions={add}>{list}</ClassicSection>
+          </InSlot>
+        )
+      })}
+      {data.external && (
+        <InSlot name="externalNotes" fallback={<ExternalNotes recordId={recordId} form={form} entryId={entryId} />}>
+          <ExternalNotes recordId={recordId} form={form} entryId={entryId} inForm />
+        </InSlot>
+      )}
       {adding && (
         <AddDialog
           kind={adding}
@@ -525,6 +572,7 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
           form={form}
           entryId={entryId}
           docTypes={data.docTypes}
+          initialType={addType}
           onClose={() => setAdding(null)}
           onDone={done}
         />

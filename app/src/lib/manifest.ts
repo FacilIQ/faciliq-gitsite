@@ -8,7 +8,7 @@
 
 import { maestroGet } from '../api'
 import type { FieldType, FormManifest, ManifestField, ManifestSection } from './manifestTypes'
-import { displayText, fieldKind, isEmptyField, pickColumns, type Entry, type Field, type FieldKind } from './fields'
+import { controlHolds, displayText, fieldKind, isEmptyField, pickColumns, type Entry, type Field, type FieldKind } from './fields'
 
 /**
  * Maestro form name → manifest name, where they differ. Today none do: the Maestro's
@@ -159,10 +159,9 @@ type Cond = { field: string | null; equals: (string | boolean)[] } | undefined
 
 function test(cond: Cond, values: Record<string, unknown>): Visibility {
   if (!cond || !cond.field) return 'shown'
-  // Ad hoc children with no option linked (`equals: []`, 31 fields + the Projects
-  // "Invoice & Warranty" section on Config) would show for no option at all. That is not
-  // checked against the real edit page yet, so treat them as always shown rather than never.
-  if (cond.equals.length === 0) return 'shown'
+  // Ad hoc children with no option linked (`equals: []`): the classic edit page never shows
+  // them (checked 12-09 on Projects: Reallocation, Phased project, "Invoice & Warranty").
+  if (cond.equals.length === 0) return 'hidden'
   // The controller is not in this entry's values: usually a field without a formulaId
   // (Projects "Phased project"), which the Maestro cannot send. Show the field, and do not
   // enforce `required` on it, since we cannot tell whether the real page shows it.
@@ -347,6 +346,120 @@ export function viewSections(form: string, entry: Entry, values: Record<string, 
       items.push({ field: mf.label ? { ...f, label: mf.label } : f, mf, visibility: vis })
     }
     if (items.length) out.push({ id: s.id, label: s.label, nested: s.nested, items })
+  }
+  return out
+}
+
+// ------------------------------------------------------------------ classic rows
+
+/** One row of the classic edit page, top to bottom. */
+export type ClassicRow =
+  | { kind: 'section'; id: string; label: string; nested: boolean }
+  | { kind: 'field'; id: string; item: ViewItem; depth: number }
+  /** A merge-report field: the report's own output goes here (see EntryEditor slots). */
+  | { kind: 'merge'; id: string; mf: ManifestField; depth: number }
+  | { kind: 'static'; id: string; mf: ManifestField; depth: number }
+
+/**
+ * The classic edit page's rows for an entry, in layout order: section headers, data fields
+ * (as viewSections decides them), merge-report fields and static content, each kept only
+ * while its showWhen chain shows it for `values`. `hide` holds keys a classic page script
+ * hides (Maestro `hiddenKeys`). Headers with nothing under them are dropped.
+ */
+export function classicRows(form: string, entry: Entry, values: Record<string, unknown>, hide: string[] = [], stored: Record<string, unknown> = values): ClassicRow[] {
+  const m = manifestFor(form)
+  if (!m) {
+    return viewSections(form, entry, values).flatMap(s => s.items.map(item => ({ kind: 'field' as const, id: item.field.key, item, depth: 0 })))
+  }
+  const idx = fieldIndex(m)
+  const shows = (mf: ManifestField) => walk(mf.showWhen, mf.parent, idx, values) !== 'hidden'
+  /**
+   * Whether a merge-report group draws its own fields. Classic leaves a shown report's group
+   * fields to the report (OBR cost draws Units / Measurement / Cost, Submit draws the
+   * signature); when the report is hidden by its field control, the fields render natively
+   * (Work date hidden once submitted: Expected date shows as a plain row). Checked 12-09.
+   */
+  const owner = (mf: ManifestField): ManifestField | null => {
+    for (let key = mf.parent ?? null, seen = 0; key && seen < 20; seen++) {
+      const p = idx.get(key)
+      if (!p) return null
+      if (p.type === 'mergeReport' && manifestControl(p, stored) !== 'hidden' && !p.hidden && shows(p)) return p
+      key = p.parent ?? null
+    }
+    return null
+  }
+  /** Grouping depth classic indents by: ad hoc / checkbox groups, not merge-report groups. */
+  const indent = (mf: ManifestField): number => {
+    for (let key = mf.parent ?? null, seen = 0; key && seen < 20; seen++) {
+      const p = idx.get(key)
+      if (!p) return 0
+      if (p.type !== 'mergeReport') return 1
+      key = p.parent ?? null
+    }
+    return 0
+  }
+  const out: ClassicRow[] = []
+  m.sections.forEach((s, i) => {
+    const rows: ClassicRow[] = []
+    for (const mf of s.fields) {
+      if (mf.hidden || hide.includes(mf.key)) continue
+      if (mf.type === 'grouper' || isGeneratedRelationship(mf)) continue
+      if (mf.type === 'other' && !mf.staticContent) continue
+      // The field's own chain only: a nested header hidden by its showWhen (Projects "Invoice &
+      // Warranty") hides its header row, not the rows under it, which follow their own showWhen.
+      if (!shows(mf)) continue
+      if (manifestControl(mf, stored) === 'hidden') continue
+      if (owner(mf)) continue
+      // A "hide" / "hidden" style class: the site stylesheet hides the row (its report still runs).
+      if (/(^|\s)(hide|hidden)(\s|$)/.test(mf.styleClass ?? '')) continue
+      const depth = indent(mf)
+      if (mf.type === 'mergeReport') { rows.push({ kind: 'merge', id: mf.key, mf, depth }); continue }
+      if (mf.type === 'other') { rows.push({ kind: 'static', id: mf.key, mf, depth }); continue }
+      const f = entry.fields[mf.key]
+      if (!f) continue
+      if (isSmartHide(mf) && isEmptyField(f)) continue
+      rows.push({ kind: 'field', id: mf.key, item: { field: mf.label ? { ...f, label: mf.label } : f, mf, visibility: 'shown' }, depth })
+    }
+    if (!rows.length) return
+    if (s.label && !s.continued) {
+      if (s.showWhen && walk(s.showWhen, s.parent, idx, values) === 'hidden') { out.push(...rows); return }
+      out.push({ kind: 'section', id: `s${i}`, label: s.label, nested: (s.depth ?? 0) > 0 })
+    }
+    out.push(...rows)
+  })
+  return out
+}
+
+/**
+ * A field's field control on the stored entry, as the classic page applies it when it renders
+ * (not live): HIDDEN_DEFAULT, READONLY_DEFAULT, or CUSTOM while its controller holds the value.
+ */
+export function manifestControl(mf: ManifestField, stored: Record<string, unknown>): '' | 'hidden' | 'readonly' {
+  const c = mf.control
+  if (!c) return ''
+  if (c.type === 'HIDDEN_DEFAULT') return 'hidden'
+  if (c.type === 'READONLY_DEFAULT') return 'readonly'
+  if (c.type === 'CUSTOM' && c.field && Object.prototype.hasOwnProperty.call(stored, c.field)) {
+    const holds = controlHolds({ type: 'CUSTOM', view: c.view ?? undefined, key: c.field, value: c.value ?? undefined }, stored[c.field])
+    if (holds) return c.view === 'HIDDEN' ? 'hidden' : c.view === 'READONLY' ? 'readonly' : ''
+  }
+  return ''
+}
+
+/**
+ * The fields a merge-report group draws itself (see classicRows), for the report's slot:
+ * the group's descendants that its showWhen chain shows.
+ */
+export function ownedFields(form: string, reportKey: string, values: Record<string, unknown>): ManifestField[] {
+  const m = manifestFor(form)
+  if (!m) return []
+  const idx = fieldIndex(m)
+  const out: ManifestField[] = []
+  for (const f of idx.values()) {
+    if (f.type === 'grouper' || f.hidden) continue
+    let key = f.parent ?? null
+    for (let seen = 0; key && seen < 20 && key !== reportKey; seen++) key = idx.get(key)?.parent ?? null
+    if (key === reportKey && walk(f.showWhen, f.parent, idx, values) !== 'hidden') out.push(f)
   }
   return out
 }

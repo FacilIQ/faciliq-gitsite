@@ -1,0 +1,115 @@
+/* The classic Relate edit page (editdatarecord.jsp), as Config draws it: a four-column table
+   (label, help, required, value), blue section rules, Bootstrap 3 inputs. Values copied from the
+   classic page's computed styles (12-09). The shell sets html { font-size: 10px }: px only. */
+
+.rform { font-family: Lato, sans-serif; font-size: 13.333px; color: #333; }
+.rform__table { width: 98.25%; border-collapse: collapse; empty-cells: show; }
+.rform__table > tbody > tr > td { padding: 7.5px; vertical-align: top; font-family: Lato, sans-serif; font-size: 13.333px; }
+
+.rform__label { width: 5%; padding-left: 12px !important; white-space: nowrap; }
+.rform__label label, .rform__label span.rform__lbl { font-weight: 700; display: inline; margin: 0; }
+.rform__row--d1 > .rform__label { padding-left: 36px !important; }
+.rform__row--d2 > .rform__label { padding-left: 60px !important; }
+.rform__row--d3 > .rform__label { padding-left: 84px !important; }
+.rform__long > td { padding-left: 12px; }
+.rform__help { width: 16px; padding-left: 0 !important; padding-right: 0 !important; text-align: right; }
+.rform__req { width: 39px; min-width: 39px; box-sizing: border-box; text-align: right; font-weight: 700; }
+.rform__val { width: 93%; }
+.rform__static { line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+
+/* Section header: .sectionHeader.sectionRuleB */
+.rform__sect > td { padding-left: 12px !important; padding-top: 12px !important; }
+.rform__header { color: #6cace4; border-bottom: 1px solid #6cace4; font-weight: 700; font-size: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.rform__header > span { font-size: 18px; padding-top: 18px; text-transform: uppercase; display: inline-block; padding-bottom: 2px; }
+.rform__header .rform__headtools { display: flex; gap: 4px; margin-bottom: 4px; }
+.rform__sect--nested > td { padding-left: 36px !important; }
+
+/* Bootstrap 3 inputs, as classic. */
+.rform .rform__input, .rform .rform__select, .rform .rform__textarea {
+  display: inline-block; height: 34px; padding: 6px 12px; font-size: 14px; line-height: 1.42857;
+  color: #555; background: #fff; border: 1px solid #ccc; border-radius: 4px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075); box-sizing: border-box; margin-bottom: 4px; font-family: Lato, sans-serif;
+  transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s; max-width: 100%;
+}
+.rform .rform__input:focus, .rform .rform__select:focus, .rform .rform__textarea:focus {
+  border-color: #66afe9; outline: 0; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(102, 175, 233, .6);
+}
+.rform .rform__select { width: auto; min-width: 60px; padding-right: 28px; }
+.rform .rform__textarea { height: auto; width: 520px; min-height: 80px; }
+.rform .rform__input--date { width: 140px; }
+.rform .rform__input--num { width: 140px; }
+.rform .rform__invalid { border-color: #a94442; }
+.rform__err { color: #a94442; font-size: 12px; margin-top: 2px; }
+
+/* Checkbox / radio options: classic .cOptions with a btn-default label. */
+.rform__opts { display: flex; flex-wrap: wrap; gap: 4px 0; margin-bottom: 4px; }
+.rform__opt { display: inline-flex; align-items: center; margin-right: 4px; }
+.rform__opt input { margin: 3px 5px 3px 0; }
+.rform__btn, .rform .rform__btn {
+  display: inline-block; min-width: 100px; padding: 6px 12px; font-size: 14px; line-height: 1.42857; text-align: left;
+  color: #333; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; white-space: normal;
+  background-image: linear-gradient(#fff 0, #e0e0e0 100%); background-repeat: repeat-x; text-shadow: 0 1px 0 #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 1px 1px rgba(0, 0, 0, .075); margin: 0 4px 0 0; font-family: Lato, sans-serif;
+}
+.rform__btn:hover { background-color: #e0e0e0; background-position: 0 -15px; }
+.rform__btn[disabled], .rform__btn--off { opacity: .65; cursor: not-allowed; }
+.rform__btn--center { text-align: center; }
+
+/* Signature: .relateSig.btn.btn-default */
+.rform__sig { display: inline-flex; align-items: center; gap: 4px; }
+.rform__sig input { margin: 0 4px 0 0; }
+
+/* Help: the orange circled ? (help_button_sm) */
+.rform__helpbtn { border: 0; background: none; padding: 0; cursor: pointer; line-height: 0; vertical-align: middle; }
+.rform__helpbtn svg { width: 16px; height: 16px; }
+.rform__helpbody { font-size: 13.333px; }
+.rform__helpbody table { max-width: 100%; }
+
+.rform__hint { font-size: 12px; font-style: italic; color: #777; margin-top: 2px; }
+.rform__muted { color: #aaa; }
+
+/* Page header above the form: "Asset Projects" + History / Print / PDF, last modified. */
+.rform__pagehead { display: flex; justify-content: space-between; align-items: flex-start; padding: 4px 12px 8px; }
+.rform__pagehead h2 { font-size: 24px; font-weight: 400; margin: 0; line-height: 42px; color: #333; }
+.rform__pagehead .rform__lastmod { font-style: italic; font-size: 12px; color: #aaa; text-align: right; }
+
+/* The Save bar: classic keeps Save / Save and Refresh / Cancel centred under the form. */
+.rform__actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; padding: 12px 0 4px; border-top: 1px solid #e4e8ed; margin-top: 12px; }
+.rform__actions .rform__btn { text-align: center; min-width: 64px; }
+.rform__actions-note { flex-basis: 100%; text-align: center; color: #777; font-size: 12px; }
+
+/* Merge-report slots: classic renders the report's own markup across the row. */
+.rform__slot > td { padding-left: 12px !important; }
+
+@media (max-width: 767px) {
+  .rform__table > tbody > tr:not(.rform__sect) { display: flex; flex-wrap: wrap; }
+  .rform__label { width: auto; margin-top: 8px; }
+  .rform__val { width: 100%; }
+  .rform .rform__textarea { width: 100%; }
+}
+
+/* Lists inside the form (attachments, RFPs, change orders, invoices): ⊟ TITLE + buttons. */
+.rform__slotbody { width: 100%; }
+.rform__list { margin: 8px 0 4px; }
+.rform__header--list > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+.rform__twisty { border: 0; background: none; color: #6cace4; font-size: 14px; padding: 0; cursor: pointer; line-height: 1; }
+.rform__listbody { padding: 8px 0 0 8px; }
+.rform__listbody .muted, .rform__empty { font-style: italic; font-size: 12px; color: #333; }
+.rform__listbody .card { box-shadow: none; border: 0; padding: 0; background: transparent; }
+
+/* Group reports that lay out their own fields (cost lines, expected life). */
+.rform__costline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.rform__costline > span { display: inline-flex; align-items: center; gap: 4px; }
+.rform__costline .rform__input { width: auto; min-width: 60px; }
+.rform__at { font-size: 16px; }
+
+/* Classic list headers inside the form: ours (ClassicSection) and the ported widgets' own markup. */
+.rform .sectionHeader { display: flex; align-items: flex-end; border-bottom: 1px solid #6cace4; color: #6cace4; font-weight: 700; cursor: pointer; }
+.rform .sectionTitle { flex: 1; padding-top: 14px; color: #6cace4; font-weight: 700; display: flex; align-items: center; }
+.rform .sectionTitle label { text-transform: uppercase; font-size: 18px; font-weight: 700; color: #6cace4; margin: 0 0 5px; cursor: pointer; }
+.rform .sectionTitle img, .rform .rform__twisty { margin: 4px; flex: none; }
+.rform .sectionBtn { display: flex; gap: 4px; align-items: center; padding-bottom: 4px; }
+.rform .sectionBtn .btn, .rform .sectionBtn .rform__btn, .rform .btn.btn-default { font-size: 14px; font-weight: 400; color: #333; background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 6px 12px; margin: 0 4px 0 0; text-decoration: none; cursor: pointer; line-height: 1.42857; }
+.rform .boldPlus { font-weight: 700; }
+.rform .cBox.hint, .rform .hint { padding: 12px 0; color: #333; }
+.rform__list { margin: 0; }

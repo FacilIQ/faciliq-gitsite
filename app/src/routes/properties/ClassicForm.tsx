@@ -1,0 +1,397 @@
+/*
+ * The classic edit page's form table, drawn the way editdatarecord.jsp draws it: a label column,
+ * a help column (the orange ? for popup hints), a required column (*), the value; blue section
+ * rules; grouped rows indented one step; Bootstrap 3 inputs; checkboxes as a box plus a
+ * btn-default caption. Merge-report rows render whatever the page puts in their slot
+ * (renderMerge), so a ported widget appears where classic shows it.
+ */
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { ClassicRow, ViewItem } from '../../lib/manifest'
+import { fieldKind, looksLikeHtml, type Field, type SignatureValue } from '../../lib/fields'
+import { setSafeHtml } from '../../lib/safeHtml'
+import { Modal } from '../../ui'
+import './classic-form.css'
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** yyyy-mm-dd (or an ISO time) → MM/DD/YYYY, as classic shows a date. */
+export function classicDate(v: unknown): string {
+  if (typeof v !== 'string' || !v) return ''
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.slice(0, 10))
+  if (m && v.length <= 10) return `${m[2]}/${m[3]}/${m[1]}`
+  const d = new Date(v)
+  if (Number.isNaN(d.getTime())) return v
+  return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()}`
+}
+
+/** MM/DD/YYYY hh:mm:ssAM TZ, as classic shows a time stamp. */
+export function classicDateTime(v: unknown): string {
+  if (typeof v !== 'string' || !v) return ''
+  const d = new Date(v)
+  if (Number.isNaN(d.getTime())) return v
+  const h = d.getHours() % 12 || 12
+  const tz = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d).find(p => p.type === 'timeZoneName')?.value ?? ''
+  return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()} ${pad(h)}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${d.getHours() < 12 ? 'AM' : 'PM'}${tz ? ` ${tz}` : ''}`
+}
+
+/** A signed signature as classic prints it: "Name, 10/14/2026 9:41:20AM MDT" (hour unpadded). */
+export function classicSigText(s: SignatureValue | undefined): string {
+  if (!s?.signed) return ''
+  let when = ''
+  const d = s.at ? new Date(s.at) : null
+  if (d && !Number.isNaN(d.getTime())) {
+    const h = d.getHours() % 12 || 12
+    const tz = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d).find(p => p.type === 'timeZoneName')?.value ?? ''
+    when = `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()} ${h}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${d.getHours() < 12 ? 'AM' : 'PM'}${tz ? ` ${tz}` : ''}`
+  } else if (s.at) when = s.at
+  return [s.by, when].filter(Boolean).join(', ')
+}
+
+const money = (v: unknown) => {
+  const n = typeof v === 'number' ? v : Number(v)
+  return Number.isFinite(n) ? `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''
+}
+
+function toIds(v: unknown): string[] {
+  if (Array.isArray(v)) return v.map(x => String(x))
+  if (v === null || v === undefined || v === '') return []
+  return [String(v)]
+}
+
+/** The read-only text classic shows for a stored value. */
+export function classicText(field: Field, value: unknown, rawType?: string): string {
+  const kind = fieldKind(field.type)
+  // A money field (the entry read may type it as a plain number): $1,234.50.
+  if (/NumberMoneyField$/.test(rawType ?? '')) return value === null || value === undefined || value === '' ? '' : money(value)
+  // A float field prints as Java does: at least one decimal (1.0, 2.5).
+  if (kind === 'number' && /NumberFloatField$/.test(rawType ?? '') && value !== null && value !== undefined && value !== '') {
+    const n = Number(value)
+    if (isFinite(n)) return Number.isInteger(n) ? n.toFixed(1) : String(n)
+  }
+  if (kind === 'date') return classicDate(value)
+  if (kind === 'datetime') return classicDateTime(value)
+  if (kind === 'money') return value === null || value === undefined || value === '' ? '' : money(value)
+  if (kind === 'boolean') return value === true ? 'Yes' : ''
+  if (kind === 'select' || kind === 'multiselect' || kind === 'relationship') {
+    const ids = toIds(value)
+    const labels = ids.map(id => field.options?.find(o => o.value === id)?.label).filter(Boolean)
+    return labels.length === ids.length && labels.length ? labels.join(', ') : (field.display ?? '')
+  }
+  if (field.display && !looksLikeHtml(field.display)) return field.display
+  return value === null || value === undefined ? '' : String(value)
+}
+
+function HelpIcon({ label, html }: { label: string; html: string }) {
+  const [open, setOpen] = useState(false)
+  const body = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (open && body.current) setSafeHtml(body.current, html) }, [open, html])
+  return (
+    <>
+      <button type="button" className="rform__helpbtn" aria-label={`Help: ${label}`} title="Help" onClick={() => setOpen(true)}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#c47d12" /><text x="8" y="12" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff" fontFamily="Arial">?</text></svg>
+      </button>
+      <Modal open={open} title={label} onClose={() => setOpen(false)}>
+        <div ref={body} className="rform__helpbody" />
+      </Modal>
+    </>
+  )
+}
+
+function Signature({ field, value, editable, onChange }: { field: Field; value: unknown; editable: boolean; onChange: (v: unknown) => void }) {
+  const s = (value || {}) as SignatureValue & { pending?: boolean }
+  const caption = s.signed
+    ? classicSigText(s)
+    : field.label
+  return (
+    <label className={`rform__btn rform__sig${!editable ? ' rform__btn--off' : ''}`}>
+      <input
+        type="checkbox"
+        checked={!!s.signed || !!s.pending}
+        disabled={!editable || !!s.signed}
+        onChange={e => onChange({ ...s, pending: e.target.checked })}
+      />
+      {caption}
+    </label>
+  )
+}
+
+export interface ClassicInputProps {
+  item: ViewItem
+  /** Option ids or labels a classic page script hides (Maestro hiddenOptions). */
+  hiddenOptions?: string[]
+  value: unknown
+  error?: string
+  editable: boolean
+  onChange: (v: unknown) => void
+}
+
+/** One field's value cell: an input when editable, else the value as classic prints it. */
+export function ClassicInput({ item, value, error, editable, onChange, hiddenOptions }: ClassicInputProps) {
+  const { field, mf } = item
+  const kind = fieldKind(field.type)
+  const id = `rf-${field.key}`
+  const invalid = error ? ' rform__invalid' : ''
+  const errEl = error ? <div className="rform__err" role="alert">{error}</div> : null
+
+  if (kind === 'signature') return <><Signature field={field} value={value} editable={editable} onChange={onChange} />{errEl}</>
+
+  if (!editable) {
+    if (kind === 'boolean') {
+      return (
+        <div className="rform__opts">
+          <span className="rform__opt">
+            <input type="checkbox" checked={value === true} disabled aria-label={field.label} />
+            {mf?.checkboxLabel && <span className="rform__btn rform__btn--off">{mf.checkboxLabel}</span>}
+          </span>
+        </div>
+      )
+    }
+    const text = classicText(field, value, mf?.rawType)
+    return <div className="rform__static">{text}</div>
+  }
+
+  switch (kind) {
+    case 'boolean':
+      return (
+        <div className="rform__opts">
+          <span className="rform__opt">
+            <input id={id} type="checkbox" checked={value === true} onChange={e => onChange(e.target.checked)} aria-label={mf?.checkboxLabel ? undefined : field.label} />
+            {mf?.checkboxLabel && <label className="rform__btn" htmlFor={id}>{mf.checkboxLabel}</label>}
+          </span>
+          {errEl}
+        </div>
+      )
+    case 'select': {
+      const current = value === null || value === undefined ? '' : String(value)
+      const hid = (hiddenOptions ?? []).map(h => h.toLowerCase())
+      const options = (field.options ?? []).filter(o => o.value === current || !(hid.includes(o.value.toLowerCase()) || hid.includes(o.label.toLowerCase())))
+      if (current && !options.some(o => o.value === current)) options.unshift({ value: current, label: field.display || current })
+      if (mf?.selectFormat === 'RADIO_BUTTONS' || mf?.selectFormat === 'RADIO') {
+        return (
+          <div className="rform__opts" role="radiogroup" aria-label={field.label}>
+            {options.map(o => (
+              <span key={o.value} className="rform__opt">
+                <input id={`${id}-${o.value}`} type="radio" name={id} checked={current === o.value} onChange={() => onChange(o.value)} />
+                <label className="rform__btn" htmlFor={`${id}-${o.value}`}>{o.label}</label>
+              </span>
+            ))}
+            {errEl}
+          </div>
+        )
+      }
+      return (
+        <>
+          <select id={id} className={`rform__select${invalid}`} value={current} onChange={e => onChange(e.target.value)}>
+            <option value="" />
+            {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+          {errEl}
+        </>
+      )
+    }
+    case 'multiselect': {
+      const ids = toIds(value)
+      return (
+        <div className="rform__opts" role="group" aria-label={field.label}>
+          {(field.options ?? []).map(o => (
+            <span key={o.value} className="rform__opt">
+              <input
+                id={`${id}-${o.value}`}
+                type="checkbox"
+                checked={ids.includes(o.value)}
+                onChange={e => onChange(e.target.checked ? [...ids, o.value] : ids.filter(x => x !== o.value))}
+              />
+              <label className="rform__btn" htmlFor={`${id}-${o.value}`}>{o.label}</label>
+            </span>
+          ))}
+          {(field.options ?? []).length === 0 && <span className="rform__muted">{field.display || ''}</span>}
+          {errEl}
+        </div>
+      )
+    }
+    case 'relationship': {
+      const ids = toIds(value)
+      const options = [...(field.options ?? [])]
+      if (!field.multiple) {
+        const current = ids[0] ?? ''
+        if (current && !options.some(o => o.value === current)) options.unshift({ value: current, label: field.display || current })
+        return (
+          <>
+            <select id={id} className={`rform__select${invalid}`} value={current} onChange={e => onChange(e.target.value ? [e.target.value] : [])}>
+              <option value="" />
+              {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+            {errEl}
+          </>
+        )
+      }
+      return (
+        <div className="rform__opts" role="group" aria-label={field.label}>
+          {options.map(o => (
+            <span key={o.value} className="rform__opt">
+              <input
+                id={`${id}-${o.value}`}
+                type="checkbox"
+                checked={ids.includes(o.value)}
+                onChange={e => onChange(e.target.checked ? [...ids, o.value] : ids.filter(x => x !== o.value))}
+              />
+              <label htmlFor={`${id}-${o.value}`}>{o.label}</label>
+            </span>
+          ))}
+          {errEl}
+        </div>
+      )
+    }
+    case 'date':
+      return (
+        <>
+          <input id={id} type="date" className={`rform__input rform__input--date${invalid}`} value={typeof value === 'string' ? value.slice(0, 10) : ''} onChange={e => onChange(e.target.value)} />
+          {errEl}
+        </>
+      )
+    case 'datetime': {
+      const local = (() => {
+        if (typeof value !== 'string' || !value) return ''
+        const d = new Date(value)
+        return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+      })()
+      return (
+        <>
+          <input id={id} type="datetime-local" className={`rform__input${invalid}`} value={local}
+            onChange={e => { const d = new Date(e.target.value); onChange(e.target.value && !Number.isNaN(d.getTime()) ? d.toISOString() : null) }} />
+          {errEl}
+        </>
+      )
+    }
+    case 'money':
+    case 'number': {
+      const shown = value === null || value === undefined ? '' : String(value)
+      return (
+        <>
+          {kind === 'money' && <span>$ </span>}
+          <input id={id} type="text" inputMode="decimal" className={`rform__input rform__input--num${invalid}`} value={shown}
+            onChange={e => { const t = e.target.value.replace(/[,$\s]/g, ''); onChange(t === '' ? null : Number.isFinite(Number(t)) ? Number(t) : t) }} />
+          {mf?.suffix && <span> {mf.suffix}</span>}
+          {errEl}
+        </>
+      )
+    }
+    case 'memo':
+      return (
+        <>
+          <textarea id={id} className={`rform__textarea${invalid}`} rows={4} placeholder={mf?.placeholder} value={value === null || value === undefined ? '' : String(value)} onChange={e => onChange(e.target.value)} />
+          {errEl}
+        </>
+      )
+    default: {
+      const size = mf?.size && mf.size > 0 ? mf.size : 40
+      return (
+        <>
+          <input id={id} type="text" className={`rform__input${invalid}`} style={{ width: `${Math.min(size * 7.6 + 15, 640)}px` }}
+            placeholder={mf?.placeholder} value={value === null || value === undefined ? '' : String(value)} onChange={e => onChange(e.target.value)} />
+          {errEl}
+        </>
+      )
+    }
+  }
+}
+
+/** A merge-report row: `label` draws it in the label column (classic's labelled rows), else full width. */
+export interface MergeSlot {
+  node: ReactNode
+  label?: string
+}
+
+export interface ClassicFormProps {
+  rows: ClassicRow[]
+  draft: Record<string, unknown>
+  errors: Record<string, string>
+  editable: (item: ViewItem) => boolean
+  required: (item: ViewItem) => boolean
+  onChange: (key: string, v: unknown) => void
+  /** What a merge-report row shows: the ported widget, or null when the row has nothing to show. */
+  renderMerge?: (row: Extract<ClassicRow, { kind: 'merge' }>) => MergeSlot | null
+  /** Buttons classic puts at the right of a section rule (Projects: Convert to R&M). */
+  sectionTools?: (label: string) => ReactNode
+  hiddenOptions?: Record<string, string[]>
+}
+
+function StaticContent({ html }: { html: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (ref.current) setSafeHtml(ref.current, html) }, [html])
+  return <div ref={ref} />
+}
+
+export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions }: ClassicFormProps) {
+  return (
+    <div className="rform">
+      <table className="rform__table">
+        <tbody>
+          {rows.map(r => {
+            if (r.kind === 'section') {
+              return (
+                <tr key={r.id} className={`rform__sect${r.nested ? ' rform__sect--nested' : ''}`}>
+                  <td colSpan={4}>
+                    <div className="rform__header"><span>{r.label}</span>{sectionTools?.(r.label)}</div>
+                  </td>
+                </tr>
+              )
+            }
+            if (r.kind === 'static') {
+              return (
+                <tr key={r.id} className={`rform__row rform__row--d${r.depth}`} data-key={r.id} data-topid={r.mf.topId}>
+                  <td colSpan={4}><StaticContent html={r.mf.staticContent || ''} /></td>
+                </tr>
+              )
+            }
+            if (r.kind === 'merge') {
+              const slot = renderMerge?.(r)
+              if (!slot) return null
+              return (
+                <tr key={r.id} className={`rform__row rform__slot rform__row--d${r.depth}`} data-key={r.id} data-topid={r.mf.topId} data-kind="merge">
+                  {slot.label
+                    ? <>
+                        <td className="rform__label"><span className="rform__lbl">{slot.label}</span></td>
+                        <td className="rform__help" />
+                        <td className="rform__req" />
+                        <td className="rform__val">{slot.node}</td>
+                      </>
+                    : <td colSpan={4}>{slot.node}</td>}
+                </tr>
+              )
+            }
+            const { item } = r
+            const f = item.field
+            const mf = item.mf
+            const isEditable = editable(item)
+            const isReq = required(item) && isEditable
+            const kind = fieldKind(f.type)
+            const wide = mf?.longLabel
+            const cell = (
+              <ClassicInput item={item} value={draft[f.key]} error={errors[f.key]} editable={isEditable} onChange={v => onChange(f.key, v)} hiddenOptions={hiddenOptions?.[f.key]} />
+            )
+            if (wide) {
+              return (
+                <tr key={r.id} className={`rform__row rform__long rform__row--d${r.depth}`} data-key={f.key} data-topid={mf?.topId}>
+                  <td colSpan={4}>
+                    <div><label className="rform__lbl" htmlFor={`rf-${f.key}`} style={{ fontWeight: 700 }}>{f.label}</label>{isReq && ' *'}</div>
+                    {cell}
+                  </td>
+                </tr>
+              )
+            }
+            return (
+              <tr key={r.id} className={`rform__row rform__row--d${r.depth}`} data-key={f.key} data-topid={mf?.topId} data-kind={kind}>
+                <td className="rform__label"><label htmlFor={`rf-${f.key}`}>{f.label}</label></td>
+                <td className="rform__help">{mf?.help && mf.popupHint ? <HelpIcon label={f.label} html={mf.help} /> : null}</td>
+                <td className="rform__req">{isReq ? '*' : ''}</td>
+                <td className="rform__val">{cell}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+

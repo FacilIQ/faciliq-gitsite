@@ -83,6 +83,14 @@ export interface FormData {
   canEdit?: boolean
   /** Fields this caller may not change here (workflow steps); they render read-only. */
   readOnlyKeys?: string[]
+  /** Rows a classic page script hides on this entry (category/title by org setting, work-date memo, …). */
+  hiddenKeys?: string[]
+  /** Options a classic page script hides, by field key (hideProjectTypes, completion types). */
+  hiddenOptions?: Record<string, string[]>
+  /** The entry's linked item (classic "Asset" row): its name and where it lives on the property. */
+  linked?: { label: string; form: string; entryId: string } | null
+  /** Export values the classic page scripts test (Projects / R&M: status, typeOfProject). */
+  facts?: Record<string, string>
 }
 
 // ------------------------------------------------------------------ field kinds
@@ -152,8 +160,11 @@ export function controlLock(f: Field, values: Record<string, unknown>): '' | 'hi
   if (c.type === 'READONLY_DEFAULT' || c.type === 'SMART_HIDE') return 'readonly'
   // Read-only once the stored entry holds a value (the Maestro sets `active`).
   if (c.type === 'READONLY_WHEN_COMPLETED' && c.active) return 'readonly'
-  if (c.type === 'CUSTOM' && c.key && Object.prototype.hasOwnProperty.call(values, c.key) && controlHolds(c, values[c.key])) {
-    return c.view === 'HIDDEN' ? 'hidden' : c.view === 'READONLY' ? 'readonly' : ''
+  if (c.type === 'CUSTOM' && c.key) {
+    // The controller is on the entry: test it (a new entry's blank values too). A controller the
+    // entry read does not carry (e.g. the Approved signature): the Maestro's verdict on the stored entry.
+    const holds = Object.prototype.hasOwnProperty.call(values, c.key) ? controlHolds(c, values[c.key]) : !!c.active
+    if (holds) return c.view === 'HIDDEN' ? 'hidden' : c.view === 'READONLY' ? 'readonly' : ''
   }
   return ''
 }

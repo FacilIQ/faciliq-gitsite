@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Spinner } from '../../ui'
 import { mountPanels, type PanelHtml } from './mount'
+import { InSlot } from '../../routes/properties/slots'
 import './styles.css'
 
 interface PanelsData extends PanelHtml {
@@ -34,9 +35,11 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
   const [data, setData] = useState<PanelsData | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const coRef = useRef<HTMLDivElement>(null)
-  const invRef = useRef<HTMLDivElement>(null)
-  const ccRef = useRef<HTMLDivElement>(null)
+  // Callback refs held in state: the hosts move between the form's rows and the fallback cards
+  // (the editor re-renders after a write), and the widgets mount again into the new ones.
+  const [coEl, coRef] = useState<HTMLDivElement | null>(null)
+  const [invEl, invRef] = useState<HTMLDivElement | null>(null)
+  const [ccEl, ccRef] = useState<HTMLDivElement | null>(null)
   const changedRef = useRef(onChanged)
   changedRef.current = onChanged
   const dirtyRef = useRef(isDirty)
@@ -54,9 +57,9 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
   }, [recordId, form, entryId, attempt, revision])
 
   useEffect(() => {
-    if (!data || !coRef.current || !invRef.current || !ccRef.current) return
+    if (!data || !coEl || !invEl || !ccEl) return
     return mountPanels(
-      { changeOrders: coRef.current, invoices: invRef.current, completeCancel: ccRef.current },
+      { changeOrders: coEl, invoices: invEl, completeCancel: ccEl },
       data,
       {
         isDirty: () => dirtyRef.current(),
@@ -79,7 +82,7 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
         },
       },
     )
-  }, [data])
+  }, [data, coEl, invEl, ccEl])
 
   const state = error ? (
     <div className="pc-state" role="alert">
@@ -89,24 +92,38 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
 
   return (
     <>
-      <Card>
-        <section className="fsection" aria-label="Change orders">
-          <h3 className="fsection__title">Change orders</h3>
-          <div className="pp-root">{state}<div ref={coRef} /></div>
-        </section>
-      </Card>
-      <Card>
-        <section className="fsection" aria-label="Invoices">
-          <h3 className="fsection__title">Invoices</h3>
-          <div className="pp-root">{state}<div ref={invRef} /></div>
-        </section>
-      </Card>
-      {children}
-      <div className="pp-root" hidden={!data || !hasButtons(data.completeCancel)}>
+      <InSlot name="changeOrders" fallback={
         <Card>
-          <div className="ppCompleteCancel" ref={ccRef} />
+          <section className="fsection" aria-label="Change orders">
+            <h3 className="fsection__title">Change orders</h3>
+            <div className="pp-root">{state}<div ref={coRef} /></div>
+          </section>
         </Card>
-      </div>
+      }>
+        <div className="pp-root pp-root--form">{state}<div ref={coRef} /></div>
+      </InSlot>
+      <InSlot name="invoices" fallback={
+        <Card>
+          <section className="fsection" aria-label="Invoices">
+            <h3 className="fsection__title">Invoices</h3>
+            <div className="pp-root">{state}<div ref={invRef} /></div>
+          </section>
+        </Card>
+      }>
+        <div className="pp-root pp-root--form">{state}<div ref={invRef} /></div>
+      </InSlot>
+      {children}
+      <InSlot name="completeCancel" fallback={
+        <div className="pp-root" hidden={!data || !hasButtons(data.completeCancel)}>
+          <Card>
+            <div className="ppCompleteCancel" ref={ccRef} />
+          </Card>
+        </div>
+      }>
+        <div className="pp-root pp-root--form" hidden={!data || !hasButtons(data.completeCancel)}>
+          <div className="ppCompleteCancel" ref={ccRef} />
+        </div>
+      </InSlot>
     </>
   )
 }

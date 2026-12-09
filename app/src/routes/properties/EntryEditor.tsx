@@ -1,11 +1,15 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import PropertyFrame from './PropertyFrame'
 import FieldValue from '../../components/FieldValue'
 import EntryAttachments, { ATTACHMENT_FORMS } from './EntryAttachments'
 import BuildingSystemPanel from './BuildingSystemPanel'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
-import { blankEntry, entryTitle, isSmartHide, manifestFor, viewSections, type ViewItem } from '../../lib/manifest'
+import { blankEntry, classicRows, entryTitle, fieldIndex, isSmartHide, manifestFor, ownedFields, type ViewItem } from '../../lib/manifest'
+import ClassicForm, { ClassicInput, type MergeSlot } from './ClassicForm'
+import { defaultMerge, reportFid } from './mergeRows'
+import { InSlot, SlotHost, useSetSlotsReady } from './slots'
+import type { ClassicRow } from '../../lib/manifest'
 import {
   ASSET_LINKED_FORMS, SUBMIT_SIGNATURES, controlLock, fieldKind, formLabel, isEditableKind, looksLikeHtml,
   type Entry, type Field, type FieldKind, type FormData, type SignatureValue,
@@ -298,9 +302,13 @@ export interface EntryEditorProps {
   onDirtyChange?: (dirty: boolean) => void
   /** Individuals involved / witnesses: the incident report a new entry belongs to. */
   linkEntryId?: string
+  /** What each merge-report row shows (the page's ported widgets), by row. */
+  renderMerge?: (row: Extract<ClassicRow, { kind: 'merge' }>, entry: Entry) => MergeSlot | null
+  /** Buttons at the right of a section rule. */
+  sectionTools?: (label: string) => ReactNode
 }
 
-export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, initialAsset, linkEntryId }: EntryEditorProps) {
+export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -312,6 +320,11 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   const [viewOnly, setViewOnly] = useState(false)
   /** Workflow fields this caller may not change here (Maestro `readOnlyKeys`). */
   const [lockedKeys, setLockedKeys] = useState<string[]>([])
+  /** Rows a classic page script hides on this entry (Maestro `hiddenKeys`). */
+  const [hiddenKeys, setHiddenKeys] = useState<string[]>([])
+  const [hiddenOptions, setHiddenOptions] = useState<Record<string, string[]>>({})
+  const [linked, setLinked] = useState<FormData['linked']>(null)
+  const [facts, setFacts] = useState<Record<string, string>>({})
   /** The Submit signature this entry may still be signed through (projects, R&M), and why not. */
   const [submitInfo, setSubmitInfo] = useState<{ key: string; blocked: string } | null>(null)
   const [confirmSubmit, setConfirmSubmit] = useState(false)
@@ -366,19 +379,29 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
     // The Maestro says per form whether the caller may save; the UI follows it (the server re-checks).
     let readOnly = false
     let locked: string[] = []
+    let hidden: string[] = []
+    let hiddenOpts: Record<string, string[]> = {}
     let submit: { key: string; blocked: string } | null = null
+    let link: FormData['linked'] = null
+    let fact: Record<string, string> = {}
     const run = async (): Promise<Found> => {
       if (entryId && !isNew) {
         const data = await maestroGet<FormData>('form', { recordId, form, entryId })
         readOnly = data.canEdit === false
         locked = data.readOnlyKeys ?? []
+        hidden = data.hiddenKeys ?? []
+        hiddenOpts = data.hiddenOptions ?? {}
         submit = data.submit ?? null
+        link = data.linked ?? null
+        fact = data.facts ?? {}
         const entry = data.entries[0]
         return entry ? { entry, blank: false } : { none: 'This entry was not found.' }
       }
       const list = await maestroGet<FormData>('form', { recordId, form })
       readOnly = list.canEdit === false
       locked = list.readOnlyKeys ?? []
+      hidden = list.hiddenKeys ?? []
+      hiddenOpts = list.hiddenOptions ?? {}
       const first = list.entries[0]
       if (isNew && readOnly) return { none: 'You have view-only access to this form.' }
       if (!isNew) {
@@ -405,6 +428,10 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         if (mine !== seq.current) return
         setViewOnly(readOnly)
         setLockedKeys(locked)
+        setHiddenKeys(hidden)
+        setHiddenOptions(hiddenOpts)
+        setLinked(link)
+        setFacts(fact)
         setSubmitInfo(readOnly ? null : submit)
         if ('none' in r) setLoad({ state: 'none', reason: r.none })
         else adopt(r.entry, r.blank, !!r.creating)
@@ -421,6 +448,10 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   dirtyRef.current = onDirtyChange
   useEffect(() => { dirtyRef.current?.(dirty) }, [dirty])
 
+  // The page's panels draw into this form's rows once it has drawn (or with no form, in their cards).
+  const setSlotsReady = useSetSlotsReady()
+  useEffect(() => { if (load.state !== 'loading') setSlotsReady(true) }, [load.state, setSlotsReady])
+
   if (load.state === 'loading') return <div className="dt__state"><Spinner /></div>
   if (load.state === 'error') {
     const title = load.error.code === 'NOT_FOUND' ? 'Not found' : 'This entry did not load'
@@ -436,15 +467,48 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
   const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
   // Manifest sections, evaluated against the live draft so showWhen follows the user's edits.
   // Fields the tenant's field control hides (HIDDEN_DEFAULT, or CUSTOM hidden for the stored values).
-  const sections = viewSections(form, entry, draft)
-    .map(s => ({ ...s, items: s.items.filter(i => controlLock(i.field, base) !== 'hidden') }))
-    .filter(s => s.items.length > 0)
-  const items = sections.flatMap(s => s.items)
+  // Classic rows: headers, fields, merge-report slots, in layout order, for the live draft.
+  const rows = classicRows(form, entry, draft, hiddenKeys, base)
+    .filter(r => r.kind !== 'field' || controlLock(r.item.field, base) !== 'hidden')
+  const items = rows.flatMap(r => r.kind === 'field' ? [r.item] : [])
+  const startSubmit = () => {
+    const missing = missingRequired()
+    if (missing.length) {
+      setFieldErrors(Object.fromEntries(missing.map(i => [i.field.key, 'Required.'])))
+      setBanner({ tone: 'alert', text: `Not submitted. Fill in: ${missing.map(i => i.field.label).join(', ')}.` })
+      return
+    }
+    setConfirmSubmit(true)
+  }
+  // Merge-report rows: the page's own renderer first, then the classic report's SPA counterpart.
+  const manifest = manifestFor(form)
+  const mIdx = manifest ? fieldIndex(manifest) : null
+  const fieldNode = (key: string): ReactNode => {
+    const field = entry.fields[key]
+    if (!field) return null
+    const mf = mIdx?.get(key)
+    const item: ViewItem = { field: mf ? { ...field, label: mf.label } : field, mf, visibility: 'shown' }
+    return <ClassicInput item={item} value={draft[key]} error={fieldErrors[key]} editable={editable(item)} onChange={v => change(key, v)} hiddenOptions={hiddenOptions[key]} />
+  }
+  const renderMerge = (r: Extract<ClassicRow, { kind: 'merge' }>): MergeSlot | null => {
+    const own = mergeFor?.(r, entry)
+    if (own !== undefined && own !== null) return own
+    return defaultMerge(r, {
+      recordId, form, entry, draft, linked, facts,
+      canWrite: !viewOnly,
+      reload: () => setAttempt(n => n + 1),
+      owned: k => ownedFields(form, k, draft),
+      fieldNode,
+      submit: { key: submitKey, can: canSubmit && !submitInfo?.blocked, start: startSubmit },
+    })
+  }
   const editable = (item: ViewItem) => !viewOnly && canEdit(item, entry.fields[item.field.key], base, lockedKeys)
   const submitKey = submitInfo?.key ?? SUBMIT_SIGNATURES[form]
   const submitSigned = !!(entry.fields[submitKey]?.value as SignatureValue | undefined)?.signed
   const canSubmit = !!submitInfo && !viewOnly && !submitSigned
   const anyWritable = items.some(editable)
+  // Classic signs Submit in its own form row (fsm signature report); the bar keeps it when there is none.
+  const hasSubmitRow = rows.some(r => r.kind === 'merge' && reportFid(r.mf) === 'fsmSignature')
 
   /**
    * Required fields the user must fill before saving: required in the manifest, shown for the
@@ -551,25 +615,18 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
           </div>
         </section>
       )}
-      {sections.length === 0 && <p className="muted">This form has no fields to show here.</p>}
-      {sections.map(s => (
-        <section key={s.id} className="fsection">
-          {s.label && <h3 className={`fsection__title${s.nested ? ' fsection__title--nested' : ''}`}>{s.label}</h3>}
-          <div className="formgrid">
-            {s.items.map(item => (
-              <FieldInput
-                key={item.field.key}
-                field={item.field}
-                value={draft[item.field.key]}
-                error={fieldErrors[item.field.key]}
-                editable={editable(item)}
-                required={isRequired(item)}
-                onChange={v => change(item.field.key, v)}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+      {rows.length === 0 && <p className="muted">This form has no fields to show here.</p>}
+      <ClassicForm
+        rows={rows}
+        draft={draft}
+        errors={fieldErrors}
+        editable={editable}
+        required={isRequired}
+        onChange={change}
+        renderMerge={renderMerge}
+        sectionTools={sectionTools}
+        hiddenOptions={hiddenOptions}
+      />
       {(anyWritable || onCancel) && (
         <div className="formactions">
           {anyWritable && (
@@ -577,20 +634,12 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
               {creating ? 'Create' : 'Save'}
             </Button>
           )}
-          {canSubmit && (
+          {canSubmit && !hasSubmitRow && (
             <Button
               variant="secondary"
               disabled={saving || !!submitInfo?.blocked}
               title={submitInfo?.blocked || undefined}
-              onClick={() => {
-                const missing = missingRequired()
-                if (missing.length) {
-                  setFieldErrors(Object.fromEntries(missing.map(i => [i.field.key, 'Required.'])))
-                  setBanner({ tone: 'alert', text: `Not submitted. Fill in: ${missing.map(i => i.field.label).join(', ')}.` })
-                  return
-                }
-                setConfirmSubmit(true)
-              }}
+              onClick={startSubmit}
             >
               {changed.length ? 'Save and submit for approval' : 'Submit for approval'}
             </Button>
@@ -647,6 +696,7 @@ export default function EntryEditorPage() {
   // Classic draws the entry under the property's record page: name bar, header, record tabs.
   return (
     <PropertyFrame recordId={id} tab={form}>
+      <SlotHost key={routeKey}>
       <PageHeader
         title={entryId === 'new' ? `New ${label} entry` : entryName || label}
         subtitle={entryName ? label : undefined}
@@ -662,14 +712,15 @@ export default function EntryEditorPage() {
           onTitle={onTitle}
           onDirtyChange={d => { dirtyRef.current = d }}
           initialAsset={new URLSearchParams(location.search).get('asset') ?? undefined}
+          linkEntryId={new URLSearchParams(location.search).get('link') ?? undefined}
           onSaved={(saved, created) => {
             if (created) navigate(entryPath(id, form, saved.id), { replace: true, state: { flash: 'Created.' } })
             else setSaves(n => n + 1)
           }}
         />
       </Card>
-      {contracting && (
-        <Card>
+      {contracting && (() => {
+        const panel = (bare: boolean) => (
           <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
             <ContractingPanel
               recordId={id}
@@ -677,10 +728,12 @@ export default function EntryEditorPage() {
               entryId={entryId}
               revision={revision}
               onChanged={() => setRevision(n => n + 1)}
+              bare={bare}
             />
           </Suspense>
-        </Card>
-      )}
+        )
+        return <InSlot name="contracting" fallback={<Card>{panel(false)}</Card>}>{panel(true)}</InSlot>
+      })()}
       {asset && (
         <BuildingSystemPanel
           key={`${routeKey}|${saves}`}
@@ -709,6 +762,7 @@ export default function EntryEditorPage() {
           </ProjectPanels>
         </Suspense>
       ) : attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} />}
+      </SlotHost>
     </PropertyFrame>
   )
 }

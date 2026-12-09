@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, ErrorState, Modal, Select, Spinner, TextArea } from '../../ui'
+import { ClassicSection } from './slots'
 
 /*
  * Vendor/Contractor Notes on a CapEx project or R&M item (the classic external-notes-merge section).
@@ -155,7 +156,7 @@ function AddDialog({ data, target, onClose, onDone }: {
   )
 }
 
-export default function ExternalNotes({ recordId, form, entryId }: { recordId: string; form: string; entryId: string }) {
+export default function ExternalNotes({ recordId, form, entryId, inForm }: { recordId: string; form: string; entryId: string; inForm?: boolean }) {
   const [data, setData] = useState<ExtData | null>(null)
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
@@ -171,15 +172,18 @@ export default function ExternalNotes({ recordId, form, entryId }: { recordId: s
   if (error && !data) return <ErrorState title="Vendor/Contractor Notes did not load" message={error} onRetry={load} />
   if (!data) return <div className="dt__state"><Spinner /></div>
 
-  return (
-    <Card
-      title="Vendor/Contractor Notes"
-      actions={data.canAdd && data.contractors.length > 0 ? <Button size="sm" variant="secondary" onClick={() => { setNotice(''); setAdding(true) }}>+ Note</Button> : undefined}
-    >
+  // Classic shows + Note to anyone who may add, and an empty table when there are no notes.
+  const startAdd = () => {
+    setNotice('')
+    if (data.contractors.length === 0) setNotice('This entry has no vendor/contractor to write to yet.')
+    else setAdding(true)
+  }
+  const body = (
+    <>
       {notice && <div className="banner banner--good" role="status">{notice}</div>}
       <div className="eatt__list">
         {data.notes.length === 0 ? (
-          <p className="cBox">No Entries Found</p>
+          inForm ? null : <p className="cBox">No Entries Found</p>
         ) : (
           <table>
             <thead>
@@ -211,6 +215,21 @@ export default function ExternalNotes({ recordId, form, entryId }: { recordId: s
           }}
         />
       )}
+    </>
+  )
+  if (inForm) {
+    return (
+      <ClassicSection title="Vendor/Contractor Notes" actions={data.canAdd ? <button type="button" className="btn btn-default" onClick={startAdd}><span className="boldPlus">+</span> Note</button> : undefined}>
+        {body}
+      </ClassicSection>
+    )
+  }
+  return (
+    <Card
+      title="Vendor/Contractor Notes"
+      actions={data.canAdd ? <Button size="sm" variant="secondary" onClick={startAdd}>+ Note</Button> : undefined}
+    >
+      {body}
     </Card>
   )
 }

@@ -53,6 +53,21 @@ export interface ManifestField {
   optionName?: string;
   optionId?: string;
   lastGrouper?: boolean;
+  /** The field's Relate topId (matches the classic edit page's row). */
+  topId?: string;
+  /** Classic presentation (generator 12-09). */
+  help?: string;
+  popupHint?: boolean;
+  longLabel?: boolean;
+  placeholder?: string;
+  checkboxLabel?: string;
+  boolFormat?: string;
+  selectFormat?: string;
+  textFormat?: string;
+  dateFormat?: string;
+  staticContent?: string;
+  styleClass?: string;
+  size?: number;
 }
 
 export interface ManifestSection {
