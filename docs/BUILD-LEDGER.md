@@ -237,3 +237,19 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 - Ask BlueStep (Brandon) for a GitSite root-path fallback if you want URLs without /spa/.
 - Look at the signed-in SPA (I can't type passwords). Sign in on Config's GitSite host.
 - (checked 12-09) A property-scoped (non-TLA) staff user sees only their property: Properties counts 1, the Maestro property list 1, and record, header, form, record list and incident actions on another property answer 404.
+
+## Jerem 12-09 interview
+- **Rule:** where classic has a counterpart, the SPA copies classic. Possible issues are logged below, not changed.
+- **Config test data:** add or delete whatever the tests need on Config.
+- Contractor Tax ID, ACH / bank and Authorized Signature: port to the SPA. Staff see them as on classic (any staff who can open the contractor).
+- + Contact: port; the save sends the FacilIQ invite as classic does.
+- Action Items edit: form access only (no assignee exception).
+- Building Systems edit: form access decides (admin or not).
+- Invoice adds: recompute the project's Final cost as classic's project save does.
+- Menu items (My Work, IR Test, Dashboard Lab, CSV Import Validator): stay as classic has them.
+- To do on Config: a second test contractor with unsigned contract + legal onboarding documents (Jerem sets its password); a submitted test incident with test approvers (Add claim, claim emails); bids over NTE and completions (NTE and completion decisions); a real Action Items delete on an E2E item; clean up fixture leftovers.
+
+### Possible issues (logged, not changed)
+- Non-TLA staff can see contractor bank and tax details (classic does the same).
+- Every + Contact save sends the FacilIQ invite; there is no way to add a contact without inviting.
+- Incidents / R&M dashboard saved searches do not save from the SPA: the classic reports endpoint would need a change.
