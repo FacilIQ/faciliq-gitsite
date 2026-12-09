@@ -6,6 +6,38 @@ import { Button, Card, Checkbox, DateInput, ErrorState, FormField, Modal, Select
 import ExternalNotes from './ExternalNotes'
 import { useNavigate } from 'react-router-dom'
 import { ClassicSection, InSlot } from './slots'
+import { manifestFor } from '../../lib/manifest'
+
+/** The record form each list shows (its summary checkboxes carry the field's own label text). */
+const LIST_FORM: Partial<Record<string, string>> = { document: 'globalDocuments', photo: 'globalPhotos', note: 'globalNotes' }
+
+/** Column label → checkbox label text for a list's boolean summary fields. */
+function checkboxLabels(kind: string): Map<string, string> {
+  const out = new Map<string, string>()
+  const name = LIST_FORM[kind]
+  const m = name ? manifestFor(name) : undefined
+  const walk = (x: unknown): void => {
+    if (!x || typeof x !== 'object') return
+    if (Array.isArray(x)) { x.forEach(walk); return }
+    const o = x as Record<string, unknown>
+    if (o.type === 'boolean' && typeof o.label === 'string' && typeof o.checkboxLabel === 'string') out.set(o.label, o.checkboxLabel)
+    Object.values(o).forEach(walk)
+  }
+  walk(m)
+  return out
+}
+
+/** A classic row icon (pencil / trash), as the classic list draws its Edit and Delete links. */
+function rowIcon(name: 'pencil' | 'trash', title: string): HTMLElement {
+  const span = document.createElement('span')
+  span.title = title
+  const img = document.createElement('img')
+  img.src = `${CLASSIC_ORIGIN}/images/icons/relate-icons/${name}.svg`
+  img.className = 'svg'
+  img.alt = title
+  span.appendChild(img)
+  return span
+}
 
 /*
  * Notes, documents and photos on a CapEx project, R&M item, incident or asset: the classic edit
@@ -65,7 +97,8 @@ function rowButton(act: string, id: string, label: string): HTMLButtonElement {
   b.className = 'linkbtn eatt__rowbtn'
   b.dataset.act = act
   b.dataset.row = id
-  b.textContent = label
+  b.setAttribute('aria-label', label)
+  b.appendChild(rowIcon(act === 'delete' ? 'trash' : 'pencil', label))
   return b
 }
 
@@ -95,6 +128,17 @@ function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }
     list.querySelectorAll('*').forEach(n => {
       for (const a of Array.from(n.attributes)) if (/^on/i.test(a.name)) n.removeAttribute(a.name)
     })
+    // The checkbox cells print the field's own label ("Show"), and file links drop the upload's
+    // -timeStamp suffix, as the classic page shows them.
+    const cbLabels = checkboxLabels(kind)
+    list.querySelectorAll<HTMLTableCellElement>('td').forEach(td => {
+      const cb = td.querySelector('label > input[type=checkbox]')
+      const text = cbLabels.get(td.className)
+      if (cb && text && !(cb.parentElement?.textContent || '').trim()) cb.parentElement!.append(text)
+    })
+    list.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
+      if (a.children.length === 0 && /-timeStamp/.test(a.textContent || '')) a.textContent = (a.textContent || '').replace(/-timeStamp[^.]+/g, '')
+    })
     const listed = new Set(rowIds.split(' ').filter(Boolean))
     // The classic Edit cell links to the row's own edit page (_id2 = the row). Here it holds this
     // page's buttons, for rows the Maestro listed; View Only leaves it empty, as on classic.
@@ -112,8 +156,9 @@ function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }
       if (canEdit && kind === 'photo') {
         const a = document.createElement('a')
         a.href = `${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=view&_id2=${encodeURIComponent(id)}`
-        a.textContent = 'Edit'
-        a.title = 'Opens on the classic site'
+        a.className = 'linkCol'
+        a.setAttribute('aria-label', 'Edit (opens on the classic site)')
+        a.appendChild(rowIcon('pencil', 'Edit'))
         cell.appendChild(a)
       }
       if (canDelete) cell.appendChild(rowButton('delete', id, 'Delete'))

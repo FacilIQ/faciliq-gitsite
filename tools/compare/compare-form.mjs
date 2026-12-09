@@ -49,7 +49,7 @@ function readClassic(list) {
       const cells = [...tr.children]
       const text = clean(tr.innerText)
       const shown = visible(tr) && (!!text || !![...tr.querySelectorAll('button, input:not([type=hidden]), select, a, img')].find((x) => visible(x)))
-      out[key] = { state: shown ? 'visible' : 'empty', label: cells.length > 1 ? clean(cells[0].innerText) : '', value: clean(cells[cells.length - 1].innerText).slice(0, 140), editable: false, grouped: false }
+      out[key] = { state: shown ? 'visible' : 'empty', label: cells.length > 1 ? clean(cells[0].innerText) : '', value: clean(cells[cells.length - 1].innerText).slice(0, 800), editable: false, grouped: false }
       continue
     }
     let el = null
@@ -68,12 +68,12 @@ function readClassic(list) {
     let value = ''
     if (valueCell) {
       const sel = valueCell.querySelector('select')
-      value = sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.type === 'text' ? input.value : clean(valueCell.innerText)
+      value = sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.type === 'text' ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell.innerText)
     }
     out[key] = {
       state: visible(el) && (!tr || visible(tr)) ? 'visible' : 'hidden',
       label: cells.length > 1 ? clean(cells[0].innerText).replace(/\s*\*$/, '') : '',
-      value: value.slice(0, 140),
+      value: value.slice(0, 800),
       editable: !!input,
       grouped: !!tr && (tr.classList.contains('groupedRow') || tr.classList.contains('GIndent')),
     }
@@ -94,11 +94,11 @@ function readSpa(list) {
     const sel = valueCell && valueCell.querySelector('select')
     // A report row reads as classic's does: its text, select options included.
     const isMerge = tr.dataset.kind === 'merge'
-    const value = isMerge ? clean(valueCell?.innerText) : sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.type === 'text' ? input.value : clean(valueCell?.innerText)
+    const value = isMerge ? clean(valueCell?.innerText) : sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.type === 'text' ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell?.innerText)
     out[key] = {
       state: tr.offsetParent ? 'visible' : 'hidden',
       label: cells.length > 1 ? clean(cells[0].innerText) : '',
-      value: value.slice(0, 140),
+      value: value.slice(0, 800),
       editable: !!input,
       grouped: /rform__row--d[1-9]/.test(tr.className),
     }

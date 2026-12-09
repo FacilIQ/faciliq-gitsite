@@ -8,7 +8,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ClassicRow, ViewItem } from '../../lib/manifest'
 import { fieldKind, looksLikeHtml, type Field, type SignatureValue } from '../../lib/fields'
-import { setSafeHtml } from '../../lib/safeHtml'
+import { cleanHtml, setSafeHtml } from '../../lib/safeHtml'
+import { StatusPill } from './mergeRows'
 import { Modal } from '../../ui'
 import './classic-form.css'
 import { AutoHide } from './slots'
@@ -124,17 +125,23 @@ export interface ClassicInputProps {
   error?: string
   editable: boolean
   onChange: (v: unknown) => void
+  /** Show a read-only Status as the classic status pill (Projects, R&M). */
+  pillStatus?: boolean
 }
 
 /** One field's value cell: an input when editable, else the value as classic prints it. */
-export function ClassicInput({ item, value, error, editable, onChange, hiddenOptions }: ClassicInputProps) {
+export function ClassicInput({ item, value, error, editable, onChange, hiddenOptions, pillStatus }: ClassicInputProps) {
   const { field, mf } = item
   const kind = fieldKind(field.type)
   const id = `rf-${field.key}`
   const invalid = error ? ' rform__invalid' : ''
   const errEl = error ? <div className="rform__err" role="alert">{error}</div> : null
 
-  if (kind === 'signature') return <><Signature field={field} value={value} editable={editable} onChange={onChange} />{errEl}</>
+  if (kind === 'signature') {
+    // An unsigned signature the viewer cannot sign prints the platform's placeholder.
+    if (!editable && !(value as SignatureValue | null)?.signed) return <div className="rform__static"><span className="inactive">[<i>no data</i>]</span></div>
+    return <><Signature field={field} value={value} editable={editable} onChange={onChange} />{errEl}</>
+  }
 
   if (!editable) {
     if (kind === 'boolean') {
@@ -148,6 +155,8 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       )
     }
     const text = classicText(field, value, mf?.rawType)
+    // The status reports (view-only capex / R&M project status) badge the read-only Status field.
+    if (pillStatus && field.key === 'status' && text) return <div className="rform__static"><StatusPill label={text} /></div>
     // An empty read-only field prints the platform's placeholder.
     if (!text) return <div className="rform__static"><span className="inactive">[<i>no data</i>]</span></div>
     return <div className="rform__static">{text}</div>
@@ -317,6 +326,8 @@ export interface ClassicFormProps {
   /** Buttons classic puts at the right of a section rule (Projects: Convert to R&M). */
   sectionTools?: (label: string) => ReactNode
   hiddenOptions?: Record<string, string[]>
+  /** Read-only Status prints as the classic status pill (Projects, R&M). */
+  pillStatus?: boolean
 }
 
 function StaticContent({ html }: { html: string }) {
@@ -325,7 +336,7 @@ function StaticContent({ html }: { html: string }) {
   return <div ref={ref} />
 }
 
-export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions }: ClassicFormProps) {
+export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions, pillStatus }: ClassicFormProps) {
   return (
     <div className="rform">
       <table className="rform__table">
@@ -371,7 +382,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
             const kind = fieldKind(f.type)
             const wide = mf?.longLabel
             const cell = (
-              <ClassicInput item={item} value={draft[f.key]} error={errors[f.key]} editable={isEditable} onChange={v => onChange(f.key, v)} hiddenOptions={hiddenOptions?.[f.key]} />
+              <ClassicInput item={item} value={draft[f.key]} error={errors[f.key]} editable={isEditable} onChange={v => onChange(f.key, v)} hiddenOptions={hiddenOptions?.[f.key]} pillStatus={pillStatus} />
             )
             if (wide) {
               return (
@@ -385,7 +396,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
             }
             return (
               <tr key={r.id} className={`rform__row rform__row--d${r.depth}`} data-key={f.key} data-topid={mf?.topId} data-kind={kind}>
-                <td className="rform__label"><label htmlFor={`rf-${f.key}`}>{f.label}</label></td>
+                <td className="rform__label"><label htmlFor={`rf-${f.key}`}>{f.label}</label>{mf?.help && !mf.popupHint && isEditable ? <><br /><span className="hint" dangerouslySetInnerHTML={{ __html: cleanHtml(mf.help) }} /></> : null}</td>
                 <td className="rform__help">{mf?.help && mf.popupHint ? <HelpIcon label={f.label} html={mf.help} /> : null}</td>
                 <td className="rform__req">{isReq ? '*' : ''}</td>
                 <td className="rform__val">{cell}</td>

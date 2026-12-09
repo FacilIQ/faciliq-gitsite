@@ -120,3 +120,7 @@
 .workDateParts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .workDateParts .rform__select { width: auto; }
 .rform__hint { font-size: 12px; color: #737373; }
+
+/* Row Edit / Delete icons in the attachment lists (classic relate-icons pencil / trash). */
+.eatt__rowbtn, td.Edit .linkCol { background: none; border: 0; padding: 0 3px; cursor: pointer; }
+td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }

@@ -489,7 +489,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
     if (!field) return null
     const mf = mIdx?.get(key)
     const item: ViewItem = { field: mf ? { ...field, label: mf.label } : field, mf, visibility: 'shown' }
-    return <ClassicInput item={item} value={draft[key]} error={fieldErrors[key]} editable={editable(item)} onChange={v => change(key, v)} hiddenOptions={hiddenOptions[key]} />
+    return <ClassicInput item={item} value={draft[key]} error={fieldErrors[key]} editable={editable(item)} onChange={v => change(key, v)} hiddenOptions={hiddenOptions[key]} pillStatus={form === 'projects' || form === 'maintenanceReq'} />
   }
   const renderMerge = (r: Extract<ClassicRow, { kind: 'merge' }>): MergeSlot | null => {
     const own = mergeFor?.(r, entry)
@@ -634,6 +634,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         renderMerge={renderMerge}
         sectionTools={sectionTools}
         hiddenOptions={hiddenOptions}
+        pillStatus={form === 'projects' || form === 'maintenanceReq'}
       />
       {(anyWritable || onCancel) && (
         <div className="formactions">

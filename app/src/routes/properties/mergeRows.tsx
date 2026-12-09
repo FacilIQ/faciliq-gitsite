@@ -25,6 +25,32 @@ import { SlotTarget } from './slots'
 import Reallocations from '../../ported/reallocation/Reallocations'
 import ApprovalSignatures from '../../ported/approval-signatures/ApprovalSignatures'
 import ChangeHistoryButton from '../../ported/change-history/ChangeHistoryButton'
+import ChangeCostButton from '../../ported/change-cost/ChangeCostButton'
+import { maestroGet } from '../../lib/useMaestro'
+
+type CostReport = 'cost' | 'obr' | 'ins' | 'pca' | 'rev' | 'sol' | 'rm'
+/** One read of the entry's Change Cost buttons per loaded entry (every cost row shares it). */
+const changeCostReads = new WeakMap<object, Promise<Record<string, string>>>()
+
+/** The cost report's "Change Cost" button (Submitted, Cost Edit): the classic report's own markup. */
+function ChangeCost({ ctx, report }: { ctx: MergeCtx; report: CostReport }) {
+  const [html, setHtml] = useState('')
+  useEffect(() => {
+    let live = true
+    if (ctx.form !== 'projects' && ctx.form !== 'maintenanceReq') return
+    let read = changeCostReads.get(ctx.entry)
+    if (!read) {
+      read = maestroGet<{ buttons: Record<string, string> }>('entryChangeCost', { recordId: ctx.recordId, form: ctx.form, entryId: ctx.entry.id })
+        .then(d => d.buttons || {})
+        .catch(() => ({}))
+      changeCostReads.set(ctx.entry, read)
+    }
+    read.then(b => { if (live) setHtml(b[report] || '') })
+    return () => { live = false }
+  }, [ctx.entry, ctx.form, ctx.recordId, report])
+  if (!html) return null
+  return <ChangeCostButton html={html} report={report} onChanged={ctx.reload} />
+}
 
 type MergeRow = Extract<ClassicRow, { kind: 'merge' }>
 
@@ -115,6 +141,7 @@ function costLine(owned: ManifestField[], ctx: MergeCtx): ReactNode | null {
       <span className="rform__at">@</span>
       <span>{ctx.fieldNode(per.key)} Per Unit =</span>
       <span>{ctx.fieldNode(total.key)} Total ({/^[A-Z]{3}$/.test(cur) ? cur : 'USD'})</span>
+      <ChangeCost ctx={ctx} report={ctx.form === 'maintenanceReq' ? 'rm' : ((/^(obr|ins|pca|rev|sol)/i.exec(total.key)?.[1]?.toLowerCase() ?? 'cost') as CostReport)} />
     </div>
   )
 }
@@ -236,7 +263,8 @@ function WorkDateParts({ ctx }: { ctx: MergeCtx }) {
  * layout, or null when the SPA has nothing for it yet (the harness reports those as MISSING).
  */
 export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
-  const fid = reportFid(r.mf)
+  // R&M's FSM signature report has no FID; it is the same widget as the Projects one.
+  const fid = reportFid(r.mf) || (/fsm signature/i.test(r.mf.mergeReport?.label ?? '') ? 'fsmSignature' : '')
   const slot = SLOT_BY_REPORT[fid]
   if (slot) return { node: <SlotTarget name={slot} /> }
   switch (fid) {
