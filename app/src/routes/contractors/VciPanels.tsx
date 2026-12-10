@@ -3,13 +3,13 @@ import { maestroGet } from '../../lib/useMaestro'
 import { cleanHtml } from '../../lib/safeHtml'
 import { InSlot } from '../properties/slots'
 import { DeleteDialog, EditDialog } from '../properties/EntryAttachments'
-import NotesTab from './NotesTab'
+import ContractorNotes from '../../ported/contractor-notes/ContractorNotes'
 import PropertiesTab from './PropertiesTab'
 import { confirmReview, uploadContractorFiles } from './staffApi'
 
 /*
  * The classic merge-report rows on a contractor's Vendor/Contractor Info page, drawn into their rows
- * of the SPA form: Notes (contractor-notes-merge), Documents (global-documents-merge) and Vendor
+ * of the SPA form: Notes (contractor-notes-merge, its ported client), Documents (global-documents-merge) and Vendor
  * packet docs (vendor-packet-documents) in the classic markup the Maestro renders
  * (contractorEntryLists), and Selected Properties (vendor-info-prop-search-merge).
  *
@@ -19,7 +19,7 @@ import { confirmReview, uploadContractorFiles } from './staffApi'
  * entry), and Confirm review sends the ticked properties (reviewPropertyToggle).
  */
 
-interface Lists { vciEntryId: string; documents: string; packet: string; canDelete: boolean; errors: string[] }
+interface Lists { vciEntryId: string; documents: string; packet: string; notes: string; canDelete: boolean; errors: string[] }
 
 type Act =
   | { kind: 'edit'; id: string; name: string }
@@ -168,7 +168,10 @@ export default function VciPanels({ contractorId }: { contractorId: string }) {
   return (
     <>
       <input ref={file} type="file" multiple hidden onChange={e => void upload(Array.from(e.target.files ?? []))} />
-      <InSlot name="contractorNotes" fallback={null}><NotesTab contractorId={contractorId} /></InSlot>
+      <InSlot name="contractorNotes" fallback={null}>
+        {failed('Notes')}
+        {data && <ContractorNotes html={data.notes} />}
+      </InSlot>
       <InSlot name="documents" fallback={null}>
         <div aria-busy={busy}>
           {banner('docs')}

@@ -165,3 +165,8 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 .insuranceDocsBar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 8px; }
 .insuranceDocs td.linkCol { width: 2em; text-align: center; }
 .insuranceDocs table { width: 100%; }
+
+/* Classic merge markup drawn as-is (contractor Vendor/Contractor Info lists): the classic
+   stylesheet's .hide (the "id hide" column, hidden dropzone holders). */
+.classicMerge .hide { display: none !important; }
+.classicMerge .dropzone.packetDropzone { border: 1px dashed #b8c2cc; border-radius: 4px; padding: 14px; text-align: center; cursor: pointer; margin: 6px 0 12px; }
