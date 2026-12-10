@@ -286,9 +286,9 @@ function canEdit(item: ViewItem, server: Field | undefined, stored: Values, lock
 const isRequired = (item: ViewItem) => item.field.required ?? !!item.mf?.required
 
 /** Document fields drawn as the classic upload box (the Maestro fieldUpload allowlist). */
-const UPLOAD_FIELDS: Record<string, string[]> = { propertyInformation: ['propertyPhoto'], propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'] }
+const UPLOAD_FIELDS: Record<string, string[]> = { propertyInformation: ['propertyPhoto'], propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'] }
 /** Upload fields classic leaves editable once set (Clear, then a new upload). */
-const UPLOAD_CLEARABLE: Record<string, string[]> = { propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'] }
+const UPLOAD_CLEARABLE: Record<string, string[]> = { propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'] }
 
 export interface EntryEditorProps {
   recordId: string
