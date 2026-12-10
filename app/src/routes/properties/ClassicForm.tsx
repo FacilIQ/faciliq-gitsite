@@ -234,6 +234,10 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
     )
     // An empty read-only field prints the platform's placeholder.
     if (!text) return <div className="rform__static"><span className="inactive">[<i>no data</i>]</span></div>
+    // An HTML memo prints its markup on classic (RFPs and Contracts "Job description"); cleaned here.
+    if (/HtmlMemoField$/.test(mf?.rawType ?? '') && typeof value === 'string' && looksLikeHtml(value)) {
+      return <div className="rform__static" dangerouslySetInnerHTML={{ __html: cleanHtml(value) }} />
+    }
     return <div className="rform__static">{text}</div>
   }
 

@@ -1,1 +1,0 @@
-import{O as r}from"./index-Cb8IzdIf.js";function i(e){const o=r[e];return`display:inline-block;background:${o.bg};border:1px solid ${o.border};color:${o.text};border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap;`}export{i as s};

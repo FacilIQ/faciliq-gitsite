@@ -9,7 +9,7 @@ import { ClassicSection, SlotHost } from '../../routes/properties/slots'
 import { classicSigText, type MergeSlot } from '../../routes/properties/ClassicForm'
 import { reportFid, StatusPill } from '../../routes/properties/mergeRows'
 import { ClassicList } from '../../routes/properties/EntryAttachments'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   changeOrder,
   clearStaleResponse,
@@ -95,6 +95,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
   const [ask, setAsk] = useState<Ask | null>(null)
   const [busy, setBusy] = useState(false)
   const [noteForm, setNoteForm] = useState<NoteForm | null>(null)
+  const navigate = useNavigate()
   /** Re-reads the form after an action (status, amounts and signatures change). */
   const [formKey, setFormKey] = useState(0)
 
@@ -202,6 +203,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
             form="rfpsAndContracts"
             entryId={entryId}
             renderMerge={renderMerge}
+            onCancel={() => navigate(contractorProjectsPath(contractorId))}
             onSaved={() => { load() }}
           />
         </SlotHost>
