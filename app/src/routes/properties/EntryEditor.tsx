@@ -323,7 +323,7 @@ export interface EntryEditorProps {
  * Hints classic prints on a field its CUSTOM control shows read-only (in its own markup; other
  * locked fields lose their hint, e.g. a submitted incident's). Seen on Config 2026-12-10.
  */
-const HELP_WHEN_LOCKED: Record<string, string[]> = { contractorChangeOrders: ['cost'] }
+const HELP_WHEN_LOCKED: Record<string, string[]> = { contractorChangeOrders: ['cost'], setupTopLevelAssets: ['aiPhotoDrafts'] }
 
 export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, onLocked, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
   const isNew = entryId === 'new'
