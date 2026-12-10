@@ -39,8 +39,10 @@ function rowFile(tr: Element | null): string {
 }
 
 /** Classic markup with its controls rewired; `onAct` for Edit / Delete, `onPick` for an upload type. */
-function ClassicHtml({ html, canDelete, onAct, onPick, onReview }: {
+function ClassicHtml({ html, canDelete, onAct, onPick, onReview, storedNames = false }: {
   html: string
+  /** The packet tables print the stored file name (with its -timeStamp suffix), as the link's path names it. */
+  storedNames?: boolean
   canDelete: boolean
   onAct: (a: Act) => void
   onPick: (fileType: string) => void
@@ -61,6 +63,15 @@ function ClassicHtml({ html, canDelete, onAct, onPick, onReview }: {
     el.querySelectorAll<HTMLAnchorElement>('td.Document a').forEach(a => {
       a.target = '_blank'
       a.rel = 'noopener'
+      if (storedNames) {
+        const last = (a.getAttribute('href') || '').split('?')[0].split('/').pop() || ''
+        try { if (last) a.textContent = decodeURIComponent(last) } catch { /* keep the cell text */ }
+      }
+    })
+    // A checkbox cell prints the field's own label ("Show"), as the classic page does.
+    el.querySelectorAll<HTMLTableCellElement>('td[class="Show on contractor projects"]').forEach(td => {
+      const cb = td.querySelector('input[type=checkbox]')
+      if (cb && !(td.textContent || '').trim()) (cb.parentElement?.tagName === 'LABEL' ? cb.parentElement : td).append('Show')
     })
     el.querySelectorAll<HTMLAnchorElement>('td.Edit a').forEach(a => {
       const id = (a.getAttribute('href') || '').match(ID2)?.[1]
@@ -97,7 +108,7 @@ function ClassicHtml({ html, canDelete, onAct, onPick, onReview }: {
         .filter(c => c.checked).map(c => c.getAttribute('data-pid') || '').filter(Boolean)
       cb.current.onReview?.(ids)
     }
-  }, [html, canDelete])
+  }, [html, canDelete, storedNames])
   return <div ref={host} className="classicMerge" />
 }
 
@@ -183,7 +194,7 @@ export default function VciPanels({ contractorId }: { contractorId: string }) {
         <div aria-busy={busy}>
           {banner('packet')}
           {failed('Vendor packet documents')}
-          {data && <ClassicHtml html={data.packet} canDelete={data.canDelete} onAct={setAct} onPick={choose('packet')} onReview={ids => void review(ids)} />}
+          {data && <ClassicHtml html={data.packet} canDelete={data.canDelete} onAct={setAct} onPick={choose('packet')} storedNames onReview={ids => void review(ids)} />}
         </div>
       </InSlot>
       <InSlot name="vendorProperties" fallback={null}><PropertiesTab contractorId={contractorId} /></InSlot>
