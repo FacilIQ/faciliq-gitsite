@@ -391,12 +391,16 @@ export function classicRows(form: string, entry: Entry, values: Record<string, u
     }
     return null
   }
-  /** Grouping depth classic indents by: ad hoc / checkbox groups, not merge-report groups. */
+  /**
+   * Grouping depth classic indents by: ad hoc / checkbox groups, not merge-report groups, and not a
+   * group whose own row its field control hides (Contractor Contacts "User connected": its shown
+   * children draw at the top level).
+   */
   const indent = (mf: ManifestField): number => {
     for (let key = mf.parent ?? null, seen = 0; key && seen < 20; seen++) {
       const p = idx.get(key)
       if (!p) return 0
-      if (p.type !== 'mergeReport') return 1
+      if (p.type !== 'mergeReport' && !p.hidden) return 1
       key = p.parent ?? null
     }
     return 0
