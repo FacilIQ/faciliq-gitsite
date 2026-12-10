@@ -32,3 +32,32 @@
 /* Contract dialog: the merged contract as classic shows it. */
 .crfp__contract { max-height: 60vh; overflow: auto; }
 .crfp__contract .relateSig { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+
+/* Classic job page (RFPs and Contracts): the report rows' own styles, as classic prints them
+   (contractor-rfp-buttons, sign-contracts-merge, global-invoices). */
+.crfp__crumb { margin: 0; }
+.crfp .rfpResponse { margin: 6px 0 10px; padding: 16px 18px; background: #f2f7fb; border: 1px solid #b9d3e8; border-radius: 8px; }
+.crfp .rfpResponseBlurb { margin: 0 0 12px; color: #1b2b3c; }
+.crfp .rfpResponseBlurb.rfpResponseDone { color: #2e6b3a; }
+.crfp .rfpResponseBlurb.rfpResponseRejected { color: #a3261f; }
+.crfp .rfpResponse .rfpContractsTable { width: 100%; background: #fff; margin-bottom: 14px; border-collapse: collapse; }
+.crfp .rfpResponse .rfpContractsTable th, .crfp .rfpResponse .rfpContractsTable td { text-align: left; padding: 5px; }
+.crfp .rfpResponse .rfpContractsTable thead th { background: #e3eef8; font-weight: 600; border-bottom: 1px solid #c9dced; }
+.crfp .rfpResponseActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.crfp .rfpResponseActions .rfpPrimaryBtn { background: #1c3252; border-color: #1c3252; color: #fff; font-weight: 600; }
+.crfp .rfpResponseActions .rfpViewContractBtn { color: #2b5f8e; }
+.crfp .rfpResponseActions .rfpRejectBtn { color: #a3261f; }
+.crfp .rfpPill { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.crfp .rfpPillWait { background: #fdebd3; color: #8a4a05; }
+.crfp .rfpPillGood { background: #dcf1e1; color: #1f6b34; }
+.crfp .rfpPillBad { background: #f8dcd9; color: #a3261f; }
+.crfp .rfpPillMuted { background: #e6e6e6; color: #555; }
+.crfp .projectSummary { margin: 4px 0 12px; }
+.crfp .projectSummary .psRow { display: flex; gap: 16px; padding: 4px 0; }
+.crfp .projectSummary .psLabel { flex: 0 0 160px; font-weight: 600; }
+.crfp .projectSummary .psValue { flex: 1 1 auto; }
+.crfp__sig { margin: 6px 0; }
+.crfp__sigRow { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.crfp__sigRow > span:first-child { min-width: 140px; }
+.crfp__complete { margin: 6px 0; }
+.crfp__outside { display: inline-block; margin-left: 6px; background: #FAF5FF; border: 1px solid #A855F7; color: #7E22CE; border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 600; }

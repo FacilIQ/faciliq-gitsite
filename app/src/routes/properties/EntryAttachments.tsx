@@ -120,12 +120,12 @@ interface ProjectList {
   rows: Array<{ id: string }>
 }
 
-type Kind = 'note' | 'document' | 'photo' | 'actionItem' | 'project' | 'rmItem' | 'buildingProject' | 'rmBudget' | 'activeContractor' | 'contact' | 'insuranceDoc'
+export type Kind = 'note' | 'document' | 'photo' | 'actionItem' | 'project' | 'rmItem' | 'buildingProject' | 'rmBudget' | 'activeContractor' | 'contact' | 'insuranceDoc'
 /** The form a project list's rows open in. */
 const LIST_ENTRY_FORM: Partial<Record<Kind, string>> = { actionItem: 'actionItemsForm', project: 'projects', rmItem: 'maintenanceReq', buildingProject: 'projects', rmBudget: 'rmPropertyBudget', activeContractor: 'propertyActiveContractors', insuranceDoc: 'propertyInsuranceDocuments' }
 /** Property Information's own lists: deleted through propertyListDelete. */
 const PROPERTY_LIST_FORM: Partial<Record<Kind, string>> = { rmBudget: 'rmPropertyBudget', activeContractor: 'propertyActiveContractors', contact: 'propertyManagementContacts', insuranceDoc: 'propertyInsuranceDocuments' }
-type RowAction = { act: 'edit' | 'delete'; kind: Kind; id: string } | { act: 'share'; kind: 'photo'; id: string; show: boolean }
+export type RowAction = { act: 'edit' | 'delete'; kind: Kind; id: string } | { act: 'share'; kind: 'photo'; id: string; show: boolean }
 type Target = { recordId: string; form: string; entryId: string }
 
 function today(): string {
@@ -146,7 +146,7 @@ function rowButton(act: string, id: string, label: string): HTMLButtonElement {
 }
 
 /** The list part of one classic section: its table (or "No Entries Found"), made safe to show here. */
-function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }: {
+export function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }: {
   html: string
   label: string
   kind: Kind

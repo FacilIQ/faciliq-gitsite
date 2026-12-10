@@ -138,10 +138,10 @@ function cssObject(css: string): CSSProperties {
 }
 
 /** The project status as classic's status report draws it: the shared pill, or plain text. */
-export function StatusPill({ label, kind = 'project' }: { label: string; kind?: 'project' | 'incident' }) {
+export function StatusPill({ label, kind = 'project', text }: { label: string; kind?: 'project' | 'incident' | 'contractor'; text?: string }) {
   const s = label ? statusStyle(kind, label) : null
-  if (!s) return <span>{label}</span>
-  return <span className="fqStatusBadge" style={cssObject(statusBadgeStyle(s.tone))}>{s.label}</span>
+  if (!s) return <span>{text ?? label}</span>
+  return <span className="fqStatusBadge" style={cssObject(statusBadgeStyle(s.tone))}>{text ?? s.label}</span>
 }
 
 const FORM_ROUTE: Record<string, string> = {

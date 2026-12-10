@@ -236,6 +236,7 @@ function ContractorRfpView() {
   return (
     <>
       <ContractorHeader contractorId={contractorId} />
+      <ContractorRecordNav contractorId={contractorId} />
       <ContractorRfp key={contractorId + '|' + entryId} contractorId={contractorId} entryId={entryId} />
     </>
   )

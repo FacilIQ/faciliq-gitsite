@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost } from '../../api'
-import { Button, Card, EmptyState, ErrorState, Modal, MoneyInput, PageHeader, Pill, Spinner, TextArea, Checkbox } from '../../ui'
-import type { PillTone } from '../../ui'
-import { CLASSIC_ORIGIN } from '../../lib/classic'
+import { Button, Card, EmptyState, ErrorState, Modal, MoneyInput, Spinner, TextArea, Checkbox } from '../../ui'
 import { contractorProjectsPath, rememberCompany } from '../../lib/contractorCompany'
+import type { Entry, SignatureValue } from '../../lib/fields'
+import { EntryEditor } from '../../routes/properties/EntryEditor'
+import { ClassicSection, SlotHost } from '../../routes/properties/slots'
+import { classicSigText, type MergeSlot } from '../../routes/properties/ClassicForm'
+import { reportFid, StatusPill } from '../../routes/properties/mergeRows'
+import { ClassicList } from '../../routes/properties/EntryAttachments'
+import { Link } from 'react-router-dom'
 import {
   changeOrder,
   clearStaleResponse,
@@ -18,16 +22,18 @@ import {
   type RfpPayload,
 } from './api'
 import ContractDialog from './ContractDialog'
-import Correspondence from './Correspondence'
 import Invoices from './Invoices'
 import './styles.css'
 
 /*
- * A contractor's project (one RFP or contract), ported from the classic contractor edit page and
- * the merge reports on it: the response section (Submit bid, Accept / Reject job, bid change), the
- * attached documents, and change orders. Writes post what the classic page posts (see api.ts).
- * Invoices and lien releases: Invoices.tsx. Contract signing: ContractDialog.tsx. Photos and notes
- * still open on the classic page.
+ * A contractor's project (one RFP or contract): the classic contractor edit page, the RFPs and
+ * Contracts form with its report rows, drawn by the classic form renderer over the Maestro "self"
+ * kind (the fields the contact sees; Status, Schedule date and Bid amount writable where their
+ * field permission allows, as classic). Each report row draws what the classic report prints:
+ * Status (next action), Notes and communication, Attached Documents / Photos (classic list HTML
+ * from contractorRfpLists), RFPs, the Accept / Reject box (contractor-rfp-buttons), Attached
+ * Change Orders, Attached Invoices with the Job complete box, and the Project summary.
+ * Writes post what the classic page posts (see api.ts).
  */
 
 const CONTRACTOR_TERMS =
@@ -35,36 +41,25 @@ const CONTRACTOR_TERMS =
 
 const REVIEW_MESSAGE = 'Your vendor account is still under review. You cannot accept or bid on projects yet.'
 
-function plain(html: string): string {
-  // Parsed inert (DOMParser runs nothing and loads nothing); only the text is used.
-  const doc = new DOMParser().parseFromString(String(html ?? ''), 'text/html')
-  return (doc.body.textContent || '').replace(/\s+/g, ' ').trim()
+/** contractor-next-action-item / sign-contracts-merge: the contractor's next action by status. */
+const NEXT_ACTION: Record<string, string> = {
+  rfpRequested: 'Submit bid',
+  bidSubmitted: 'RFP submitted',
+  contractAwarded: 'Sign contract / Accept job',
+  directlyAssigned: 'Accept/Reject job',
+  nteExceeded: 'Bid submitted',
+  contractSigned: 'Contracted',
+  invoiceSent: 'Invoice sent',
+  pendingCompletionVerification: 'Pending Completion Verification',
+  jobCompleted: 'Job complete',
+  invoicePaid: 'Paid',
+  contractLost: 'Contract lost',
+  contractRejected: 'Rejected',
 }
 
-function classicHref(url: string): string {
-  if (!url) return ''
-  try {
-    const u = new URL(url, CLASSIC_ORIGIN)
-    for (const p of ['_dest', '_destId', '_postDestId']) u.searchParams.delete(p)
-    return CLASSIC_ORIGIN + u.pathname + u.search
-  } catch {
-    return ''
-  }
-}
-
-function statusTone(status: string): PillTone {
-  if (['contractSigned', 'jobCompleted', 'invoicePaid', 'invoiceSent'].includes(status)) return 'good'
-  if (['contractLost', 'contractRejected'].includes(status)) return 'alert'
-  if (['directlyAssigned', 'contractAwarded', 'rfpRequested'].includes(status)) return 'pending'
-  if (status === 'nteExceeded') return 'warning'
-  return 'info'
-}
-
-function coTone(status: string): PillTone {
-  if (status === 'approved') return 'good'
-  if (status === 'rejectedByContractor' || status === 'rejectedByProperty') return 'alert'
-  if (status === 'awaitingContractorAcceptance' || status === 'awaitingPropertyAcknowledgment' || status === 'pendingApproval') return 'pending'
-  return 'neutral'
+function NextAction({ status }: { status: string }) {
+  if (!status || !NEXT_ACTION[status]) return <div>No action available</div>
+  return <div><StatusPill kind="contractor" label={status} text={NEXT_ACTION[status]} /></div>
 }
 
 function errorText(e: unknown): string {
@@ -79,20 +74,37 @@ interface Ask {
   run: () => Promise<void>
 }
 
+interface RfpLists {
+  notes: string
+  documents: string
+  photos: string
+  rfps: Array<{ id: string; name: string; templateName: string; active: boolean }>
+  errors: string[]
+}
+
+type Act = (run: () => Promise<string | void>) => Promise<void>
+
 export default function ContractorRfpPage({ contractorId, entryId }: { contractorId: string; entryId: string }) {
   const [data, setData] = useState<RfpPayload | null>(null)
+  const [lists, setLists] = useState<RfpLists | null>(null)
   const [error, setError] = useState<ApiError | Error | null>(null)
   const [loading, setLoading] = useState(true)
   const [blocked, setBlocked] = useState(false)
   const [notice, setNotice] = useState<{ tone: 'good' | 'alert'; text: string } | null>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
   const [busy, setBusy] = useState(false)
+  /** Re-reads the form after an action (status, amounts and signatures change). */
+  const [formKey, setFormKey] = useState(0)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const d = await maestroGet<RfpPayload>('contractorRfp', { contractorId, entryId })
+      const [d, l] = await Promise.all([
+        maestroGet<RfpPayload>('contractorRfp', { contractorId, entryId }),
+        maestroGet<RfpLists>('contractorRfpLists', { contractorId, entryId }).catch(() => null),
+      ])
       setData(d)
+      setLists(l)
       setError(null)
       rememberCompany(contractorId)
     } catch (e) {
@@ -108,7 +120,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
   }, [load, contractorId])
 
   /** Run a write, then re-read the page; the outcome shows as a notice. */
-  const act = useCallback(async (run: () => Promise<string | void>) => {
+  const act = useCallback<Act>(async (run) => {
     setBusy(true)
     setNotice(null)
     try {
@@ -120,6 +132,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
       setBusy(false)
       setAsk(null)
       await load()
+      setFormKey(n => n + 1)
     }
   }, [load])
 
@@ -132,33 +145,63 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
   }
   if (!data) return null
 
-  const classic = classicHref(data.classicUrl)
+  const renderMerge = (r: Parameters<NonNullable<Parameters<typeof EntryEditor>[0]['renderMerge']>>[0], entry: Entry): MergeSlot | null => {
+    const fid = reportFid(r.mf)
+    const status = String((entry.fields.status?.value as string) ?? data.status ?? '')
+    switch (fid) {
+      case 'contractorProjectAddress':
+        return data.propertyAddress ? { label: r.mf.label, node: <div>{data.propertyAddress}</div> } : null
+      case 'contractorProjectName':
+        return data.propertyName ? { label: r.mf.label, node: <div>{data.propertyName}</div> } : null
+      case 'contractorNextActionItem':
+        return {
+          label: r.mf.label,
+          node: <>{<NextAction status={data.status} />}{data.response.recordedOutside && <span className="sourceBadge crfp__outside">Outside FacilIQ</span>}</>,
+        }
+      case 'globalFormsMerge':
+        return { node: <ListSection title="Notes and communication" kind="note" html={lists?.notes ?? ''} /> }
+      case 'rfpDocuments':
+        return { node: <DocumentsSection data={data} html={lists?.documents ?? ''} busy={busy} act={act} /> }
+      case 'rfpPhotos':
+        return { node: <PhotosSection data={data} html={lists?.photos ?? ''} busy={busy} act={act} /> }
+      case 'globalRFPAgreements':
+        return { node: <RfpsSection rows={lists?.rfps ?? []} busy={busy} /> }
+      case 'contractorRfpButtons':
+        return { node: <Respond data={data} blocked={blocked} busy={busy} act={act} setAsk={setAsk} /> }
+      case 'contractorChangeOrders':
+        return { node: <ChangeOrders data={data} busy={busy} act={act} setAsk={setAsk} /> }
+      case 'GlobalInvoices':
+        return {
+          node: (
+            <>
+              <Invoices data={data} busy={busy} act={act} reload={load} />
+              <JobComplete data={data} sig={entry.fields.jobComplete?.value as SignatureValue | undefined} contractorId={contractorId} busy={busy} act={act} setAsk={setAsk} />
+            </>
+          ),
+        }
+      case 'signContractsMerge':
+        return { node: <ProjectSummary data={data} status={status} entry={entry} /> }
+      default:
+        return null
+    }
+  }
+
   return (
     <div className="crfp">
-      <PageHeader
-        title={data.project || data.ticketNumber || 'Project'}
-        subtitle={
-          <span className="crfp__sub">
-            <Link to={contractorProjectsPath(contractorId)}>Projects</Link>
-            <span aria-hidden="true">/</span>
-            <span>{data.propertyName || data.contractorName}</span>
-            <Pill tone={statusTone(data.status)}>{data.statusLabel || data.status}</Pill>
-          </span>
-        }
-        actions={classic ? <a className="btn btn--secondary" href={classic} target="_blank" rel="noopener noreferrer">Open in classic</a> : undefined}
-      />
+      <p className="crfp__crumb"><Link to={contractorProjectsPath(contractorId)}>Projects</Link></p>
       {notice && <div className={`crfp__notice crfp__notice--${notice.tone}`} role={notice.tone === 'alert' ? 'alert' : 'status'}>{notice.text}</div>}
-      <Details data={data} busy={busy} act={act} />
-      <Respond data={data} blocked={blocked} busy={busy} act={act} setAsk={setAsk} />
-      <MarkComplete data={data} contractorId={contractorId} busy={busy} act={act} setAsk={setAsk} />
-      <Documents data={data} busy={busy} act={act} />
-      <ChangeOrders data={data} busy={busy} act={act} setAsk={setAsk} />
-      <Invoices data={data} busy={busy} act={act} reload={load} />
-      <Correspondence contractorId={contractorId} />
-      <Card title="Also on the classic page">
-        <p className="crfp__muted">Photos and project notes for this job are still on the classic page.</p>
-        {classic && <p><a href={classic} target="_blank" rel="noopener noreferrer">Open this job on the classic site</a></p>}
-      </Card>
+      <div className="cself">
+        <SlotHost key={formKey}>
+          <EntryEditor
+            kind="self"
+            recordId={contractorId}
+            form="rfpsAndContracts"
+            entryId={entryId}
+            renderMerge={renderMerge}
+            onSaved={() => { load() }}
+          />
+        </SlotHost>
+      </div>
       <Modal
         open={!!ask}
         title={ask?.title || ''}
@@ -176,19 +219,126 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
   )
 }
 
-type Act = (run: () => Promise<string | void>) => Promise<void>
+/** A classic list section (its own heading and add buttons) with the classic table or "No Entries Found". */
+function ListSection({ title, kind, html, actions }: { title: string; kind: 'note' | 'document' | 'photo'; html: string; actions?: ReactNode }) {
+  return (
+    <ClassicSection title={title} actions={actions}>
+      {html ? <ClassicList html={html} label={title} kind={kind} rowIds="" canEdit={false} canDelete={false} onAction={() => {}} /> : <div className="cBox hint">No Entries Found</div>}
+    </ClassicSection>
+  )
+}
+
+function FilePick({ label, busy, accept, onFiles }: { label: ReactNode; busy: boolean; accept?: string; onFiles: (files: File[]) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input ref={input} type="file" multiple hidden accept={accept} onChange={e => {
+        const files = Array.from((e.target as HTMLInputElement).files || [])
+        ;(e.target as HTMLInputElement).value = ''
+        if (files.length) onFiles(files)
+      }} />
+      <button type="button" className="btn btn-default" disabled={busy} onClick={() => input.current?.click()}>{label}</button>
+    </>
+  )
+}
+
+/** rfp-documents: + Document (the contractor's file, on the job) and + Warranty (on the linked project). */
+function DocumentsSection({ data, html, busy, act }: { data: RfpPayload; html: string; busy: boolean; act: Act }) {
+  const upload = (files: File[], fileType: string, entryId: string) =>
+    act(async () => {
+      const r = await uploadFiles({ curPropertyId: data.vendorInfoId, entryId, fileType }, files)
+      if (r.failed) throw new Error(`${r.failed} of ${files.length} file(s) did not upload. ${r.messages.join(' ')}`)
+      return files.length === 1 ? 'Document uploaded' : `${files.length} documents uploaded`
+    })
+  return (
+    <ListSection
+      title="Attached Documents"
+      kind="document"
+      html={html}
+      actions={data.vendorInfoId ? (
+        <>
+          <FilePick label={<><span className="boldPlus">+</span> Document</>} busy={busy} onFiles={f => upload(f, '', data.id)} />
+          <FilePick label={<><span className="boldPlus">+</span> Warranty</>} busy={busy} onFiles={f => upload(f, 'warranty', data.projectEntryId || data.id)} />
+        </>
+      ) : undefined}
+    />
+  )
+}
+
+/** rfp-photos: + Photo uploads to the job (the classic photo dropzone). */
+function PhotosSection({ data, html, busy, act }: { data: RfpPayload; html: string; busy: boolean; act: Act }) {
+  const upload = (files: File[]) =>
+    act(async () => {
+      const r = await uploadFiles({ curPropertyId: data.vendorInfoId, entryId: data.id, fileType: '', documentType: 'photo' }, files)
+      if (r.failed) throw new Error(`${r.failed} of ${files.length} file(s) did not upload. ${r.messages.join(' ')}`)
+      return files.length === 1 ? 'Photo uploaded' : `${files.length} photos uploaded`
+    })
+  return (
+    <ListSection
+      title="Attached Photos"
+      kind="photo"
+      html={html}
+      actions={data.vendorInfoId ? <FilePick label={<><span className="boldPlus">+</span> Photo</>} busy={busy} accept="image/*" onFiles={upload} /> : undefined}
+    />
+  )
+}
+
+/** global-rfpagreements: the job's RFP agreements (contracts are in the Accept / Reject box). */
+function RfpsSection({ rows }: { rows: RfpLists['rfps']; busy: boolean }) {
+  const [viewing, setViewing] = useState<RfpLists['rfps'][number] | null>(null)
+  return (
+    <ClassicSection title="RFPs">
+      {rows.length === 0 ? (
+        <div className="cBox hint">No RFPs Found</div>
+      ) : (
+        <table className="table table-striped table-condensed" id="rfpsTable">
+          <thead><tr><th>RFP Name</th><th>View</th></tr></thead>
+          <tbody>
+            {rows.map(r => (
+              <tr key={r.id}>
+                <td>{r.templateName}</td>
+                <td>{r.active ? <a href="#" className="viewAgreementBtn" onClick={e => { e.preventDefault(); setViewing(r) }}>View</a> : <span className="hint agreementClosed">Unavailable</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {viewing && <ContractDialog agreementId={viewing.id} title={viewing.name || viewing.templateName} busy={false} onClose={() => setViewing(null)} onConfirm={() => setViewing(null)} />}
+    </ClassicSection>
+  )
+}
+
+/** sign-contracts-merge: the read-only Project summary. */
+function ProjectSummary({ data, status, entry }: { data: RfpPayload; status: string; entry: Entry }) {
+  const showNte = entry.fields.showNteAmount?.value === true
+  const row = (label: string, value: ReactNode) => (
+    <div className="psRow"><span className="psLabel">{label}</span><span className="psValue">{value}</span></div>
+  )
+  return (
+    <div className="projectSummary">
+      {row('Status', status && NEXT_ACTION[status] ? <NextAction status={status} /> : 'No action available')}
+      {row('Scheduled date', data.scheduleDate || '—')}
+      {showNte && row('NTE amount', data.nteAmount != null ? money(data.nteAmount) : '—')}
+      {row('Bid amount', data.bidAmount != null ? money(data.bidAmount) : '—')}
+      {row('Contract amount', data.contractAmount != null ? money(data.contractAmount) : 'No contract')}
+    </div>
+  )
+}
 
 /**
- * The classic contractor page's completion box (Job complete, labelled "Submit Project as
- * Complete"): confirm, then save. The pre-save refuses it when completion photos or notes are
- * required and missing; that message shows as the notice.
+ * Global Invoices' contractor box: the Job complete signature, or (Contracted, not yet signed) the
+ * "Submit Project as Complete" confirm-and-save. The pre-save refuses it when completion photos
+ * or notes are required and missing; that message shows as the notice.
  */
-function MarkComplete({ data, contractorId, busy, act, setAsk }: { data: RfpPayload; contractorId: string; busy: boolean; act: Act; setAsk: (a: Ask | null) => void }) {
-  if (data.status !== 'contractSigned' || data.jobComplete.signed) return null
+function JobComplete({ data, sig, contractorId, busy, act, setAsk }: { data: RfpPayload; sig: SignatureValue | undefined; contractorId: string; busy: boolean; act: Act; setAsk: (a: Ask | null) => void }) {
+  if (sig?.signed) return <div className="crfp__sig">{classicSigText(sig)}</div>
+  if (data.status !== 'contractSigned') return null
   const waiting = (data.changeOrders || []).some(c => c.status === 'awaitingContractorAcceptance')
   return (
-    <Card title="Job completion">
-      <Button
+    <div className="crfp__complete">
+      <button
+        type="button"
+        className="btn btn-default"
         disabled={busy || waiting}
         title={waiting ? 'A change order on this project is waiting for your review. Accept or reject it before marking the job complete or adding an invoice.' : undefined}
         onClick={() => setAsk({
@@ -200,65 +350,21 @@ function MarkComplete({ data, contractorId, busy, act, setAsk }: { data: RfpPayl
             return 'Marked complete.'
           }),
         })}
-      >Submit Project as Complete</Button>
-      <p className="crfp__muted">Final invoicing will be available after completion is approved</p>
-      {waiting && <p className="crfp__muted">A change order on this project is waiting for your review. Accept or reject it before marking the job complete or adding an invoice.</p>}
-    </Card>
-  )
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="kv__row">
-      <dt className="kv__label">{label}</dt>
-      <dd className="kv__value">{children}</dd>
+      >Submit Project as Complete</button>
+      <p className="hint">Final invoicing will be available after completion is approved</p>
+      {waiting && <p className="hint">A change order on this project is waiting for your review. Accept or reject it before marking the job complete or adding an invoice.</p>}
     </div>
   )
 }
 
-function Details({ data, busy, act }: { data: RfpPayload; busy: boolean; act: Act }) {
-  const [editing, setEditing] = useState(false)
-  const [bid, setBid] = useState<number | null>(data.bidAmount)
-  const canChangeBid = data.bidAmount != null && !data.response.bidLocked && data.response.mode !== 'answered'
-  return (
-    <Card title="Job details">
-      <dl className="kv">
-        <Row label="Contractor">{data.contractorName || '—'}</Row>
-        <Row label="Ticket #">{data.ticketNumber || '—'}</Row>
-        <Row label="Property">{[data.propertyName, data.propertyAddress].filter(Boolean).join(', ') || '—'}</Row>
-        {data.asset && <Row label="Asset">{data.asset}</Row>}
-        <Row label="Job description">{plain(data.description) || '—'}</Row>
-        {data.nteAmount != null && <Row label="NTE amount">{money(data.nteAmount)}</Row>}
-        <Row label="Contract amount">{data.contractAmount != null ? money(data.contractAmount) : 'Not set'}</Row>
-        <Row label="Bid amount">
-          {editing ? (
-            <span className="crfp__inline">
-              <MoneyInput id="crfp-bid-change" label="New bid amount" value={bid} onChange={setBid} />
-              <Button size="sm" loading={busy} disabled={bid == null || bid < 0} onClick={() => act(async () => {
-                const r = await updateBid(data.id, Number(bid))
-                setEditing(false)
-                const over = data.nteAmount && Number(bid) > data.nteAmount ? ` It is over the NTE of ${money(data.nteAmount)}.` : ''
-                return `The bid is now ${money(Number(bid))}.${over}${r.unchanged ? ' No change was made.' : r.notified ? ' The project supervisor has been notified.' : ''}`
-              })}>Save bid</Button>
-              <Button size="sm" variant="ghost" onClick={() => { setEditing(false); setBid(data.bidAmount) }}>Cancel</Button>
-            </span>
-          ) : (
-            <span className="crfp__inline">
-              {data.bidAmount != null ? money(data.bidAmount) : 'Not submitted'}
-              {canChangeBid && <Button size="sm" variant="ghost" onClick={() => setEditing(true)} title="The project supervisor is told about the change.">Change bid</Button>}
-            </span>
-          )}
-        </Row>
-        {data.scheduleDate && <Row label="Schedule date">{data.scheduleDate}</Row>}
-        {data.expectedCompletion && <Row label="Expected completion">{data.expectedCompletion}</Row>}
-        {data.dateOfCompletion && <Row label="Date of completion">{data.dateOfCompletion}</Row>}
-        {data.jobComplete.signed && <Row label="Job complete">{`${data.jobComplete.by}${data.jobComplete.on ? ', ' + data.jobComplete.on : ''}`}</Row>}
-        {data.cancellationReason && <Row label="Cancellation reason">{plain(data.cancellationReason)}</Row>}
-      </dl>
-    </Card>
-  )
+function contractPill(c: RfpContract, rejected: boolean): ReactNode {
+  if (!c.active) return <span className="rfpPill rfpPillMuted">Cancelled</span>
+  if (c.signed) return <span className="rfpPill rfpPillGood">Signed</span>
+  if (rejected) return <span className="rfpPill rfpPillBad">Rejected</span>
+  return <span className="rfpPill rfpPillWait">Awaiting signature</span>
 }
 
+/** contractor-rfp-buttons: Submit bid, Accept / Reject job, Sign / Reject contract, or how it was answered. */
 function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; blocked: boolean; busy: boolean; act: Act; setAsk: (a: Ask | null) => void }) {
   const r = data.response
   const [bid, setBid] = useState<number | null>(data.bidAmount)
@@ -266,6 +372,7 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
   const [viewing, setViewing] = useState<RfpContract | null>(null)
   const nte = data.nteAmount || 0
   const unsigned = data.contracts.filter(c => c.active && !c.signed)
+  const sent = (data as RfpPayload & { agreementSent?: { on: string; by: string } }).agreementSent
 
   const send = async (answer: 'submitBid' | 'accept' | 'reject', withBid: boolean) => {
     if (r.staleResponse) await clearStaleResponse(data.id)
@@ -359,56 +466,72 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
     })
   }
 
+  const amountCell = data.contractAmount != null ? money(data.contractAmount) : data.bidAmount != null ? money(data.bidAmount) : 'Not set'
+  const contractsTable = data.contracts.length > 0 && (
+    <table id="contractsTable" className="table table-condensed rfpContractsTable">
+      <thead><tr><th>Contractor</th><th>Contract</th><th>Contract amount</th><th>Sent on</th><th>Sent by</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {data.contracts.map(c => (
+          <tr key={c.id}>
+            <td>{data.contractorName}</td>
+            <td>{c.label}</td>
+            <td>{amountCell}</td>
+            <td>{sent?.on ?? ''}</td>
+            <td>{sent?.by ?? ''}</td>
+            <td>{contractPill(c, data.status === 'contractRejected' && r.bidRejected.signed)}</td>
+            <td>{c.active ? <a href="#" className="viewAgreementBtn" onClick={e => { e.preventDefault(); setViewing(c) }}>View</a> : <span className="hint agreementClosed">Unavailable</span>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+  const live = data.contracts.filter(c => c.active)
+
   let body: ReactNode = null
   if (r.mode === 'bid') {
     body = r.bidSubmitted.signed ? (
-      <p>Bid submitted{r.bidSubmitted.on ? ` on ${r.bidSubmitted.on}` : ''}{r.bidSubmitted.by ? ` by ${r.bidSubmitted.by}` : ''}. You can change the bid above until the job is accepted.</p>
+      <div className="crfp__sigRow"><span>Bid submitted</span><span>{[r.bidSubmitted.by, r.bidSubmitted.on].filter(Boolean).join(', ')}</span></div>
     ) : (
-      <>
-        <p>Enter your bid and submit it. Attach your RFP document under Attached documents first.</p>
-        <div className="crfp__inline">
+      <div className="crfp__sigRow">
+        <span>Submit bid</span>
+        <span className="crfp__inline">
           <MoneyInput id="crfp-bid-submit" label="Bid amount" value={bid} onChange={setBid} required />
-          <Button loading={busy} onClick={submitBid}>Submit bid</Button>
-        </div>
-      </>
+          <button type="button" className="btn btn-default" disabled={busy} onClick={submitBid}>Submit bid</button>
+        </span>
+      </div>
     )
   } else if (r.mode === 'assigned' || r.mode === 'contracted') {
     const needsBid = data.bidAmount == null && data.contractAmount == null
     body = (
-      <>
-        <p><strong>{r.mode === 'assigned' ? 'This job has been assigned to you.' : 'A contract is waiting for your signature.'}</strong>{' '}
+      <div className="rfpResponse" data-mode={r.mode}>
+        <p className="rfpResponseBlurb"><strong>{r.mode === 'assigned' ? 'This job has been assigned to you.' : 'A contract is waiting for your signature.'}</strong>{' '}
           {r.mode === 'assigned' ? 'Accept it to begin work, or reject it to return it.' : 'Review the contract, then sign or reject it.'}</p>
-        {data.contracts.length > 0 && (
-          <table className="crfp__table">
-            <thead><tr><th>Contract</th><th>Contract amount</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {data.contracts.map(c => (
-                <tr key={c.id}>
-                  <td>{c.label || c.name}</td>
-                  <td>{data.contractAmount != null ? money(data.contractAmount) : data.bidAmount != null ? money(data.bidAmount) : 'Not set'}</td>
-                  <td><Pill tone={!c.active ? 'neutral' : c.signed ? 'good' : 'pending'}>{!c.active ? 'Cancelled' : c.signed ? 'Signed' : 'Awaiting signature'}</Pill></td>
-                  <td>{c.active && <Button variant="secondary" size="sm" onClick={() => setViewing(c)}>View</Button>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        {r.mode === 'contracted' && contractsTable}
         {needsBid && <MoneyInput id="crfp-bid-accept" label="Bid amount" value={bid} onChange={setBid} required />}
-        <div className="crfp__actions">
-          <Button variant="approve" loading={busy} onClick={r.mode === 'assigned' ? accept : signContract}>
+        <div className="rfpResponseActions">
+          <button type="button" className="btn btn-default rfpPrimaryBtn" disabled={busy} onClick={r.mode === 'assigned' ? accept : signContract}>
             {r.mode === 'assigned' ? 'Accept job' : 'Sign contract'}
-          </Button>
-          <Button variant="danger" loading={busy} onClick={reject}>{r.mode === 'assigned' ? 'Reject job' : 'Reject contract'}</Button>
+          </button>
+          <button type="button" className="btn btn-default rfpRejectBtn" disabled={busy} onClick={reject}>{r.mode === 'assigned' ? 'Reject job' : 'Reject contract'}</button>
         </div>
-      </>
+      </div>
     )
   } else if (r.mode === 'answered') {
-    body = <p className={`crfp__answer crfp__answer--${r.answeredTone || 'info'}`}>{r.answeredText}</p>
+    const kind = r.answeredTone === 'done' ? 'Done' : r.answeredTone === 'rejected' ? 'Rejected' : 'Info'
+    body = (
+      <div className="rfpResponse rfpResponseAnswered" data-mode="answered">
+        <p className={`rfpResponseBlurb rfpResponse${kind}`}><strong>{r.answeredText}</strong></p>
+        {contractsTable}
+        {live.length > 0 && (
+          <div className="rfpResponseActions"><button type="button" className="btn btn-default rfpViewContractBtn" onClick={() => setViewing(live[0])}>View contract</button></div>
+        )}
+      </div>
+    )
   }
   if (!body) return null
   return (
-    <Card title={r.mode === 'bid' ? 'Submit bid' : 'Accept or reject'}>
-      {blocked && <p className="crfp__warn" role="alert">{REVIEW_MESSAGE}</p>}
+    <div className="contractorRfpButtons">
+      {blocked && r.mode !== 'answered' && <p className="crfp__warn" role="alert">{REVIEW_MESSAGE}</p>}
       {body}
       {problem && <p className="crfp__warn" role="alert">{problem}</p>}
       {viewing && (
@@ -420,54 +543,29 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
           onConfirm={ids => confirmContract(viewing, ids)}
         />
       )}
-    </Card>
+    </div>
   )
 }
 
-function FilePick({ label, busy, onFiles }: { label: string; busy: boolean; onFiles: (files: File[]) => void }) {
-  const input = useRef<HTMLInputElement>(null)
-  return (
-    <>
-      <input ref={input} type="file" multiple hidden onChange={e => {
-        const files = Array.from((e.target as HTMLInputElement).files || [])
-        ;(e.target as HTMLInputElement).value = ''
-        if (files.length) onFiles(files)
-      }} />
-      <Button size="sm" variant="secondary" loading={busy} onClick={() => input.current?.click()}>{label}</Button>
-    </>
-  )
-}
-
-function Documents({ data, busy, act }: { data: RfpPayload; busy: boolean; act: Act }) {
-  const upload = (files: File[], fileType: string, entryId: string) =>
-    act(async () => {
-      const r = await uploadFiles({ curPropertyId: data.vendorInfoId, entryId, fileType }, files)
-      if (r.failed) throw new Error(`${r.failed} of ${files.length} file(s) did not upload. ${r.messages.join(' ')}`)
-      return files.length === 1 ? 'Document uploaded' : `${files.length} documents uploaded`
-    })
-  return (
-    <Card
-      title="Attached documents"
-      actions={
-        <>
-          <FilePick label="+ Document" busy={busy} onFiles={f => upload(f, '', data.id)} />
-          {data.projectEntryId && <FilePick label="+ Warranty" busy={busy} onFiles={f => upload(f, 'warranty', data.projectEntryId)} />}
-        </>
-      }
-    >
-      {data.documents.length === 0 ? (
-        <p className="crfp__muted">No documents yet.</p>
-      ) : (
-        <ul className="crfp__docs">
-          {data.documents.map(d => (
-            <li key={d.id}>
-              {d.url ? <a href={d.url} target="_blank" rel="noopener noreferrer">{d.filename}</a> : d.filename}
-              {d.type && d.type !== 'Generic' && <span className="crfp__muted"> · {d.type}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
+/** Bid change on an answered bid (classic Edit work details → Bid amount). */
+export function ChangeBid({ data, busy, act }: { data: RfpPayload; busy: boolean; act: Act }) {
+  const [editing, setEditing] = useState(false)
+  const [bid, setBid] = useState<number | null>(data.bidAmount)
+  const canChangeBid = data.bidAmount != null && !data.response.bidLocked && data.response.mode !== 'answered'
+  if (!canChangeBid) return null
+  return editing ? (
+    <span className="crfp__inline">
+      <MoneyInput id="crfp-bid-change" label="New bid amount" value={bid} onChange={setBid} />
+      <Button size="sm" loading={busy} disabled={bid == null || bid < 0} onClick={() => act(async () => {
+        const r = await updateBid(data.id, Number(bid))
+        setEditing(false)
+        const over = data.nteAmount && Number(bid) > data.nteAmount ? ` It is over the NTE of ${money(data.nteAmount)}.` : ''
+        return `The bid is now ${money(Number(bid))}.${over}${r.unchanged ? ' No change was made.' : r.notified ? ' The project supervisor has been notified.' : ''}`
+      })}>Save bid</Button>
+      <Button size="sm" variant="ghost" onClick={() => { setEditing(false); setBid(data.bidAmount) }}>Cancel</Button>
+    </span>
+  ) : (
+    <button type="button" className="btn btn-default" onClick={() => setEditing(true)} title="The project supervisor is told about the change.">Change bid</button>
   )
 }
 
@@ -484,6 +582,23 @@ interface CoView {
   documents?: Array<{ id: string; filename: string; url: string }>
 }
 
+function coPill(status: string): string {
+  if (status === 'approved') return 'rfpPillGood'
+  if (status === 'rejectedByContractor' || status === 'rejectedByProperty') return 'rfpPillBad'
+  if (status === 'awaitingContractorAcceptance' || status === 'awaitingPropertyAcknowledgment' || status === 'pendingApproval') return 'rfpPillWait'
+  return 'rfpPillMuted'
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="kv__row">
+      <dt className="kv__label">{label}</dt>
+      <dd className="kv__value">{children}</dd>
+    </div>
+  )
+}
+
+/** contractor-change-orders (contractor side): + Change Order, the job's change orders and their review. */
 function ChangeOrders({ data, busy, act, setAsk }: { data: RfpPayload; busy: boolean; act: Act; setAsk: (a: Ask | null) => void }) {
   const [form, setForm] = useState<{ id?: string; description: string; cost: number | null; files: File[]; terms: boolean; error: string } | null>(null)
   const [view, setView] = useState<{ co: CoView; review: boolean; terms: boolean; reason: string; rejecting: boolean; error: string } | null>(null)
@@ -583,18 +698,21 @@ function ChangeOrders({ data, busy, act, setAsk }: { data: RfpPayload; busy: boo
   }
 
   return (
-    <Card title="Change orders" actions={data.propertyId ? <Button size="sm" variant="secondary" onClick={add}>+ Change order</Button> : undefined}>
+    <ClassicSection
+      title="Attached Change Orders"
+      actions={data.propertyId ? <button type="button" className="btn btn-default" onClick={add}><span className="boldPlus">+</span> Change Order</button> : undefined}
+    >
       {data.changeOrders.length === 0 ? (
-        <p className="crfp__muted">No change orders.</p>
+        <div className="cBox hint">No Entries Found</div>
       ) : (
-        <table className="crfp__table">
+        <table className="table table-striped table-condensed">
           <thead><tr><th>Description</th><th>Additional cost</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {data.changeOrders.map(co => (
               <tr key={co.id}>
                 <td>{co.description}</td>
-                <td>{money(co.cost)}</td>
-                <td><Pill tone={coTone(co.status)}>{co.statusLabel}</Pill></td>
+                <td>{co.cost != null ? money(co.cost) : ''}</td>
+                <td><span className={`rfpPill ${coPill(co.status)}`}>{co.statusLabel}</span></td>
                 <td className="crfp__rowActions">{actions(co)}</td>
               </tr>
             ))}
@@ -664,6 +782,6 @@ function ChangeOrders({ data, busy, act, setAsk }: { data: RfpPayload; busy: boo
           </div>
         )}
       </Modal>
-    </Card>
+    </ClassicSection>
   )
 }

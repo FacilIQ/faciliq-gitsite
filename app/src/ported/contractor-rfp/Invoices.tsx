@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { maestroPost } from '../../api'
-import { Button, Card, Checkbox, DateInput, Modal, MoneyInput, Pill, Select, TextInput } from '../../ui'
+import { Button, Checkbox, DateInput, Modal, MoneyInput, Pill, Select, TextInput } from '../../ui'
+import { ClassicSection } from '../../routes/properties/slots'
 import type { PillTone } from '../../ui'
 import { money, uploadFiles, type InvoiceFields, type RfpDocument, type RfpInvoice, type RfpPayload } from './api'
 
@@ -96,7 +97,7 @@ export default function Invoices({ data, busy, act, reload }: { data: RfpPayload
 
   const addLabel = policy.allowance ? '+ Deposit / Progress Invoice' : '+ Invoice'
   return (
-    <Card title="Attached invoices" actions={<Button size="sm" variant="secondary" loading={busy} onClick={add}>{addLabel}</Button>}>
+    <ClassicSection title="Attached Invoices" actions={<button type="button" className="btn btn-default" disabled={busy} onClick={add}>{addLabel}</button>}>
       {explain && <p className="crfp__warn" role="alert">{explain}</p>}
       {policy.allowance && (
         <p className="crfp__muted">
@@ -105,7 +106,7 @@ export default function Invoices({ data, busy, act, reload }: { data: RfpPayload
         </p>
       )}
       {data.invoices.length === 0 ? (
-        <p className="crfp__muted">No invoices yet.</p>
+        <div className="cBox hint">No Entries Found</div>
       ) : (
         <table className="crfp__table">
           <thead><tr><th>Invoice #</th><th>Type</th><th>Invoice date</th><th>Amount</th><th>Files</th><th>Status</th><th></th></tr></thead>
@@ -127,7 +128,7 @@ export default function Invoices({ data, busy, act, reload }: { data: RfpPayload
         </table>
       )}
       {open && <InvoiceEditor key={open.id} data={data} inv={open} busy={busy} act={act} reload={reload} onClose={() => setOpenId(null)} />}
-    </Card>
+    </ClassicSection>
   )
 }
 
