@@ -306,7 +306,9 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
     }
     case 'relationship': {
       const ids = toIds(value)
-      const options = [...(field.options ?? [])]
+      // A foreign key's entries read "Form: Entry"; classic's picker lists the entry name.
+      const fk = !!mf?.rawType?.startsWith('FOREIGN_KEY')
+      const options = (field.options ?? []).map(o => fk ? { ...o, label: o.label.replace(/^[^:]+: /, '') } : o)
       if (!field.multiple) {
         const current = ids[0] ?? ''
         // The stored entry when the picker does not list it: its name, as classic prints it (the
@@ -365,7 +367,7 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       return (
         <>
           <NumberInput id={id} className={`rform__input rform__input--num${invalid}`} value={value} onChange={onChange}
-            money={kind === 'money'} float={/NumberFloatField$/.test(mf?.rawType ?? '')} />
+            money={kind === 'money' || /NumberMoneyField$/.test(mf?.rawType ?? '')} float={/NumberFloatField$/.test(mf?.rawType ?? '')} />
           {mf?.suffix && <span> {mf.suffix}</span>}
           {errEl}
         </>
