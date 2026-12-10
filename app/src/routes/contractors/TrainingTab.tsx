@@ -11,7 +11,7 @@ import type { SlPayload } from '../../ported/shared-links/types'
  */
 const SharedLinksApp = lazy(() =>
   import('../../ported/shared-links/SharedLinksApp').then(m => ({
-    default: m.SharedLinksApp as unknown as ComponentType<{ payload: SlPayload }>,
+    default: m.SharedLinksApp as unknown as ComponentType<{ payload: SlPayload; hideTitle?: boolean }>,
   })))
 
 export default function TrainingTab({ contractorId }: { contractorId: string }) {
@@ -22,7 +22,7 @@ export default function TrainingTab({ contractorId }: { contractorId: string }) 
   return (
     <div className="tabpad">
       <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
-        <SharedLinksApp payload={{ pageId: data.pageId, pageName: data.pageName, allowEdit: !!data.canManage, folders: data.folders, filesByFolderId: data.filesByFolderId, error: null }} />
+        <SharedLinksApp hideTitle payload={{ pageId: data.pageId, pageName: data.pageName, allowEdit: !!data.canManage, folders: data.folders, filesByFolderId: data.filesByFolderId, error: null }} />
       </Suspense>
     </div>
   )

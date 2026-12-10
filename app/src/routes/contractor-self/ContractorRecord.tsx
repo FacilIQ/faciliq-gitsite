@@ -339,7 +339,7 @@ function ContactEditor({ contractorId, row, onClose }: { contractorId: string; r
 // The classic Shared Links app (Preact port; React is preact/compat at runtime), read-only here.
 const SharedLinksApp = lazy(() =>
   import('../../ported/shared-links/SharedLinksApp').then(m => ({
-    default: m.SharedLinksApp as unknown as ComponentType<{ payload: SlPayload }>,
+    default: m.SharedLinksApp as unknown as ComponentType<{ payload: SlPayload; hideTitle?: boolean }>,
   })))
 
 /** The contractor training page as the classic Training tab draws it: the Shared Links app, read-only. */
@@ -347,7 +347,7 @@ export function TrainingTree({ data }: { data: Training }) {
   if (!data.setUp || !data.pageId) return <EmptyState title="No training yet" message="No contractor training page is set up yet." />
   return (
     <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
-      <SharedLinksApp payload={{ pageId: data.pageId, pageName: data.pageName, allowEdit: false, folders: data.folders, filesByFolderId: data.filesByFolderId, error: null }} />
+      <SharedLinksApp hideTitle payload={{ pageId: data.pageId, pageName: data.pageName, allowEdit: false, folders: data.folders, filesByFolderId: data.filesByFolderId, error: null }} />
     </Suspense>
   )
 }

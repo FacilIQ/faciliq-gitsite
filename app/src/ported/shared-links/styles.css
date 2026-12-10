@@ -767,3 +767,8 @@
 .sl-hidden {
   display: none;
 }
+
+/* GitSite port: the classic Training tab's report hides the page title (inline style there). */
+.sl-notitle #sl-root .sl-page-title {
+  display: none !important;
+}
