@@ -183,6 +183,9 @@ function walk(start: Cond, parent: string | null | undefined, idx: FieldIndex, v
     seen.add(key)
     const p = idx.get(key)
     if (!p) break
+    // A group its field control hides (Vendor/Contractor Info "Contractor access", HIDDEN_DEFAULT)
+    // takes its ad hoc children with it on the classic page. A system field that is sent is not hidden.
+    if ((p as { hidden?: boolean }).hidden && !Object.prototype.hasOwnProperty.call(values, p.key)) return 'hidden'
     const r = test(p.showWhen, values)
     if (r === 'hidden') return r
     if (r === 'unknown') result = 'unknown'
