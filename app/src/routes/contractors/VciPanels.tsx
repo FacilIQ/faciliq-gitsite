@@ -92,8 +92,9 @@ function ClassicHtml({ html, canDelete, onAct, onPick, onReview, storedNames = f
       a.href = '#'
       a.onclick = e => { e.preventDefault(); cb.current.onAct({ kind: 'delete', id, label: rowFile(tr) || rowName(tr) || 'this document' }) }
     })
-    // Collapsible section headers: classic draws btn_twisty_minus.gif (not served on the GitSite host)
-    // and toggles the section's .groupedRow.<header id> through /jslib/groupingfields.js.
+    // Collapsible section headers: classic toggles the section's .groupedRow.<header id> through
+    // /jslib/groupingfields.js (a page script not run here). The twisty is drawn inline, as the SPA's
+    // own sections draw it, and the header click collapses the section.
     el.querySelectorAll<HTMLImageElement>('img[id^="header_"][src*="btn_twisty"]').forEach(img => {
       const id = img.id
       const title = img.closest<HTMLElement>('.sectionTitle')

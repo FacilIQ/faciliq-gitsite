@@ -739,9 +739,7 @@ function ContactDialog({ recordId, row, onClose, onDone }: { recordId: string; r
 }
 
 export default function EntryAttachments({ recordId, form, entryId, readOnly = false }: { recordId: string; form: string; entryId: string; readOnly?: boolean }) {
-  const [loaded, setData] = useState<Attachments | null>(null)
-  // A cancelled incident report: no adds, edits or deletes (classic hides them and makes the page inert).
-  const data = loaded && readOnly ? { ...loaded, canAdd: false, canEdit: false, canDelete: false, canEditActionItems: false } : loaded
+  const [data, setData] = useState<Attachments | null>(null)
   const [error, setError] = useState('')
   const [adding, setAdding] = useState<Kind | null>(null)
   const [addType, setAddType] = useState<string | null>(null)
@@ -835,7 +833,8 @@ export default function EntryAttachments({ recordId, form, entryId, readOnly = f
             setAdding(kind)
           }}><span className="boldPlus">+</span> {label}</button>
         )
-        const canAddHere = ai ? !!data.canEditActionItems : data.canAdd
+        // A cancelled incident report: classic hides the adds (btn-default) but keeps the rows' Edit links.
+        const canAddHere = !readOnly && (ai ? !!data.canEditActionItems : data.canAdd)
         const fixedTypes = s.kind === 'document' ? FIXED_DOC_TYPES[form] : undefined
         const add = !canAddHere ? undefined
           : fixedTypes ? <>{fixedTypes.map(f => <span key={f.type}>{plus(f.label, 'document', f.type)}</span>)}</>
