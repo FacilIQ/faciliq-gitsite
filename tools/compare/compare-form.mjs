@@ -49,7 +49,12 @@ function readClassic(list) {
       const cells = [...tr.children]
       const text = clean(tr.innerText)
       const shown = visible(tr) && (!!text || !![...tr.querySelectorAll('button, input:not([type=hidden]), select, a, img')].find((x) => visible(x)))
-      out[key] = { state: shown ? 'visible' : 'empty', label: cells.length > 1 ? clean(cells[0].innerText) : '', value: clean(cells[cells.length - 1].innerText).slice(0, 800), editable: false, grouped: false }
+      // The Property information card script (contractor-project-address) moves the rows below it into
+      // its cell (.vpiMain); those rows are read as their own rows, so leave them out of the card's text.
+      const vc = cells[cells.length - 1]
+      const moved = vc.querySelector('.vpiMain')
+      const vtext = moved ? clean(vc.innerText.replace(moved.innerText, '')) : clean(vc.innerText)
+      out[key] = { state: shown ? 'visible' : 'empty', label: cells.length > 1 ? clean(cells[0].innerText) : '', value: vtext.slice(0, 800), editable: false, grouped: false }
       continue
     }
     let el = null

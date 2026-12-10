@@ -77,3 +77,9 @@
 .crfp .vpiCard a.vpiLink { color: #0664BA; font-weight: 600; }
 .crfp .vpiCard a.vpiSendNote { padding: 3px 12px; border: 1px solid #C9E4FD; border-radius: 3px; background: #EFF6FE; color: #0664BA; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .crfp .vpiCard a.vpiSendNote:hover { background: #C9E4FD; color: #033D72; }
+@media (min-width: 1101px) {
+  .crfp tr.vpiCardRow > td { position: relative; height: 0; padding: 0 !important; border: 0; }
+  .crfp tr.vpiCardRow .vpiCard { position: absolute; top: 0; right: 12px; width: 34%; min-width: 340px; margin: 0; z-index: 1; }
+  .crfp tr.vpiCardRow .vpiGrid { grid-template-columns: minmax(0, 1fr); }
+  .crfp tr.vpiRow > td.rform__val { padding-right: calc(max(34%, 340px) + 28px); }
+}

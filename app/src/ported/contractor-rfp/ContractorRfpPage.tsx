@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../api'
 import { Button, Card, DateInput, EmptyState, ErrorState, Modal, MoneyInput, Spinner, TextArea, Checkbox } from '../../ui'
 import ChangeHistoryButton from '../change-history/ChangeHistoryButton'
@@ -244,10 +244,52 @@ function PropertyCard({ data, onSendNote }: { data: RfpPayload; onSendNote: () =
   if (c.email) rows.push(field('Property email', <a className="vpiLink" href={`mailto:${encodeURIComponent(c.email).replace(/%40/g, '@')}`}>{c.email}</a>))
   if (c.supervisor) rows.push(field('Project supervisor', <><span>{c.supervisor}</span><a className="vpiSendNote" href="#" onClick={e => { e.preventDefault(); onSendNote() }}>Send note</a></>))
   if (!rows.length) return null
+  return <PlacedCard>{rows}</PlacedCard>
+}
+
+/**
+ * Classic's card.js moves the labelled rows below the card (Project ... Schedule date) into a two-
+ * column layout: rows on the left, the card on the right (stacked under 1100px). Here the rows stay
+ * where the form draws them; the card sits over the right of their cells and they leave it room.
+ */
+function PlacedCard({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null)
+  useLayoutEffect(() => {
+    const card = ref.current
+    const tr = card?.closest('tr')
+    if (!card || !tr) return
+    const rows: HTMLElement[] = []
+    let n = tr.nextElementSibling as HTMLElement | null
+    while (n && n.querySelector(':scope > td.rform__label')) {
+      rows.push(n)
+      n = n.nextElementSibling as HTMLElement | null
+    }
+    tr.classList.add('vpiCardRow')
+    rows.forEach(x => x.classList.add('vpiRow'))
+    const last = rows[rows.length - 1]
+    const fit = () => {
+      if (!last) return
+      last.style.height = ''
+      if (getComputedStyle(card).position !== 'absolute') return
+      const extra = card.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom + 12
+      if (extra > 0) last.style.height = last.offsetHeight + extra + 'px'
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(card)
+    window.addEventListener('resize', fit)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', fit)
+      tr.classList.remove('vpiCardRow')
+      rows.forEach(x => x.classList.remove('vpiRow'))
+      if (last) last.style.height = ''
+    }
+  }, [])
   return (
-    <details className="vpiCard" open>
+    <details ref={ref} className="vpiCard" open>
       <summary className="vpiTitle">Property information</summary>
-      <div className="vpiGrid">{rows}</div>
+      <div className="vpiGrid">{children}</div>
     </details>
   )
 }
