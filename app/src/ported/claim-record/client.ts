@@ -1249,6 +1249,28 @@ async function deleteDoc(host: HTMLElement, d: ClaimRecord, doc: Documentation):
   }
 }
 
+/** An Action Items row's Delete: classic asks (DEL_MSSG), then deletes the row. */
+async function deleteActionItem(host: HTMLElement, d: ClaimRecord, entryId: string): Promise<void> {
+  if (!options) return;
+  await ensureSwal();
+  const r = await Swal.fire({
+    title: "Delete this action item?",
+    text: "It goes to the platform's trash, as a delete on the classic page does.",
+    showCancelButton: true,
+    confirmButtonText: "Delete",
+    confirmButtonColor: "#0664BA",
+    cancelButtonColor: CANCEL_COLOR,
+  });
+  if (!confirmed(r)) return;
+  busy("Deleting…");
+  try {
+    await options.maestroPost("actionItemDelete", { recordId: d.propertyId, entryId });
+    await finish(host, 0);
+  } catch (e) {
+    await Swal.fire({ type: "error", icon: "error", title: "Not deleted", text: (e as Error).message });
+  }
+}
+
 /** + Payment (money paid out) or + Recovery (money coming in): one row, saved at once. */
 async function addPayment(host: HTMLElement, d: ClaimRecord, type: string): Promise<void> {
   await ensureSwal();
@@ -1652,7 +1674,7 @@ async function addNote(host: HTMLElement, d: ClaimRecord): Promise<void> {
 function wireButtons(host: HTMLElement): void {
   host.addEventListener("click", (e) => {
     const target = (e.target as HTMLElement).closest<HTMLElement>(
-      "[data-add-documentation], [data-add-files], [data-doc-files], [data-doc-complete], [data-doc-edit], [data-doc-delete], [data-doc-view], [data-add-payment], [data-void-payment], [data-add-action-item], [data-add-note]",
+      "[data-add-documentation], [data-add-files], [data-doc-files], [data-doc-complete], [data-doc-edit], [data-doc-delete], [data-doc-view], [data-add-payment], [data-void-payment], [data-add-action-item], [data-add-note], [data-delete-action-item]",
     );
     if (!target || !host.contains(target)) return;
     e.preventDefault();
@@ -1663,7 +1685,8 @@ function wireButtons(host: HTMLElement): void {
     const d = readData();
     if (!d) return;
     const doc = (id: string | undefined) => d.documentation.find((x) => x.id === id) || null;
-    if (target.hasAttribute("data-add-note")) void addNote(host, d);
+    if (target.dataset.deleteActionItem) void deleteActionItem(host, d, target.dataset.deleteActionItem);
+    else if (target.hasAttribute("data-add-note")) void addNote(host, d);
     else if (target.hasAttribute("data-add-action-item")) void addActionItem(host, d, actionItemGroups(target));
     else if (target.dataset.addPayment) void addPayment(host, d, target.dataset.addPayment);
     else if (target.dataset.voidPayment) {
@@ -1716,7 +1739,22 @@ function fillShared(host: HTMLElement, d: ClaimRecord, _first: boolean): void {
     });
     const groups = frag.querySelector<HTMLElement>(".addActionItemButton")?.getAttribute("data-groups") || "[]";
     frag.querySelectorAll(".addNotesButton, .addActionItemButton").forEach((el) => el.remove());
-    frag.querySelectorAll<HTMLElement>('span[title="Edit"]').forEach((el) => (el.textContent = "Edit"));
+    // Classic draws the pencil and trash icons (its page swaps them in as inline SVG).
+    const icon = (name: string, alt: string) => `<img src="${esc(opts.classicOrigin)}/images/icons/relate-icons/${name}.svg" class="svg" alt="${alt}" width="24" height="24">`;
+    frag.querySelectorAll<HTMLElement>('span[title="Edit"]').forEach((el) => (el.innerHTML = icon("pencil", "Edit")));
+    frag.querySelectorAll<HTMLElement>('span[title="Delete"]').forEach((el) => (el.innerHTML = icon("trash", "Delete")));
+    // An action item's Delete (classic delAndPersist on the row id) deletes through the Maestro.
+    // (classic delObj / delAndPersist; cleanFragment keeps the javascript: link as data-js-href).
+    frag.querySelectorAll<HTMLAnchorElement>("td.Delete a").forEach((a) => {
+      const js = a.getAttribute("data-js-href") || a.getAttribute("href") || "";
+      const id = /^\s*javascript:del(?:Obj|AndPersist)\(.*'(\d+___\w+)'\)\s*$/i.exec(js)?.[1];
+      a.removeAttribute("href");
+      a.removeAttribute("data-js-href");
+      if (id && s.form === "actionItemsForm") {
+        a.setAttribute("href", "#");
+        a.setAttribute("data-delete-action-item", id);
+      }
+    });
     // A column whose header ends in "hide" (the action items' "id hide") carries ids, not content.
     frag.querySelectorAll<HTMLTableElement>("table").forEach((table) => {
       const heads = Array.from(table.querySelectorAll("tr:first-child > th, thead th"));
@@ -1730,6 +1768,7 @@ function fillShared(host: HTMLElement, d: ClaimRecord, _first: boolean): void {
     });
     frag.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
       const href = a.getAttribute("href") || "";
+      if (a.hasAttribute("data-delete-action-item")) return;
       if (/^\s*javascript:/i.test(href)) {
         a.removeAttribute("href");
         return;
