@@ -14,7 +14,7 @@ import { IncidentReportsList, OtherReportsList } from './ClassicLinkList'
 import PropertyDetail from './properties/PropertyDetail'
 import { ContractorHeader } from '../components/RecordHeader'
 import PropertyFrame from './properties/PropertyFrame'
-import ContractorDetail from './contractors/ContractorDetail'
+import ContractorDetail, { StaffContractorTabs } from './contractors/ContractorDetail'
 import VciPanels from './contractors/VciPanels'
 import { SlotHost } from './properties/slots'
 import { ContractorRecordNav, SelfContactsPage, SelfInfoPage, SelfTrainingPage } from './contractor-self/ContractorRecord'
@@ -196,6 +196,7 @@ function ContractorEntryView() {
   return (
     <>
       <ContractorHeader contractorId={id} />
+      <StaffContractorTabs contractorId={id} value={form === 'vendorContractorInfo' ? 'info' : ''} />
       <SlotHost key={id + '|' + form}>
         <EntryEditor kind="contractor" recordId={id} form={form} />
         {form === 'vendorContractorInfo' && <VciPanels contractorId={id} />}

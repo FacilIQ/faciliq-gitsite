@@ -1,32 +1,26 @@
 import { Suspense, lazy, useMemo, useState, type ComponentType } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import { displayText, isEmptyField, type Entry, type Field } from '../../lib/fields'
-import { valuesOf, viewSections } from '../../lib/manifest'
 import useMaestro from '../../lib/useMaestro'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
-import InfoEditor from './InfoEditor'
 import NewContactModal from './NewContactModal'
 import { createContact, getNewContact } from './staffApi'
 import { ContractorHeader } from '../../components/RecordHeader'
-import NotesTab from './NotesTab'
-import DocumentsTab from './DocumentsTab'
-import PropertiesTab from './PropertiesTab'
 import TrainingTab from './TrainingTab'
 import RecordListTab from '../properties/RecordListTab'
 import { useSession } from '../../session'
 import {
-  Button, Card, Checkbox, DataTable, EmptyState, ErrorState, PageHeader, Pill, Spinner, Tabs,
+  Card, DataTable, EmptyState, ErrorState, PageHeader, Pill, Spinner, Tabs,
   type Column, type TabItem,
 } from '../../ui'
 
 /*
- * Staff view of a contractor record: Vendor/Contractor Info (view + Edit), Contractor Contacts,
- * Notes (internal + vendor correspondence), Documents and the vendor packet, Selected Properties
- * (picker + property review) and Projects. The Maestro gates every call (the contractor is on the
- * caller's Contractors list, or the caller is a super; otherwise 404). Still on the classic page:
- * + Contact (its save sends the FacilIQ invite),
- * logo / Active / Records only, and deleting documents.
+ * Staff view of a contractor record, as the classic record page: the contractor header, the record
+ * tab bar, and Projects (classic Record Summary) by default; Contacts, Training and (supers)
+ * Contracts > Agreements as tabs. Vendor/Contractor Info is its own page (the classic edit form).
+ * The Maestro gates every call (the contractor is on the caller's Contractors list, or the caller is
+ * a super; otherwise 404).
  */
 
 interface ContractorRowSummary {
@@ -52,9 +46,10 @@ interface ContractorData {
 const INFO_FORM = 'vendorContractorInfo'
 /*
  * The classic contractor tab bar's order and names (Vendor/Contractor Info, Contacts, Projects,
- * Training, Contracts menu), then the parts of the classic Vendor/Contractor Info page that have
- * their own tab here. Contracts > Agreements is for supers (classic shows that folder to supers
- * only; the Maestro refuses everyone else).
+ * Training, Contracts menu). Vendor/Contractor Info opens the classic edit page
+ * (/contractors/:id/vendorContractorInfo, with its Notes, Documents, packet and properties); the
+ * record's own page (classic Record Summary) shows Projects. Contracts > Agreements is for supers
+ * (classic shows that folder to supers only; the Maestro refuses everyone else).
  */
 const TABS: TabItem[] = [
   { id: 'info', label: 'Vendor/Contractor Info' },
@@ -62,10 +57,26 @@ const TABS: TabItem[] = [
   { id: 'projects', label: 'Projects' },
   { id: 'training', label: 'Training' },
   { id: 'agreements', label: 'Agreements', group: 'Contracts' },
-  { id: 'notes', label: 'Notes' },
-  { id: 'documents', label: 'Documents' },
-  { id: 'properties', label: 'Properties' },
 ]
+const DEFAULT_TAB = 'projects'
+
+export function contractorTabPath(contractorId: string, tab: string): string {
+  const id = encodeURIComponent(contractorId)
+  if (tab === 'info') return `/contractors/${id}/${INFO_FORM}`
+  return tab === DEFAULT_TAB ? `/contractors/${id}` : `/contractors/${id}?tab=${tab}`
+}
+
+/** The record tab bar on a page below it (Vendor/Contractor Info): each tab opens the record page. */
+export function StaffContractorTabs({ contractorId, value }: { contractorId: string; value: string }) {
+  const navigate = useNavigate()
+  const { session } = useSession()
+  const tabs = TABS.filter(t => t.id !== 'agreements' || !!session?.isSuper)
+  return (
+    <Card flush>
+      <Tabs tabs={tabs} value={value} onChange={t => navigate(contractorTabPath(contractorId, t))} label="Contractor sections" />
+    </Card>
+  )
+}
 
 // The Projects table is the Preact port (typed with Preact's JSX; React is preact/compat at runtime).
 const StaffProjectsTab = lazy(() =>
@@ -84,15 +95,17 @@ export default function ContractorDetail() {
   const { session } = useSession()
   const shownTabs = TABS.filter(t => t.id !== 'agreements' || !!session?.isSuper)
 
-  const requested = params.get('tab') || 'info'
-  const active = shownTabs.some(t => t.id === requested) ? requested : 'info'
+  const navigate = useNavigate()
+  const requested = params.get('tab') || DEFAULT_TAB
+  const active = requested !== 'info' && shownTabs.some(t => t.id === requested) ? requested : DEFAULT_TAB
   // Tabs stay mounted once opened, so switching back does not reload them.
   const [visited, setVisited] = useState<Set<string>>(() => new Set([active]))
   if (!visited.has(active)) setVisited(new Set(visited).add(active))
 
   function selectTab(tab: string) {
+    if (tab === 'info') return navigate(contractorTabPath(id, tab))
     const next = new URLSearchParams(params)
-    if (tab === 'info') next.delete('tab')
+    if (tab === DEFAULT_TAB) next.delete('tab')
     else next.set('tab', tab)
     setParams(next, { replace: true })
   }
@@ -142,11 +155,7 @@ export default function ContractorDetail() {
         <Tabs tabs={tabs} value={active} onChange={selectTab} label="Contractor sections">
           {[...visited].map(tab => (
             <div key={tab} hidden={tab !== active}>
-              {tab === 'info' && <InfoTab info={data.info} contractorId={data.id} classicUrl={classic} onSaved={reload} />}
               {tab === 'contacts' && <ContactsTab contacts={data.contacts} contractorId={data.id} onAdded={reload} />}
-              {tab === 'notes' && <NotesTab contractorId={data.id} />}
-              {tab === 'documents' && <DocumentsTab contractorId={data.id} />}
-              {tab === 'properties' && <PropertiesTab contractorId={data.id} />}
               {tab === 'training' && <TrainingTab contractorId={data.id} />}
               {tab === 'agreements' && (
                 <RecordListTab action="contractorAgreements" params={{ contractorId: data.id }} label="Agreements" noun="agreements" />
@@ -163,53 +172,6 @@ export default function ContractorDetail() {
         </Tabs>
       </Card>
     </>
-  )
-}
-
-function InfoTab({ info, contractorId, classicUrl, onSaved }: { info: Entry | null; contractorId: string; classicUrl: string; onSaved: () => void }) {
-  const [showEmpty, setShowEmpty] = useState(false)
-  const [editing, setEditing] = useState(false)
-  if (editing) {
-    return (
-      <div className="tabpad">
-        <InfoEditor contractorId={contractorId} classicUrl={classicUrl} onDone={saved => { setEditing(false); if (saved) onSaved() }} />
-      </div>
-    )
-  }
-  if (!info) {
-    return <div className="tabpad"><EmptyState title="No contractor info" message="This contractor has no info entry you can see." /></div>
-  }
-  // Manifest sections and order; hidden and merge-report fields are left out.
-  const sections = viewSections(INFO_FORM, info, valuesOf(info))
-  const emptyCount = sections.reduce((n, s) => n + s.items.filter(i => isEmptyField(i.field)).length, 0)
-  const shown = sections
-    .map(s => ({ ...s, items: showEmpty ? s.items : s.items.filter(i => !isEmptyField(i.field)) }))
-    .filter(s => s.items.length > 0)
-
-  return (
-    <div className="tabpad">
-      <div className="tabtools">
-        {emptyCount > 0 && <Checkbox label={`Show empty fields (${emptyCount})`} checked={showEmpty} onChange={setShowEmpty} />}
-        <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Edit</Button>
-      </div>
-      {shown.length === 0 ? (
-        <EmptyState title="Nothing filled in yet" message="Every field on this contractor is empty." />
-      ) : (
-        shown.map(s => (
-          <section key={s.id} className="fsection">
-            {s.label && <h3 className={`fsection__title${s.nested ? ' fsection__title--nested' : ''}`}>{s.label}</h3>}
-            <dl className="kv">
-              {s.items.map(({ field: f }) => (
-                <div key={f.key} className="kv__row">
-                  <dt className="kv__label">{f.label}</dt>
-                  <dd className="kv__value"><FieldValue field={f} empty="—" /></dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))
-      )}
-    </div>
   )
 }
 
