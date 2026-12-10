@@ -63,6 +63,9 @@ function ClassicHtml({ html, canDelete, onAct, onPick, onReview, storedNames = f
     el.querySelectorAll<HTMLAnchorElement>('td.Document a').forEach(a => {
       a.target = '_blank'
       a.rel = 'noopener'
+      // Global Documents: classic's list script shows an image file by its name, not its thumbnail.
+      const img = a.querySelector('img[alt]')
+      if (img && !storedNames) a.textContent = img.getAttribute('alt') || ''
       if (storedNames) {
         const last = (a.getAttribute('href') || '').split('?')[0].split('/').pop() || ''
         try { if (last) a.textContent = decodeURIComponent(last) } catch { /* keep the cell text */ }
