@@ -1,26 +1,29 @@
-import { Link } from 'react-router-dom'
+import { Suspense, lazy, type ComponentType } from 'react'
 import useMaestro from '../../lib/useMaestro'
-import { ErrorState, Spinner } from '../../ui'
-import { TrainingTree } from '../contractor-self/ContractorRecord'
+import { EmptyState, ErrorState, Spinner } from '../../ui'
 import type { Training } from '../contractor-self/selfApi'
+import type { SlPayload } from '../../ported/shared-links/types'
 
 /*
- * Staff contractor Training tab: the classic contractor Training tab shows the org's contractor
- * Training Shared Links page, read-only (Maestro `staffContractorTraining`). Supers and top level
- * admins edit that page under Settings > Shared Links Pages, as on classic.
+ * Staff contractor Training tab: as classic, the contractor tile's Shared Links page in the classic
+ * Shared Links app (ported/shared-links). Supers and top level admins edit it there (classic
+ * allowEdit); everyone else reads. Maestro `staffContractorTraining`.
  */
+const SharedLinksApp = lazy(() =>
+  import('../../ported/shared-links/SharedLinksApp').then(m => ({
+    default: m.SharedLinksApp as unknown as ComponentType<{ payload: SlPayload }>,
+  })))
+
 export default function TrainingTab({ contractorId }: { contractorId: string }) {
-  const { data, error, loading, reload } = useMaestro<Training & { canManage?: boolean }>('staffContractorTraining', { contractorId })
+  const { data, error, loading, reload } = useMaestro<Training & { pageId?: string; canManage?: boolean }>('staffContractorTraining', { contractorId })
   if (error) return <div className="tabpad"><ErrorState title="Training did not load" message={error.message} onRetry={reload} /></div>
   if (loading || !data) return <div className="dt__state"><Spinner /></div>
+  if (!data.setUp || !data.pageId) return <div className="tabpad"><EmptyState title="No training page" message="No Shared Links page is set up for contractors." /></div>
   return (
     <div className="tabpad">
-      {data.canManage && (
-        <div className="tabtools">
-          <Link className="btn btn--secondary btn--sm" to="/settings/shared-links">Edit in Settings: Shared Links Pages</Link>
-        </div>
-      )}
-      <TrainingTree data={data} />
+      <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
+        <SharedLinksApp payload={{ pageId: data.pageId, pageName: data.pageName, allowEdit: !!data.canManage, folders: data.folders, filesByFolderId: data.filesByFolderId, error: null }} />
+      </Suspense>
     </div>
   )
 }

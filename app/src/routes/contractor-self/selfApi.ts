@@ -46,6 +46,8 @@ export interface TrainingFile {
 
 export interface Training {
   title: string
+  /** The Shared Links page (empty when none is set up). */
+  pageId?: string
   pageName: string
   setUp: boolean
   folders: TrainingFolder[]

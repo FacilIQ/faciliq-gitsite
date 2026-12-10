@@ -2496,36 +2496,6 @@ textarea:focus-visible,
   gap: 4px;
 }
 
-.ctrain {
-  display: grid;
-  gap: 8px;
-}
-
-.ctrain__folder {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 8px 12px;
-}
-
-.ctrain__name {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.ctrain__body {
-  display: grid;
-  gap: 8px;
-  padding: 8px 0 0 12px;
-}
-
-.ctrain__files {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-}
-
 /* ------------------------------------------------------------------ settings */
 
 .unittree {

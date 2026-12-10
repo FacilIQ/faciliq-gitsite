@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState, type ComponentType, type FormEvent, type ReactNode } from 'react'
+import type { SlPayload } from '../../ported/shared-links/types'
 import { NavLink } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import { ApiError } from '../../lib/useMaestro'
-import { safeHref } from '../../lib/safeHref'
 import { rememberCompany } from '../../lib/contractorCompany'
 import { displayText, fieldKind, isEditableKind, type Entry, type Field } from '../../lib/fields'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
@@ -14,7 +14,7 @@ import { ContractorHeader } from '../../components/RecordHeader'
 import { Button, Card, DataTable, EmptyState, ErrorState, Modal, PageHeader, Spinner, type Column } from '../../ui'
 import {
   createSelfContact, getSelfContact, getSelfContacts, getSelfDocs, getSelfInfo, getSelfNewContact, getTraining, saveSelfContact, saveSelfInfo, uploadSelfFiles,
-  type SelfContactRow, type SelfContacts, type Training, type TrainingFile, type TrainingFolder,
+  type SelfContactRow, type SelfContacts, type Training,
 } from './selfApi'
 
 /*
@@ -336,53 +336,20 @@ function ContactEditor({ contractorId, row, onClose }: { contractorId: string; r
 
 // ------------------------------------------------------------------ Training
 
-/** Folders under `parent`; a folder whose parent is missing counts as a top-level folder. */
-function folderChildren(folders: TrainingFolder[], parent: string | null): TrainingFolder[] {
-  const ids = new Set(folders.map(f => f.id))
-  return folders
-    .filter(f => {
-      const p = f.parentId && ids.has(f.parentId) ? f.parentId : null
-      return p === parent
-    })
-    .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
-}
+// The classic Shared Links app (Preact port; React is preact/compat at runtime), read-only here.
+const SharedLinksApp = lazy(() =>
+  import('../../ported/shared-links/SharedLinksApp').then(m => ({
+    default: m.SharedLinksApp as unknown as ComponentType<{ payload: SlPayload }>,
+  })))
 
-function FileLink({ file }: { file: TrainingFile }) {
-  const href = safeHref(file.url)
-  if (!href) return <span>{file.name}</span>
-  return <a href={href} target="_blank" rel="noopener noreferrer">{file.name}</a>
-}
-
-function FolderBlock({ folder, all, files, depth }: { folder: TrainingFolder; all: TrainingFolder[]; files: Record<string, TrainingFile[]>; depth: number }) {
-  const own = files[folder.id] ?? []
-  const kids = folderChildren(all, folder.id)
-  return (
-    <details className="ctrain__folder" open={depth === 0}>
-      <summary className="ctrain__name">{folder.name || 'Untitled folder'} <span className="muted">({own.length})</span></summary>
-      <div className="ctrain__body">
-        {own.length > 0 && (
-          <ul className="ctrain__files">
-            {own.map(f => (
-              <li key={f.fileId}>
-                <FileLink file={f} />
-                <span className="muted"> · {f.type === 'webLink' ? 'Link' : f.type === 'document' ? 'Document' : f.type}{f.date ? ` · ${f.date}` : ''}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {kids.map(k => <FolderBlock key={k.id} folder={k} all={all} files={files} depth={depth + 1} />)}
-        {!own.length && !kids.length && <p className="muted">Nothing here yet.</p>}
-      </div>
-    </details>
-  )
-}
-
-/** The training page's folders and files (shared by the contractor's own Training and the staff contractor Training tab). */
+/** The contractor training page as the classic Training tab draws it: the Shared Links app, read-only. */
 export function TrainingTree({ data }: { data: Training }) {
-  const roots = folderChildren(data.folders, null)
-  if (!data.setUp) return <EmptyState title="No training yet" message="No contractor training page is set up yet." />
-  if (roots.length === 0) return <EmptyState title="No training yet" message="The training page has no folders yet." />
-  return <div className="ctrain">{roots.map(f => <FolderBlock key={f.id} folder={f} all={data.folders} files={data.filesByFolderId} depth={0} />)}</div>
+  if (!data.setUp || !data.pageId) return <EmptyState title="No training yet" message="No contractor training page is set up yet." />
+  return (
+    <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
+      <SharedLinksApp payload={{ pageId: data.pageId, pageName: data.pageName, allowEdit: false, folders: data.folders, filesByFolderId: data.filesByFolderId, error: null }} />
+    </Suspense>
+  )
 }
 
 export function SelfTrainingPage({ contractorId }: { contractorId: string }) {
