@@ -89,14 +89,14 @@ export default function IncidentPanels({ recordId, entryId, isDirty, cancelled =
   return (
     <>
       <InSlot name="individuals" fallback={
-        <Card><section className="fsection" aria-label="Individuals involved"><div className="iw-root">{state}<div ref={indRef} /></div></section></Card>
+        <Card><section className="fsection" aria-label="Individuals involved"><div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={indRef} /></div></section></Card>
       }>
-        <div className="iw-root">{state}<div ref={indRef} /></div>
+        <div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={indRef} /></div>
       </InSlot>
       <InSlot name="witnesses" fallback={
-        <Card><section className="fsection" aria-label="Witnesses"><div className="iw-root">{state}<div ref={witRef} /></div></section></Card>
+        <Card><section className="fsection" aria-label="Witnesses"><div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={witRef} /></div></section></Card>
       }>
-        <div className="iw-root">{state}<div ref={witRef} /></div>
+        <div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={witRef} /></div>
       </InSlot>
       <InSlot name="irProjects" fallback={
         <Card><section className="fsection" aria-label="Projects created"><div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={projRef} /></div></section></Card>
