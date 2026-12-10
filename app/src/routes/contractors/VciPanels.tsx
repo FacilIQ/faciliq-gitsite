@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { maestroGet } from '../../lib/useMaestro'
 import { cleanHtml } from '../../lib/safeHtml'
 import { InSlot } from '../properties/slots'
 import { DeleteDialog, EditDialog } from '../properties/EntryAttachments'
 import ContractorNotes from '../../ported/contractor-notes/ContractorNotes'
 import PropertiesTab from './PropertiesTab'
+import { ApprovalOnRecordCard, PacketBanner, readApproval, readPacketState } from './PacketStatus'
 import { confirmReview, uploadContractorFiles } from './staffApi'
 
 /*
@@ -55,7 +56,7 @@ function ClassicHtml({ html, canDelete, onAct, onPick, onReview, storedNames = f
     const el = host.current
     if (!el) return
     el.innerHTML = cleanHtml(html)
-    el.querySelectorAll('script, link').forEach(n => n.remove())
+    el.querySelectorAll('script, link, #packetWarning, #contractorApprovalOnRecord').forEach(n => n.remove())
     // Document links: the classic data-docvalue (opened by the page script) or a plain link.
     el.querySelectorAll<HTMLAnchorElement>('a[data-docvalue]').forEach(a => {
       a.href = a.getAttribute('data-docvalue') || '#'
@@ -172,6 +173,8 @@ export default function VciPanels({ contractorId }: { contractorId: string }) {
     ? <div className={`banner banner--${notice.tone}`} role={notice.tone === 'alert' ? 'alert' : 'status'}>{notice.text}</div>
     : null
   const failed = (what: string) => error && !data ? <div className="banner banner--alert" role="alert">{what} did not load. {error}</div> : null
+  const packetState = useMemo(() => (data ? readPacketState(data.packet) : null), [data])
+  const approval = useMemo(() => (data ? readApproval(data.packet) : null), [data])
   const target = data ? { recordId: contractorId, form: 'vendorContractorInfo', entryId: data.vciEntryId } : null
   const done = (msg: string) => {
     setAct(null)
@@ -182,6 +185,9 @@ export default function VciPanels({ contractorId }: { contractorId: string }) {
   return (
     <>
       <input ref={file} type="file" multiple hidden onChange={e => void upload(Array.from(e.target.files ?? []))} />
+      <InSlot name="formTop" fallback={null}>
+        {packetState && <PacketBanner state={packetState} />}
+      </InSlot>
       <InSlot name="contractorNotes" fallback={null}>
         {failed('Notes')}
         {data && <ContractorNotes html={data.notes} />}
@@ -197,6 +203,7 @@ export default function VciPanels({ contractorId }: { contractorId: string }) {
         <div aria-busy={busy}>
           {banner('packet')}
           {failed('Vendor packet documents')}
+          {approval && <ApprovalOnRecordCard data={approval} />}
           {data && <ClassicHtml html={data.packet} canDelete={data.canDelete} onAct={setAct} onPick={choose('packet')} storedNames onReview={ids => void review(ids)} />}
         </div>
       </InSlot>

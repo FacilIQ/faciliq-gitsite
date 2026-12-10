@@ -8,7 +8,7 @@ import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { blankEntry, classicRows, entryTitle, fieldIndex, isSmartHide, manifestFor, ownedFields, type ViewItem } from '../../lib/manifest'
 import ClassicForm, { ClassicInput, type MergeSlot } from './ClassicForm'
 import { defaultMerge, reportFid } from './mergeRows'
-import { InSlot, SlotHost, useSetSlotsReady } from './slots'
+import { InSlot, SlotHost, SlotTarget, useSetSlotsReady } from './slots'
 import type { ClassicRow } from '../../lib/manifest'
 import {
   ASSET_LINKED_FORMS, BOX_SIGNATURES, SUBMIT_SIGNATURES, controlLock, fieldKind, formLabel, isEditableKind, looksLikeHtml,
@@ -640,6 +640,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
 
   return (
     <form className="cform" onSubmit={save} noValidate>
+      {/* Panels that classic puts at the head of the form (the vendor packet banner). */}
+      <SlotTarget name="formTop" />
       {banner && (
         <div className={`banner banner--${banner.tone}`} role={banner.tone === 'alert' ? 'alert' : 'status'}>
           {banner.text}
