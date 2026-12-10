@@ -68,7 +68,7 @@ function readClassic(list) {
     let value = ''
     if (valueCell) {
       const sel = valueCell.querySelector('select')
-      value = sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.type === 'text' ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell.innerText)
+      value = sel ? clean(sel.selectedOptions[0]?.textContent) : input && /^(text|email|tel|url|number)$/.test(input.type) ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell.innerText)
     }
     out[key] = {
       state: visible(el) && (!tr || visible(tr)) ? 'visible' : 'hidden',
@@ -94,7 +94,7 @@ function readSpa(list) {
     const sel = valueCell && valueCell.querySelector('select')
     // A report row reads as classic's does: its text, select options included.
     const isMerge = tr.dataset.kind === 'merge'
-    const value = isMerge ? clean(valueCell?.innerText) : sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.type === 'text' ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell?.innerText)
+    const value = isMerge ? clean(valueCell?.innerText) : sel ? clean(sel.selectedOptions[0]?.textContent) : input && /^(text|email|tel|url|number)$/.test(input.type) ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell?.innerText)
     out[key] = {
       state: tr.offsetParent ? 'visible' : 'hidden',
       label: cells.length > 1 ? clean(cells[0].innerText) : '',

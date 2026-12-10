@@ -105,9 +105,15 @@ function prepare(host: HTMLElement, html: string): void {
   setSafeHtml(host, html)
   // Delete stays on the classic page (its javascript: calls need the classic page; setSafeHtml
   // keeps such a call only as data-js-href).
+  // "Attach contract" (javascript:void(0)) is handled by the invoices panel's click listener: keep it.
+  host.querySelectorAll<HTMLAnchorElement>('a.giAttachContract[data-js-href]').forEach(a => {
+    a.removeAttribute('data-js-href')
+    a.setAttribute('href', '#')
+    a.setAttribute('role', 'button')
+  })
   host.querySelectorAll('a[data-js-href]').forEach(a => a.remove())
   sanitize(host)
-  // + Invoice commits a blank invoice and opens the classic form: send it to the classic site.
+  // + Invoice: openChild (above) makes the invoice through the Maestro and opens it in the SPA.
   host.querySelectorAll<HTMLAnchorElement>('a.addInvoiceButton[href^="/b/"]').forEach(a => {
     a.href = CLASSIC_ORIGIN + a.getAttribute('href')
   })
