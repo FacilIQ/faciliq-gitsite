@@ -409,7 +409,7 @@ function ladderFor(cfg: WorkflowConfig, typeKey: string, isChangeOrder: boolean)
 }
 
 /**
- * The one workflow that routes this project type at this property, or null (Jerem, 2026-11-20).
+ * The one workflow that routes this project type at this property, or null (owner decision, 2026-11-20).
  * Approval workflows take precedence over the old flow: when one applies, it alone routes the
  * item; when none does, the old property / unit-head flow runs. A workflow applies when it is
  * active, Capex/R&M, covers the property and has this project type (and, for a change order, a
@@ -484,7 +484,7 @@ export interface OtherWorkflow {
 /**
  * Entities another workflow of this kind (Capex/R&M, invoices, incident reports) already covers,
  * with that workflow's name, and the org-wide workflow of this kind if another one is org-wide.
- * An entity gets one workflow per kind (Jerem, 2026-11-20).
+ * An entity gets one workflow per kind (owner decision, 2026-11-20).
  */
 export function workflowLocks(others: OtherWorkflow[], module: WorkflowModule, selfId: string): { entities: Map<string, string>; orgWide: string | null } {
   const entities = new Map<string, string>();

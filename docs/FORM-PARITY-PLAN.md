@@ -1,6 +1,6 @@
 # Form parity with classic (plan, 2026-12-09)
 
-Jerem, 12-09: the project form (and other forms) do not match classic. Fields classic hides show in the
+Owner, 12-09: the project form (and other forms) do not match classic. Fields classic hides show in the
 SPA, fields classic shows are missing, and the styling differs. Goal: every form the SPA edits looks and
 behaves like the classic edit page (`editdatarecord.jsp`), field by field, for every state that changes
 what classic shows.
