@@ -329,3 +329,15 @@ Plan: docs/FORM-PARITY-PLAN.md. Owner 12-09: Projects (and other forms) do not m
   - "Accounting code" is matched by label, and the Maestro reads past field permissions. On each org, check that contractors can see that field on the classic page before shipping. An org that hides it would otherwise show it.
   - A contact whose account is not activated yet, on their own Info page, was not tested (no such persona on Config at hand).
   - Remove user from user profile is now writable for a contractor on their own contact, as on classic. It was not exercised, because it would unlink the test login.
+- (12-10 PM) Next, not started: the contractor's job page (`/contractor/:id/projects/:entryId`) is still the GitSite's own layout (Job details, Accept or reject, Documents, Change orders, Invoices, Correspondence cards). Classic draws the RFPs and Contracts form (manifest `rfpsAndContracts`) with its report rows. The rows are:
+  - Property address and name, the Status next action, and View RFP.
+  - Notes (globalFormsMerge), Documents (rfpDocuments), Photos (rfpPhotos) and Attached Agreements.
+  - RFP Buttons (accept / reject / bid), Change orders and Invoices.
+  - Sign Contract, Change history, and the Project summary side panel.
+
+  Plan:
+  - A Maestro self kind for rfpsAndContracts: the contractor's job check, read-only fields.
+  - Each report row run as the contact, as contractorSelfEntryLists does.
+  - The SPA renders through the classic renderer, with the existing actions wired into their rows.
+
+  Compared on Config job RM-E2E 1-2027-0915 (Job completed): classic also shows Property phone and email, Project supervisor with Send note, the status checklist, Photos, RFPs and the Project summary, which the GitSite page does not.
