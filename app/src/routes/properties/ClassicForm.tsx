@@ -28,10 +28,23 @@ export function classicDate(v: unknown): string {
   return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()}`
 }
 
+/** A platform ZonedDateTime string ends with its zone id ("...-07:00[SystemV/MST7]"); Date cannot read that. */
+function stripZone(v: string): string {
+  return v.replace(/[[^]]*]$/, '')
+}
+
+/** A Date/Time field (dateFormat DATE_TIME) as classic prints it read-only: MM/DD/YYYY h:mmAM. */
+export function classicFieldDateTime(v: unknown): string {
+  if (typeof v !== 'string' || !v) return ''
+  const d = new Date(stripZone(v))
+  if (Number.isNaN(d.getTime())) return v
+  return `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()} ${d.getHours() % 12 || 12}:${pad(d.getMinutes())}${d.getHours() < 12 ? 'AM' : 'PM'}`
+}
+
 /** MM/DD/YYYY hh:mm:ssAM TZ, as classic shows a time stamp. */
 export function classicDateTime(v: unknown): string {
   if (typeof v !== 'string' || !v) return ''
-  const d = new Date(v)
+  const d = new Date(stripZone(v))
   if (Number.isNaN(d.getTime())) return v
   const h = d.getHours() % 12 || 12
   const tz = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(d).find(p => p.type === 'timeZoneName')?.value ?? ''
@@ -63,7 +76,7 @@ function toIds(v: unknown): string[] {
 }
 
 /** The read-only text classic shows for a stored value. */
-export function classicText(field: Field, value: unknown, rawType?: string): string {
+export function classicText(field: Field, value: unknown, rawType?: string, dateFormat?: string): string {
   const kind = fieldKind(field.type)
   // A money field (the entry read may type it as a plain number): $1,234.50.
   if (/NumberMoneyField$/.test(rawType ?? '')) return value === null || value === undefined || value === '' ? '' : money(value)
@@ -73,7 +86,7 @@ export function classicText(field: Field, value: unknown, rawType?: string): str
     if (isFinite(n)) return Number.isInteger(n) ? n.toFixed(1) : String(n)
   }
   if (kind === 'date') return classicDate(value)
-  if (kind === 'datetime') return classicDateTime(value)
+  if (kind === 'datetime') return dateFormat === 'DATE_TIME' ? classicFieldDateTime(value) : classicDateTime(value)
   if (kind === 'money') return value === null || value === undefined || value === '' ? '' : money(value)
   if (kind === 'boolean') return value === true ? 'Yes' : ''
   if (kind === 'select' || kind === 'multiselect' || kind === 'relationship') {
@@ -185,7 +198,7 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
         </div>
       )
     }
-    const text = classicText(field, value, mf?.rawType)
+    const text = classicText(field, value, mf?.rawType, mf?.dateFormat)
     // The status reports (view-only capex / R&M project status) badge the read-only Status field.
     if (pillStatus && field.key === 'status' && text) return <div className="rform__static"><StatusPill label={text} /></div>
     if (pillStatus && field.key === 'irStatus' && text) return (
