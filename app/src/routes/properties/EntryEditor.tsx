@@ -705,6 +705,9 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         draft={draft}
         errors={fieldErrors}
         editable={editable}
+        // Classic prints a writable field's hint even when a CUSTOM control shows it read-only
+        // (the control swaps the input for text on the page; the label cell is already drawn).
+        helpShown={item => editable(item) || (!ro && !irCancelled && !!item.field.writable && item.field.control?.type === 'CUSTOM' && controlLock(item.field, base) === 'readonly')}
         required={isRequired}
         onChange={change}
         renderMerge={renderMerge}
