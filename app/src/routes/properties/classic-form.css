@@ -164,3 +164,4 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 .insuranceDocs { max-width: 100%; overflow: visible; }
 .insuranceDocsBar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 8px; }
 .insuranceDocs td.linkCol { width: 2em; text-align: center; }
+.insuranceDocs table { width: 100%; }
