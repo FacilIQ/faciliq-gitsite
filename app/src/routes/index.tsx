@@ -192,13 +192,13 @@ function ContractorDetailView() {
 
 /** A contractor record's own form (Vendor/Contractor Info) as the classic edit page draws it. */
 function ContractorEntryView() {
-  const { id = '', form = '' } = useParams()
+  const { id = '', form = '', entryId } = useParams()
   return (
     <>
       <ContractorHeader contractorId={id} />
-      <StaffContractorTabs contractorId={id} value={form === 'vendorContractorInfo' ? 'info' : ''} />
-      <SlotHost key={id + '|' + form}>
-        <EntryEditor kind="contractor" recordId={id} form={form} />
+      <StaffContractorTabs contractorId={id} value={form === 'vendorContractorInfo' ? 'info' : form === 'contractorContacts' ? 'contacts' : ''} />
+      <SlotHost key={id + '|' + form + '|' + (entryId || '')}>
+        <EntryEditor kind="contractor" recordId={id} form={form} entryId={entryId} />
         {form === 'vendorContractorInfo' && <VciPanels contractorId={id} />}
       </SlotHost>
     </>
@@ -289,6 +289,7 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/properties/:id/:form/:entryId" element={<EntryEditorPage />} />
       <Route path="/contractors/:id" element={<ContractorDetailView />} />
       <Route path="/contractors/:id/:form" element={<ContractorEntryView />} />
+      <Route path="/contractors/:id/:form/:entryId" element={<ContractorEntryView />} />
       <Route path="/incidents/:view" element={<IncidentView />} />
       <Route path="/approvals/:type" element={<ApprovalsView />} />
       <Route path="/financial/deposits" element={<Financial key="deposits" kind="deposits" />} />

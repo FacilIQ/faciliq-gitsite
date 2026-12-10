@@ -1,7 +1,7 @@
 import { Suspense, lazy, useMemo, useState, type ComponentType } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
-import { displayText, isEmptyField, type Entry, type Field } from '../../lib/fields'
+import { displayText, type Entry } from '../../lib/fields'
 import useMaestro from '../../lib/useMaestro'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
 import NewContactModal from './NewContactModal'
@@ -175,19 +175,18 @@ export default function ContractorDetail() {
   )
 }
 
-/** Contractor Contacts columns, in the classic list's order, then ToS & Conduct. */
-const CONTACT_KEYS = ['firstName', 'lastName', 'title', 'mobilePhone', 'email', 'user', 'location', 'dateSent']
+/** The classic Contacts report's columns, in its order (ToS & Conduct and Edit follow). */
+const CONTACT_KEYS = ['firstName', 'lastName', 'mobilePhone', 'email', 'user', 'location']
+const CONTACT_HEADERS: Record<string, string> = { firstName: 'First name', lastName: 'Last name', mobilePhone: 'Phone', email: 'Email', user: 'User', location: 'Location' }
 
 function ContactsTab({ contacts, contractorId, onAdded }: { contacts: ContactRow[]; contractorId: string; onAdded: () => void }) {
   const [adding, setAdding] = useState(false)
   const [notice, setNotice] = useState('')
   const columns = useMemo<Column<ContactRow>[]>(() => {
-    const present = CONTACT_KEYS.filter(k => contacts.some(c => c.fields[k] && !isEmptyField(c.fields[k])))
-    const cols: Column<ContactRow>[] = present.map(k => {
-      const sample: Field | undefined = contacts.find(c => c.fields[k])?.fields[k]
+    const cols: Column<ContactRow>[] = CONTACT_KEYS.map(k => {
       return {
         key: k,
-        header: sample?.label || k,
+        header: CONTACT_HEADERS[k],
         sortable: true,
         value: (row: ContactRow) => displayText(row.fields[k]),
         render: (row: ContactRow) => <FieldValue field={row.fields[k]} />,
@@ -199,8 +198,16 @@ function ContactsTab({ contacts, contractorId, onAdded }: { contacts: ContactRow
       sortable: true,
       value: (row: ContactRow) => (row.tos == null ? '' : row.tos ? 'Yes' : 'No'),
     })
+    cols.push({
+      key: 'edit',
+      header: 'Edit',
+      value: () => '',
+      render: (row: ContactRow) => (
+        <Link to={`/contractors/${encodeURIComponent(contractorId)}/contractorContacts/${encodeURIComponent(row.id)}`} aria-label="Edit" title="Edit">Edit</Link>
+      ),
+    })
     return cols
-  }, [contacts])
+  }, [contacts, contractorId])
 
   return (
     <>
