@@ -68,6 +68,8 @@ export interface RfpPayload {
   ticketNumber: string
   propertyName: string
   propertyAddress: string
+  /** contractor-project-address: values the Property Settings checkboxes leave visible (blank = hidden). */
+  propertyCard?: { phone: string; cell: string; email: string; supervisor: string }
   propertyId: string
   projectEntryId: string
   projectKind: 'capex' | 'rm' | ''

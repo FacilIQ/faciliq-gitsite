@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../api'
-import { Button, Card, EmptyState, ErrorState, Modal, MoneyInput, Spinner, TextArea, Checkbox } from '../../ui'
+import { Button, Card, DateInput, EmptyState, ErrorState, Modal, MoneyInput, Spinner, TextArea, Checkbox } from '../../ui'
+import ChangeHistoryButton from '../change-history/ChangeHistoryButton'
 import { contractorProjectsPath, rememberCompany } from '../../lib/contractorCompany'
 import type { Entry, SignatureValue } from '../../lib/fields'
 import { EntryEditor } from '../../routes/properties/EntryEditor'
@@ -93,6 +94,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
   const [notice, setNotice] = useState<{ tone: 'good' | 'alert'; text: string } | null>(null)
   const [ask, setAsk] = useState<Ask | null>(null)
   const [busy, setBusy] = useState(false)
+  const [noteForm, setNoteForm] = useState<NoteForm | null>(null)
   /** Re-reads the form after an action (status, amounts and signatures change). */
   const [formKey, setFormKey] = useState(0)
 
@@ -147,19 +149,19 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
 
   const renderMerge = (r: Parameters<NonNullable<Parameters<typeof EntryEditor>[0]['renderMerge']>>[0], entry: Entry): MergeSlot | null => {
     const fid = reportFid(r.mf)
-    const status = String((entry.fields.status?.value as string) ?? data.status ?? '')
     switch (fid) {
       case 'contractorProjectAddress':
-        return data.propertyAddress ? { label: r.mf.label, node: <div>{data.propertyAddress}</div> } : null
+        return { node: <PropertyCard data={data} onSendNote={() => setNoteForm({ date: todayIso(), note: '', error: '' })} /> }
       case 'contractorProjectName':
-        return data.propertyName ? { label: r.mf.label, node: <div>{data.propertyName}</div> } : null
+        // Classic Config hides this row (the card shows the name).
+        return null
       case 'contractorNextActionItem':
         return {
           label: r.mf.label,
           node: <>{<NextAction status={data.status} />}{data.response.recordedOutside && <span className="sourceBadge crfp__outside">Outside FacilIQ</span>}</>,
         }
       case 'globalFormsMerge':
-        return { node: <ListSection title="Notes and communication" kind="note" html={lists?.notes ?? ''} /> }
+        return { node: <NotesSection data={data} html={lists?.notes ?? ''} busy={busy} act={act} form={noteForm} setForm={setNoteForm} /> }
       case 'rfpDocuments':
         return { node: <DocumentsSection data={data} html={lists?.documents ?? ''} busy={busy} act={act} /> }
       case 'rfpPhotos':
@@ -180,7 +182,9 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
           ),
         }
       case 'signContractsMerge':
-        return { node: <ProjectSummary data={data} status={status} entry={entry} /> }
+        return { node: <ProjectSummary data={data} status={data.status} entry={entry} /> }
+      case 'changeHistoryRfpsContracts':
+        return { node: <ChangeHistoryButton recordId={contractorId} form="rfpsAndContracts" entryId={entryId} onChanged={() => { load(); setFormKey(n => n + 1) }} /> }
       default:
         return null
     }
@@ -190,7 +194,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
     <div className="crfp">
       <p className="crfp__crumb"><Link to={contractorProjectsPath(contractorId)}>Projects</Link></p>
       {notice && <div className={`crfp__notice crfp__notice--${notice.tone}`} role={notice.tone === 'alert' ? 'alert' : 'status'}>{notice.text}</div>}
-      <div className="cself">
+      <div className="crfp__form">
         <SlotHost key={formKey}>
           <EntryEditor
             kind="self"
@@ -216,6 +220,82 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
         {ask?.body}
       </Modal>
     </div>
+  )
+}
+
+/** contractor-project-address: the Property information card (name, address, phone, cell, email, supervisor). */
+function PropertyCard({ data, onSendNote }: { data: RfpPayload; onSendNote: () => void }) {
+  const c = data.propertyCard || { phone: '', cell: '', email: '', supervisor: '' }
+  const tel = (phone: string) => {
+    const [main, ext = ''] = phone.split(/\s*(?:ext\.?|x|#)\s*(?=\d)/i)
+    const digits = main.replace(/\D/g, '')
+    if (!digits) return phone
+    const e = ext.replace(/\D/g, '')
+    return <a className="vpiLink" href={`tel:${/^\s*\+/.test(main) ? '+' : ''}${digits}${e ? `,${e}` : ''}`}>{phone}</a>
+  }
+  const field = (label: string, value: ReactNode) => (
+    <div className="vpiField" key={label}><div className="vpiLabel">{label}</div><div className="vpiValue">{value}</div></div>
+  )
+  const rows: ReactNode[] = []
+  if (data.propertyName) rows.push(field('Property name', data.propertyName))
+  if (data.propertyAddress) rows.push(field('Property address', data.propertyAddress))
+  if (c.phone) rows.push(field('Property phone number', tel(c.phone)))
+  if (c.cell) rows.push(field('Property cell number', tel(c.cell)))
+  if (c.email) rows.push(field('Property email', <a className="vpiLink" href={`mailto:${encodeURIComponent(c.email).replace(/%40/g, '@')}`}>{c.email}</a>))
+  if (c.supervisor) rows.push(field('Project supervisor', <><span>{c.supervisor}</span><a className="vpiSendNote" href="#" onClick={e => { e.preventDefault(); onSendNote() }}>Send note</a></>))
+  if (!rows.length) return null
+  return (
+    <details className="vpiCard" open>
+      <summary className="vpiTitle">Property information</summary>
+      <div className="vpiGrid">{rows}</div>
+    </details>
+  )
+}
+
+type NoteForm = { date: string; note: string; error: string }
+
+function todayIso(): string {
+  const d = new Date()
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+/** global-forms-merge on the job: + Note opens the classic note (Date, Note); saved on the contractor's Global Notes. */
+function NotesSection({ data, html, busy, act, form, setForm }: { data: RfpPayload; html: string; busy: boolean; act: Act; form: NoteForm | null; setForm: (f: NoteForm | null) => void }) {
+  const save = () => {
+    if (!form) return
+    if (!form.date) return setForm({ ...form, error: 'Date is required.' })
+    if (!form.note.trim()) return setForm({ ...form, error: 'Note is required.' })
+    const f = form
+    act(async () => {
+      await maestroPost('contractorRfpNote', { contractorId: data.contractorId, entryId: data.id, date: f.date, note: f.note.trim() })
+      setForm(null)
+      return 'Note added'
+    })
+  }
+  return (
+    <>
+      <ListSection
+        title="Notes and communication"
+        kind="note"
+        html={html}
+        actions={<button type="button" className="btn btn-default" disabled={busy} onClick={() => setForm({ date: todayIso(), note: '', error: '' })}><span className="boldPlus">+</span> Note</button>}
+      />
+      <Modal open={!!form} title="Global Notes" width={560} onClose={() => { if (!busy) setForm(null) }}
+        footer={form && (<>
+          <Button variant="secondary" onClick={() => setForm(null)} disabled={busy}>Cancel</Button>
+          <Button loading={busy} onClick={save}>Save</Button>
+        </>)}
+      >
+        {form && (
+          <div className="crfp__form">
+            <DateInput id="crfp-note-date" label="Date" value={form.date} onChange={v => setForm({ ...form, date: v })} required />
+            <TextArea id="crfp-note-text" label="Note" value={form.note} onChange={v => setForm({ ...form, note: v })} required />
+            {form.error && <p className="crfp__warn" role="alert">{form.error}</p>}
+          </div>
+        )}
+      </Modal>
+    </>
   )
 }
 

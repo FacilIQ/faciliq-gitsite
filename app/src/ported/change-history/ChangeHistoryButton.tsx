@@ -13,6 +13,7 @@ import { maestroGet } from '../../lib/useMaestro'
 import { setSafeHtml } from '../../lib/safeHtml'
 import { initChangeHistory as initCapex } from './vendor/capex'
 import { initChangeHistory as initRm } from './vendor/rm'
+import { initChangeHistory as initRfp } from './vendor/rfp'
 import './styles.css'
 
 type SwalParams = Record<string, unknown>
@@ -36,7 +37,8 @@ function changeHistorySwal(): unknown {
 
 export interface ChangeHistoryButtonProps {
   recordId: string
-  form: 'projects' | 'maintenanceReq'
+  /** rfpsAndContracts: the contractor's job (recordId is the contractor). */
+  form: 'projects' | 'maintenanceReq' | 'rfpsAndContracts'
   entryId: string
   onChanged: () => void
   /** The one org whose work date may move anywhere in a 20-year window (classic matched its host). */
@@ -52,7 +54,10 @@ export default function ChangeHistoryButton({ recordId, form, entryId, onChanged
 
   useEffect(() => {
     let live = true
-    maestroGet<{ html: string }>('entryChangeHistory', { recordId, form, entryId })
+    const read = form === 'rfpsAndContracts'
+      ? maestroGet<{ html: string }>('contractorRfpChangeHistory', { contractorId: recordId, entryId })
+      : maestroGet<{ html: string }>('entryChangeHistory', { recordId, form, entryId })
+    read
       .then(d => { if (live) setHtml(d?.html || '') })
       .catch(() => { if (live) setHtml('') })
     return () => { live = false }
@@ -62,7 +67,7 @@ export default function ChangeHistoryButton({ recordId, form, entryId, onChanged
     const host = hostRef.current
     if (!host || !html) return
     setSafeHtml(host, html)
-    const init = form === 'projects' ? initCapex : initRm
+    const init = form === 'projects' ? initCapex : form === 'rfpsAndContracts' ? initRfp : initRm
     const dispose = init({
       root: host,
       Swal: changeHistorySwal(),
