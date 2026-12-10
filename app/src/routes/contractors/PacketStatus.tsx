@@ -164,21 +164,24 @@ function lockActive(): () => void {
   const radios = Array.from(row?.querySelectorAll<HTMLInputElement>('input[type=radio]') ?? [])
   if (!row || !radios.length) return () => {}
   for (const r of radios) { r.disabled = true; r.title = 'Set by the approval steps' }
-  const cell = radios[0].closest('td')
-  if (!cell || row.querySelector('.caActiveLocked')) return () => {}
-  const boxes = Array.from(cell.children).map(el => el.getBoundingClientRect())
-  const height = boxes.length ? Math.max(...boxes.map(b => b.bottom)) - Math.min(...boxes.map(b => b.top)) : 0
-  const noteCell = document.createElement('td')
-  noteCell.style.verticalAlign = 'top'
+  const opts = radios[0].closest<HTMLElement>('.rform__opts') ?? radios[0].parentElement
+  if (!opts || row.querySelector('.caActiveLocked')) return () => {}
+  // Classic gives the note its own cell beside Yes / No; here the SPA row has a single value cell, so
+  // the note goes right after the radios in that cell, at their height, on one line.
+  const height = opts.getBoundingClientRect().height
+  const prevDisplay = opts.style.display
+  opts.style.display = 'inline-flex'
   const note = document.createElement('div')
   note.className = 'caActiveLocked'
   note.style.display = 'inline-flex'
+  note.style.marginLeft = '12px'
+  note.style.verticalAlign = 'middle'
   note.textContent = 'The contractor becomes active when every approval step is done.'
-  noteCell.appendChild(note)
-  row.appendChild(noteCell)
+  opts.insertAdjacentElement('afterend', note)
   if (height > 0) note.style.height = `${Math.round(height)}px`
   return () => {
-    noteCell.remove()
+    note.remove()
+    opts.style.display = prevDisplay
     for (const r of radios) { r.disabled = false; r.removeAttribute('title') }
   }
 }
