@@ -138,6 +138,31 @@ function Signature({ field, value, editable, onChange, caption: boxLabel }: { fi
   )
 }
 
+/**
+ * A number or money input as classic draws it: the stored value formatted in the box ($1,234.50;
+ * a float as Java prints it, 4.0) until it is focused, then the plain number to type over.
+ */
+function NumberInput({ id, className, value, onChange, money: isMoney, float }: { id: string; className: string; value: unknown; onChange: (v: unknown) => void; money: boolean; float: boolean }) {
+  const [editing, setEditing] = useState<string | null>(null)
+  const blank = value === null || value === undefined || value === ''
+  const n = typeof value === 'number' ? value : Number(value)
+  const shown = editing !== null ? editing
+    : blank ? ''
+    : !Number.isFinite(n) ? String(value)
+    : isMoney ? money(n)
+    : float && Number.isInteger(n) ? n.toFixed(1) : String(value)
+  return (
+    <input id={id} type="text" inputMode="decimal" className={className} value={shown}
+      onFocus={() => setEditing(blank ? '' : String(value))}
+      onBlur={() => setEditing(null)}
+      onChange={e => {
+        setEditing(e.target.value)
+        const t = e.target.value.replace(/[,$s]/g, '')
+        onChange(t === '' ? null : Number.isFinite(Number(t)) ? Number(t) : t)
+      }} />
+  )
+}
+
 export interface ClassicInputProps {
   item: ViewItem
   /** Option ids or labels a classic page script hides (Maestro hiddenOptions). */
@@ -284,7 +309,9 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       const options = [...(field.options ?? [])]
       if (!field.multiple) {
         const current = ids[0] ?? ''
-        if (current && !options.some(o => o.value === current)) options.unshift({ value: current, label: field.display || current })
+        // The stored entry when the picker does not list it: its name, as classic prints it (the
+        // display reads "Record → Entry" for a relationship, "Form: Entry" for a foreign key).
+        if (current && !options.some(o => o.value === current)) options.unshift({ value: current, label: (field.display || current).replace(/^.* → /, '').replace(mf?.rawType?.startsWith('FOREIGN_KEY') ? /^[^:]+: / : /$^/, '') })
         return (
           <>
             <select id={id} className={`rform__select${invalid}`} value={current} onChange={e => onChange(e.target.value ? [e.target.value] : [])}>
@@ -334,18 +361,15 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       )
     }
     case 'money':
-    case 'number': {
-      const shown = value === null || value === undefined ? '' : String(value)
+    case 'number':
       return (
         <>
-          {kind === 'money' && <span>$ </span>}
-          <input id={id} type="text" inputMode="decimal" className={`rform__input rform__input--num${invalid}`} value={shown}
-            onChange={e => { const t = e.target.value.replace(/[,$\s]/g, ''); onChange(t === '' ? null : Number.isFinite(Number(t)) ? Number(t) : t) }} />
+          <NumberInput id={id} className={`rform__input rform__input--num${invalid}`} value={value} onChange={onChange}
+            money={kind === 'money'} float={/NumberFloatField$/.test(mf?.rawType ?? '')} />
           {mf?.suffix && <span> {mf.suffix}</span>}
           {errEl}
         </>
       )
-    }
     case 'memo':
       return (
         <>

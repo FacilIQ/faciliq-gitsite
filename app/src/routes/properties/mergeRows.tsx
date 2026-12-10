@@ -414,6 +414,21 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     case 'moveProjectTimeline':
       // Classic shows the button to anyone viewing an approved project; the write needs edit access.
       return ctx.facts.status === 'approved' && ctx.canWrite ? { node: <Reschedule ctx={ctx} /> } : null
+    case 'customYearMerge':
+      // Property Settings > Year Start (custom-year-merge): month + day, the working year, and the
+      // hidden "M/D" field the classic script keeps in step.
+      return { label: r.mf.label, node: <YearStart ctx={ctx} /> }
+    case 'BudgetSeason':
+      // Property Settings > Budget season (budget-season): Start and End, each Month and Day.
+      return {
+        label: r.mf.label,
+        node: (
+          <>
+            <div><b>Start</b> <br /> Month: {ctx.fieldNode('startBudgetSeasonMonth')} Day: {ctx.fieldNode('startBudgetSeasonDay')}</div>
+            <div><b>End</b> <br /> Month: {ctx.fieldNode('endBudgetSeasonMonth')} Day: {ctx.fieldNode('endBudgetSeasonDay')}</div>
+          </>
+        ),
+      }
     case 'userProfLocAndTitle': {
       // User Profile Location and Title (user-prof-loc-and-title, stored values): "<unit, or the one
       // property, or Multiple properties>: <title>", else nothing; label in the label column.
@@ -446,4 +461,45 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     if (line) return { label: r.mf.label, node: line }
   }
   return null
+}
+
+const MONTH_NUMBER: Record<string, number> = { January: 1, February: 2, March: 3, April: 4, May: 5, June: 6, July: 7, August: 8, September: 9, October: 10, November: 11, December: 12 }
+
+/** custom-year-merge calculateDateRange: the working year that holds today, from a start month/day. */
+export function workingYear(month: number, day: number, today = new Date()): { start: Date; end: Date } {
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  const d = new Date(t.getFullYear(), month - 1, day)
+  if (d <= t) {
+    const end = new Date(d)
+    end.setFullYear(end.getFullYear() + 1)
+    end.setDate(end.getDate() - 1)
+    return { start: d, end }
+  }
+  const start = new Date(d)
+  start.setFullYear(start.getFullYear() - 1)
+  const end = new Date(d)
+  end.setDate(end.getDate() - 1)
+  return { start, end }
+}
+
+function YearStart({ ctx }: { ctx: MergeCtx }) {
+  const monthField = ctx.entry.fields.yearStartMonth
+  const monthId = Array.isArray(ctx.draft.yearStartMonth) ? String(ctx.draft.yearStartMonth[0] ?? '') : String(ctx.draft.yearStartMonth ?? '')
+  const monthName = (monthField?.options ?? []).find(o => o.value === monthId)?.label ?? ''
+  const month = MONTH_NUMBER[monthName]
+  const day = Number(ctx.draft.yearStartDay)
+  const range = month && Number.isFinite(day) && day > 0 ? workingYear(month, day) : null
+  const md = range ? `${range.start.getMonth() + 1}/${range.start.getDate()}` : ''
+  const canWrite = ctx.canEditKey('yearStartMonthDay')
+  useEffect(() => {
+    if (canWrite && md && ctx.draft.yearStartMonthDay !== md) ctx.setField('yearStartMonthDay', md)
+  }, [md, canWrite]) // eslint-disable-line react-hooks/exhaustive-deps
+  const us = (d: Date) => d.toLocaleDateString('en-US')
+  return (
+    <>
+      <div>{ctx.fieldNode('yearStartMonth')}{ctx.fieldNode('yearStartDay')}</div>
+      <div id="yearStartText">{range && <b>Current working year: {us(range.start)} - {us(range.end)}</b>}</div>
+      <br />
+    </>
+  )
 }
