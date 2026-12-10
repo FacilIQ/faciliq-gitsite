@@ -549,7 +549,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       // accepts only clearing it (CLEAR_ONLY_SIGNATURES). Unsigned: its box is the submit.
       const sv = base[k] as (SignatureValue & { canClear?: boolean }) | undefined
       if (sv?.signed) return !lockedKeys.includes(k) && !!item.field.writable && sv.canClear !== false && !controlLock(item.field, base)
-      return canSubmit && !submitInfo?.blocked
+      // A cancelled report draws the box too (its cell is inert), as classic.
+      return (canSubmit || (irCancelled && !!submitInfo && !ro && !submitSigned)) && !submitInfo?.blocked
     }
     // A box signature (Completed on an incident): ticked or unticked in place, as classic.
     if ((BOX_SIGNATURES[form] ?? []).includes(k)) return !lockedKeys.includes(k) && !!item.field.writable && !controlLock(item.field, base)
