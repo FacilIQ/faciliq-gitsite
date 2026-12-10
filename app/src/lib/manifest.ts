@@ -157,7 +157,7 @@ export type Visibility = 'shown' | 'hidden' | 'unknown'
 
 type Cond = { field: string | null; equals: (string | boolean)[] } | undefined
 
-function test(cond: Cond, values: Record<string, unknown>): Visibility {
+function test(cond: Cond, values: Record<string, unknown>, idx?: FieldIndex): Visibility {
   if (!cond || !cond.field) return 'shown'
   // Ad hoc children with no option linked (`equals: []`): the classic edit page never shows
   // them (checked 12-09 on Projects: Reallocation, Phased project, "Invoice & Warranty").
@@ -168,6 +168,9 @@ function test(cond: Cond, values: Record<string, unknown>): Visibility {
   if (!Object.prototype.hasOwnProperty.call(values, cond.field)) return 'unknown'
   const v = values[cond.field]
   if (cond.equals.some(e => typeof e === 'boolean')) {
+    // An unanswered Yes / No radio (no value) shows neither side's ad hoc children on classic
+    // (User Profiles: User access unset hides both Location rows).
+    if ((v === null || v === undefined || v === '') && (idx?.get(cond.field) as { boolFormat?: string } | undefined)?.boolFormat === 'RADIO') return 'hidden'
     return cond.equals.includes(v === true || v === 'true') ? 'shown' : 'hidden'
   }
   const ids = Array.isArray(v) ? v.map(String) : v === null || v === undefined || v === '' ? [] : [String(v)]
@@ -175,7 +178,7 @@ function test(cond: Cond, values: Record<string, unknown>): Visibility {
 }
 
 function walk(start: Cond, parent: string | null | undefined, idx: FieldIndex, values: Record<string, unknown>): Visibility {
-  let result: Visibility = test(start, values)
+  let result: Visibility = test(start, values, idx)
   if (result === 'hidden') return result
   const seen = new Set<string>()
   let key = parent ?? null
@@ -186,7 +189,7 @@ function walk(start: Cond, parent: string | null | undefined, idx: FieldIndex, v
     // A group its field control hides (Vendor/Contractor Info "Contractor access", HIDDEN_DEFAULT)
     // takes its ad hoc children with it on the classic page. A system field that is sent is not hidden.
     if ((p as { hidden?: boolean }).hidden && !Object.prototype.hasOwnProperty.call(values, p.key)) return 'hidden'
-    const r = test(p.showWhen, values)
+    const r = test(p.showWhen, values, idx)
     if (r === 'hidden') return r
     if (r === 'unknown') result = 'unknown'
     key = p.parent ?? null

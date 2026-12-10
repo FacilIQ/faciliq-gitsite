@@ -401,6 +401,8 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
 export interface MergeSlot {
   node: ReactNode
   label?: string
+  /** Keep the row when the report prints nothing (classic still draws its label). */
+  keep?: boolean
 }
 
 export interface ClassicFormProps {
@@ -461,7 +463,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
                         <td className="rform__label"><span className="rform__lbl">{slot.label}</span></td>
                         <td className="rform__help" />
                         <td className="rform__req" />
-                        <td className="rform__val"><AutoHide>{slot.node}</AutoHide></td>
+                        <td className="rform__val">{slot.keep ? <div className="rform__mergebody">{slot.node}</div> : <AutoHide>{slot.node}</AutoHide>}</td>
                       </>
                     : <td colSpan={4}><AutoHide>{slot.node}</AutoHide></td>}
                 </tr>

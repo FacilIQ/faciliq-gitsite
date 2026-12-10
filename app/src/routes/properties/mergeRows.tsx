@@ -444,7 +444,7 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
       const props = names('propLocation')
       const title = names('unitHeadTitle')
       const text = (loc.length || props.length) && title.length ? (loc[0] ? loc[0] : props.length === 1 ? props[0] : 'Multiple properties') + ': ' + title[0] : ''
-      return { label: r.mf.label, node: <>{text}<br /><br /></> }
+      return { label: r.mf.label, keep: true, node: <>{text}<br /><br /></> }
     }
     case 'expectedLifeMerge': {
       const node = expectedLife(ctx.owned(r.mf.key), ctx)
