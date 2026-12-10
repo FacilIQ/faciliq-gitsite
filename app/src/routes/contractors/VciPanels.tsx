@@ -157,7 +157,7 @@ function useLists(contractorId: string, self: boolean) {
 
 type Where = 'docs' | 'packet'
 
-/** self: the contractor's own page (their uploads; no notes, edits, deletes or review, as classic). */
+/** self: the contractor's own page (their uploads, renames and packet deletes; no notes or review, as classic). */
 export default function VciPanels({ contractorId, self = false }: { contractorId: string; self?: boolean }) {
   const { data, error, load } = useLists(contractorId, self)
   const [notice, setNotice] = useState<{ where: Where; tone: 'good' | 'alert'; text: string } | null>(null)
@@ -224,7 +224,7 @@ export default function VciPanels({ contractorId, self = false }: { contractorId
         <div aria-busy={busy}>
           {banner('docs')}
           {failed('Documents')}
-          {data && <ClassicHtml html={data.documents} canDelete={data.canDelete} onAct={self ? () => {} : setAct} storedNames={self} onPick={choose('docs')} />}
+          {data && <ClassicHtml html={data.documents} canDelete={data.canDelete} onAct={setAct} storedNames={self} onPick={choose('docs')} />}
         </div>
       </InSlot>
       <InSlot name="vendorPacketDocs" fallback={null}>
