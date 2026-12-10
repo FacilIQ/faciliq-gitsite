@@ -12,8 +12,9 @@ import "./styles.css";
  * of #sl-data. allowEdit is the classic rule: global supers and top level admins.
  */
 export function SharedLinksApp({ payload, hideTitle = false }: { payload: SlPayload; hideTitle?: boolean }) {
-  // Once per payload: later re-renders must not put back a page older than the last write's answer.
-  useMemo(() => rememberPage(payload), [payload]);
+  // Once per page: a parent re-render passes the opening payload again, which must not replace the
+  // last write's answer.
+  useMemo(() => rememberPage(payload), [payload.pageId]);
   const app = (
     <div id="sl-root">
       <App

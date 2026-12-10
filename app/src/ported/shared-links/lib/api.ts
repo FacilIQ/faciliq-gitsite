@@ -1,8 +1,9 @@
 // Shared Links page writes, ported from faciliq-relate-apps
 // apps/merge-reports/bundled/shared-links-preact (src/lib/api.ts). Same functions and return values
 // as the classic client; port change: the calls go to the Maestro's Shared Links actions
-// (sharedLinksSave, one op each, and sharedLinksUpload, multipart), which answer the whole page, so
-// the created or changed folder / file is read out of that page.
+// (sharedLinksSave, one op each, and sharedLinksUpload, multipart), which answer the whole page and
+// the id of what they created (createdId), so the created or changed folder / file is read out of
+// that page.
 
 import { ApiError, maestroPost } from "../../../api";
 import type { FolderEntry, FolderLink } from "../types";
@@ -12,18 +13,16 @@ interface PageData {
   pageName: string;
   folders: FolderEntry[];
   filesByFolderId: Record<string, FolderLink[]>;
+  /** The folder or link the write created ("" when it created none). */
+  createdId?: string;
 }
 
-/** The last page the Maestro answered (or the page the app opened with), to tell what is new. */
+/** The last page the Maestro answered (or the page the app opened with): which folder held a file. */
 let last: PageData | null = null;
 
 export function rememberPage(page: PageData): void {
   last = page;
 }
-
-const folderIds = (p: PageData | null) => new Set((p?.folders || []).map((f) => f.id));
-const fileIds = (p: PageData | null) =>
-  new Set(Object.values(p?.filesByFolderId || {}).flatMap((list) => list.map((f) => f.fileId)));
 
 function folderOf(page: PageData, id: string): FolderEntry {
   const f = page.folders.find((x) => x.id === id);
@@ -78,16 +77,10 @@ async function upload(pageId: string, q: Record<string, string>, file: File): Pr
   return j.data;
 }
 
-function created<T>(before: Set<string>, items: T[], id: (t: T) => string, what: string): T {
-  const found = items.find((t) => !before.has(id(t)));
-  if (!found) throw new Error(`Server did not return ${what}`);
-  return found;
-}
 
 export async function addFolder(pageId: string, name: string, parentFolderId: string | null): Promise<FolderEntry> {
-  const before = folderIds(last);
   const page = await save(pageId, "folderAdd", { name, parentFolderId: parentFolderId || "" });
-  return created(before, page.folders, (f) => f.id, "folder");
+  return folderOf(page, page.createdId || "");
 }
 
 export async function editFolder(pageId: string, folderId: string, name: string): Promise<FolderEntry> {
@@ -109,9 +102,8 @@ export async function moveFolder(
 }
 
 export async function addWebLink(pageId: string, folderId: string, name: string, url: string): Promise<FolderLink> {
-  const before = fileIds(last);
   const page = await save(pageId, "linkAdd", { folderId, name, url });
-  return created(before, page.filesByFolderId[folderId] || [], (f) => f.fileId, "file");
+  return fileOf(page, page.createdId || "");
 }
 
 export async function editWebLink(pageId: string, fileId: string, folderId: string, name: string, url: string): Promise<FolderLink> {
@@ -129,9 +121,8 @@ export async function deleteFile(pageId: string, fileId: string): Promise<string
 }
 
 export async function uploadFile(pageId: string, folderId: string, name: string, file: File): Promise<FolderLink> {
-  const before = fileIds(last);
   const page = await upload(pageId, { folderId, name }, file);
-  return created(before, page.filesByFolderId[folderId] || [], (f) => f.fileId, "file");
+  return fileOf(page, page.createdId || "");
 }
 
 export async function uploadFileEdit(pageId: string, fileId: string, folderId: string, name: string, file: File): Promise<FolderLink> {
