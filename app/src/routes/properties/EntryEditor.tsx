@@ -487,7 +487,9 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   }
 
   const entry = load.entry
-  const ro = viewOnly || irCancelled
+  // Cancelled: classic keeps the controls drawn but makes every field cell inert, and hides Save.
+  const ro = viewOnly
+  const locked = viewOnly || irCancelled
   const creating = isNew || load.creating
   const fields = Object.values(entry.fields)
   const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
@@ -521,7 +523,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     if (own !== undefined && own !== null) return own
     return defaultMerge(r, {
       recordId, form, entry, draft, linked, facts,
-      canWrite: !ro,
+      canWrite: !locked,
       reload: () => setAttempt(n => n + 1),
       setField: change,
       canEditKey: (key: string) => {
@@ -548,8 +550,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   }
   const submitKey = submitInfo?.key ?? SUBMIT_SIGNATURES[form]
   const submitSigned = !!(entry.fields[submitKey]?.value as SignatureValue | undefined)?.signed
-  const canSubmit = !!submitInfo && !ro && !submitSigned
-  const anyWritable = items.some(editable)
+  const canSubmit = !!submitInfo && !locked && !submitSigned
+  const anyWritable = !irCancelled && items.some(editable)
   // Classic signs Submit in its own form row (fsm signature report); the bar keeps it when there is none.
   const hasSubmitRow = rows.some(r => r.kind === 'merge' && reportFid(r.mf) === 'fsmSignature')
 
@@ -672,6 +674,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         </section>
       )}
       {rows.length === 0 && <p className="muted">This form has no fields to show here.</p>}
+      <div ref={irCancelled ? inertFieldCells : undefined}>
       <ClassicForm
         rows={rows}
         draft={draft}
@@ -683,8 +686,9 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         sectionTools={sectionTools}
         hiddenOptions={hiddenOptions}
         pillStatus={form === 'projects' || form === 'maintenanceReq' || form === 'incidentReport'}
-        upload={!ro && !creating && UPLOAD_FIELDS[form] ? { keys: UPLOAD_FIELDS[form], recordId, form, entryId: entry.id, clearable: UPLOAD_CLEARABLE[form] } : null}
+        upload={!locked && !creating && UPLOAD_FIELDS[form] ? { keys: UPLOAD_FIELDS[form], recordId, form, entryId: entry.id, clearable: UPLOAD_CLEARABLE[form] } : null}
       />
+      </div>
       {(anyWritable || onCancel) && (
         <div className="formactions">
           {anyWritable && (
@@ -750,6 +754,29 @@ function incidentLayout<R extends { kind: string; id: string; label?: string; it
 }
 
 /** Route: /properties/:id/:form/:entryId ('new' creates on a multi form). */
+/**
+ * A cancelled incident report (classic cancel.ts lockPage): every cell that holds a field control is
+ * inert, rather than disabled, so the values still read as the form draws them. Merge-report slots
+ * (lists, claims) are not field cells and stay live, as on classic. Re-applied as rows redraw.
+ */
+const inertObservers = new WeakMap<HTMLElement, MutationObserver>()
+function inertFieldCells(el: HTMLDivElement | null): void {
+  if (!el) return
+  inertObservers.get(el)?.disconnect()
+  const apply = () => {
+    el.querySelectorAll<HTMLElement>('input:not([type=hidden]), select, textarea, button').forEach(c => {
+      if (c.closest('.rform__slotbody, .rform__mergebody')) return
+      const cell = c.closest('td')
+      const target = cell && el.contains(cell) ? cell : c
+      if (!target.hasAttribute('inert')) target.setAttribute('inert', '')
+    })
+  }
+  apply()
+  const obs = new MutationObserver(apply)
+  obs.observe(el, { childList: true, subtree: true })
+  inertObservers.set(el, obs)
+}
+
 export default function EntryEditorPage() {
   const { id = '', form = '', entryId = '' } = useParams()
   const navigate = useNavigate()
