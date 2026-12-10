@@ -293,7 +293,7 @@ const UPLOAD_CLEARABLE: Record<string, string[]> = { propertyInsuranceDocuments:
 export interface EntryEditorProps {
   recordId: string
   /** The record the form is on: a property (default) or a contractor (Maestro kind "contractor"). */
-  kind?: "property" | "contractor" | "settings"
+  kind?: "property" | "contractor" | "settings" | "self"
   form: string
   /** An entry id, 'new' for a new entry on a multi form, or omitted for a single-entry form. */
   entryId?: string

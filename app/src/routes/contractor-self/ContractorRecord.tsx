@@ -6,14 +6,15 @@ import { ApiError } from '../../lib/useMaestro'
 import { rememberCompany } from '../../lib/contractorCompany'
 import { displayText, fieldKind, isEditableKind, type Entry, type Field } from '../../lib/fields'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
-import { FieldInput, badKeys, initialValues, outgoing, same } from '../properties/EntryEditor'
-import InfoEditor, { type EditForm } from '../contractors/InfoEditor'
-import DocumentsTab from '../contractors/DocumentsTab'
+import { EntryEditor, FieldInput, badKeys, initialValues, outgoing, same } from '../properties/EntryEditor'
+import { SlotHost } from '../properties/slots'
+import { type EditForm } from '../contractors/InfoEditor'
+import VciPanels from '../contractors/VciPanels'
 import NewContactModal from '../contractors/NewContactModal'
 import { ContractorHeader } from '../../components/RecordHeader'
 import { Button, Card, DataTable, EmptyState, ErrorState, Modal, PageHeader, Spinner, type Column } from '../../ui'
 import {
-  createSelfContact, getSelfContact, getSelfContacts, getSelfDocs, getSelfInfo, getSelfNewContact, getTraining, saveSelfContact, saveSelfInfo, uploadSelfFiles,
+  createSelfContact, getSelfContact, getSelfContacts, getSelfInfo, getSelfNewContact, getTraining, saveSelfContact,
   type SelfContactRow, type SelfContacts, type Training,
 } from './selfApi'
 
@@ -86,30 +87,15 @@ export function SelfInfoPage({ contractorId }: { contractorId: string }) {
   const [classicUrl, setClassicUrl] = useState('')
   const [error, setError] = useState<unknown>(null)
   const [attempt, setAttempt] = useState(0)
-  const api = useMemo(() => ({
-    load: async () => {
-      try {
-        const f = await getSelfInfo(contractorId)
-        setName(f.name)
-        setClassicUrl(classicRecordUrl(f.classicUrl))
-        setError(null)
-        return f
-      } catch (e) {
-        setError(e)
-        throw e
-      }
-    },
-    // The save runs Vendor/Contractor Info Post-save, which can submit the packet: re-read the packet.
-    save: async (values: Record<string, unknown>) => {
-      const r = await saveSelfInfo(contractorId, values)
-      setDocsKey(n => n + 1)
-      return r
-    },
-  }), [contractorId])
-  const docsApi = useMemo(() => ({
-    getDocs: () => getSelfDocs(contractorId),
-    upload: (entryId: string, fileType: string, files: File[]) => uploadSelfFiles(contractorId, entryId, fileType, files),
-  }), [contractorId])
+  // The header facts and the refusal (not activated, not this company); the form itself is the
+  // classic renderer over the Maestro "self" kind (same record check and write allowlist).
+  useEffect(() => {
+    let live = true
+    getSelfInfo(contractorId)
+      .then(f => { if (live) { setName(f.name); setClassicUrl(classicRecordUrl(f.classicUrl)); setError(null) } })
+      .catch(e => { if (live) setError(e) })
+    return () => { live = false }
+  }, [contractorId, attempt])
 
   const refused = error instanceof ApiError && (error.code === 'NOT_ACTIVATED' || error.status === 404 || error.status === 403)
   return (
@@ -118,15 +104,16 @@ export function SelfInfoPage({ contractorId }: { contractorId: string }) {
       title={name || 'Vendor/Contractor Info'}
       actions={classicUrl ? <a className="btn btn--secondary" href={classicUrl} target="_blank" rel="noopener noreferrer">Open in classic</a> : undefined}
     >
-      {refused ? (
+      {refused || error ? (
         <Card><Refusal error={error} onRetry={() => setAttempt(n => n + 1)} /></Card>
       ) : (
-        <>
-          <Card title="Company information">
-            <InfoEditor key={attempt} contractorId={contractorId} classicUrl={classicUrl} api={api} />
-          </Card>
-          <DocumentsTab key={docsKey} contractorId={contractorId} api={docsApi} vendor />
-        </>
+        <div className="cself">
+        <SlotHost key={contractorId + '|' + attempt}>
+          {/* The save runs Vendor/Contractor Info Post-save, which can submit the packet: re-read the packet. */}
+          <EntryEditor kind="self" recordId={contractorId} form="vendorContractorInfo" onSaved={() => setDocsKey(n => n + 1)} />
+          <VciPanels key={docsKey} contractorId={contractorId} self />
+        </SlotHost>
+        </div>
       )}
     </Shell>
   )

@@ -173,3 +173,6 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 
 /* Under a Cancelled incident report status (classic incident-report-master-merge .irCancel-note). */
 .irCancel-note { margin-top: 6px; color: #5B6B7C; font-size: 12px; }
+
+/* The contractor's own record: classic's contractor site styles report section titles plain (13.33px, normal weight, as typed). */
+.cself .rform .sectionTitle label { text-transform: none; font-size: 13.333px; font-weight: 400; margin: 0; }

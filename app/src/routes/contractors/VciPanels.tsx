@@ -7,6 +7,7 @@ import ContractorNotes from '../../ported/contractor-notes/ContractorNotes'
 import PropertiesTab from './PropertiesTab'
 import { ApprovalOnRecordCard, PacketBanner, readApproval, readPacketState } from './PacketStatus'
 import { confirmReview, uploadContractorFiles } from './staffApi'
+import { uploadSelfFiles } from '../contractor-self/selfApi'
 
 /*
  * The classic merge-report rows on a contractor's Vendor/Contractor Info page, drawn into their rows
@@ -142,11 +143,11 @@ function ClassicHtml({ html, canDelete, onAct, onPick, onReview, storedNames = f
   return <div ref={host} className="classicMerge" />
 }
 
-function useLists(contractorId: string) {
+function useLists(contractorId: string, self: boolean) {
   const [data, setData] = useState<Lists | null>(null)
   const [error, setError] = useState('')
   const load = useCallback(() => {
-    maestroGet<Lists>('contractorEntryLists', { contractorId })
+    maestroGet<Lists>(self ? 'contractorSelfEntryLists' : 'contractorEntryLists', { contractorId })
       .then(d => { setData(d); setError('') })
       .catch(e => setError(e instanceof Error ? e.message : String(e)))
   }, [contractorId])
@@ -156,8 +157,9 @@ function useLists(contractorId: string) {
 
 type Where = 'docs' | 'packet'
 
-export default function VciPanels({ contractorId }: { contractorId: string }) {
-  const { data, error, load } = useLists(contractorId)
+/** self: the contractor's own page (their uploads; no notes, edits, deletes or review, as classic). */
+export default function VciPanels({ contractorId, self = false }: { contractorId: string; self?: boolean }) {
+  const { data, error, load } = useLists(contractorId, self)
   const [notice, setNotice] = useState<{ where: Where; tone: 'good' | 'alert'; text: string } | null>(null)
   const [act, setAct] = useState<Act | null>(null)
   const [busy, setBusy] = useState(false)
@@ -174,7 +176,7 @@ export default function VciPanels({ contractorId }: { contractorId: string }) {
     setBusy(true)
     setNotice(null)
     try {
-      const r = await uploadContractorFiles(contractorId, data.vciEntryId, type, files)
+      const r = self ? await uploadSelfFiles(contractorId, data.vciEntryId, type, files) : await uploadContractorFiles(contractorId, data.vciEntryId, type, files)
       setNotice(r.failed
         ? { where, tone: 'alert', text: `${r.failed} of ${files.length} file(s) did not upload. ${r.messages.join(' ')}` }
         : { where, tone: 'good', text: files.length === 1 ? 'Document uploaded.' : `${files.length} documents uploaded.` })
@@ -222,7 +224,7 @@ export default function VciPanels({ contractorId }: { contractorId: string }) {
         <div aria-busy={busy}>
           {banner('docs')}
           {failed('Documents')}
-          {data && <ClassicHtml html={data.documents} canDelete={data.canDelete} onAct={setAct} onPick={choose('docs')} />}
+          {data && <ClassicHtml html={data.documents} canDelete={data.canDelete} onAct={self ? () => {} : setAct} storedNames={self} onPick={choose('docs')} />}
         </div>
       </InSlot>
       <InSlot name="vendorPacketDocs" fallback={null}>
@@ -230,10 +232,10 @@ export default function VciPanels({ contractorId }: { contractorId: string }) {
           {banner('packet')}
           {failed('Vendor packet documents')}
           {approval && <ApprovalOnRecordCard data={approval} />}
-          {data && <ClassicHtml html={data.packet} canDelete={data.canDelete} onAct={setAct} onPick={choose('packet')} storedNames onReview={ids => void review(ids)} />}
+          {data && <ClassicHtml html={data.packet} canDelete={data.canDelete} onAct={setAct} onPick={choose('packet')} storedNames onReview={self ? undefined : ids => void review(ids)} />}
         </div>
       </InSlot>
-      <InSlot name="vendorProperties" fallback={null}><PropertiesTab contractorId={contractorId} /></InSlot>
+      {!self && <InSlot name="vendorProperties" fallback={null}><PropertiesTab contractorId={contractorId} /></InSlot>}
       {act?.kind === 'edit' && target && (
         <EditDialog kind="document" row={{ id: act.id, name: act.name }} target={target} onClose={() => setAct(null)} onDone={done} />
       )}
