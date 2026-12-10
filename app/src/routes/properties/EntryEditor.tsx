@@ -293,7 +293,7 @@ const UPLOAD_CLEARABLE: Record<string, string[]> = { propertyInsuranceDocuments:
 export interface EntryEditorProps {
   recordId: string
   /** The record the form is on: a property (default) or a contractor (Maestro kind "contractor"). */
-  kind?: "property" | "contractor"
+  kind?: "property" | "contractor" | "settings"
   form: string
   /** An entry id, 'new' for a new entry on a multi form, or omitted for a single-entry form. */
   entryId?: string
@@ -318,6 +318,12 @@ export interface EntryEditorProps {
   /** Buttons at the right of a section rule. */
   sectionTools?: (label: string) => ReactNode
 }
+
+/**
+ * Hints classic prints on a field its CUSTOM control shows read-only (in its own markup; other
+ * locked fields lose their hint, e.g. a submitted incident's). Seen on Config 2026-12-10.
+ */
+const HELP_WHEN_LOCKED: Record<string, string[]> = { contractorChangeOrders: ['cost'] }
 
 export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, onLocked, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
   const isNew = entryId === 'new'
@@ -398,7 +404,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     let fact: Record<string, string> = {}
     const run = async (): Promise<Found> => {
       if (entryId && !isNew) {
-        const data = await maestroGet<FormData>('form', { recordId, form, entryId, ...(kind === "contractor" ? { kind } : {}) })
+        const data = await maestroGet<FormData>('form', { recordId, form, entryId, ...(kind && kind !== "property" ? { kind } : {}) })
         readOnly = data.canEdit === false
         locked = data.readOnlyKeys ?? []
         hidden = data.hiddenKeys ?? []
@@ -409,7 +415,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         const entry = data.entries[0]
         return entry ? { entry, blank: false } : { none: 'This entry was not found.' }
       }
-      const list = await maestroGet<FormData>('form', { recordId, form, ...(kind === "contractor" ? { kind } : {}) })
+      const list = await maestroGet<FormData>('form', { recordId, form, ...(kind && kind !== "property" ? { kind } : {}) })
       readOnly = list.canEdit === false
       locked = list.readOnlyKeys ?? []
       hidden = list.hiddenKeys ?? []
@@ -572,6 +578,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   function missingRequired(): ViewItem[] {
     // Vendor/Contractor Info: classic lifts Required while "Set as archived" is ticked (AGENTS.md).
     if (form === 'vendorContractorInfo' && draft.archived === true) return []
+    // User Profiles: the same while Archived (resetUser) is ticked (user-prof-loc-and-title).
+    if (form === 'userProfiles' && draft.resetUser === true) return []
     return items.filter(i =>
       isRequired(i) && i.visibility === 'shown' && editable(i)
       && fieldKind(i.field.type) !== 'boolean' && isBlankValue(draft[i.field.key]))
@@ -619,7 +627,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     setFieldErrors({})
     try {
       const saved = await maestroPost<Entry>('save', {
-        ...(kind === "contractor" ? { kind } : {}),
+        ...(kind && kind !== "property" ? { kind } : {}),
         recordId,
         form,
         ...(creating ? {} : { entryId: entry.id }),
@@ -705,9 +713,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         draft={draft}
         errors={fieldErrors}
         editable={editable}
-        // Classic prints a writable field's hint even when a CUSTOM control shows it read-only
-        // (the control swaps the input for text on the page; the label cell is already drawn).
-        helpShown={item => editable(item) || (!ro && !irCancelled && !!item.field.writable && item.field.control?.type === 'CUSTOM' && controlLock(item.field, base) === 'readonly')}
+        helpShown={item => editable(item) || (HELP_WHEN_LOCKED[form] ?? []).includes(item.field.key)}
         required={isRequired}
         onChange={change}
         renderMerge={renderMerge}

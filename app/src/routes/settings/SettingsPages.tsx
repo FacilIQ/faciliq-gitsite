@@ -2,11 +2,11 @@ import { useParams, Link, Navigate, useLocation, useNavigate } from 'react-route
 import type { ReactNode } from 'react'
 import Icon from '../../components/Icon'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
-import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
+import { ApiError, useMaestro } from '../../lib/useMaestro'
 import { isAdmin } from '../../nav'
 import { useSession } from '../../session'
 import { Card, DataTable, EmptyState, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
-import InfoEditor, { type EditForm, type InfoEditorForm } from '../contractors/InfoEditor'
+import { EntryEditor } from '../properties/EntryEditor'
 
 /*
  * Settings (the classic Settings menu, Top Level Admins only). The Maestro gates every call
@@ -190,38 +190,22 @@ function ProfileList() {
   )
 }
 
-const PROFILE_FORM: InfoEditorForm = {
-  form: 'userProfiles',
-  archiveKey: 'resetUser',
-  archiveNote: 'Archiving: required fields are not checked while Archived is ticked. Saving turns off this profile’s permissions, approvals and notifications.',
-  excludeKeys: [],
-}
-
 export function UserProfileEditPage() {
   const { entryId = '' } = useParams()
   return <Gate title="User Profile"><ProfileEdit key={entryId} entryId={entryId} /></Gate>
 }
 
 function ProfileEdit({ entryId }: { entryId: string }) {
-  const navigate = useNavigate()
-  const catalog = useCatalog()
-  const classic = catalog.data?.items.find(i => i.id === 'userProfiles')?.classic || ''
+  // The classic User Profiles edit page: every field in classic order (EntryEditor on the Maestro
+  // form read, kind "settings"). The save writes only the fields classic lets a Top Level Admin
+  // type here; User, Email and Selected user (the login link and invite) stay on classic.
   return (
     <>
       <Link className="muted" to="/settings/user-profiles">← User Profiles</Link>
       <PageHeader title="Edit user profile" />
       <p className="muted">A profile with no login linked opens read-only here: saving it can send the FacilIQ invite, so it is edited on the classic page.</p>
       <Card>
-        <InfoEditor
-          contractorId={entryId}
-          classicUrl={classicUrl(classic)}
-          spec={PROFILE_FORM}
-          api={{
-            load: () => maestroGet<EditForm>('userProfile', { entryId }),
-            save: values => maestroPost<EditForm>('userProfileSave', { entryId, values }),
-          }}
-          onDone={() => navigate('/settings/user-profiles')}
-        />
+        <EntryEditor kind="settings" recordId="settings" form="userProfiles" entryId={entryId} />
       </Card>
     </>
   )
@@ -229,29 +213,19 @@ function ProfileEdit({ entryId }: { entryId: string }) {
 
 // ------------------------------------------------------------------ Property Settings
 
-const SETTINGS_FORM: InfoEditorForm = { form: 'setupTopLevelAssets', excludeKeys: [] }
-
 export function PropertySettingsPage() {
   return <Gate title="Property Settings"><PropertySettings /></Gate>
 }
 
 function PropertySettings() {
-  const catalog = useCatalog()
-  const classic = catalog.data?.items.find(i => i.id === 'propertySettings')?.classic || ''
+  // The classic Property Settings edit page (the top-level unit's Setup entry), drawn as classic
+  // (EntryEditor, kind "settings"); the save writes only the inputs classic shows a Top Level Admin.
   return (
     <>
       <Back />
       <PageHeader title="Property Settings" subtitle="Organization-wide: a change applies to every property." />
       <Card>
-        <InfoEditor
-          contractorId="propertySettings"
-          classicUrl={classicUrl(classic)}
-          spec={SETTINGS_FORM}
-          api={{
-            load: () => maestroGet<EditForm>('propertySettings', {}),
-            save: values => maestroPost<EditForm>('propertySettingsSave', { values }),
-          }}
-        />
+        <EntryEditor kind="settings" recordId="settings" form="setupTopLevelAssets" />
       </Card>
     </>
   )
