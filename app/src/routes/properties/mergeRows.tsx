@@ -92,6 +92,10 @@ const SLOT_BY_REPORT: Record<string, string> = {
   propertyManagementContactsEditor: 'mgmtContacts',
   propertyInsuranceDocumentsEditor: 'insuranceDocs',
   insuranceDocumentsWidget: 'insuranceDocs',
+  // Vendor/Contractor Info.
+  contractorNotesMerge: 'contractorNotes',
+  vendorPacketDocuments: 'vendorPacketDocs',
+  vendorInfoPropSearchMerge: 'vendorProperties',
 }
 
 export interface MergeCtx {

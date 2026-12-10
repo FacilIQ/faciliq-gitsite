@@ -459,7 +459,7 @@ function AddDialog({ kind, recordId, form, entryId, docTypes, initialType, onClo
 }
 
 /** Edit a note (Date, Note) or a document's name. */
-function EditDialog({ kind, row, target, onClose, onDone }: {
+export function EditDialog({ kind, row, target, onClose, onDone }: {
   kind: 'note' | 'document'
   row: { id: string; date?: string; note?: string; name?: string }
   target: Target
@@ -524,7 +524,7 @@ function EditDialog({ kind, row, target, onClose, onDone }: {
 
 const NOUN: Record<Kind, string> = { note: 'note', document: 'document', photo: 'photo', actionItem: 'action item', project: 'project', rmItem: 'R&M item', buildingProject: 'project', rmBudget: 'budget', activeContractor: 'contractor', contact: 'contact', insuranceDoc: 'insurance document' }
 
-function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
+export function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
   kind: Kind
   label: string
   rowId: string

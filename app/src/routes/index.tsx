@@ -15,6 +15,8 @@ import PropertyDetail from './properties/PropertyDetail'
 import { ContractorHeader } from '../components/RecordHeader'
 import PropertyFrame from './properties/PropertyFrame'
 import ContractorDetail from './contractors/ContractorDetail'
+import VciPanels from './contractors/VciPanels'
+import { SlotHost } from './properties/slots'
 import { ContractorRecordNav, SelfContactsPage, SelfInfoPage, SelfTrainingPage } from './contractor-self/ContractorRecord'
 
 // Ported apps are typed with Preact's JSX; at runtime React is preact/compat, so each is cast once.
@@ -194,7 +196,10 @@ function ContractorEntryView() {
   return (
     <>
       <ContractorHeader contractorId={id} />
-      <EntryEditor key={id + '|' + form} kind="contractor" recordId={id} form={form} />
+      <SlotHost key={id + '|' + form}>
+        <EntryEditor kind="contractor" recordId={id} form={form} />
+        {form === 'vendorContractorInfo' && <VciPanels contractorId={id} />}
+      </SlotHost>
     </>
   )
 }

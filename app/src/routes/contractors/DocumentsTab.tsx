@@ -99,8 +99,10 @@ function PacketStatus({ status }: { status: ContractorDocs['status'] }) {
   return <div className="banner banner--info" role="status"><strong>All required documents are uploaded.</strong> The vendor has not submitted yet: the packet submits when they save their info with the required company fields filled in.</div>
 }
 
-export default function DocumentsTab({ contractorId, api, vendor = false }: {
+export default function DocumentsTab({ contractorId, api, vendor = false, part = 'all' }: {
   contractorId: string
+  /** The vendor packet alone, in the Vendor/Contractor Info "Vendor packet docs" row. */
+  part?: 'all' | 'packet'
   api?: DocumentsApi
   /** The contractor's own record: vendor banner wording and the read-only property review. */
   vendor?: boolean
@@ -134,25 +136,34 @@ export default function DocumentsTab({ contractorId, api, vendor = false }: {
     }
   }
 
+  const packet = (
+    <>
+      {vendor ? <VendorPacketStatus status={data.status} /> : <PacketStatus status={data.status} />}
+      {data.packet.map(p => (
+        <section key={p.type} className="fsection">
+          <div className="cdocs__head">
+            <h3 className="fsection__title">{p.type}{p.required ? ' (required)' : ''}</h3>
+            <FilePick label={`+ ${p.type}`} busy={busy === p.type} onFiles={f => upload(p.type, f)} />
+          </div>
+          <DocList docs={p.docs} />
+        </section>
+      ))}
+      {vendor && <ReviewStatus review={data.review} />}
+    </>
+  )
+  if (part === 'packet') return (
+    <div className="cdocs">
+      {notice && <div className={`banner banner--${notice.tone}`} role={notice.tone === 'alert' ? 'alert' : 'status'}>{notice.text}</div>}
+      {packet}
+    </div>
+  )
   return (
     <div className="tabpad cdocs">
       {notice && <div className={`banner banner--${notice.tone}`} role={notice.tone === 'alert' ? 'alert' : 'status'}>{notice.text}</div>}
       <Card title="Attached Documents" actions={<FilePick label="+ Document" busy={busy === 'documents'} onFiles={f => upload('', f)} />}>
         <DocList docs={data.documents} showType />
       </Card>
-      <Card title="Vendor packet">
-        {vendor ? <VendorPacketStatus status={data.status} /> : <PacketStatus status={data.status} />}
-        {data.packet.map(p => (
-          <section key={p.type} className="fsection">
-            <div className="cdocs__head">
-              <h3 className="fsection__title">{p.type}{p.required ? ' (required)' : ''}</h3>
-              <FilePick label={`+ ${p.type}`} busy={busy === p.type} onFiles={f => upload(p.type, f)} />
-            </div>
-            <DocList docs={p.docs} />
-          </section>
-        ))}
-        {vendor && <ReviewStatus review={data.review} />}
-      </Card>
+      <Card title="Vendor packet">{packet}</Card>
     </div>
   )
 }
