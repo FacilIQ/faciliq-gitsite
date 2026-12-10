@@ -1,20 +1,20 @@
-import { Suspense, lazy, useEffect, useMemo, useState, type ComponentType, type FormEvent, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import type { SlPayload } from '../../ported/shared-links/types'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { CLASSIC_ORIGIN } from '../../lib/classic'
 import FieldValue from '../../components/FieldValue'
 import { ApiError } from '../../lib/useMaestro'
 import { rememberCompany } from '../../lib/contractorCompany'
-import { displayText, fieldKind, isEditableKind, type Entry, type Field } from '../../lib/fields'
+import { displayText, type Field } from '../../lib/fields'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
-import { EntryEditor, FieldInput, badKeys, initialValues, outgoing, same } from '../properties/EntryEditor'
+import { EntryEditor } from '../properties/EntryEditor'
 import { SlotHost } from '../properties/slots'
-import { type EditForm } from '../contractors/InfoEditor'
 import VciPanels from '../contractors/VciPanels'
 import NewContactModal from '../contractors/NewContactModal'
 import { ContractorHeader } from '../../components/RecordHeader'
-import { Button, Card, DataTable, EmptyState, ErrorState, Modal, PageHeader, Spinner, type Column } from '../../ui'
+import { Button, Card, DataTable, EmptyState, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
 import {
-  createSelfContact, getSelfContact, getSelfContacts, getSelfInfo, getSelfNewContact, getTraining, saveSelfContact,
+  createSelfContact, getSelfContacts, getSelfInfo, getSelfNewContact, getTraining,
   type SelfContactRow, type SelfContacts, type Training,
 } from './selfApi'
 
@@ -128,7 +128,6 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
   const [data, setData] = useState<SelfContacts | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [attempt, setAttempt] = useState(0)
-  const [editing, setEditing] = useState<SelfContactRow | null>(null)
   const [adding, setAdding] = useState(false)
   const [notice, setNotice] = useState('')
 
@@ -157,7 +156,7 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
       header: 'Edit',
       value: () => '',
       render: (row: SelfContactRow) => row.editable
-        ? <Button size="sm" variant="secondary" onClick={() => { setNotice(''); setEditing(row) }}>Edit</Button>
+        ? <Link to={`${recordTabPath(contractorId, 'contacts')}/${encodeURIComponent(row.id)}`} title="Edit" className="linkCol"><img src={`${CLASSIC_ORIGIN}/images/icons/relate-icons/pencil.svg`} className="svg" alt="Edit" /></Link>
         : row.classicUrl
           ? <a href={classicRecordUrl(row.classicUrl)} target="_blank" rel="noopener noreferrer" title="This contact has no login yet; saving it can send the FacilIQ invite.">Edit on classic</a>
           : null,
@@ -206,120 +205,11 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
           }}
         />
       )}
-      {editing && (
-        <ContactEditor
-          contractorId={contractorId}
-          row={editing}
-          onClose={saved => {
-            setEditing(null)
-            if (saved) {
-              setNotice('Contact saved.')
-              setAttempt(n => n + 1)
-            }
-          }}
-        />
-      )}
     </Shell>
   )
 }
 
-const isBlank = (v: unknown) => v === null || v === undefined || (typeof v === 'string' && v.trim() === '')
 
-function ContactEditor({ contractorId, row, onClose }: { contractorId: string; row: SelfContactRow; onClose: (saved: boolean) => void }) {
-  const [form, setForm] = useState<EditForm | null>(null)
-  const [loadError, setLoadError] = useState('')
-  const [base, setBase] = useState<Record<string, unknown>>({})
-  const [draft, setDraft] = useState<Record<string, unknown>>({})
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [banner, setBanner] = useState('')
-  const [saving, setSaving] = useState(false)
-
-  useEffect(() => {
-    let live = true
-    getSelfContact(contractorId, row.id)
-      .then(f => {
-        if (!live) return
-        const v = initialValues(f.entry, false)
-        setForm(f)
-        setBase(v)
-        setDraft(v)
-      })
-      .catch(e => { if (live) setLoadError(e instanceof Error ? e.message : String(e)) })
-    return () => { live = false }
-  }, [contractorId, row.id])
-
-  const entry: Entry | null = form?.entry ?? null
-  const fields = entry ? form!.editKeys.map(k => entry.fields[k]).filter((f): f is Field => !!f) : []
-  const editable = (f: Field) => f.writable && isEditableKind(fieldKind(f.type), f)
-  const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
-
-  async function save(e?: FormEvent) {
-    e?.preventDefault()
-    if (!entry || !changed.length) return onClose(false)
-    const missing = fields.filter(f => f.required && editable(f) && isBlank(draft[f.key]))
-    if (missing.length) {
-      setErrors(Object.fromEntries(missing.map(f => [f.key, 'Required.'])))
-      return setBanner(`Not saved. Fill in: ${missing.map(f => f.label).join(', ')}.`)
-    }
-    const values: Record<string, unknown> = {}
-    for (const f of changed) values[f.key] = outgoing(fieldKind(f.type), draft[f.key])
-    setSaving(true)
-    setBanner('')
-    try {
-      await saveSelfContact(contractorId, row.id, values)
-      onClose(true)
-    } catch (err) {
-      const apiErr = err instanceof ApiError ? err : new ApiError(err instanceof Error ? err.message : 'Save failed.')
-      const keys = badKeys(apiErr.message, entry)
-      if (keys.length) setErrors(Object.fromEntries(keys.map(k => [k, apiErr.code === 'REQUIRED' ? 'Required.' : 'This field could not be saved.'])))
-      setBanner(apiErr.code === 'REQUIRED' ? `Not saved. Fill in: ${keys.map(k => entry.fields[k]?.label || k).join(', ')}.` : apiErr.message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const name = [displayText(row.fields.firstName), displayText(row.fields.lastName)].filter(Boolean).join(' ')
-  return (
-    <Modal
-      open
-      title={`Edit ${name || 'contact'}`}
-      onClose={() => onClose(false)}
-      footer={(
-        <>
-          <Button variant="secondary" onClick={() => onClose(false)}>Cancel</Button>
-          <Button loading={saving} disabled={!changed.length} onClick={() => save()}>Save</Button>
-        </>
-      )}
-    >
-      {loadError ? (
-        <p role="alert">{loadError}</p>
-      ) : !form ? (
-        <div className="dt__state"><Spinner /></div>
-      ) : (
-        <form onSubmit={save} noValidate>
-          {banner && <div className="banner banner--alert" role="alert">{banner}</div>}
-          <div className="formgrid">
-            {fields.map(f => (
-              <FieldInput
-                key={f.key}
-                field={f}
-                value={draft[f.key]}
-                error={errors[f.key]}
-                editable={editable(f)}
-                required={!!f.required}
-                onChange={v => {
-                  setDraft(d => ({ ...d, [f.key]: v }))
-                  if (errors[f.key]) setErrors(es => { const n = { ...es }; delete n[f.key]; return n })
-                }}
-              />
-            ))}
-          </div>
-          <p className="muted">Email and the login link are changed on the classic page.</p>
-        </form>
-      )}
-    </Modal>
-  )
-}
 
 // ------------------------------------------------------------------ Training
 
@@ -362,6 +252,21 @@ export function SelfTrainingPage({ contractorId }: { contractorId: string }) {
           <TrainingTree data={data} />
         )}
       </Card>
+    </Shell>
+  )
+}
+
+// ------------------------------------------------------------------ Contact edit (classic page)
+
+/** A contact with a login, on the classic edit page's form (Maestro "self" kind); other rows stay on classic. */
+export function SelfContactEditPage({ contractorId, entryId }: { contractorId: string; entryId: string }) {
+  const navigate = useNavigate()
+  const back = recordTabPath(contractorId, 'contacts')
+  return (
+    <Shell contractorId={contractorId} title="Contacts">
+      <SlotHost key={contractorId + '|' + entryId}>
+        <EntryEditor kind="self" recordId={contractorId} form="contractorContacts" entryId={entryId} onCancel={() => navigate(back)} onSaved={() => navigate(back)} />
+      </SlotHost>
     </Shell>
   )
 }

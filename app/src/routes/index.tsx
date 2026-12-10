@@ -17,7 +17,7 @@ import PropertyFrame from './properties/PropertyFrame'
 import ContractorDetail, { StaffContractorTabs } from './contractors/ContractorDetail'
 import VciPanels from './contractors/VciPanels'
 import { SlotHost } from './properties/slots'
-import { ContractorRecordNav, SelfContactsPage, SelfInfoPage, SelfTrainingPage } from './contractor-self/ContractorRecord'
+import { ContractorRecordNav, SelfContactEditPage, SelfContactsPage, SelfInfoPage, SelfTrainingPage } from './contractor-self/ContractorRecord'
 
 // Ported apps are typed with Preact's JSX; at runtime React is preact/compat, so each is cast once.
 // Each loads on first visit, so the shell stays small.
@@ -224,6 +224,12 @@ function ContractorSelfView({ tab }: { tab: 'info' | 'contacts' | 'training' }) 
   return <SelfInfoPage key={contractorId} contractorId={contractorId} />
 }
 
+/** A contact of the contractor's own company, on the classic edit form. */
+function SelfContactEditView() {
+  const { contractorId = '', entryId = '' } = useParams()
+  return <SelfContactEditPage key={contractorId + '|' + entryId} contractorId={contractorId} entryId={entryId} />
+}
+
 /** One of a company's projects (an RFP or contract); key: another row starts fresh. */
 function ContractorRfpView() {
   const { contractorId = '', entryId = '' } = useParams()
@@ -243,6 +249,7 @@ function ContractorRoutes() {
         <Route path="/" element={<ContractorHome />} />
         <Route path="/contractor/:contractorId/info" element={<ContractorSelfView tab="info" />} />
         <Route path="/contractor/:contractorId/contacts" element={<ContractorSelfView tab="contacts" />} />
+        <Route path="/contractor/:contractorId/contacts/:entryId" element={<SelfContactEditView />} />
         <Route path="/contractor/:contractorId/training" element={<ContractorSelfView tab="training" />} />
         <Route path="/contractor/:contractorId/projects" element={<ContractorProjectsView />} />
         <Route path="/contractor/:contractorId/projects/:entryId" element={<ContractorRfpView />} />
