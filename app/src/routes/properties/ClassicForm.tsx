@@ -205,7 +205,11 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       )
     case 'select': {
       const current = value === null || value === undefined ? '' : String(value)
-      const hid = (hiddenOptions ?? []).map(h => h.toLowerCase())
+      // hiddenOptions: an id or label hides an option; "~label" greys it out (still listed, not pickable);
+      // "!text" is a note under the select (invoice-lien-upload's Invoice type lock).
+      const hid = (hiddenOptions ?? []).filter(h => !/^[~!]/.test(h)).map(h => h.toLowerCase())
+      const greyed = (hiddenOptions ?? []).filter(h => h.startsWith('~')).map(h => h.slice(1).toLowerCase())
+      const notes = (hiddenOptions ?? []).filter(h => h.startsWith('!')).map(h => h.slice(1))
       const options = (field.options ?? []).filter(o => o.value === current || !(o.inactive || hid.includes(o.value.toLowerCase()) || hid.includes(o.label.toLowerCase())))
       if (current && !options.some(o => o.value === current)) options.unshift({ value: current, label: field.display || current })
       if (mf?.selectFormat === 'RADIO_BUTTONS' || mf?.selectFormat === 'RADIO') {
@@ -225,8 +229,12 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
         <>
           <select id={id} className={`rform__select${invalid}`} value={current} onChange={e => onChange(e.target.value)}>
             <option value="" />
-            {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {options.map(o => {
+              const off = o.value !== current && greyed.includes(o.label.toLowerCase())
+              return <option key={o.value} value={o.value} disabled={off} style={off ? { color: '#8A97A5' } : undefined}>{o.label}</option>
+            })}
           </select>
+          {notes.length > 0 && <div className="invoiceTypeNote">{notes.map(n => <div key={n}>{n}</div>)}</div>}
           {errEl}
         </>
       )

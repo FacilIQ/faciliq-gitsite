@@ -6,7 +6,9 @@
 .rform__table { width: 98.25%; border-collapse: collapse; empty-cells: show; }
 .rform__table > tbody > tr > td { padding: 7.5px; vertical-align: top; font-family: Lato, sans-serif; font-size: 13.333px; }
 
-.rform__label { width: 5%; padding-left: 12px !important; white-space: nowrap; }
+.rform__label { width: 5%; padding-left: 12px !important; }
+/* As classic: the label is <nobr>, its hint wraps, so the column is as wide as the longest label. */
+.rform__label > label, .rform__label > span.rform__lbl { white-space: nowrap; }
 .rform__label label, .rform__label span.rform__lbl { font-weight: 700; display: inline; margin: 0; }
 .rform__row--d1 > .rform__label { padding-left: 36px !important; }
 .rform__row--d2 > .rform__label { padding-left: 60px !important; }
@@ -132,3 +134,21 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 
 /* Change Cost button: classic btn-xs at 11px (cost-estimate styles), 23px tall. */
 .rform .btn.btn-default.changeCostBtn { font-size: 11px; padding: 2px 8px; height: auto; min-height: 0; line-height: 1.5; align-self: center; margin-left: 6px; }
+
+/* invoice-lien-upload on an org invoice: the contract card and the lien release notice (classic styles). */
+.invoiceContractPanel { box-sizing: border-box; max-width: 100%; margin: 0 0 16px; }
+.icp-card { box-sizing: border-box; padding: 16px 18px; border: 1px solid #E2E7EC; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(27,47,78,0.04); color: #1B2F4E; font-size: 13px; line-height: 1.45; text-align: left; }
+.icp-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #0664BA; }
+.icp-badge { display: inline-block; padding: 1px 8px; border: 1px solid #0664BA; border-radius: 999px; color: #0664BA; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.icp-badge--outside { border-color: #5B6B7C; color: #5B6B7C; }
+.icp-facts { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.icp-fact { min-width: 0; }
+.icp-fact dt { margin: 0 0 2px; color: #5B6B7C; font-size: 12px; font-weight: 600; }
+.icp-fact dd { margin: 0; color: #1B2F4E; overflow-wrap: anywhere; }
+.icp-muted { color: #5B6B7C; }
+.lienReleaseNotice { margin: 8px 0 12px; padding: 12px 14px; background: #e7f3fb; border: 1px solid #b7d9f0; border-radius: 4px; color: #16384a; font-size: 13px; line-height: 1.4; }
+.lienReleaseNoticeTitle { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+.lienReleaseNoticeIcon { width: 18px; height: 18px; flex: none; color: #1a6ea8; }
+.lienReleaseNotice a { color: #0b5f8a; font-weight: 600; text-decoration: underline; }
+.invoiceTypeNote { margin-top: 4px; color: #5B6B7C; font-size: 12px; }
+.invoiceContractPanel.icp-float { position: absolute; width: 300px; margin: 0; z-index: 5; }

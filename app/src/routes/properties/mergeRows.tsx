@@ -30,6 +30,7 @@ import { maestroGet } from '../../lib/useMaestro'
 import { cleanHtml } from '../../lib/safeHtml'
 import AddRmProject from '../../ported/action-item-rm/AddRmProject'
 import InvoiceSubmit from '../../ported/invoice-submit/InvoiceSubmit'
+import { ContractCard, LienNotice } from '../../ported/invoice-submit/InvoicePage'
 
 type CostReport = 'cost' | 'obr' | 'ins' | 'pca' | 'rev' | 'sol' | 'rm'
 /** One read of the entry's Change Cost buttons per loaded entry (every cost row shares it). */
@@ -284,6 +285,8 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
   const label = r.mf.mergeReport?.label ?? ''
   const fid = reportFid(r.mf) || (/fsm signature/i.test(label) ? 'fsmSignature' : /^action item r&m add$/i.test(label) ? 'actionItemRmAdd' : /^asset header$/i.test(label) ? 'assetHeader' : /^building header$/i.test(label) ? 'buildingHeader' : /^building projects$/i.test(label) ? 'buildingProjects' : /^invoice breadcrumb$/i.test(label) ? 'invoiceBreadcrumb' : '')
   const slot = SLOT_BY_REPORT[fid]
+  // Invoice upload: the lien release notice prints above the documents list, as classic.
+  if (fid === 'invoiceLienUpload') return { node: <><LienNotice ctx={ctx} /><SlotTarget name={slot} /></> }
   if (slot) return { node: <SlotTarget name={slot} /> }
   switch (fid) {
     case 'viewOnlyCapexProjectStatus':
@@ -324,9 +327,13 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
       const route = FORM_ROUTE[f.linkedForm ?? '']
       return {
         node: (
-          <ol className="breadcrumb">
-            <li>{route && f.linkedId ? <Link to={`/properties/${ctx.recordId}/${route}/${f.linkedId}`}>{f.linkedTicket ?? ''}</Link> : null}</li>
-          </ol>
+          <>
+            <ol className="breadcrumb">
+              <li>{route && f.linkedId ? <Link to={`/properties/${ctx.recordId}/${route}/${f.linkedId}`}>{f.linkedTicket ?? ''}</Link> : null}</li>
+            </ol>
+            {/* invoice-lien-upload's contract card: above the first field (classic, at this width). */}
+            <ContractCard json={f.invoiceCard} />
+          </>
         ),
       }
     }
