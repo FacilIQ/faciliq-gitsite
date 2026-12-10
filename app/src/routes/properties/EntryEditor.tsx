@@ -291,6 +291,8 @@ const UPLOAD_CLEARABLE: Record<string, string[]> = { propertyInsuranceDocuments:
 
 export interface EntryEditorProps {
   recordId: string
+  /** The record the form is on: a property (default) or a contractor (Maestro kind "contractor"). */
+  kind?: "property" | "contractor"
   form: string
   /** An entry id, 'new' for a new entry on a multi form, or omitted for a single-entry form. */
   entryId?: string
@@ -314,7 +316,7 @@ export interface EntryEditorProps {
   sectionTools?: (label: string) => ReactNode
 }
 
-export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
+export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -393,7 +395,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
     let fact: Record<string, string> = {}
     const run = async (): Promise<Found> => {
       if (entryId && !isNew) {
-        const data = await maestroGet<FormData>('form', { recordId, form, entryId })
+        const data = await maestroGet<FormData>('form', { recordId, form, entryId, ...(kind === "contractor" ? { kind } : {}) })
         readOnly = data.canEdit === false
         locked = data.readOnlyKeys ?? []
         hidden = data.hiddenKeys ?? []
@@ -404,7 +406,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         const entry = data.entries[0]
         return entry ? { entry, blank: false } : { none: 'This entry was not found.' }
       }
-      const list = await maestroGet<FormData>('form', { recordId, form })
+      const list = await maestroGet<FormData>('form', { recordId, form, ...(kind === "contractor" ? { kind } : {}) })
       readOnly = list.canEdit === false
       locked = list.readOnlyKeys ?? []
       hidden = list.hiddenKeys ?? []
@@ -449,7 +451,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         setLoad({ state: 'error', error: e instanceof ApiError ? e : new ApiError(e instanceof Error ? e.message : 'Request failed.') })
       })
     return () => { if (mine === seq.current) seq.current++ }
-  }, [recordId, form, entryId, isNew, attempt, adopt])
+  }, [kind, recordId, form, entryId, isNew, attempt, adopt])
 
   const dirty = Object.keys(draft).some(k => !same(draft[k], base[k]))
   const dirtyRef = useRef(onDirtyChange)
@@ -550,6 +552,8 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
    * relationships, which have no input on this screen.
    */
   function missingRequired(): ViewItem[] {
+    // Vendor/Contractor Info: classic lifts Required while "Set as archived" is ticked (AGENTS.md).
+    if (form === 'vendorContractorInfo' && draft.archived === true) return []
     return items.filter(i =>
       isRequired(i) && i.visibility === 'shown' && editable(i)
       && fieldKind(i.field.type) !== 'boolean' && isBlankValue(draft[i.field.key]))
@@ -581,6 +585,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
     setFieldErrors({})
     try {
       const saved = await maestroPost<Entry>('save', {
+        ...(kind === "contractor" ? { kind } : {}),
         recordId,
         form,
         ...(creating ? {} : { entryId: entry.id }),

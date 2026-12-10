@@ -7,7 +7,7 @@ import ComingSoon from './ComingSoon'
 import ContractorHome from './ContractorHome'
 import Home from './Home'
 import NotFound from './NotFound'
-import EntryEditorPage from './properties/EntryEditor'
+import EntryEditorPage, { EntryEditor } from './properties/EntryEditor'
 import FinancialHub from './FinancialHub'
 import ReportsHub from './ReportsHub'
 import { IncidentReportsList, OtherReportsList } from './ClassicLinkList'
@@ -188,6 +188,17 @@ function ContractorDetailView() {
   return <ContractorDetail key={id} />
 }
 
+/** A contractor record's own form (Vendor/Contractor Info) as the classic edit page draws it. */
+function ContractorEntryView() {
+  const { id = '', form = '' } = useParams()
+  return (
+    <>
+      <ContractorHeader contractorId={id} />
+      <EntryEditor key={id + '|' + form} kind="contractor" recordId={id} form={form} />
+    </>
+  )
+}
+
 function ContractorProjectsView() {
   const { contractorId = '' } = useParams()
   return (
@@ -271,6 +282,7 @@ function StaffRoutes({ session }: { session: Session | null }) {
       <Route path="/properties/:id/siteAuditForm/:entryId" element={<SiteEvaluationView />} />
       <Route path="/properties/:id/:form/:entryId" element={<EntryEditorPage />} />
       <Route path="/contractors/:id" element={<ContractorDetailView />} />
+      <Route path="/contractors/:id/:form" element={<ContractorEntryView />} />
       <Route path="/incidents/:view" element={<IncidentView />} />
       <Route path="/approvals/:type" element={<ApprovalsView />} />
       <Route path="/financial/deposits" element={<Financial key="deposits" kind="deposits" />} />
