@@ -544,7 +544,13 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     const k = item.field.key
     if (ro || fieldKind(item.field.type) !== 'signature') return !ro && canEdit(item, entry.fields[k], base, lockedKeys)
     // Submit IR: its box is the submit (confirm, then save with submit), as classic's box + Save.
-    if (form === 'incidentReport' && k === submitKey) return canSubmit && !submitInfo?.blocked
+    if (form === 'incidentReport' && k === submitKey) {
+      // Signed: classic keeps it a checked box its signer (or a super) can untick; the Maestro
+      // accepts only clearing it (CLEAR_ONLY_SIGNATURES). Unsigned: its box is the submit.
+      const sv = base[k] as (SignatureValue & { canClear?: boolean }) | undefined
+      if (sv?.signed) return !lockedKeys.includes(k) && !!item.field.writable && sv.canClear !== false && !controlLock(item.field, base)
+      return canSubmit && !submitInfo?.blocked
+    }
     // A box signature (Completed on an incident): ticked or unticked in place, as classic.
     if ((BOX_SIGNATURES[form] ?? []).includes(k)) return !lockedKeys.includes(k) && !!item.field.writable && !controlLock(item.field, base)
     return false
@@ -651,7 +657,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   }
 
   function change(key: string, v: unknown) {
-    if (form === 'incidentReport' && key === submitKey) {
+    // Unsigned Submit IR: ticking it is the submit. A signed one is a plain box (its signer unticks it).
+    if (form === 'incidentReport' && key === submitKey && !(base[key] as SignatureValue | undefined)?.signed) {
       if ((v as { pending?: boolean } | null)?.pending) startSubmit()
       return
     }
