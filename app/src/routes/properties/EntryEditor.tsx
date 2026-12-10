@@ -308,6 +308,8 @@ export interface EntryEditorProps {
   onTitle?: (title: string) => void
   /** Called when the entry gains or loses unsaved edits. */
   onDirtyChange?: (dirty: boolean) => void
+  /** A cancelled incident report: the page is view-only (its panels hide their adds too). */
+  onLocked?: (locked: boolean) => void
   /** Individuals involved / witnesses: the incident report a new entry belongs to. */
   linkEntryId?: string
   /** What each merge-report row shows (the page's ported widgets), by row. */
@@ -316,7 +318,7 @@ export interface EntryEditorProps {
   sectionTools?: (label: string) => ReactNode
 }
 
-export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
+export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, onLocked, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -457,6 +459,11 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   const dirtyRef = useRef(onDirtyChange)
   dirtyRef.current = onDirtyChange
   useEffect(() => { dirtyRef.current?.(dirty) }, [dirty])
+  // Classic (incident-report-master-merge cancel.ts): a Cancelled incident report is view-only.
+  const irCancelled = form === 'incidentReport' && base.irStatus === 'Cancelled'
+  const lockedRef = useRef(onLocked)
+  lockedRef.current = onLocked
+  useEffect(() => { lockedRef.current?.(irCancelled) }, [irCancelled])
 
   // The page's panels draw into this form's rows once it has drawn (or with no form, in their cards).
   const setSlotsReady = useSetSlotsReady()
@@ -480,6 +487,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   }
 
   const entry = load.entry
+  const ro = viewOnly || irCancelled
   const creating = isNew || load.creating
   const fields = Object.values(entry.fields)
   const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
@@ -513,7 +521,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     if (own !== undefined && own !== null) return own
     return defaultMerge(r, {
       recordId, form, entry, draft, linked, facts,
-      canWrite: !viewOnly,
+      canWrite: !ro,
       reload: () => setAttempt(n => n + 1),
       setField: change,
       canEditKey: (key: string) => {
@@ -531,7 +539,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   }
   const editable = (item: ViewItem) => {
     const k = item.field.key
-    if (viewOnly || fieldKind(item.field.type) !== 'signature') return !viewOnly && canEdit(item, entry.fields[k], base, lockedKeys)
+    if (ro || fieldKind(item.field.type) !== 'signature') return !ro && canEdit(item, entry.fields[k], base, lockedKeys)
     // Submit IR: its box is the submit (confirm, then save with submit), as classic's box + Save.
     if (form === 'incidentReport' && k === submitKey) return canSubmit && !submitInfo?.blocked
     // A box signature (Completed on an incident): ticked or unticked in place, as classic.
@@ -540,7 +548,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   }
   const submitKey = submitInfo?.key ?? SUBMIT_SIGNATURES[form]
   const submitSigned = !!(entry.fields[submitKey]?.value as SignatureValue | undefined)?.signed
-  const canSubmit = !!submitInfo && !viewOnly && !submitSigned
+  const canSubmit = !!submitInfo && !ro && !submitSigned
   const anyWritable = items.some(editable)
   // Classic signs Submit in its own form row (fsm signature report); the bar keeps it when there is none.
   const hasSubmitRow = rows.some(r => r.kind === 'merge' && reportFid(r.mf) === 'fsmSignature')
@@ -675,7 +683,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         sectionTools={sectionTools}
         hiddenOptions={hiddenOptions}
         pillStatus={form === 'projects' || form === 'maintenanceReq' || form === 'incidentReport'}
-        upload={!viewOnly && !creating && UPLOAD_FIELDS[form] ? { keys: UPLOAD_FIELDS[form], recordId, form, entryId: entry.id, clearable: UPLOAD_CLEARABLE[form] } : null}
+        upload={!ro && !creating && UPLOAD_FIELDS[form] ? { keys: UPLOAD_FIELDS[form], recordId, form, entryId: entry.id, clearable: UPLOAD_CLEARABLE[form] } : null}
       />
       {(anyWritable || onCancel) && (
         <div className="formactions">
@@ -759,6 +767,7 @@ export default function EntryEditorPage() {
   const [revision, setRevision] = useState(0)
   // An editor save can change building-system fields too: the asset's Building system card re-reads.
   const [saves, setSaves] = useState(0)
+  const [irLocked, setIrLocked] = useState(false)
   const dirtyRef = useRef(false)
   const isDirty = useCallback(() => dirtyRef.current, [])
   const contracting = CONTRACTING_FORMS.includes(form) && entryId !== 'new'
@@ -784,6 +793,7 @@ export default function EntryEditorPage() {
           onCancel={() => navigate(back)}
           onTitle={onTitle}
           onDirtyChange={d => { dirtyRef.current = d }}
+          onLocked={setIrLocked}
           initialAsset={new URLSearchParams(location.search).get('asset') ?? undefined}
           linkEntryId={new URLSearchParams(location.search).get('link') ?? undefined}
           onSaved={(saved, created) => {
@@ -822,7 +832,7 @@ export default function EntryEditorPage() {
       })()}
       {incident && (
         <Suspense fallback={<div className="dt__state"><Spinner /></div>}>
-          <IncidentPanels key={routeKey} recordId={id} entryId={entryId} isDirty={isDirty} />
+          <IncidentPanels key={routeKey} recordId={id} entryId={entryId} isDirty={isDirty} cancelled={irLocked} />
         </Suspense>
       )}
       {contracting ? (
@@ -835,10 +845,10 @@ export default function EntryEditorPage() {
             revision={revision}
             onChanged={() => setRevision(n => n + 1)}
           >
-            {attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} />}
+            {attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} readOnly={irLocked} />}
           </ProjectPanels>
         </Suspense>
-      ) : attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} />}
+      ) : attachments && <EntryAttachments key={routeKey} recordId={id} form={form} entryId={entryId} readOnly={irLocked} />}
       </SlotHost>
     </PropertyFrame>
   )

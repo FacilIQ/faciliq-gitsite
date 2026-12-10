@@ -59,3 +59,7 @@
 .iw-root .irClaims-signoffLabel { margin-right: 6px; font-weight: 700; }
 .iw-root .sectionBtn { display: flex; flex-wrap: wrap; gap: 8px; }
 .iw-root .cBox.hint { margin: 8px 0 0; color: #5B6B7C; }
+
+/* A cancelled incident report (classic cancel.ts / styles.css): no project or claim adds. */
+.iw-locked .irProj-add,
+.iw-locked .irClaims-btn { display: none !important; }

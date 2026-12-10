@@ -187,7 +187,12 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
     const text = classicText(field, value, mf?.rawType)
     // The status reports (view-only capex / R&M project status) badge the read-only Status field.
     if (pillStatus && field.key === 'status' && text) return <div className="rform__static"><StatusPill label={text} /></div>
-    if (pillStatus && field.key === 'irStatus' && text) return <div className="rform__static"><StatusPill label={text} kind="incident" /></div>
+    if (pillStatus && field.key === 'irStatus' && text) return (
+      <div className="rform__static">
+        <StatusPill label={text} kind="incident" />
+        {text === 'Cancelled' && <div className="irCancel-note">This incident report was cancelled and cannot be edited.</div>}
+      </div>
+    )
     // An empty read-only field prints the platform's placeholder.
     if (!text) return <div className="rform__static"><span className="inactive">[<i>no data</i>]</span></div>
     return <div className="rform__static">{text}</div>

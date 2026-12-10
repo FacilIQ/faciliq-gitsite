@@ -19,6 +19,8 @@ export interface IncidentPanelsProps {
   entryId: string
   /** Whether the incident editor has unsaved edits. */
   isDirty: () => boolean
+  /** A cancelled incident report: + R&M / + CapEx Project and + Add claim are hidden, as classic. */
+  cancelled?: boolean
 }
 
 const PERSON_LABEL: Record<PersonForm, string> = { individualsInvolved: 'individual', witnesses: 'witness' }
@@ -29,7 +31,7 @@ const PERSON_LABEL: Record<PersonForm, string> = { individualsInvolved: 'individ
  * incident-report-master-merge), rendered by their own server code in the Maestro (claims by the
  * classic /b/claims) and driven by their ported page scripts. See ./mount.ts and ./claims.ts.
  */
-export default function IncidentPanels({ recordId, entryId, isDirty }: IncidentPanelsProps) {
+export default function IncidentPanels({ recordId, entryId, isDirty, cancelled = false }: IncidentPanelsProps) {
   const navigate = useNavigate()
   const [data, setData] = useState<WidgetsData | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
@@ -97,14 +99,14 @@ export default function IncidentPanels({ recordId, entryId, isDirty }: IncidentP
         <div className="iw-root">{state}<div ref={witRef} /></div>
       </InSlot>
       <InSlot name="irProjects" fallback={
-        <Card><section className="fsection" aria-label="Projects created"><div className="iw-root">{state}<div ref={projRef} /></div></section></Card>
+        <Card><section className="fsection" aria-label="Projects created"><div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={projRef} /></div></section></Card>
       }>
-        <div className="iw-root">{state}<div ref={projRef} /></div>
+        <div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={projRef} /></div>
       </InSlot>
       <InSlot name="claims" fallback={
-        <div hidden={!claimsOn}><Card><section className="fsection" aria-label="Claims"><div className="iw-root" ref={claimsRef} /></section></Card></div>
+        <div hidden={!claimsOn}><Card><section className="fsection" aria-label="Claims"><div className={`iw-root${cancelled ? ' iw-locked' : ''}`} ref={claimsRef} /></section></Card></div>
       }>
-        <div className="iw-root" hidden={!claimsOn} ref={claimsRef} />
+        <div className={`iw-root${cancelled ? ' iw-locked' : ''}`} hidden={!claimsOn} ref={claimsRef} />
       </InSlot>
       <Modal
         open={!!person}

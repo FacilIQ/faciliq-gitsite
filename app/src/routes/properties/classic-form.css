@@ -170,3 +170,6 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
    stylesheet's .hide (the "id hide" column, hidden dropzone holders). */
 .classicMerge .hide { display: none !important; }
 .classicMerge .dropzone.packetDropzone { border: 1px dashed #b8c2cc; border-radius: 4px; padding: 14px; text-align: center; cursor: pointer; margin: 6px 0 12px; }
+
+/* Under a Cancelled incident report status (classic incident-report-master-merge .irCancel-note). */
+.irCancel-note { margin-top: 6px; color: #5B6B7C; font-size: 12px; }

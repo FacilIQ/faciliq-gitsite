@@ -738,8 +738,10 @@ function ContactDialog({ recordId, row, onClose, onDone }: { recordId: string; r
   )
 }
 
-export default function EntryAttachments({ recordId, form, entryId }: { recordId: string; form: string; entryId: string }) {
-  const [data, setData] = useState<Attachments | null>(null)
+export default function EntryAttachments({ recordId, form, entryId, readOnly = false }: { recordId: string; form: string; entryId: string; readOnly?: boolean }) {
+  const [loaded, setData] = useState<Attachments | null>(null)
+  // A cancelled incident report: no adds, edits or deletes (classic hides them and makes the page inert).
+  const data = loaded && readOnly ? { ...loaded, canAdd: false, canEdit: false, canDelete: false, canEditActionItems: false } : loaded
   const [error, setError] = useState('')
   const [adding, setAdding] = useState<Kind | null>(null)
   const [addType, setAddType] = useState<string | null>(null)
