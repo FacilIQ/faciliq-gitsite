@@ -414,6 +414,23 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     case 'moveProjectTimeline':
       // Classic shows the button to anyone viewing an approved project; the write needs edit access.
       return ctx.facts.status === 'approved' && ctx.canWrite ? { node: <Reschedule ctx={ctx} /> } : null
+    case 'userProfLocAndTitle': {
+      // User Profile Location and Title (user-prof-loc-and-title, stored values): "<unit, or the one
+      // property, or Multiple properties>: <title>", else nothing; label in the label column.
+      const names = (k: string): string[] => {
+        const f = ctx.entry.fields[k]
+        if (!f) return []
+        const ids = Array.isArray(f.value) ? (f.value as unknown[]).map(String) : f.value ? [String(f.value)] : []
+        const byId = new Map((f.options ?? []).map(o => [o.value, o.label]))
+        const out = ids.map(id => byId.get(id) ?? '').filter(Boolean)
+        return out.length || !ids.length ? out : (f.display ? String(f.display).split(/,s*/) : [])
+      }
+      const loc = names('location')
+      const props = names('propLocation')
+      const title = names('unitHeadTitle')
+      const text = (loc.length || props.length) && title.length ? (loc[0] ? loc[0] : props.length === 1 ? props[0] : 'Multiple properties') + ': ' + title[0] : ''
+      return { label: r.mf.label, node: <>{text}<br /><br /></> }
+    }
     case 'expectedLifeMerge': {
       const node = expectedLife(ctx.owned(r.mf.key), ctx)
       return node ? { label: r.mf.label, node } : null
