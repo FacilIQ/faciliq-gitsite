@@ -116,7 +116,7 @@
 .rform .boldPlus { font-weight: 700; }
 .rform .cBox.hint, .rform .hint { padding: 12px 0; color: #333; }
 /* Classic's empty list: "No Entries Found" in italics, indented under its section. */
-.rform .groupedRow > .cBox.hint, .rform .eatt__list > .cBox.hint { padding: 12px 12px; font-style: italic; }
+.rform .groupedRow > .cBox.hint, .rform .eatt__list > .cBox.hint, .rform .photoTypeList > .cBox.hint { padding: 12px 12px; font-style: italic; }
 .rform__list { margin: 0; }
 
 /* A report row whose panel draws nothing (classic prints an empty row; here it takes no space). */
