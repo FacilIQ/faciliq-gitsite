@@ -5,6 +5,7 @@ import FieldValue from '../../components/FieldValue'
 import EntryAttachments, { ATTACHMENT_FORMS } from './EntryAttachments'
 import BuildingSystemPanel from './BuildingSystemPanel'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
+import { formatText } from '../../lib/textFormats'
 import { blankEntry, classicRows, entryTitle, fieldIndex, isSmartHide, manifestFor, ownedFields, type ViewItem } from '../../lib/manifest'
 import ClassicForm, { ClassicInput, type MergeSlot } from './ClassicForm'
 import { defaultMerge, reportFid } from './mergeRows'
@@ -588,8 +589,24 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       setBanner({ tone: 'alert', text: `Not saved. Fill in: ${missing.map(i => i.field.label).join(', ')}.` })
       return
     }
+    // Classic's text formats (phone, state, zip, URL, email): its value as classic would store it,
+    // and classic's message when it cannot be read (the platform refuses such a value).
+    const formatted: Values = {}
+    const badFormat: Record<string, string> = {}
+    for (const f of changed) {
+      const tf = mIdx?.get(f.key)?.textFormat
+      if (!tf || tf === 'NONE' || typeof draft[f.key] !== 'string') continue
+      const r = formatText(tf, draft[f.key] as string)
+      if (r.error) badFormat[f.key] = r.error
+      else formatted[f.key] = r.value
+    }
+    if (Object.keys(badFormat).length) {
+      setFieldErrors(badFormat)
+      setBanner({ tone: 'alert', text: `Not saved. Check: ${changed.filter(f => badFormat[f.key]).map(f => f.label).join(', ')}.` })
+      return
+    }
     const values: Values = {}
-    for (const f of changed) values[f.key] = outgoing(fieldKind(f.type), draft[f.key])
+    for (const f of changed) values[f.key] = outgoing(fieldKind(f.type), f.key in formatted ? formatted[f.key] : draft[f.key])
     setSaving(true)
     setBanner(null)
     setFieldErrors({})

@@ -14,6 +14,7 @@ import { StatusPill } from './mergeRows'
 import { Modal } from '../../ui'
 import './classic-form.css'
 import { AutoHide } from './slots'
+import { formatText } from '../../lib/textFormats'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -344,7 +345,12 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
       return (
         <>
           <input id={id} type="text" className={`rform__input${invalid}`} style={{ width: `${Math.min(Math.round(size * 7.06 + 36.5), 640)}px` }}
-            placeholder={mf?.placeholder} value={value === null || value === undefined ? '' : String(value)} onChange={e => onChange(e.target.value)} />
+            placeholder={mf?.placeholder} value={value === null || value === undefined ? '' : String(value)} onChange={e => onChange(e.target.value)}
+            onBlur={mf?.textFormat && mf.textFormat !== 'NONE' ? e => {
+              // Classic reformats a phone / state / zip / URL / email field when it changes (FormValidator).
+              const f = formatText(mf.textFormat, e.target.value)
+              if (f.value !== e.target.value) onChange(f.value)
+            } : undefined} />
           {errEl}
         </>
       )
