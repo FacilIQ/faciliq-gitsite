@@ -437,6 +437,8 @@ export function classicRows(form: string, entry: Entry, values: Record<string, u
     if (!rows.length) return
     if (s.label && !s.continued) {
       if (s.showWhen && walk(s.showWhen, s.parent, idx, values) === 'hidden') { out.push(...rows); return }
+      // The header's own field control (classic draws its cell "hide hidden"); its rows still show.
+      if (s.hidden || (s.control && manifestControl({ key: s.headerKey ?? '', label: s.label, type: 'other', control: s.control } as ManifestField, stored) === 'hidden')) { out.push(...rows); return }
       out.push({ kind: 'section', id: `s${i}`, label: s.label, nested: (s.depth ?? 0) > 0 })
     }
     out.push(...rows)

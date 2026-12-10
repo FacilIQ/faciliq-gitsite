@@ -80,6 +80,9 @@ export interface ManifestSection {
   continued?: boolean;
   showWhen?: { field: string | null; equals: (string | boolean)[] };
   headerKey?: string;
+  /** The header's field control: HIDDEN_DEFAULT (hidden) or CUSTOM. */
+  hidden?: boolean;
+  control?: ManifestField["control"];
   depth?: number;
   parent?: string;
   fields: ManifestField[];

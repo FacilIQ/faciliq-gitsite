@@ -176,3 +176,9 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 
 /* The contractor's own record: classic's contractor site styles report section titles plain (13.33px, normal weight, as typed). */
 .cself .rform .sectionTitle label { text-transform: none; font-size: 13.333px; font-weight: 400; margin: 0; }
+
+/* Classic's site header (<style id="ptuc-label-case">) sets every form label in sentence case:
+   lowercase, first letter capital. Acronym labels (EIN) keep their stored case. */
+.rform td.rform__label .rform__lbl { display: inline-block; text-transform: lowercase; }
+.rform td.rform__label .rform__lbl::first-letter { text-transform: uppercase; }
+.rform tr[data-key="einNumber"] > td.rform__label .rform__lbl { text-transform: none; }
