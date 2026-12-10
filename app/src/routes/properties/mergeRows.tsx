@@ -86,6 +86,12 @@ const SLOT_BY_REPORT: Record<string, string> = {
   assetInfoPopulation: 'buildingSystem',
   buildingProjects: 'buildingProjects',
   invoiceLienUpload: 'documents',
+  // Property Information.
+  rmPropertyLevelBudget: 'rmBudgets',
+  propertyActiveContractors: 'activeContractors',
+  propertyManagementContactsEditor: 'mgmtContacts',
+  propertyInsuranceDocumentsEditor: 'insuranceDocs',
+  insuranceDocumentsWidget: 'insuranceDocs',
 }
 
 export interface MergeCtx {
@@ -283,7 +289,7 @@ function WorkDateParts({ ctx }: { ctx: MergeCtx }) {
 export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
   // R&M's FSM signature report has no FID; it is the same widget as the Projects one.
   const label = r.mf.mergeReport?.label ?? ''
-  const fid = reportFid(r.mf) || (/fsm signature/i.test(label) ? 'fsmSignature' : /^action item r&m add$/i.test(label) ? 'actionItemRmAdd' : /^asset header$/i.test(label) ? 'assetHeader' : /^building header$/i.test(label) ? 'buildingHeader' : /^building projects$/i.test(label) ? 'buildingProjects' : /^invoice breadcrumb$/i.test(label) ? 'invoiceBreadcrumb' : '')
+  const fid = reportFid(r.mf) || (/fsm signature/i.test(label) ? 'fsmSignature' : /^action item r&m add$/i.test(label) ? 'actionItemRmAdd' : /^asset header$/i.test(label) ? 'assetHeader' : /^building header$/i.test(label) ? 'buildingHeader' : /^building projects$/i.test(label) ? 'buildingProjects' : /^invoice breadcrumb$/i.test(label) ? 'invoiceBreadcrumb' : /^r&m budgets$/i.test(label) ? 'rmPropertyLevelBudget' : /^property active contractors$/i.test(label) ? 'propertyActiveContractors' : '')
   const slot = SLOT_BY_REPORT[fid]
   // Invoice upload: the lien release notice prints above the documents list, as classic.
   if (fid === 'invoiceLienUpload') return { node: <><LienNotice ctx={ctx} /><SlotTarget name={slot} /></> }

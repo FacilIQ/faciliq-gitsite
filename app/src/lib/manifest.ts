@@ -402,7 +402,9 @@ export function classicRows(form: string, entry: Entry, values: Record<string, u
   m.sections.forEach((s, i) => {
     const rows: ClassicRow[] = []
     for (const mf of s.fields) {
-      if (mf.hidden || hide.includes(mf.key)) continue
+      // A script-data field (system) is shown when the Maestro sent it: classic shows those to supers.
+      const sent = (mf as { system?: boolean }).system && entry.fields[mf.key] !== undefined
+      if ((mf.hidden && !sent) || hide.includes(mf.key)) continue
       if (mf.type === 'grouper' || isGeneratedRelationship(mf)) continue
       if (mf.type === 'other' && !mf.staticContent) continue
       // The field's own chain only: a nested header hidden by its showWhen (Projects "Invoice &

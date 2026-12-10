@@ -284,6 +284,11 @@ function canEdit(item: ViewItem, server: Field | undefined, stored: Values, lock
 /** Required on this tenant (Maestro), else as the manifest was generated. */
 const isRequired = (item: ViewItem) => item.field.required ?? !!item.mf?.required
 
+/** Document fields drawn as the classic upload box (the Maestro fieldUpload allowlist). */
+const UPLOAD_FIELDS: Record<string, string[]> = { propertyInformation: ['propertyPhoto'], propertyInsuranceDocuments: ['document'] }
+/** Upload fields classic leaves editable once set (Clear, then a new upload). */
+const UPLOAD_CLEARABLE: Record<string, string[]> = { propertyInsuranceDocuments: ['document'] }
+
 export interface EntryEditorProps {
   recordId: string
   form: string
@@ -663,6 +668,7 @@ export function EntryEditor({ recordId, form, entryId, flash, onCancel, onSaved,
         sectionTools={sectionTools}
         hiddenOptions={hiddenOptions}
         pillStatus={form === 'projects' || form === 'maintenanceReq' || form === 'incidentReport'}
+        upload={!viewOnly && !creating && UPLOAD_FIELDS[form] ? { keys: UPLOAD_FIELDS[form], recordId, form, entryId: entry.id, clearable: UPLOAD_CLEARABLE[form] } : null}
       />
       {(anyWritable || onCancel) && (
         <div className="formactions">

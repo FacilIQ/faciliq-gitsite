@@ -361,6 +361,10 @@ const FORM_LABELS: Record<string, string> = {
   contacts: 'Contacts',
   propertyInfo: 'Property Info',
   budgets: 'Budgets',
+  // Property Information's lists (classic form names).
+  rmPropertyBudget: 'R&M Yearly Property Budget',
+  propertyActiveContractors: 'Property active contractors',
+  propertyInsuranceDocuments: 'Property Insurance Documents',
 }
 
 /** A readable label for a form name: the table above, else split camelCase. */

@@ -52,7 +52,7 @@ function rowIcon(name: 'pencil' | 'trash', title: string): HTMLElement {
  * section follows (ExternalNotes).
  */
 
-export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings', 'propertyInvoices']
+export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings', 'propertyInvoices', 'propertyInformation', 'rmPropertyBudget']
 /** Forms whose document uploads carry a fixed type per button (invoice: + Invoice, + Lien Release). */
 const FIXED_DOC_TYPES: Record<string, Array<{ type: string; label: string; title: string }>> = {
   propertyInvoices: [
@@ -88,7 +88,30 @@ interface Attachments {
   docTypes: string[]
   errors: string[]
   /** Assets: the Capex Projects / R&M Projects lists (null where the caller cannot reach the form). */
-  projectLists?: { capex?: ProjectList | null; rm?: ProjectList | null; building?: ProjectList | null } | null
+  projectLists?: {
+    capex?: ProjectList | null
+    rm?: ProjectList | null
+    building?: ProjectList | null
+    /** Property Information: R&M Yearly Budgets (null on No Access), Active contractors, Management Contacts. */
+    rmBudget?: ProjectList | null
+    activeContractor?: ProjectList | null
+    contacts?: { rows: Contact[]; canEdit: boolean } | null
+    insurance?: { rows: InsuranceDoc[]; canEdit: boolean } | null
+  } | null
+}
+
+interface InsuranceDoc {
+  id: string
+  url: string
+  file: string
+  name: string
+  date: string
+}
+
+interface Contact {
+  id: string
+  role: string
+  name: string
 }
 
 interface ProjectList {
@@ -97,9 +120,11 @@ interface ProjectList {
   rows: Array<{ id: string }>
 }
 
-type Kind = 'note' | 'document' | 'photo' | 'actionItem' | 'project' | 'rmItem' | 'buildingProject'
+type Kind = 'note' | 'document' | 'photo' | 'actionItem' | 'project' | 'rmItem' | 'buildingProject' | 'rmBudget' | 'activeContractor' | 'contact' | 'insuranceDoc'
 /** The form a project list's rows open in. */
-const LIST_ENTRY_FORM: Partial<Record<Kind, string>> = { actionItem: 'actionItemsForm', project: 'projects', rmItem: 'maintenanceReq', buildingProject: 'projects' }
+const LIST_ENTRY_FORM: Partial<Record<Kind, string>> = { actionItem: 'actionItemsForm', project: 'projects', rmItem: 'maintenanceReq', buildingProject: 'projects', rmBudget: 'rmPropertyBudget', activeContractor: 'propertyActiveContractors', insuranceDoc: 'propertyInsuranceDocuments' }
+/** Property Information's own lists: deleted through propertyListDelete. */
+const PROPERTY_LIST_FORM: Partial<Record<Kind, string>> = { rmBudget: 'rmPropertyBudget', activeContractor: 'propertyActiveContractors', contact: 'propertyManagementContacts', insuranceDoc: 'propertyInsuranceDocuments' }
 type RowAction = { act: 'edit' | 'delete'; kind: Kind; id: string } | { act: 'share'; kind: 'photo'; id: string; show: boolean }
 type Target = { recordId: string; form: string; entryId: string }
 
@@ -179,7 +204,7 @@ function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }
         a.appendChild(rowIcon('pencil', 'Edit'))
         cell.appendChild(a)
       }
-      if (canDelete && kind !== 'actionItem') cell.appendChild(rowButton('delete', id, 'Delete'))
+      if (canDelete && kind !== 'actionItem' && !PROPERTY_LIST_FORM[kind]) cell.appendChild(rowButton('delete', id, 'Delete'))
     })
     // Action items keep classic's own Delete column: its trash runs the SPA delete.
     list.querySelectorAll<HTMLElement>('td.Delete').forEach(cell => {
@@ -189,6 +214,16 @@ function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onAction }
       const id = /'([0-9A-Za-z_]+)'\)\s*$/.exec(raw)?.[1] || ''
       cell.replaceChildren()
       if (kind === 'actionItem' && canEdit && id && listed.has(id)) cell.appendChild(rowButton('delete', id, 'Delete'))
+      // Property Information lists: classic's own Delete column links to the row's deleteUrl (_id2).
+      if (PROPERTY_LIST_FORM[kind] && canDelete) {
+        let rid = ''
+        try {
+          rid = new URL(raw, CLASSIC_ORIGIN).searchParams.get('_id2') || ''
+        } catch {
+          rid = ''
+        }
+        if (rid && listed.has(rid)) cell.appendChild(rowButton('delete', rid, 'Delete'))
+      }
     })
     // Files and the classic photo Edit open in a new tab.
     list.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
@@ -487,7 +522,7 @@ function EditDialog({ kind, row, target, onClose, onDone }: {
   )
 }
 
-const NOUN: Record<Kind, string> = { note: 'note', document: 'document', photo: 'photo', actionItem: 'action item', project: 'project', rmItem: 'R&M item', buildingProject: 'project' }
+const NOUN: Record<Kind, string> = { note: 'note', document: 'document', photo: 'photo', actionItem: 'action item', project: 'project', rmItem: 'R&M item', buildingProject: 'project', rmBudget: 'budget', activeContractor: 'contractor', contact: 'contact', insuranceDoc: 'insurance document' }
 
 function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
   kind: Kind
@@ -504,6 +539,7 @@ function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
     setBusy(true)
     try {
       if (kind === 'actionItem') await maestroPost('actionItemDelete', { recordId: target.recordId, entryId: rowId })
+      else if (PROPERTY_LIST_FORM[kind]) await maestroPost('propertyListDelete', { recordId: target.recordId, form: PROPERTY_LIST_FORM[kind], rowId })
       else await maestroPost('entryAttachmentDelete', { ...target, kind, rowId })
       onDone(`The ${NOUN[kind]} was deleted.`)
     } catch (e) {
@@ -525,14 +561,182 @@ function DeleteDialog({ kind, label, rowId, target, onClose, onDone }: {
       <div className="eatt__form">
         {error && <div className="banner banner--alert" role="alert">{error}</div>}
         {label && <p className="eatt__quote">{label}</p>}
-        <p>It goes to the platform's trash, as a delete on the classic page does.</p>
+        <p>{kind === 'contact' ? 'This cannot be undone.' : "It goes to the platform's trash, as a delete on the classic page does."}</p>
       </div>
     </Modal>
   )
 }
 
 /** The form row (merge report) each list draws in on the classic page. */
-const SLOT_OF: Record<Kind, string> = { note: 'notes', document: 'documents', photo: 'photos', actionItem: 'actionItems', project: 'capexProjects', rmItem: 'rmProjects', buildingProject: 'buildingProjects' }
+const SLOT_OF: Record<Kind, string> = { note: 'notes', document: 'documents', photo: 'photos', actionItem: 'actionItems', project: 'capexProjects', rmItem: 'rmProjects', buildingProject: 'buildingProjects', rmBudget: 'rmBudgets', activeContractor: 'activeContractors', contact: 'mgmtContacts', insuranceDoc: 'insuranceDocs' }
+
+/** property-insurance-documents-editor: + Document at the right, then Document / Name / Date rows with Edit and Delete. */
+function InsuranceDocs({ list, onAdd, onEdit, onDelete }: {
+  list: { rows: InsuranceDoc[]; canEdit: boolean }
+  onAdd: () => void
+  onEdit: (row: InsuranceDoc) => void
+  onDelete: (row: InsuranceDoc) => void
+}) {
+  return (
+    <div className="insuranceDocs">
+      <div className="insuranceDocsBar">
+        {list.canEdit && (
+          <button type="button" className="btn btn-default" onClick={onAdd}>
+            <span className="insuranceDocsPlus">+</span> Document
+          </button>
+        )}
+      </div>
+      {list.rows.length ? (
+        <table className="table table-striped table-condensed notesTable">
+          <thead><tr><th>Document</th><th>Name</th><th>Date</th><th></th><th></th></tr></thead>
+          <tbody>
+            {list.rows.map(r => (
+              <tr key={r.id}>
+                <td>{r.url ? <a href={CLASSIC_ORIGIN + r.url} target="_blank" rel="noopener">{r.file || 'file'}</a> : <span className="inactive">[<i>no data</i>]</span>}</td>
+                <td>{r.name}</td>
+                <td>{r.date || <span className="inactive">[<i>no data</i>]</span>}</td>
+                <td className="linkCol">{list.canEdit && <button type="button" className="linkbtn eatt__rowbtn" title="Edit" aria-label="Edit" onClick={() => onEdit(r)}><img src={CLASSIC_ORIGIN + '/images/icons/relate-icons/pencil.svg'} className="svg" alt="" /></button>}</td>
+                <td className="linkCol">{list.canEdit && <button type="button" className="linkbtn eatt__rowbtn" title="Delete" aria-label="Delete" onClick={() => onDelete(r)}><img src={CLASSIC_ORIGIN + '/images/icons/relate-icons/trash.svg'} className="svg" alt="" /></button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <div className="cBox hint">No documents uploaded</div>}
+    </div>
+  )
+}
+
+/** + Document: the classic new entry's fields (Document, Name, Date), stored in one request (insuranceDocAdd). */
+function InsuranceDocDialog({ recordId, onClose, onDone }: { recordId: string; onClose: () => void; onDone: (message: string) => void }) {
+  const [file, setFile] = useState<File | null>(null)
+  const [name, setName] = useState('')
+  const [date, setDate] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const submit = async () => {
+    if (!file) {
+      setError('Choose a file.')
+      return
+    }
+    setError('')
+    setBusy(true)
+    try {
+      const body = new FormData()
+      body.append('file', file, file.name)
+      const qs = new URLSearchParams({ action: 'insuranceDocAdd', recordId, documentName: name.trim(), date })
+      const res = await fetch('/b/faciliqMaestro?' + qs.toString(), { method: 'POST', credentials: 'same-origin', body })
+      const text = await res.text()
+      let detail = ''
+      try {
+        const j = JSON.parse(text)
+        if (j.ok === false) detail = String(j.detail || j.error || 'The upload failed.')
+      } catch {
+        if (!res.ok) detail = 'The upload failed.'
+      }
+      if (detail) setError(detail)
+      else onDone('The document was added.')
+    } catch {
+      setError('Could not reach the server.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal
+      open
+      title="Add an insurance document"
+      onClose={onClose}
+      footer={<>
+        <Button variant="secondary" onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button loading={busy} onClick={() => void submit()}>Save</Button>
+      </>}
+    >
+      <div className="eatt__form">
+        {error && <div className="banner banner--alert" role="alert">{error}</div>}
+        <FormField label="Document" required>
+          {ids => <input id={ids.id} type="file" onChange={e => setFile(e.target.files?.[0] ?? null)} />}
+        </FormField>
+        <TextInput label="Name" value={name} onChange={setName} />
+        <DateInput label="Date" value={date} onChange={setDate} />
+      </div>
+    </Modal>
+  )
+}
+
+/** property-management-contacts: Role / Name rows with Edit and Delete, + Add contact (a Name / Role dialog). */
+function ManagementContacts({ list, onEdit, onDelete }: {
+  list: { rows: Contact[]; canEdit: boolean }
+  onEdit: (row: Contact | null) => void
+  onDelete: (row: Contact) => void
+}) {
+  return (
+    <div className="notesHeader" id="mgmtContacts">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <strong>Management Contacts</strong>
+        {list.canEdit && (
+          <button type="button" className="btn btn-default addNotesButton" onClick={() => onEdit(null)}>
+            <span className="boldPlus">+</span> Add contact
+          </button>
+        )}
+      </div>
+      {list.rows.length ? (
+        <table className="table table-striped table-condensed notesTable">
+          <thead><tr><th>Role</th><th>Name</th><th></th><th></th></tr></thead>
+          <tbody>
+            {list.rows.map(r => (
+              <tr key={r.id}>
+                <td>{r.role}</td>
+                <td>{r.name}</td>
+                <td className="linkCol">{list.canEdit && <button type="button" className="linkbtn eatt__rowbtn" title="Edit" aria-label="Edit" onClick={() => onEdit(r)}><img src={CLASSIC_ORIGIN + '/images/icons/relate-icons/pencil.svg'} className="svg" alt="" /></button>}</td>
+                <td className="linkCol">{list.canEdit && <button type="button" className="linkbtn eatt__rowbtn" title="Delete" aria-label="Delete" onClick={() => onDelete(r)}><img src={CLASSIC_ORIGIN + '/images/icons/relate-icons/trash.svg'} className="svg" alt="" /></button>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <div className="cBox hint">No contacts added</div>}
+    </div>
+  )
+}
+
+function ContactDialog({ recordId, row, onClose, onDone }: { recordId: string; row: Contact | null; onClose: () => void; onDone: (message: string) => void }) {
+  const [name, setName] = useState(row?.name ?? '')
+  const [role, setRole] = useState(row?.role ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const submit = async () => {
+    if (!name.trim() || !role.trim()) {
+      setError('Name and role are required')
+      return
+    }
+    setError('')
+    setBusy(true)
+    try {
+      await maestroPost('managementContactSave', { recordId, rowId: row?.id ?? '', name: name.trim(), role: role.trim() })
+      onDone(row ? 'The contact was saved.' : 'The contact was added.')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save. Try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal
+      open
+      title={row ? 'Edit contact' : 'Add contact'}
+      onClose={onClose}
+      footer={<>
+        <Button variant="secondary" onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button loading={busy} onClick={() => void submit()}>Save</Button>
+      </>}
+    >
+      <div className="eatt__form">
+        {error && <div className="banner banner--alert" role="alert">{error}</div>}
+        <TextInput label="Name" required value={name} onChange={setName} />
+        <TextInput label="Role" required value={role} onChange={setRole} />
+      </div>
+    </Modal>
+  )
+}
 
 export default function EntryAttachments({ recordId, form, entryId }: { recordId: string; form: string; entryId: string }) {
   const [data, setData] = useState<Attachments | null>(null)
@@ -543,6 +747,8 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
   const [editing, setEditing] = useState<{ kind: 'note' | 'document'; row: { id: string; date?: string; note?: string; name?: string } } | null>(null)
   const [deleting, setDeleting] = useState<{ kind: Kind; id: string; label: string } | null>(null)
   const [notice, setNotice] = useState('')
+  const [contact, setContact] = useState<{ row: Contact | null } | null>(null)
+  const [addingInsurance, setAddingInsurance] = useState(false)
   const [rowError, setRowError] = useState('')
   const target: Target = { recordId, form, entryId }
 
@@ -592,6 +798,9 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
     { kind: 'rmItem' as Kind, title: 'R&M Projects', list: pl.rm ?? null, add: 'R&M Project', form: 'maintenanceReq' },
     // building-projects: one table over the building's assets, no + button.
     { kind: 'buildingProject' as Kind, title: 'Projects', list: pl.building ?? null, add: '', form: 'projects' },
+    // Property Information (rm-property-level-budget, property-active-contractors): + opens a new row.
+    { kind: 'rmBudget' as Kind, title: 'R&M Yearly Budgets', list: pl.rmBudget ?? null, add: 'Budget', form: 'rmPropertyBudget' },
+    { kind: 'activeContractor' as Kind, title: 'Active contractors', list: pl.activeContractor ?? null, add: 'Contractor', form: 'propertyActiveContractors' },
   ] : []
   const sections: Array<{ kind: Kind; title: string; html: string | null; add: string; ids: string }> = [
     { kind: 'actionItem', title: 'Attached Action Items', html: data.actionItems ?? null, add: '+ Action Item', ids: (data.rows.actionItems ?? []).map(r => r.id).join(' ') },
@@ -646,13 +855,15 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
           </InSlot>
         )
       })}
-      {projectSections.filter(s => s.list).map(s => {
+      {/* A Property Information list whose classic report throws prints nothing there either. */}
+      {projectSections.filter(s => s.list && !(PROPERTY_LIST_FORM[s.kind] && !s.list.html)).map(s => {
         const l = s.list!
         // Classic (global-projects-merge / global-rmitems-merge): + opens a new entry on this asset;
         // asset-header empties Edit / Delete and hides + for View Only.
-        const list = <ClassicList html={l.html} label={s.title} kind={s.kind} rowIds={l.rows.map(r => r.id).join(' ')} canEdit={l.canEdit} canDelete={false} onAction={onAction} />
+        const own = !!PROPERTY_LIST_FORM[s.kind]
+        const list = <ClassicList html={l.html} label={s.title} kind={s.kind} rowIds={l.rows.map(r => r.id).join(' ')} canEdit={l.canEdit} canDelete={own && l.canEdit} onAction={onAction} />
         const add = l.canEdit && s.add ? (
-          <button type="button" className="btn btn-default" onClick={() => navigate(`/properties/${recordId}/${s.form}/new?asset=${encodeURIComponent(entryId)}`)}>
+          <button type="button" className="btn btn-default" onClick={() => navigate(own ? `/properties/${recordId}/${s.form}/new` : `/properties/${recordId}/${s.form}/new?asset=${encodeURIComponent(entryId)}`)}>
             <span className="boldPlus">+</span> {s.add}
           </button>
         ) : undefined
@@ -662,6 +873,18 @@ export default function EntryAttachments({ recordId, form, entryId }: { recordId
           </InSlot>
         )
       })}
+      {pl?.contacts && (
+        <InSlot name="mgmtContacts" fallback={<Card title="Management Contacts"><ManagementContacts list={pl.contacts} onEdit={r => setContact({ row: r })} onDelete={r => setDeleting({ kind: 'contact', id: r.id, label: r.role + ' ' + r.name })} /></Card>}>
+          <ManagementContacts list={pl.contacts} onEdit={r => setContact({ row: r })} onDelete={r => setDeleting({ kind: 'contact', id: r.id, label: r.role + ' ' + r.name })} />
+        </InSlot>
+      )}
+      {pl?.insurance && (
+        <InSlot name="insuranceDocs" fallback={<Card title="Insurance Documents"><InsuranceDocs list={pl.insurance} onAdd={() => setAddingInsurance(true)} onEdit={r => navigate(`/properties/${recordId}/propertyInsuranceDocuments/${r.id}`)} onDelete={r => setDeleting({ kind: 'insuranceDoc', id: r.id, label: r.name || r.file })} /></Card>}>
+          <InsuranceDocs list={pl.insurance} onAdd={() => setAddingInsurance(true)} onEdit={r => navigate(`/properties/${recordId}/propertyInsuranceDocuments/${r.id}`)} onDelete={r => setDeleting({ kind: 'insuranceDoc', id: r.id, label: r.name || r.file })} />
+        </InSlot>
+      )}
+      {addingInsurance && <InsuranceDocDialog recordId={recordId} onClose={() => setAddingInsurance(false)} onDone={msg => { setAddingInsurance(false); done(msg) }} />}
+      {contact && <ContactDialog recordId={recordId} row={contact.row} onClose={() => setContact(null)} onDone={msg => { setContact(null); done(msg) }} />}
       {data.external && (
         <InSlot name="externalNotes" fallback={<ExternalNotes recordId={recordId} form={form} entryId={entryId} />}>
           <ExternalNotes recordId={recordId} form={form} entryId={entryId} inForm />

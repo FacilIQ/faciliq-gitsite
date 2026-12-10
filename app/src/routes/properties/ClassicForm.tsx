@@ -5,6 +5,7 @@
  * btn-default caption. Merge-report rows render whatever the page puts in their slot
  * (renderMerge), so a ported widget appears where classic shows it.
  */
+import DocumentUpload, { type UploadTarget } from './DocumentUpload'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ClassicRow, ViewItem } from '../../lib/manifest'
 import { fieldKind, looksLikeHtml, type Field, type SignatureValue } from '../../lib/fields'
@@ -368,6 +369,8 @@ export interface ClassicFormProps {
   pillStatus?: boolean
   /** Whether the label cell prints the field help (classic: the field is writable, even when a field control locks it). Default: editable. */
   helpShown?: (item: ViewItem) => boolean
+  /** Document fields drawn as the classic upload box (Maestro fieldUpload). */
+  upload?: UploadTarget | null
 }
 
 function StaticContent({ html }: { html: string }) {
@@ -376,7 +379,7 @@ function StaticContent({ html }: { html: string }) {
   return <div ref={ref} />
 }
 
-export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions, pillStatus, helpShown }: ClassicFormProps) {
+export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions, pillStatus, helpShown, upload }: ClassicFormProps) {
   return (
     <div className="rform">
       <table className="rform__table">
@@ -421,7 +424,9 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
             const isReq = required(item) && isEditable
             const kind = fieldKind(f.type)
             const wide = mf?.longLabel
-            const cell = (
+            const cell = upload && upload.keys.includes(f.key) ? (
+              <DocumentUpload target={upload} fieldKey={f.key} value={draft[f.key]} />
+            ) : (
               <ClassicInput item={item} value={draft[f.key]} error={errors[f.key]} editable={isEditable} onChange={v => onChange(f.key, v)} hiddenOptions={hiddenOptions?.[f.key]} pillStatus={pillStatus} />
             )
             if (wide) {

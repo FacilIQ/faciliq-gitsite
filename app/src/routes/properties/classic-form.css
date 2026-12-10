@@ -152,3 +152,15 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 .lienReleaseNotice a { color: #0b5f8a; font-weight: 600; text-decoration: underline; }
 .invoiceTypeNote { margin-top: 4px; color: #5B6B7C; font-size: 12px; }
 .invoiceContractPanel.icp-float { position: absolute; width: 300px; margin: 0; z-index: 5; }
+
+/* A document field's upload box (classic staticManage.css). */
+.docFileName { display: inline-flex; align-items: center; background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 4px 8px; margin-right: 8px; min-width: 150px; }
+.docFileName > a, .docFileName > span { flex: 1; }
+.docUploadZone { display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px dashed #ccc; border-radius: 4px; padding: 4px 16px; margin-right: 8px; min-width: 150px; color: #999; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.docUploadZone:hover { border-color: #999; background-color: #f8f8f8; }
+.docUploadZone.drag-over { border-color: #667eea; background-color: #f0f4ff; }
+
+/* property-insurance-documents-editor (its own inline styles). */
+.insuranceDocs { max-width: 100%; overflow: visible; }
+.insuranceDocsBar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 8px; }
+.insuranceDocs td.linkCol { width: 2em; text-align: center; }
