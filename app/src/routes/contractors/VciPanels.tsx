@@ -92,6 +92,31 @@ function ClassicHtml({ html, canDelete, onAct, onPick, onReview, storedNames = f
       a.href = '#'
       a.onclick = e => { e.preventDefault(); cb.current.onAct({ kind: 'delete', id, label: rowFile(tr) || rowName(tr) || 'this document' }) }
     })
+    // Collapsible section headers: classic draws btn_twisty_minus.gif (not served on the GitSite host)
+    // and toggles the section's .groupedRow.<header id> through /jslib/groupingfields.js.
+    el.querySelectorAll<HTMLImageElement>('img[id^="header_"][src*="btn_twisty"]').forEach(img => {
+      const id = img.id
+      const title = img.closest<HTMLElement>('.sectionTitle')
+      const body = el.querySelector<HTMLElement>(`.groupedRow.${CSS.escape(id)}`)
+      const tw = document.createElement('span')
+      tw.style.cssText = 'display:inline-flex;margin:4px;vertical-align:middle'
+      tw.setAttribute('aria-hidden', 'true')
+      const draw = (open: boolean) => {
+        tw.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="#fff" stroke="#6cace4"/><path d="M5 8h6" stroke="#6cace4" stroke-width="1.6"/>' + (open ? '' : '<path d="M8 5v6" stroke="#6cace4" stroke-width="1.6"/>') + '</svg>'
+      }
+      draw(true)
+      img.replaceWith(tw)
+      if (title && body) {
+        title.setAttribute('role', 'button')
+        title.setAttribute('aria-expanded', 'true')
+        title.onclick = () => {
+          const open = body.style.display === 'none'
+          body.style.display = open ? '' : 'none'
+          title.setAttribute('aria-expanded', String(open))
+          draw(open)
+        }
+      }
+    })
     // + Document (Global Documents) and each packet type's dropzone.
     el.querySelectorAll<HTMLElement>('#newEntry, .addDocumentButton').forEach(b => {
       b.onclick = () => cb.current.onPick('')
