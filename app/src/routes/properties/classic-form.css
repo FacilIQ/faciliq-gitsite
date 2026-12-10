@@ -116,7 +116,7 @@
 .rform .boldPlus { font-weight: 700; }
 .rform .cBox.hint, .rform .hint { padding: 12px 0; color: #333; }
 /* Classic's empty list: "No Entries Found" in italics, indented under its section. */
-.rform .groupedRow > .cBox.hint { padding: 12px 12px; font-style: italic; }
+.rform .groupedRow > .cBox.hint, .rform .eatt__list > .cBox.hint { padding: 12px 12px; font-style: italic; }
 .rform__list { margin: 0; }
 
 /* A report row whose panel draws nothing (classic prints an empty row; here it takes no space). */
@@ -181,6 +181,6 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 
 /* Classic's site header (<style id="ptuc-label-case">) sets every form label in sentence case:
    lowercase, first letter capital. Acronym labels (EIN) keep their stored case. */
-.rform td.rform__label .rform__lbl { display: inline-block; text-transform: lowercase; }
-.rform td.rform__label .rform__lbl::first-letter { text-transform: uppercase; }
-.rform tr[data-key="einNumber"] > td.rform__label .rform__lbl { text-transform: none; }
+.rform td.rform__label label, .rform td.rform__label .rform__lbl { display: inline-block; text-transform: lowercase; }
+.rform td.rform__label label::first-letter, .rform td.rform__label .rform__lbl::first-letter { text-transform: uppercase; }
+.rform tr[data-key="einNumber"] > td.rform__label label { text-transform: none; }
