@@ -14,7 +14,7 @@ import './settingsLists.css'
  * (top level admins and supers, as the classic forms) and checks every value before it writes.
  * Lists show what the classic editor shows: entries with a name that are not archived, by sort order.
  * A new entry is created with its fields filled in (the classic page creates a blank row first).
- * The Instruction Template document stays on the classic page.
+ * The type's Instruction Template document uploads and clears here (siteEvalTemplateInstruction).
  */
 
 type Kind = 'type' | 'section' | 'question'
@@ -179,6 +179,54 @@ function Children({ node, kind, onChanged }: { node: Node; kind: Kind; onChanged
   )
 }
 
+/** The type's Instruction Template: the file, Upload (replaces it) and Clear, as its classic document field. */
+function InstructionTemplate({ entryId, instruction, onChanged }: { entryId: string; instruction: { name: string; url: string } | null; onChanged: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const upload = async (file: File | undefined) => {
+    if (!file) return
+    setBusy(true)
+    setMsg(null)
+    try {
+      const fd = new FormData()
+      fd.append('file', file, file.name)
+      const r = await fetch('/b/faciliqMaestro?' + new URLSearchParams({ action: 'siteEvalTemplateInstruction', entryId }), { method: 'POST', body: fd, credentials: 'same-origin' })
+      const j = await r.json().catch(() => null)
+      if (!r.ok || !j?.ok) throw new Error(j?.detail || 'The file was not stored.')
+      setMsg({ ok: true, text: 'Instruction template uploaded.' })
+      onChanged()
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const clear = async () => {
+    setBusy(true)
+    setMsg(null)
+    try {
+      await maestroPost('siteEvalTemplateInstructionClear', { entryId })
+      setMsg({ ok: true, text: 'Instruction template cleared.' })
+      onChanged()
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof ApiError || e instanceof Error ? e.message : String(e) })
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="fsection">
+      {msg && <div className={msg.ok ? 'banner banner--good' : 'banner banner--bad'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</div>}
+      <label className="muted" htmlFor="se-instruction">Instruction Template</label>{' '}
+      {instruction ? <a href={instruction.url} target="_blank" rel="noopener noreferrer">{instruction.name}</a> : <span className="inactive">[no data]</span>}
+      <div>
+        <input id="se-instruction" type="file" disabled={busy} onChange={e => { void upload(e.target.files?.[0]); e.target.value = '' }} />
+        {instruction && <Button variant="secondary" size="sm" disabled={busy} onClick={() => void clear()}>Clear</Button>}
+      </div>
+    </div>
+  )
+}
+
 function NodeView({ entryId }: { entryId: string }) {
   const { data, error, loading, reload } = useMaestro<Node>('siteEvalTemplate', { entryId })
   const classic = useClassic()
@@ -199,13 +247,7 @@ function NodeView({ entryId }: { entryId: string }) {
       />
       <Card>
         <InfoEditor contractorId={entryId} classicUrl={classic} spec={FORMS[data.kind]} api={api} />
-        {data.kind === 'type' && (
-          <p className="muted">
-            Instruction template:{' '}
-            {data.instruction ? <a href={data.instruction.url} target="_blank" rel="noopener noreferrer">{data.instruction.name}</a> : 'none'}
-            {' '}(upload or clear it on the classic page).
-          </p>
-        )}
+        {data.kind === 'type' && <InstructionTemplate entryId={entryId} instruction={data.instruction} onChanged={reload} />}
       </Card>
       {data.addKinds.map(k => <Children key={k} node={data} kind={k} onChanged={reload} />)}
       {data.freeform && <p className="muted">Freeform sections don't have questions. Evaluators add entries instead.</p>}
