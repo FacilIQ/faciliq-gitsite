@@ -88,6 +88,7 @@ function readClassic(list) {
       grouped: !!tr && (tr.classList.contains('groupedRow') || tr.classList.contains('GIndent')),
     }
   }
+  out.__body = { state: 'meta', value: clean(form.innerText) }
   return out
 }
 
@@ -160,6 +161,8 @@ const diffs = []
 for (const f of fields) {
   const c = classic[f.key], s = spa[f.key]
   if (!c || c.state === 'unknown' || c.state === 'owned') continue
+  // A static hint (no field id on classic) that classic shows with the same text.
+  if (c.state === 'absent' && shownS(f.key) && s.value && !s.editable && classic.__body && norm(classic.__body.value).includes(norm(s.value))) continue
   if (shownC(f.key) !== shownS(f.key)) { diffs.push(`${shownC(f.key) ? 'MISSING' : 'EXTRA  '} ${f.key} (${f.label})  classic=${c.state}${c.value ? ` "${c.value.slice(0, 60)}"` : ''}`); continue }
   if (!shownC(f.key)) continue
   if (f.type === 'mergeReport') { if (norm(c.value).replace(/ /g, "") !== norm(s.value).replace(/ /g, "")) diffs.push(`MERGE   ${f.key} (${f.label})\n          classic: ${norm(c.value).slice(0, 110)}\n          spa:     ${norm(s.value).slice(0, 110)}`); continue }

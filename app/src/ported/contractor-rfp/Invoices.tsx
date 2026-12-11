@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { cleanInPlace } from '../../lib/safeHtml'
 import { maestroPost } from '../../api'
 import { Button, Checkbox, DateInput, Modal, MoneyInput, Pill, Select, TextInput } from '../../ui'
 import { ClassicSection } from '../../routes/properties/slots'
@@ -76,7 +77,75 @@ function DocList({ docs, waiting, empty }: { docs: RfpDocument[]; waiting: strin
   )
 }
 
-export default function Invoices({ data, busy, act, reload }: { data: RfpPayload; busy: boolean; act: Act; reload: () => Promise<void> }) {
+/** Classic's delete confirmation (the edit page's delObj with DEL_MSSG). */
+export interface DeleteAsk { title: string; body: ReactNode; confirm: string; danger?: boolean; run: () => Promise<void> }
+
+/**
+ * The classic table global-invoices prints on the job (the Maestro runs it as the contact): its
+ * columns, contract subtotals and totals as they are. Edit opens the invoice here; Delete deletes it
+ * (contractorInvoiceDelete, the platform's own delete check), as classic's pencil and trash do.
+ */
+function ClassicInvoiceList({ html, onEdit, onDelete }: { html: string; onEdit: (id: string) => void; onDelete: (id: string) => void }) {
+  const host = useRef<HTMLDivElement>(null)
+  const edit = useRef(onEdit)
+  edit.current = onEdit
+  const del = useRef(onDelete)
+  del.current = onDelete
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    // Classic's own styles for the table (column widths, subtotal captions); CSS text only.
+    const css = Array.from(doc.querySelectorAll('style')).map(n => n.textContent || '').join(' ')
+    const body = doc.querySelector('.groupedRow') || doc.querySelector('.cBox')
+    el.replaceChildren()
+    if (!body) return
+    body.querySelectorAll('script, link, style').forEach(n => n.remove())
+    cleanInPlace(body)
+    body.querySelectorAll('*').forEach(n => {
+      for (const a of Array.from(n.attributes)) if (/^on/i.test(a.name)) n.removeAttribute(a.name)
+    })
+    body.querySelectorAll<HTMLAnchorElement>('a[href^="/download/"], a[href^="/inline/"], a[href^="/files/"]').forEach(a => {
+      a.target = '_blank'
+      a.rel = 'noopener noreferrer'
+    })
+    const button = (label: string, icon: string, run: () => void) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = 'linkCol crfp__iconBtn'
+      b.title = label
+      b.setAttribute('aria-label', label)
+      const img = document.createElement('img')
+      img.src = '/images/icons/relate-icons/' + icon + '.svg'
+      img.className = 'svg'
+      img.alt = ''
+      b.appendChild(img)
+      b.addEventListener('click', run)
+      return b
+    }
+    body.querySelectorAll('tr').forEach(tr => {
+      const id = (tr.querySelector('td.id')?.textContent || '').trim()
+      const ec = tr.querySelector('td.Edit')
+      const dc = tr.querySelector('td.Delete')
+      const hadEdit = !!ec?.querySelector('a')
+      const hadDel = !!dc?.querySelector('a')
+      ec?.replaceChildren()
+      dc?.replaceChildren()
+      if (!id) return
+      if (ec && hadEdit) ec.appendChild(button('Edit', 'pencil', () => edit.current(id)))
+      if (dc && hadDel) dc.appendChild(button('Delete', 'trash', () => del.current(id)))
+    })
+    if (css) {
+      const st = document.createElement('style')
+      st.textContent = css
+      el.appendChild(st)
+    }
+    el.append(...Array.from(body.childNodes))
+  }, [html])
+  return <div ref={host} className="crfp__invoices" />
+}
+
+export default function Invoices({ data, html, busy, act, reload, setAsk }: { data: RfpPayload; html?: string; busy: boolean; act: Act; reload: () => Promise<void>; setAsk?: (a: DeleteAsk | null) => void }) {
   const policy = data.invoicePolicy
   const [openId, setOpenId] = useState<string | null>(null)
   const [explain, setExplain] = useState('')
@@ -105,7 +174,20 @@ export default function Invoices({ data, busy, act, reload }: { data: RfpPayload
           {' '}{money(policy.allowance.cap)}, of which {money(policy.allowance.invoiced)} is billed and {money(policy.allowance.remaining)} remains.
         </p>
       )}
-      {data.invoices.length === 0 ? (
+      {html ? (
+        <ClassicInvoiceList
+          html={html}
+          onEdit={id => setOpenId(id)}
+          onDelete={id => {
+            const run = () => act(async () => {
+              await maestroPost('contractorInvoiceDelete', { contractorId: data.contractorId, entryId: data.id, invoiceId: id })
+              return 'Invoice deleted'
+            })
+            if (setAsk) setAsk({ title: 'Delete this invoice?', body: 'Are you sure you want to delete this item?', confirm: 'Delete', danger: true, run })
+            else if (window.confirm('Are you sure you want to delete this item?')) void run()
+          }}
+        />
+      ) : data.invoices.length === 0 ? (
         <div className="cBox hint">No Entries Found</div>
       ) : (
         <table className="crfp__table">

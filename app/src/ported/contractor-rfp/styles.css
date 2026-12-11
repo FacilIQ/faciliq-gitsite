@@ -83,3 +83,9 @@
   .crfp tr.vpiCardRow .vpiGrid { grid-template-columns: minmax(0, 1fr); }
   .crfp tr.vpiRow > td.rform__val { padding-right: calc(max(34%, 340px) + 28px); }
 }
+
+/* Attached Invoices: classic's table (global-invoices). Its hidden id column, and the row pencil / trash as buttons. */
+.crfp__invoices .hide { display: none !important; }
+.crfp__invoices .crfp__iconBtn { background: none; border: 0; padding: 0 4px; cursor: pointer; line-height: 1; }
+.crfp__invoices .crfp__iconBtn img { width: 16px; height: 16px; }
+.crfp__invoices .crfp__iconBtn:focus-visible { outline: 2px solid #1D63AE; outline-offset: 2px; }

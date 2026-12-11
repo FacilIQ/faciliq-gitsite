@@ -76,6 +76,8 @@ interface Ask {
 }
 
 interface RfpLists {
+  /** global-invoices on the job, as the contact sees it. */
+  invoices?: string
   notes: string
   documents: string
   photos: string
@@ -177,7 +179,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
         return {
           node: (
             <>
-              <Invoices data={data} busy={busy} act={act} reload={load} />
+              <Invoices data={data} html={lists?.invoices ?? ''} busy={busy} act={act} reload={load} setAsk={setAsk} />
               <JobComplete data={data} sig={entry.fields.jobComplete?.value as SignatureValue | undefined} contractorId={contractorId} busy={busy} act={act} setAsk={setAsk} />
             </>
           ),
