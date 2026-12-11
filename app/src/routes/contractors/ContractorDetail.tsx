@@ -4,8 +4,6 @@ import FieldValue from '../../components/FieldValue'
 import { displayText, type Entry } from '../../lib/fields'
 import useMaestro from '../../lib/useMaestro'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
-import NewContactModal from './NewContactModal'
-import { createContact, getNewContact } from './staffApi'
 import { ContractorFrame } from '../../components/RecordHeader'
 import TrainingTab from './TrainingTab'
 import RecordListTab from '../properties/RecordListTab'
@@ -146,7 +144,7 @@ export default function ContractorDetail() {
         <Tabs tabs={tabs} value={active} onChange={selectTab} label="Contractor sections">
           {[...visited].map(tab => (
             <div key={tab} hidden={tab !== active}>
-              {tab === 'contacts' && <ContactsTab contacts={data.contacts} contractorId={data.id} onAdded={reload} />}
+              {tab === 'contacts' && <ContactsTab contacts={data.contacts} contractorId={data.id} />}
               {tab === 'training' && <TrainingTab contractorId={data.id} />}
               {tab === 'agreements' && (
                 <RecordListTab action="contractorAgreements" params={{ contractorId: data.id }} label="Agreements" noun="agreements" />
@@ -170,9 +168,8 @@ export default function ContractorDetail() {
 const CONTACT_KEYS = ['firstName', 'lastName', 'mobilePhone', 'email', 'user', 'location']
 const CONTACT_HEADERS: Record<string, string> = { firstName: 'First name', lastName: 'Last name', mobilePhone: 'Phone', email: 'Email', user: 'User', location: 'Location' }
 
-function ContactsTab({ contacts, contractorId, onAdded }: { contacts: ContactRow[]; contractorId: string; onAdded: () => void }) {
-  const [adding, setAdding] = useState(false)
-  const [notice, setNotice] = useState('')
+function ContactsTab({ contacts, contractorId }: { contacts: ContactRow[]; contractorId: string }) {
+  const navigate = useNavigate()
   const columns = useMemo<Column<ContactRow>[]>(() => {
     const cols: Column<ContactRow>[] = CONTACT_KEYS.map(k => {
       return {
@@ -203,22 +200,8 @@ function ContactsTab({ contacts, contractorId, onAdded }: { contacts: ContactRow
   return (
     <>
     <div className="tabtools">
-      <button type="button" className="btn btn--secondary btn--sm" onClick={() => { setNotice(''); setAdding(true) }}>+ Contact</button>
+      <button type="button" className="btn btn--secondary btn--sm" onClick={() => navigate(`/contractors/${encodeURIComponent(contractorId)}/contractorContacts/new`)}>+ Contact</button>
     </div>
-    {notice && <div className="banner banner--good" role="status">{notice}</div>}
-    {adding && (
-      <NewContactModal
-        load={() => getNewContact(contractorId)}
-        create={values => createContact(contractorId, values)}
-        onClose={saved => {
-          setAdding(false)
-          if (saved) {
-            setNotice('Contact added.')
-            onAdded()
-          }
-        }}
-      />
-    )}
     <DataTable
       caption="Contacts"
       columns={columns}

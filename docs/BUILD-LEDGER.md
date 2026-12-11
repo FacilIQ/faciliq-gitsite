@@ -405,3 +405,5 @@ Plan: docs/FORM-PARITY-PLAN.md. Owner 12-09: Projects (and other forms) do not m
 - (12-11 PM) New-entry pages say Save (classic), not Create.
 - (12-11 PM) Not done here: the staff contractor record's + Contact is still the dialog.
 - (12-11 PM) Released to the client pilot: release = main, the Maestro deployed there; read-only smoke through the Maestro all 200. Regression on Config before the release: no new differences (two runs re-done after a proxy restart, both clean).
+- (12-11 PM) Staff contractor record: + Contact is a page too (was the dialog); Save and Cancel return to Contacts. Compared: only the user-choice line differs (fixed on "Invite a new User", as on the contractor's page). Missing names/email and a user id are refused.
+- (12-11 PM) Staff contact page for a pending invite now shows Date message sent and Resend email message, as classic (they were missing). Compared on a pending and a linked contact: no differences.

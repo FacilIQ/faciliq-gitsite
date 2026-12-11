@@ -1,5 +1,5 @@
 import { Suspense, lazy, type ComponentType, type ReactNode } from 'react'
-import { Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import type { NavItem, Session } from '../api'
 import { ADMIN_ONLY_IDS, STAFF_NAV, flattenNav, isAdmin, isContractor, navFor } from '../nav'
 import { Card, EmptyState, PageHeader } from '../ui'
@@ -14,7 +14,7 @@ import { IncidentReportsList, OtherReportsList } from './ClassicLinkList'
 import PropertyDetail from './properties/PropertyDetail'
 import { ContractorFrame } from '../components/RecordHeader'
 import PropertyFrame from './properties/PropertyFrame'
-import ContractorDetail, { StaffContractorTabs } from './contractors/ContractorDetail'
+import ContractorDetail, { contractorTabPath, StaffContractorTabs } from './contractors/ContractorDetail'
 import VciPanels from './contractors/VciPanels'
 import { SlotHost } from './properties/slots'
 import { ContractorRecordNav, SelfContactEditPage, SelfContactsPage, SelfInfoPage, SelfTrainingPage } from './contractor-self/ContractorRecord'
@@ -195,10 +195,13 @@ function ContractorDetailView() {
 /** A contractor record's own form (Vendor/Contractor Info) as the classic edit page draws it. */
 function ContractorEntryView() {
   const { id = '', form = '', entryId } = useParams()
+  const navigate = useNavigate()
+  // A contact page returns to Contacts on Save or Cancel, as classic's.
+  const toContacts = form === 'contractorContacts' ? () => navigate(contractorTabPath(id, 'contacts')) : undefined
   return (
     <ContractorFrame contractorId={id} nav={<StaffContractorTabs contractorId={id} value={form === 'vendorContractorInfo' ? 'info' : form === 'contractorContacts' ? 'contacts' : ''} />}>
       <SlotHost key={id + '|' + form + '|' + (entryId || '')}>
-        <EntryEditor kind="contractor" recordId={id} form={form} entryId={entryId} />
+        <EntryEditor kind="contractor" recordId={id} form={form} entryId={entryId} onCancel={toContacts} onSaved={toContacts} />
         {form === 'vendorContractorInfo' && <VciPanels contractorId={id} />}
       </SlotHost>
     </ContractorFrame>

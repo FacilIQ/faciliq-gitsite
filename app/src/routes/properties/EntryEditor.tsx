@@ -438,8 +438,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
           ? { entry: blankEntry(manifest), blank: false }
           : { none: 'The first entry on this form cannot be added here yet. Use the classic FacilIQ page.' }
       }
-      // A self form serves its own blank entry for a new row (a contractor's + Contact).
-      if (kind === 'self') return { entry: first, blank: true }
+      // A contractor-record form serves its own blank entry for a new row (+ Contact, staff or contractor).
+      if (kind === 'self' || kind === 'contractor') return { entry: first, blank: true }
       const one = await maestroGet<FormData>('form', { recordId, form, entryId: first.id })
       // A new entry may be submitted as it is created; the Maestro checks the type rule on save.
       if (one.submit) submit = { key: one.submit.key, blocked: '' }
