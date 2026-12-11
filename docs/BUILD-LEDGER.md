@@ -374,9 +374,10 @@ Plan: docs/FORM-PARITY-PLAN.md. Owner 12-09: Projects (and other forms) do not m
   - Building Projects: explained 12-11 (classic crash, below).
   - Site Evaluations with a linked entry: compared 12-11 (below).
 - (12-11) Open items closed:
-  - Site Evaluations with linked data (photos, notes, pills, links): match, except one label. Classic Config prints "Comments" (the field rename); main's site-audit merge brought back "Notes", which the GitSite prints. Not changed here; needs a decision on which is current.
+  - Site Evaluations with linked data (photos, notes, pills, links): match, except one label. Classic Config prints "Comments" (the field rename); main's site-audit merge brought back "Notes", which the GitSite printed. Decided 12-11: "Comments" (the rename) is current. Restored on a branch off main (draft PR), merged into the Maestro branch; the GitSite prints "Comments", 0 differences on two assets with comments.
   - Money merge tags print as classic (`$0.00`, no markup for an empty money field).
-  - Building Projects: classic shows `out` (TypeError on a summary column with no field). The GitSite's copy guards that column and draws the table. The classic fix is one line in the building-projects report; not made (classic app).
+  - Building Projects: classic shows `out` (TypeError on a summary column with no field). The GitSite's copy guards that column and draws the table. Fixed on classic 12-11 (same one-line guard, its own draft PR; on Config only, now published through git): classic draws the table, 0 differences on both test buildings.
+- (12-11) Released to the client pilot: release = main; the Maestro deployed there with regenerated manifests and the insurance documents / change history wiring (that org has no freeform site evaluations or approval workflows forms, so those stay unwired). Read-only smoke through the Maestro: properties, projects, R&M, external agreements, notes, documents, photos load; no list errors. Not compared against that org's classic pages (no proxy there).
   - Asset Site Evaluations runs only where the org has freeform site evaluations (an org without them has no such widget).
   - Date-times with a zone suffix (`[SystemV/MST7]`) print as classic instead of raw ISO (the strip pattern never matched).
   - Read-only-when-completed: a set date counts as a value (a note's Date is read-only once set, as classic).
