@@ -441,3 +441,30 @@ A closed list. The port is done when every "Port" row is done; nothing is added 
 | 13 | Maintenance Dashboard | Dashboards | Built on a list merge tag an endpoint cannot render; classic shows no rows on Config |
 
 Stays classic by design (not counted): DropZone rows (the GitSite has its own upload), freeform site evaluation sections (Config's classic page runs an unmerged branch; the GitSite follows main), Shared Links "Add New Page" (a platform page), CSV Import Validator (no validator on classic), deleting a property type still in use (refused on purpose).
+
+### Finish line results (12-11 evening)
+
+| # | Result |
+| --- | --- |
+| 1 | Done. Share (recipient picker from classic's getManagementEmails, search, Confirm) and Reply (to the note's author) on the global note page and the vendor note, with the same /b/notifications calls as classic; the page values come from the Maestro (noteEmailContext, staff, note in scope), compared equal to the values the classic report writes. After a Share the picked names are added to Recipients and saved. Tested up to Confirm: the Config recipient lists hold real addresses only, so no email was sent. |
+| 2 | Done. The vendor note shows Attached Photos with + Photo, Before/After groups and Show to vendor/contractor, on the contractor's record (staff contractor gate, the Vendor/Contractor Info attachment rights). Tested: one test photo uploaded; classic's note page shows it. |
+| 3 | Done. A Version 1 evaluation shows its questions (Entry Id = the evaluation, Sort Order, grouped by Header) and saves through the same checks. Config's only Version 1 evaluation has no questions; it matches classic (header only). |
+| 4 | Done. Mark complete on the evaluation page for whoever the approvals list offers it to (the same homepage decide call). Tested on a test evaluation. Completing sends no email. |
+| 5 | Done. + User opens a new profile page; its save runs New User Invite. Tested with an example.com address; classic showed Date message sent and no differences. The test profile was archived. |
+| 6 | Done. Select current user, Email, Resend and User are editable while no login is linked; locked once one is. Compared: an unlinked and a linked profile, no differences. |
+| 7 | Done. Nothing was left to port; compare 65 of 65. |
+| 8 | Owned properties done. "Add an entity" stays classic by design: classic has no add control. |
+| 9 | Done. Supers add and edit default assets; compared with no differences. Test data: "GitSite test default asset". |
+| 10 | Done. "View diagram(s)" opens the classic Mermaid flowcharts with zoom; Mermaid is the npm package, loaded on first open (no CDN). |
+| 11 | Done. Approve, flow type, thresholds and a View assets list per asset group, with their own Save. One test unit head's group was left with approve off. |
+| 12 | Done. Instruction Template upload and Clear on a site evaluation type. |
+| 13 | Stays classic by design. It is built on a list merge tag an endpoint cannot render, and classic shows no rows on Config. |
+
+Checks after the finish line: Maestro unit tests 140 pass. Every new write refused for a non-admin staff persona and a contractor (403/404; staff may read and add photos to a contractor note when they can open that contractor, as its Vendor/Contractor Info attachments). Build output no longer ships third-party license banners.
+
+Regression (regress.sh, 12-11 evening): 34 pages with no differences, 7 with one or two. None come from the finish-line work; each is a classic-side change or a classic error on Config:
+- CapEx Invoices list: classic shows the invoice Type as "Not set" where main's report (the GitSite) shows "Final invoice". Config's classic list runs a build other than main.
+- R&M "RFPs and Contracts Buttons": classic now has an "Active RFPs" heading (RFP work deployed to Config from a deploy branch, not on main yet).
+- Vendor/Contractor Info "Selected Properties": classic now shows "Property coverage / National vendor" (merged to main today). **Follow-up: port it.**
+- Property Settings Year Start: classic draws the month as read-only text where it was a select.
+- Invoice breadcrumb ("out") and Property Information Building systems ("Error in javascript") crash on classic.
