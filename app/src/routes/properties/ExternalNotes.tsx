@@ -4,6 +4,7 @@ import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, ErrorState, Modal, Select, Spinner, TextArea } from '../../ui'
 import { ClassicSection } from './slots'
 import NoteEmail from '../../ported/send-notes-email/NoteEmail'
+import EntryAttachments from './EntryAttachments'
 
 /*
  * Vendor/Contractor Notes on a CapEx project or R&M item (the classic external-notes-merge section).
@@ -172,6 +173,8 @@ interface NoteView {
   entryId: string
   recipients: string
   canEdit: boolean
+  /** The contractor's record, where the note's Attached Photos are filed. */
+  contractorRecordId?: string
 }
 
 function NoteDialog({ target, noteId, onClose, onSaved }: { target: { recordId: string; form: string; entryId: string }; noteId: string; onClose: () => void; onSaved: () => void }) {
@@ -239,6 +242,7 @@ function NoteDialog({ target, noteId, onClose, onSaved }: { target: { recordId: 
           <dd>{view.canEdit ? <TextArea label="Recipients" value={recipients} onChange={setRecipients} rows={3} /> : (view.recipients || noData)}</dd>
         </dl>
       )}
+      {view?.contractorRecordId && <EntryAttachments recordId={view.contractorRecordId} form="globalNotes" entryId={view.id} readOnly={!view.canEdit} />}
     </Modal>
   )
 }
