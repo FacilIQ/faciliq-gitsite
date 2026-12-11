@@ -54,6 +54,7 @@ export function classicDateTime(v: unknown): string {
 /** A signed signature as classic prints it: "Name, 10/14/2026 9:41:20AM MDT" (hour unpadded). */
 export function classicSigText(s: SignatureValue | undefined): string {
   if (!s?.signed) return ''
+  if (s.system) return '[System]'
   let when = ''
   const d = s.at ? new Date(s.at) : null
   if (d && !Number.isNaN(d.getTime())) {

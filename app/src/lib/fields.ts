@@ -203,6 +203,8 @@ export interface SignatureValue {
   signed?: boolean
   by?: string
   at?: string
+  /** Signed by a global user: the platform prints [System]. */
+  system?: boolean
 }
 
 /** True when there is nothing worth showing. */

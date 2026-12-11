@@ -46,12 +46,12 @@ const REVIEW_MESSAGE = 'Your vendor account is still under review. You cannot ac
 const NEXT_ACTION: Record<string, string> = {
   rfpRequested: 'Submit bid',
   bidSubmitted: 'RFP submitted',
-  contractAwarded: 'Sign contract / Accept job',
-  directlyAssigned: 'Accept/Reject job',
+  contractAwarded: 'Sign contract / accept job',
+  directlyAssigned: 'Accept / reject job',
   nteExceeded: 'Bid submitted',
   contractSigned: 'Contracted',
   invoiceSent: 'Invoice sent',
-  pendingCompletionVerification: 'Pending Completion Verification',
+  pendingCompletionVerification: 'Pending completion verification',
   jobCompleted: 'Job complete',
   invoicePaid: 'Paid',
   contractLost: 'Contract lost',
@@ -614,7 +614,7 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
   let body: ReactNode = null
   if (r.mode === 'bid') {
     body = r.bidSubmitted.signed ? (
-      <div className="crfp__sigRow"><span>Bid submitted</span><span>{[r.bidSubmitted.by, r.bidSubmitted.on].filter(Boolean).join(', ')}</span></div>
+      <div className="crfp__sigRow"><span>Bid submitted</span><span>{r.bidSubmitted.tag || [r.bidSubmitted.by, r.bidSubmitted.on].filter(Boolean).join(', ')}</span></div>
     ) : (
       <div className="crfp__sigRow">
         <span>Submit bid</span>

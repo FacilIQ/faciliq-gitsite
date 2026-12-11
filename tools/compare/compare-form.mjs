@@ -58,7 +58,12 @@ function readClassic(list) {
       continue
     }
     let el = null
-    if (num) el = form.querySelector(`[name*="${num}]"]`) || [...form.querySelectorAll('label')].find((l) => (l.htmlFor || '').includes(`${num}]`))
+    if (num) {
+      // The field's control, else its label. The 12-10 file uploader (div.docField) keeps a hidden
+      // input with the field's name outside its row, so a visible match wins over a hidden one.
+      const cands = [...form.querySelectorAll(`[name*="${num}]"]`), ...[...form.querySelectorAll('label')].filter((l) => (l.htmlFor || '').includes(`${num}]`))]
+      el = cands.find((c) => c.type !== 'hidden' && visible(c)) || cands[0] || null
+    }
     if (!el) el = form.querySelector(`[data-fid="${key}"]`)
     if (!el && num && merge) {
       // A merge-report row carries the field id only in its label's for= (when labelled) or not at all.
@@ -73,7 +78,7 @@ function readClassic(list) {
     let value = ''
     if (valueCell) {
       const sel = valueCell.querySelector('select')
-      value = sel ? clean(sel.selectedOptions[0]?.textContent) : input && /^(text|email|tel|url|number)$/.test(input.type) ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell.innerText)
+      value = sel ? clean(sel.selectedOptions[0]?.textContent) : input && /^(text|email|tel|url|number)$/.test(input.type) ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell.innerText).replace(/ ?Record Files$/, '')
     }
     out[key] = {
       state: visible(el) && (!tr || visible(tr)) ? 'visible' : 'hidden',

@@ -19,6 +19,8 @@ export interface SigState {
   signed: boolean
   on: string
   by: string
+  /** Classic merge tag text (Name, date time zone; or [System]). */
+  tag?: string
 }
 
 export interface RfpDocument {
