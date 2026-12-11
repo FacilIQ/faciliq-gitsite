@@ -296,6 +296,44 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
   const creating = useRef(false)
 
   const reload = useCallback(() => setVersion(v => v + 1), [])
+  // Audit Complete: classic signs it from the approvals list (homepage-events decide, "Mark complete").
+  // The page offers it only when that list has this evaluation's card for the caller.
+  const [completeTarget, setCompleteTarget] = useState<{ url: string; json: boolean; params: Record<string, string> } | null>(null)
+  const [confirmComplete, setConfirmComplete] = useState(false)
+  const awaiting = !!data && data.submitted.signed && !data.complete.signed
+  useEffect(() => {
+    setCompleteTarget(null)
+    if (!awaiting || !data) return
+    let live = true
+    const key = 'siteAudit|' + data.propertyId + '|' + data.id + '|'
+    maestroGet<{ cards?: Array<{ decide?: { url: string; json: boolean; params: Record<string, string> } }> }>('approval', { type: 'siteAudit' })
+      .then(p => {
+        const c = (p.cards || []).find(x => x.decide?.params?.key === key)
+        if (live && c?.decide) setCompleteTarget(c.decide)
+      })
+      .catch(() => { /* not an approver: no button */ })
+    return () => { live = false }
+  }, [awaiting, data])
+  const markComplete = async () => {
+    if (!completeTarget) return
+    setConfirmComplete(false)
+    setBusy('Marking complete…')
+    setMessage(null)
+    try {
+      const params: Record<string, string> = { ...completeTarget.params, approve: 'true', notes: '', signed: 'true' }
+      const res = await fetch(completeTarget.url, completeTarget.json
+        ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(params) }
+        : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body: new URLSearchParams(params).toString() })
+      const j = await res.json().catch(() => ({} as Record<string, unknown>))
+      if (!res.ok || j.ok === false || (typeof j.error === 'string' && j.error)) throw new Error(String(j.error || j.message || 'failed (' + res.status + ')'))
+      setMessage({ tone: 'ok', text: 'The evaluation is complete.' })
+      reload()
+    } catch (e) {
+      setMessage({ tone: 'err', text: e instanceof Error ? e.message : String(e) })
+    } finally {
+      setBusy('')
+    }
+  }
 
   useEffect(() => {
     let live = true
@@ -513,9 +551,13 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
             <Pill tone="neutral">In progress</Pill>
           )}
           {!data.canEdit && !data.complete.signed && <span className="se-hint">View only</span>}
+          {completeTarget && <Button size="sm" disabled={!!busy} onClick={() => setConfirmComplete(true)}>Mark complete</Button>}
         </div>
       </Card>
 
+      <Modal open={confirmComplete} title="Mark complete" onClose={() => setConfirmComplete(false)} footer={<><Button variant="secondary" onClick={() => setConfirmComplete(false)}>Cancel</Button><Button onClick={() => void markComplete()}>Mark complete</Button></>}>
+        <p>Sign Audit Complete on this evaluation? It can no longer be changed after that.</p>
+      </Modal>
       {message && <div className={`se-msg se-msg--${message.tone}`} role={message.tone === 'err' ? 'alert' : 'status'}>{message.text}</div>}
       {busy && <div className="se-msg" role="status"><Spinner size={14} /> {busy}</div>}
 
