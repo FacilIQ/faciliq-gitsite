@@ -75,3 +75,12 @@ select.se-answer--positive, select.se-answer--negative { padding: 6px 10px; }
 .se-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 4px; }
 .se-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid var(--brand-100); border-radius: 999px; background: var(--brand-50); color: var(--brand-700); font-size: 12px; }
 .se-chip button { border: 0; background: none; color: inherit; cursor: pointer; font-size: 15px; line-height: 1; }
+
+/* Classic v3: a red cross in the photo's top right corner deletes it. */
+.se-photo { position: relative; display: inline-block; }
+.se-photo__del {
+  position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border: 0; border-radius: 50%;
+  background: rgba(200, 0, 0, 0.8); color: #fff; font-size: 15px; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
+.se-photo__del:disabled { opacity: 0.5; cursor: default; }

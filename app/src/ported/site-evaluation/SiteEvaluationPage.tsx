@@ -107,6 +107,8 @@ interface Ctx {
   edits: Record<string, AnswerEdit>
   setEdit: (q: Question, patch: AnswerEdit) => void
   onPhoto: (q: Question) => void
+  /** Classic's red cross on a photo (editable evaluations). */
+  onPhotoDelete: (photoId: string) => void
   onActionItem: (q: Question) => void
   busy: boolean
 }
@@ -211,9 +213,16 @@ function QuestionBlock({ q, level, ctx }: { q: Question; level: number; ctx: Ctx
           ) : (
             <div className="se-photos">
               {q.photos.map(p => (
-                <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" title={p.name}>
-                  {p.thumb ? <img src={p.thumb} alt={p.name} loading="lazy" width={144} height={108} /> : p.name}
-                </a>
+                <div key={p.id} className="se-photo">
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" title={p.name}>
+                    {p.thumb ? <img src={p.thumb} alt={p.name} loading="lazy" width={144} height={108} /> : p.name}
+                  </a>
+                  {ctx.editable && (
+                    <button type="button" className="se-photo__del" title="Delete photo" aria-label={`Delete photo ${p.name}`} disabled={ctx.busy} onClick={() => ctx.onPhotoDelete(p.id)}>
+                      &#x2715;
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
           )}
@@ -429,6 +438,13 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
     }, files.length === 1 ? 'Photo added.' : 'Photos added.')
   }
 
+  const deletePhoto = (photoId: string) => {
+    if (!data || !window.confirm('Are you sure you want to delete this photo?')) return
+    void run('Deleting…', async () => {
+      await maestroPost('siteEvalPhotoDelete', { recordId: propertyId, entryId: data.id, photoId })
+    }, 'Photo deleted.')
+  }
+
   const back = <Link to={`/properties/${encodeURIComponent(propertyId)}`}>Back to the property</Link>
 
   if (error) {
@@ -452,7 +468,7 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
   }
 
   const editable = data.canEdit && !busy
-  const ctx: Ctx = { data, editable, edits, setEdit, onPhoto: q => setPhotoFor(q), onActionItem: q => void openActionItem(q), busy: !!busy }
+  const ctx: Ctx = { data, editable, edits, setEdit, onPhoto: q => setPhotoFor(q), onPhotoDelete: id => deletePhoto(id), onActionItem: q => void openActionItem(q), busy: !!busy }
   const visitDate = header.visitDate !== undefined ? header.visitDate : data.visitDate
   const staff = header.siteStaffNames !== undefined ? header.siteStaffNames : data.siteStaffNames
   const notes = header.notes !== undefined ? header.notes : data.notes
