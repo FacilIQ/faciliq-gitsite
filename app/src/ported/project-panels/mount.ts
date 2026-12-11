@@ -7,9 +7,10 @@
 //
 // Port changes, all here or in the vendoring script:
 // - Server <script>, <link> and inline handlers are dropped; section collapse is wired here.
-// - Delete links (classic javascript: calls) are removed: deleting an invoice stays on the classic page.
-// - + Invoice and the invoice pencils open the classic form in a new tab; when that tab closes,
-//   the SPA saves the project (Force Edit, as classic's Save and Refresh) and reads it again.
+// - Delete links (classic javascript: calls) are removed, except an invoice's trash: it asks "Delete
+//   this invoice?", the Maestro deletes it (invoiceDelete) and the SPA saves the project.
+// - + Invoice and the invoice pencils open the invoice in the SPA in a new tab (close=1); when that
+//   tab closes, the SPA saves the project (Force Edit, as classic's Save and Refresh) and reads it again.
 // - Unsaved edits are the SPA editor's: the classic "discard?" gates ask the editor.
 // - Change order documents use a plain file input (no Dropzone).
 // - Document-level listeners the classic code adds are removed when the panels unmount.
@@ -45,6 +46,9 @@ export interface PanelOptions {
   resave?: () => void
   /** Open another entry of this form in the SPA (the change order's "return to the master project" link). */
   openEntry?: (propertyId: string, entryId: string) => void
+  /** The property and the project / R&M item the panels are on (invoice delete). */
+  recordId?: string
+  entryId?: string
 }
 
 const classicUrl = (u: string): string => (u.startsWith('/') ? CLASSIC_ORIGIN + u : u)
@@ -64,6 +68,10 @@ export function openChild(href: string): Window | null {
     return window.open(classicUrl(href), '_blank')
   }
   const q = u.searchParams
+  // An invoice's pencil (the classic edit page): the invoice page in the SPA, closed after a save.
+  if (u.pathname === '/shared/relate/editdatarecord.jsp' && q.get('_id') && q.get('_id2')) {
+    return window.open(`${location.origin}${BASENAME}/properties/${encodeURIComponent(q.get('_id') || '')}/propertyInvoices/${encodeURIComponent(q.get('_id2') || '')}?close=1`, '_blank')
+  }
   if (u.pathname !== '/b/invoice' || q.get('action') || !q.get('formEntryId')) return window.open(classicUrl(href), '_blank')
   const w = window.open('about:blank', '_blank')
   if (!w) return null
@@ -111,6 +119,17 @@ function prepare(host: HTMLElement, html: string): void {
     a.setAttribute('href', '#')
     a.setAttribute('role', 'button')
   })
+  // An invoice's trash (classic delAndPersist(..., '<invoice id>')): kept as a button the panel wires.
+  host.querySelectorAll<HTMLAnchorElement>('.documentsTable td.Delete a[data-js-href]').forEach(a => {
+    const id = /'([0-9A-Za-z_]+)'\)\s*;?\s*$/.exec(a.getAttribute('data-js-href') || '')?.[1] || ''
+    if (!id || !a.closest('table')?.querySelector('th.Invoice.amount')) return
+    a.removeAttribute('data-js-href')
+    a.removeAttribute('href')
+    a.setAttribute('role', 'button')
+    a.setAttribute('tabindex', '0')
+    a.setAttribute('aria-label', 'Delete')
+    a.dataset.invoiceDelete = id
+  })
   host.querySelectorAll('a[data-js-href]').forEach(a => a.remove())
   sanitize(host)
   // + Invoice: openChild (above) makes the invoice through the Maestro and opens it in the SPA.
@@ -147,6 +166,32 @@ export function mountPanels(hosts: PanelHosts, html: PanelHtml, opts: PanelOptio
   }
   hosts.invoices.addEventListener('click', openMaster)
   hosts.changeOrders.addEventListener('click', openMaster)
+  // Classic's trash on an invoice row: confirm, delete through the Maestro, then save the project.
+  const deleteInvoice = (e: Event) => {
+    if (e instanceof KeyboardEvent && e.key !== 'Enter' && e.key !== ' ') return
+    const a = (e.target as HTMLElement).closest?.('[data-invoice-delete]') as HTMLElement | null
+    if (!a || !hosts.invoices.contains(a)) return
+    e.preventDefault()
+    const invoiceId = a.dataset.invoiceDelete || ''
+    if (!invoiceId || !opts.recordId || !opts.entryId) return
+    void (contractingSwal() as { fire: (p: object) => Promise<{ value?: unknown }> })
+      .fire({ title: 'Delete this invoice?', text: 'This cannot be undone.', type: 'warning', showCancelButton: true, confirmButtonText: 'Delete', cancelButtonText: 'Cancel' })
+      .then(async (r: { value?: unknown }) => {
+        if (!r.value) return
+        popupWait('Deleting…')
+        try {
+          await maestroPost('invoiceDelete', { recordId: opts.recordId, projectEntryId: opts.entryId, invoiceId })
+          closeWait()
+          if (opts.resave) opts.resave()
+          else opts.reload()
+        } catch (err) {
+          closeWait()
+          void (contractingSwal() as { fire: (p: object) => Promise<{ value?: unknown }> }).fire({ title: 'Not deleted', text: err instanceof Error ? err.message : String(err), type: 'error' })
+        }
+      })
+  }
+  hosts.invoices.addEventListener('click', deleteInvoice)
+  hosts.invoices.addEventListener('keydown', deleteInvoice)
 
   const spa = { reload: opts.reload, resave: opts.resave ?? null, isDirty: opts.isDirty, discardGate, classicUrl, openChild }
   const added: Array<[string, EventListenerOrEventListenerObject, boolean | AddEventListenerOptions | undefined]> = []
@@ -173,6 +218,8 @@ export function mountPanels(hosts: PanelHosts, html: PanelHtml, opts: PanelOptio
     closeWait()
     if (Swal.isVisible()) Swal.close()
     hosts.invoices.removeEventListener('click', openMaster)
+    hosts.invoices.removeEventListener('click', deleteInvoice)
+    hosts.invoices.removeEventListener('keydown', deleteInvoice)
     hosts.changeOrders.removeEventListener('click', openMaster)
     hosts.changeOrders.innerHTML = ''
     hosts.invoices.innerHTML = ''

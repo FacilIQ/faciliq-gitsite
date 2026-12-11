@@ -67,6 +67,8 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
       data,
       {
         isDirty: () => dirtyRef.current(),
+        recordId,
+        entryId,
         openEntry: (pid, eid) => navRef.current(`/properties/${encodeURIComponent(pid)}/${form}/${encodeURIComponent(eid)}`),
         // The page bumps `revision` for every panel and the entry; with no page, read this panel again.
         reload: () => {
