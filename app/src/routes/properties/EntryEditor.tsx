@@ -507,7 +507,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   // Manifest sections, evaluated against the live draft so showWhen follows the user's edits.
   // Fields the tenant's field control hides (HIDDEN_DEFAULT, or CUSTOM hidden for the stored values).
   // Classic rows: headers, fields, merge-report slots, in layout order, for the live draft.
-  const rows = incidentLayout(form, classicRows(form, entry, draft, hiddenKeys, base), hiddenKeys)
+  const liveHidden = [...hiddenKeys, ...scriptHiddenKeys(form, entry, draft)]
+  const rows = incidentLayout(form, classicRows(form, entry, draft, liveHidden, base), liveHidden)
     .filter(r => r.kind !== 'field' || controlLock(r.item.field, base) !== 'hidden')
   const items = rows.flatMap(r => r.kind === 'field' ? [r.item] : [])
   const startSubmit = () => {
@@ -790,6 +791,19 @@ function incidentLayout<R extends { kind: string; id: string; label?: string; it
   move(r => r.kind === 'merge' && /incidentReportMasterMerge/.test(String(r.mf?.mergeReport?.id ?? '')), r => isSect(r, /^(submit|complete) report$/i))
   move(r => r.item?.field.key === 'irStatus', r => r.item?.field.key === 'submitSig')
   return out
+}
+
+/**
+ * Rows a classic page script shows or hides as the user edits (the Maestro's hiddenKeys are only
+ * the stored state). Default asset: "Custom property types" only while Property types is Custom
+ * (def-asset-building-system-fields-select finds the Custom radio by its label).
+ */
+function scriptHiddenKeys(form: string, entry: Entry, draft: Record<string, unknown>): string[] {
+  if (form !== 'defaultAssets' || !entry.fields.ptScope || !entry.fields.propertyTypes) return []
+  const v = draft.ptScope
+  const picked = Array.isArray(v) ? v.map(String) : v == null || v === '' ? [] : [String(v)]
+  const custom = (entry.fields.ptScope.options ?? []).find(o => String(o.label).trim() === 'Custom')
+  return custom && picked.includes(String(custom.value)) ? [] : ['propertyTypes']
 }
 
 /** Route: /properties/:id/:form/:entryId ('new' creates on a multi form). */
