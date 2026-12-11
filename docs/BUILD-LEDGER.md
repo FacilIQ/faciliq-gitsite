@@ -418,3 +418,26 @@ Plan: docs/FORM-PARITY-PLAN.md. Owner 12-09: Projects (and other forms) do not m
 - (12-11 PM) Site evaluation wizard: classic's red cross on a question's photo deletes it ("Are you sure you want to delete this photo?"), for whoever may add photos there (Site Evaluations Full Access, evaluation not complete; Maestro siteEvalPhotoDelete also checks the photo is under one of that evaluation's questions). Tested on a Config test evaluation: added a photo, deleted it.
 - (12-11 PM) CapEx / R&M Invoices list (staff): the pencil opens the invoice in the GitSite in a new tab (as + Invoice does; the project is saved when that tab closes, as classic's Save and Refresh). Classic's trash asks "Delete this invoice?" and the Maestro deletes it (invoiceDelete: property in scope, project visible, the invoice billed to this project, Invoices editable, the platform offers the delete), then the project is saved. Tested: wrong project refused (404); a blank test invoice deleted through the action (blank invoices are not listed, and test invoices get no amount, so the list's trash was checked up to the confirm and cancelled on an existing invoice).
 - Still classic after 12-11: editing a Vendor/Contractor Note (no note on the test projects; adding one emails the contractor's contacts), lien release upload, note Send email, freeform and version 1 site evaluations, Audit Complete signing, + User wizard and the other Settings items listed above.
+- (12-11 PM) Vendor/Contractor Notes (CapEx / R&M): the pencil opens the note with classic's note page rows: Date, Created by, Note, Linked item, Entry ID read-only, Recipients editable (the only field classic lets change; written through the active contractor, as + Note). Gate: the note is on a contractor of this entry and filed under that contractor's row; editing needs the notes list's add rule. Tested: a test note with no recipients (nobody emailed) on a Config test project, Recipients edited and saved; another project refused (404). Not copied: the note page's Send email and Attached Photos rows (see the finish line).
+
+## Finish line (12-11)
+
+A closed list. The port is done when every "Port" row is done; nothing is added to it unless a classic page is found that no row covers.
+
+| # | Port | Where | Why it is still classic |
+| --- | --- | --- | --- |
+| 1 | Send email (Share / Reply) on note pages, and on the vendor note | Global note page, vendor note | Sends email to staff the user picks; needs a recipient picker and a safe test recipient |
+| 2 | Attached Photos (+ Photo) on the vendor note | Vendor note | Photos on the contractor's record |
+| 3 | Version 1 (legacy) site evaluations | Site evaluation page | Old format; opens classic |
+| 4 | Signing Audit Complete | Site evaluation / approvals | Starts the approval flow |
+| 5 | + User / New Staff User wizard | Settings > User Profiles | Creates a login, can send the invite |
+| 6 | A profile's User / Email / connection | Settings > User Profiles | Changes a login |
+| 7 | Property header on Property Settings | Settings > Property Settings | Not ported |
+| 8 | Ownership entity: Owned properties, add an entity | Settings > Ownership Entities | Scopes dashboards; classic add wizard not located |
+| 9 | Add / edit default assets | Settings > Default Assets | Not ported |
+| 10 | Approval Flow diagrams | Settings > Approval Flow | Classic loads a diagram library from a CDN |
+| 11 | A unit head's asset group approvals | Settings > Unit Heads | Not ported |
+| 12 | Site evaluation type Instruction Template upload | Settings > Site Evaluation Editor | Document upload not ported |
+| 13 | Maintenance Dashboard | Dashboards | Built on a list merge tag an endpoint cannot render; classic shows no rows on Config |
+
+Stays classic by design (not counted): DropZone rows (the GitSite has its own upload), freeform site evaluation sections (Config's classic page runs an unmerged branch; the GitSite follows main), Shared Links "Add New Page" (a platform page), CSV Import Validator (no validator on classic), deleting a property type still in use (refused on purpose).
