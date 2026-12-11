@@ -160,6 +160,7 @@ const FORM_ROUTE: Record<string, string> = {
   buildings: 'buildings',
   siteAuditForm: 'siteAuditForm',
   propertyInformation: 'propertyInformation',
+  siteVisits: 'siteVisits',
 }
 
 /** A group report's cost line: Qty, UOM, per-unit cost and total, from the fields it owns. */
@@ -302,7 +303,7 @@ function WorkDateParts({ ctx }: { ctx: MergeCtx }) {
 export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
   // R&M's FSM signature report has no FID; it is the same widget as the Projects one.
   const label = r.mf.mergeReport?.label ?? ''
-  const fid = reportFid(r.mf) || (/fsm signature/i.test(label) ? 'fsmSignature' : /^action item r&m add$/i.test(label) ? 'actionItemRmAdd' : /^asset header$/i.test(label) ? 'assetHeader' : /^building header$/i.test(label) ? 'buildingHeader' : /^building projects$/i.test(label) ? 'buildingProjects' : /^invoice breadcrumb$/i.test(label) ? 'invoiceBreadcrumb' : /^r&m budgets$/i.test(label) ? 'rmPropertyLevelBudget' : /^property active contractors$/i.test(label) ? 'propertyActiveContractors' : '')
+  const fid = reportFid(r.mf) || (/fsm signature/i.test(label) ? 'fsmSignature' : /^action item r&m add$/i.test(label) ? 'actionItemRmAdd' : /^asset header$/i.test(label) ? 'assetHeader' : /^building header$/i.test(label) ? 'buildingHeader' : /^building projects$/i.test(label) ? 'buildingProjects' : /^invoice breadcrumb$/i.test(label) ? 'invoiceBreadcrumb' : /^r&m budgets$/i.test(label) ? 'rmPropertyLevelBudget' : /^property active contractors$/i.test(label) ? 'propertyActiveContractors' : /^global forms linked item$/i.test(label) ? 'globalFormsLinkedItemMerge' : '')
   const slot = SLOT_BY_REPORT[fid]
   // Invoice upload: the lien release notice prints above the documents list, as classic.
   if (fid === 'invoiceLienUpload') return { node: <><LienNotice ctx={ctx} /><SlotTarget name={slot} /></> }
