@@ -404,3 +404,4 @@ Plan: docs/FORM-PARITY-PLAN.md. Owner 12-09: Projects (and other forms) do not m
 - (12-11 PM) Deliberate difference on both contact pages: "Select current user" stays on "Invite a new User". Classic's other choice lists the org's users to the contractor; it is not offered here. A saved email that matches a login is linked by the post-save, as before.
 - (12-11 PM) New-entry pages say Save (classic), not Create.
 - (12-11 PM) Not done here: the staff contractor record's + Contact is still the dialog.
+- (12-11 PM) Released to the client pilot: release = main, the Maestro deployed there; read-only smoke through the Maestro all 200. Regression on Config before the release: no new differences (two runs re-done after a proxy restart, both clean).
