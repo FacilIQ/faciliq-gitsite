@@ -2,7 +2,7 @@ import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, ErrorState, Modal, Select, Spinner, TextArea } from '../../ui'
-import { ClassicSection } from './slots'
+import { ClassicSection, NoSlots } from './slots'
 import NoteEmail from '../../ported/send-notes-email/NoteEmail'
 import EntryAttachments from './EntryAttachments'
 
@@ -242,7 +242,7 @@ function NoteDialog({ target, noteId, onClose, onSaved }: { target: { recordId: 
           <dd>{view.canEdit ? <TextArea label="Recipients" value={recipients} onChange={setRecipients} rows={3} /> : (view.recipients || noData)}</dd>
         </dl>
       )}
-      {view?.contractorRecordId && <EntryAttachments recordId={view.contractorRecordId} form="globalNotes" entryId={view.id} readOnly={!view.canEdit} />}
+      {view?.contractorRecordId && <NoSlots><EntryAttachments recordId={view.contractorRecordId} form="globalNotes" entryId={view.id} readOnly={!view.canEdit} /></NoSlots>}
     </Modal>
   )
 }

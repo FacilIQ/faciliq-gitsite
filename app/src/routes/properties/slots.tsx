@@ -100,6 +100,11 @@ export function useSlotsReady(): boolean {
  * Render `children` in the form's slot `name` when there is one; otherwise `fallback` (default:
  * the children in place). Waits for the form to draw, so nothing jumps.
  */
+/** Children render in place, not in the page's classic slots (a dialog on a page that has slots). */
+export function NoSlots({ children }: { children: ReactNode }) {
+  return <SlotsCtx.Provider value={null}>{children}</SlotsCtx.Provider>
+}
+
 export function InSlot({ name, children, fallback }: { name: string; children: ReactNode; fallback?: ReactNode }) {
   const slots = useContext(SlotsCtx)
   const alt = fallback === undefined ? children : fallback
