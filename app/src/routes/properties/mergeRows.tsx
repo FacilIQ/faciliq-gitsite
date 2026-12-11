@@ -85,6 +85,7 @@ const SLOT_BY_REPORT: Record<string, string> = {
   globalRMItemsMerge: 'rmProjects',
   assetInfoPopulation: 'buildingSystem',
   buildingProjects: 'buildingProjects',
+  assetSiteEvaluations: 'siteEvaluations',
   invoiceLienUpload: 'documents',
   // Property Information.
   rmPropertyLevelBudget: 'rmBudgets',

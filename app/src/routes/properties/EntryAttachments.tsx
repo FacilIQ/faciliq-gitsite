@@ -4,6 +4,7 @@ import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { cleanInPlace } from '../../lib/safeHtml'
 import { Button, Card, Checkbox, DateInput, ErrorState, FormField, Modal, Select, Spinner, TextArea, TextInput } from '../../ui'
 import ExternalNotes from './ExternalNotes'
+import AssetSiteEvaluations from './AssetSiteEvaluations'
 import { useNavigate } from 'react-router-dom'
 import { ClassicSection, InSlot } from './slots'
 import { manifestFor } from '../../lib/manifest'
@@ -92,6 +93,8 @@ interface Attachments {
     capex?: ProjectList | null
     rm?: ProjectList | null
     building?: ProjectList | null
+    /** Assets: Site Evaluations (asset-site-evaluations cards). */
+    siteEvaluations?: { html: string } | null
     /** Property Information: R&M Yearly Budgets (null on No Access), Active contractors, Management Contacts. */
     rmBudget?: ProjectList | null
     activeContractor?: ProjectList | null
@@ -856,6 +859,11 @@ export default function EntryAttachments({ recordId, form, entryId, readOnly = f
           </InSlot>
         )
       })}
+      {pl?.siteEvaluations && (
+        <InSlot name="siteEvaluations" fallback={null}>
+          <AssetSiteEvaluations html={pl.siteEvaluations.html} />
+        </InSlot>
+      )}
       {/* A Property Information list whose classic report throws prints nothing there either. */}
       {projectSections.filter(s => s.list && !(PROPERTY_LIST_FORM[s.kind] && !s.list.html)).map(s => {
         const l = s.list!
