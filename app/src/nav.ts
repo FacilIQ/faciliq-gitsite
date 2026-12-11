@@ -1,5 +1,4 @@
 import type { NavItem, Session } from './api'
-import { contractorProjectsPath } from './lib/contractorCompany'
 
 /*
  * The left navigation. The Maestro may send `session.nav` (built server-side from the
@@ -38,12 +37,9 @@ export function isContractor(session: Session | null | undefined): boolean {
   return session?.audience === 'contractor'
 }
 
-/** Contractor navigation: Home, plus Projects and Company info for the company they last opened (when known). */
-export function contractorNav(companyId: string): NavItem[] {
-  const items: NavItem[] = [{ id: 'home', label: 'Home', path: '/', icon: 'home' }]
-  if (companyId) items.push({ id: 'contractor-projects', label: 'Projects', path: contractorProjectsPath(companyId), icon: 'hammer' })
-  if (companyId) items.push({ id: 'contractor-info', label: 'Company info', path: `/contractor/${encodeURIComponent(companyId)}/info`, icon: 'building' })
-  return items
+/** Contractor navigation: Home only, as the classic contractor site (its Home opens the company's Projects; the record tabs reach the rest). */
+export function contractorNav(_companyId: string): NavItem[] {
+  return [{ id: 'home', label: 'Home', path: '/', icon: 'home' }]
 }
 
 /** The navigation this session sees: the server's list when sent, else the static fallback. */

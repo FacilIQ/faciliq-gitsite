@@ -4,9 +4,9 @@ import { CLASSIC_ORIGIN } from '../lib/classic'
 import { safeHref } from '../lib/safeHref'
 import { setSafeHtml } from '../lib/safeHtml'
 import useMaestro from '../lib/useMaestro'
-import { Pill, StatusBadge } from '../ui'
 import Icon from './Icon'
 import '../ported/property-header/styles.css'
+import '../ported/contractor-header/styles.css'
 
 /*
  * The classic record headers (property header, contractor header) at the top of every property
@@ -33,6 +33,7 @@ interface InsuranceLine { label: string; expired: boolean; date: string; soon: b
 
 interface ContractorHeaderData {
   id: string
+  name?: string
   logo: Picture | null
   status: string
   recordsOnly: boolean
@@ -45,47 +46,6 @@ interface ContractorHeaderData {
 function localPath(url: string | undefined | null): string {
   const u = String(url || '')
   return /^\/(download|static)\/[^\s"'<>]+$/.test(u) ? u : ''
-}
-
-function Photo({ picture, label, wide }: { picture: Picture | null; label: string; wide?: boolean }) {
-  const thumb = localPath(picture?.thumb)
-  const full = localPath(picture?.full)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => setFailed(false), [thumb])
-  const box = `rhead__photo${wide ? ' rhead__photo--logo' : ''}`
-  if (!thumb || failed) {
-    return (
-      <div className={`${box} rhead__photo--empty`} role="img" aria-label={`No ${label.toLowerCase()}`}>
-        <Icon name={wide ? 'shield' : 'building'} size={32} />
-        <span>No {label.toLowerCase()}</span>
-      </div>
-    )
-  }
-  const img = <img src={thumb} alt={label} loading="eager" decoding="async" onError={() => setFailed(true)} />
-  return full
-    ? <a className={box} href={full} target="_blank" rel="noopener noreferrer" title={`Open the full ${label.toLowerCase()}`}>{img}</a>
-    : <div className={box}>{img}</div>
-}
-
-function Section({ title, extra, children }: { title: string; extra?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="rhead__section">
-      <h2 className="rhead__title">
-        <span>{title}</span>
-        {extra}
-      </h2>
-      {children}
-    </section>
-  )
-}
-
-function Address({ label, lines }: { label: string; lines: string[] }) {
-  return (
-    <div className="rhead__fact">
-      <dt>{label}</dt>
-      <dd>{lines.length ? lines.map((l, i) => <div key={i}>{l}</div>) : <span className="rhead__empty">No address on file</span>}</dd>
-    </div>
-  )
 }
 
 /** The classic Management section HTML (property-contacts), cleaned on its way in. */
@@ -178,15 +138,63 @@ export function PropertyHeader({ recordId }: { recordId: string }) {
 
 // ------------------------------------------------------------------ contractor
 
-function Insurance({ line }: { line: InsuranceLine }) {
+/** Classic's status pill colors (contractor-header statusPill). */
+const CH_PILL: Record<string, [string, string]> = {
+  Approved: ['#15803D', '#DCFCE7'],
+  Pending: ['#A16207', '#FEF9C3'],
+  'Not Approved': ['#B91C1C', '#FEE2E2'],
+}
+
+function ChInsurance({ line }: { line: InsuranceLine }) {
+  if (line.expired) return <div><label className="ch-expire">{line.label}: *EXPIRED*</label></div>
   return (
-    <div className="rhead__fact">
-      <dt>{line.label.replace(/ expiration$/, '')}</dt>
-      <dd>
-        {line.expired
-          ? <Pill tone="alert">Expired</Pill>
-          : <>Expires {line.date}{line.soon && <> <Pill tone="warning">Expiring soon</Pill></>}</>}
-      </dd>
+    <div>
+      <label>{line.label}: </label> {line.date || 'No Input'}
+      {line.soon && <span className="ch-expire"> *Expiring soon*</span>}
+    </div>
+  )
+}
+
+/** The contractor-header report, drawn with its classic markup and look (ported/contractor-header). */
+function ContractorHeaderBody({ data }: { data: ContractorHeaderData }) {
+  const thumb = localPath(data.logo?.thumb)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => setFailed(false), [thumb])
+  const pill = CH_PILL[data.status]
+  return (
+    <div className="ch-header" aria-label="Contractor header">
+      <div className="ch-photo">
+        {thumb && !failed
+          ? <div className="ch-image"><img src={thumb} alt="Contractor logo" onError={() => setFailed(true)} /></div>
+          : <div className="ch-noimage">No Photo</div>}
+      </div>
+      <div className="ch-col">
+        {pill && <div className="ch-pill"><span style={{ color: pill[0], background: pill[1] }}>{data.status}</span></div>}
+        {data.recordsOnly && (
+          <div className="ch-pill">
+            <span title="This contractor does not log in. Your team maintains their information." style={{ color: '#1B2F4E', background: '#F2F1EE', border: '1px solid #8A8680' }}>Records only</span>
+          </div>
+        )}
+        <div className="ch-certs">
+          {data.insurance.map(l => <ChInsurance key={l.label} line={l} />)}
+        </div>
+      </div>
+      <div className="ch-col">
+        <div>
+          <div><label>Contractor address:</label></div>
+          {data.address.length ? data.address.map((l, i) => <div key={i}>{l}</div>) : <div><i className="ch-inactive">[no data]</i></div>}
+        </div>
+      </div>
+      <div className="ch-col">
+        <div>
+          {data.contact.map(c => (
+            <div key={c.label}>
+              <label>{c.label}:</label>{' '}
+              {c.label === 'Website' && safeHref(c.value) ? <a href={safeHref(c.value)}>{c.value}</a> : c.value}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
@@ -194,43 +202,30 @@ function Insurance({ line }: { line: InsuranceLine }) {
 export function ContractorHeader({ contractorId }: { contractorId: string }) {
   const { data } = useMaestro<ContractorHeaderData>(contractorId ? 'contractorHeader' : null, { contractorId })
   if (!data) return null
+  return <ContractorHeaderBody data={data} />
+}
+
+/**
+ * A contractor record page as classic draws it: the name bar, the contractor header, the record
+ * tab bar (`nav`), then the page. `actions` sit at the right of the name bar.
+ */
+export function ContractorFrame({ contractorId, title, actions, nav, children }: { contractorId: string; title?: string; actions?: ReactNode; nav?: ReactNode; children: ReactNode }) {
+  const { data } = useMaestro<ContractorHeaderData>(contractorId ? 'contractorHeader' : null, { contractorId })
+  const name = data?.name || title || ''
   return (
-    <div className="rhead rhead--contractor" aria-label="Contractor header">
-      <Photo picture={data.logo} label="Company logo" wide />
-      <Section title="Status and insurance">
-        {(data.status || data.recordsOnly) && (
-          <div className="rhead__pills">
-            {data.status && <StatusBadge status={data.status} />}
-            {data.recordsOnly && <Pill tone="neutral" title="This contractor does not log in. Your team maintains their information.">Records only</Pill>}
-          </div>
-        )}
-        <dl className="rhead__facts">
-          {data.insurance.map(l => <Insurance key={l.label} line={l} />)}
-        </dl>
-      </Section>
-      <Section title="Address">
-        <dl className="rhead__facts">
-          <Address label="Contractor address" lines={data.address} />
-        </dl>
-      </Section>
-      <Section title="Contact">
-        {data.contact.length ? (
-          <dl className="rhead__facts">
-            {data.contact.map(c => (
-              <div key={c.label} className="rhead__fact">
-                <dt>{c.label}</dt>
-                <dd>
-                  {c.label === 'Website' && safeHref(c.value)
-                    ? <a href={safeHref(c.value)} target="_blank" rel="noopener noreferrer">{c.value}</a>
-                    : c.label === 'Primary email' && /^[^\s@<>"]+@[^\s@<>"]+$/.test(c.value)
-                    ? <a href={`mailto:${c.value}`}>{c.value}</a>
-                    : c.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ) : <p className="rhead__empty">No contact details</p>}
-      </Section>
+    <div className="ch-page">
+      <div className="ph-titlebar">
+        <h1 className="ph-name">
+          <Icon name="clipboard" size={24} />
+          {name}
+        </h1>
+        {actions && <div className="ch-titleactions">{actions}</div>}
+      </div>
+      {data && <ContractorHeaderBody data={data} />}
+      <div className="ch-nav">
+        {nav}
+        <div className="ch-body">{children}</div>
+      </div>
     </div>
   )
 }

@@ -243,7 +243,8 @@ function UserMenu() {
   const close = useCallback(() => setOpen(false), [])
   useDismiss(open, close, root)
   const name = session?.name || 'Signed in'
-  const account = isContractor(session) ? '' : classicHref('/shared/user/myprofile.jsp')
+  // Contractors get it too, as on the classic contractor site.
+  const account = classicHref('/shared/user/myprofile.jsp')
 
   return (
     <div className="topnav__menu" ref={root}>

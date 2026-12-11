@@ -1,0 +1,168 @@
+/*
+ * The contractor record page as the classic site draws it: the record name bar (#recordNavTitle),
+ * the contractor-header report (faciliq-relate-apps apps/merge-reports/vanilla/contractor-header
+ * static/styles.css and its inline pills), and the platform's plain record tab bar (#recordNav,
+ * which the contractor header does not restyle). Scoped under .ch-page.
+ */
+
+.cbox:has(.ch-page) {
+  padding: 0 !important;
+}
+
+.ch-page {
+  color: #333333;
+  font-size: 13.333px;
+}
+
+.ch-page .ph-titlebar {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ch-titleactions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------- header (.headerContainer) */
+
+.ch-header {
+  display: flex;
+  margin-bottom: 2px;
+  background: #FFFFFF;
+  color: #333333;
+  font-size: 13.333px;
+  line-height: 1.42857;
+}
+
+.ch-header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.ch-header label {
+  margin: 0;
+  font-weight: 700;
+}
+
+.ch-photo {
+  display: flex;
+}
+
+.ch-image {
+  display: flex;
+  min-height: 114px;
+}
+
+.ch-image img {
+  width: 250px;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ch-noimage {
+  width: 250px;
+  min-height: 114px;
+  background: #CCCCCC;
+  color: #EEEEEE;
+  font-style: italic;
+  line-height: 114px;
+  text-align: center;
+}
+
+.ch-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 4px;
+}
+
+.ch-certs {
+  display: flex;
+  flex-direction: column;
+}
+
+.ch-expire {
+  color: red;
+}
+
+.ch-pill {
+  align-self: flex-start;
+  margin-bottom: 6px;
+}
+
+.ch-pill span {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ch-inactive {
+  color: #999999;
+}
+
+@media (max-width: 767px) {
+  .ch-header {
+    flex-wrap: wrap;
+  }
+
+  .ch-photo {
+    flex-basis: 100%;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------- record tabs (#recordNav) */
+
+.ch-page .ch-nav .tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: #FFFFFF;
+  border: 0;
+}
+
+.ch-page .ch-nav .tabs__tab {
+  display: block;
+  margin: 0 0 2px;
+  padding: 3px 8px;
+  border: 0;
+  border-right: 2px solid #E4E8ED;
+  border-radius: 0;
+  background: #FFFFFF;
+  box-shadow: none;
+  color: #333333;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 19px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.ch-page .ch-nav .tabs__tab:hover {
+  background: #F2F5F9;
+  color: #333333;
+}
+
+.ch-page .ch-nav .tabs__tab.is-active,
+.ch-page .ch-nav .tabs__tab[aria-selected='true'],
+.ch-page .ch-nav .tabs__tab[aria-expanded='true'] {
+  background: #F2F5F9;
+  color: #333333;
+  font-weight: 400;
+}
+
+.ch-page .ch-nav .tabs__count {
+  display: none;
+}

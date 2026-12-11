@@ -11,8 +11,8 @@ import { EntryEditor } from '../properties/EntryEditor'
 import { SlotHost } from '../properties/slots'
 import VciPanels from '../contractors/VciPanels'
 import NewContactModal from '../contractors/NewContactModal'
-import { ContractorHeader } from '../../components/RecordHeader'
-import { Button, Card, DataTable, EmptyState, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
+import { ContractorFrame } from '../../components/RecordHeader'
+import { Button, Card, DataTable, EmptyState, ErrorState, Spinner, type Column } from '../../ui'
 import {
   createSelfContact, getSelfContacts, getSelfInfo, getSelfNewContact, getTraining,
   type SelfContactRow, type SelfContacts, type Training,
@@ -70,12 +70,9 @@ function Refusal({ error, onRetry }: { error: unknown; onRetry: () => void }) {
 function Shell({ contractorId, title, actions, children }: { contractorId: string; title: string; actions?: ReactNode; children: ReactNode }) {
   useEffect(() => { rememberCompany(contractorId) }, [contractorId])
   return (
-    <>
-      <PageHeader title={title} actions={actions} />
-      <ContractorHeader contractorId={contractorId} />
-      <ContractorRecordNav contractorId={contractorId} />
+    <ContractorFrame contractorId={contractorId} title={title} actions={actions} nav={<ContractorRecordNav contractorId={contractorId} />}>
       {children}
-    </>
+    </ContractorFrame>
   )
 }
 

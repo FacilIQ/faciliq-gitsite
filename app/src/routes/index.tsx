@@ -12,7 +12,7 @@ import FinancialHub from './FinancialHub'
 import ReportsHub from './ReportsHub'
 import { IncidentReportsList, OtherReportsList } from './ClassicLinkList'
 import PropertyDetail from './properties/PropertyDetail'
-import { ContractorHeader } from '../components/RecordHeader'
+import { ContractorFrame } from '../components/RecordHeader'
 import PropertyFrame from './properties/PropertyFrame'
 import ContractorDetail, { StaffContractorTabs } from './contractors/ContractorDetail'
 import VciPanels from './contractors/VciPanels'
@@ -194,25 +194,21 @@ function ContractorDetailView() {
 function ContractorEntryView() {
   const { id = '', form = '', entryId } = useParams()
   return (
-    <>
-      <ContractorHeader contractorId={id} />
-      <StaffContractorTabs contractorId={id} value={form === 'vendorContractorInfo' ? 'info' : form === 'contractorContacts' ? 'contacts' : ''} />
+    <ContractorFrame contractorId={id} nav={<StaffContractorTabs contractorId={id} value={form === 'vendorContractorInfo' ? 'info' : form === 'contractorContacts' ? 'contacts' : ''} />}>
       <SlotHost key={id + '|' + form + '|' + (entryId || '')}>
         <EntryEditor kind="contractor" recordId={id} form={form} entryId={entryId} />
         {form === 'vendorContractorInfo' && <VciPanels contractorId={id} />}
       </SlotHost>
-    </>
+    </ContractorFrame>
   )
 }
 
 function ContractorProjectsView() {
   const { contractorId = '' } = useParams()
   return (
-    <>
-      <ContractorHeader contractorId={contractorId} />
-      <ContractorRecordNav contractorId={contractorId} />
+    <ContractorFrame contractorId={contractorId} nav={<ContractorRecordNav contractorId={contractorId} />}>
       <ContractorProjects key={contractorId} contractorId={contractorId} />
-    </>
+    </ContractorFrame>
   )
 }
 
@@ -234,11 +230,9 @@ function SelfContactEditView() {
 function ContractorRfpView() {
   const { contractorId = '', entryId = '' } = useParams()
   return (
-    <>
-      <ContractorHeader contractorId={contractorId} />
-      <ContractorRecordNav contractorId={contractorId} />
+    <ContractorFrame contractorId={contractorId} nav={<ContractorRecordNav contractorId={contractorId} />}>
       <ContractorRfp key={contractorId + '|' + entryId} contractorId={contractorId} entryId={entryId} />
-    </>
+    </ContractorFrame>
   )
 }
 

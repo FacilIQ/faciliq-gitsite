@@ -6,12 +6,12 @@ import useMaestro from '../../lib/useMaestro'
 import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
 import NewContactModal from './NewContactModal'
 import { createContact, getNewContact } from './staffApi'
-import { ContractorHeader } from '../../components/RecordHeader'
+import { ContractorFrame } from '../../components/RecordHeader'
 import TrainingTab from './TrainingTab'
 import RecordListTab from '../properties/RecordListTab'
 import { useSession } from '../../session'
 import {
-  Card, DataTable, EmptyState, ErrorState, PageHeader, Pill, Spinner, Tabs,
+  Card, DataTable, EmptyState, ErrorState, PageHeader, Spinner, Tabs,
   type Column, type TabItem,
 } from '../../ui'
 
@@ -72,9 +72,7 @@ export function StaffContractorTabs({ contractorId, value }: { contractorId: str
   const { session } = useSession()
   const tabs = TABS.filter(t => t.id !== 'agreements' || !!session?.isSuper)
   return (
-    <Card flush>
-      <Tabs tabs={tabs} value={value} onChange={t => navigate(contractorTabPath(contractorId, t))} label="Contractor sections" />
-    </Card>
+    <Tabs tabs={tabs} value={value} onChange={t => navigate(contractorTabPath(contractorId, t))} label="Contractor sections" />
   )
 }
 
@@ -138,20 +136,13 @@ export default function ContractorDetail() {
 
   return (
     <>
-      <PageHeader
+      <ContractorFrame
+        contractorId={data.id}
         title={data.name || 'Contractor'}
-        subtitle={(
-          <span className="contractor-sub">
-            <Back />
-            {data.row?.national && <Pill tone="info">National vendor</Pill>}
-          </span>
-        )}
         actions={classic
           ? <a className="btn btn--secondary" href={classic} target="_blank" rel="noopener noreferrer">Open in classic</a>
           : undefined}
-      />
-      <ContractorHeader contractorId={data.id} />
-      <Card flush>
+      >
         <Tabs tabs={tabs} value={active} onChange={selectTab} label="Contractor sections">
           {[...visited].map(tab => (
             <div key={tab} hidden={tab !== active}>
@@ -170,7 +161,7 @@ export default function ContractorDetail() {
             </div>
           ))}
         </Tabs>
-      </Card>
+      </ContractorFrame>
     </>
   )
 }
