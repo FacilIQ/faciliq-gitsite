@@ -155,7 +155,9 @@ const classic = await read(opt('classic'), 'classic')
 const spa = await read(opt('spa'), 'spa')
 await browser.close()
 
-const shownC = (k) => classic[k]?.state === 'visible'
+// A classic row with no label and no text (an empty report) shows nothing: the same as hidden.
+const blankRow = (x) => !!x && !String(x.label || '').trim() && !String(x.value || '').trim() && !x.editable
+const shownC = (k) => classic[k]?.state === 'visible' && !blankRow(classic[k])
 const shownS = (k) => spa[k]?.state === 'visible'
 const diffs = []
 for (const f of fields) {

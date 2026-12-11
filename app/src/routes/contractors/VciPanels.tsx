@@ -224,7 +224,7 @@ export default function VciPanels({ contractorId, self = false }: { contractorId
         <div aria-busy={busy}>
           {banner('docs')}
           {failed('Documents')}
-          {data && <ClassicHtml html={data.documents} canDelete={data.canDelete} onAct={setAct} storedNames={self} onPick={choose('docs')} />}
+          {data && <ClassicHtml html={data.documents} canDelete={data.canDelete} onAct={setAct} onPick={choose('docs')} />}
         </div>
       </InSlot>
       <InSlot name="vendorPacketDocs" fallback={null}>
