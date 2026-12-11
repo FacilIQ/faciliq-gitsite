@@ -183,7 +183,8 @@ export function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onA
       if (cb && text && !(cb.parentElement?.textContent || '').trim()) cb.parentElement!.append(text)
     })
     list.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
-      if (a.children.length === 0 && /-timeStamp/.test(a.textContent || '')) a.textContent = (a.textContent || '').replace(/-timeStamp[^.]+/g, '')
+      // Only the timestamp itself goes ("logo-timeStamp100926_011137-CP-1.webp" -> "logo-CP-1.webp").
+      if (a.children.length === 0 && /-timeStamp/.test(a.textContent || '')) a.textContent = (a.textContent || '').replace(/-timeStamp[\d_]+/g, '')
       // global-documents-merge: an image document's thumbnail becomes its file name (link kept).
       else if (kind === 'document' && a.children.length === 1 && a.firstElementChild?.tagName === 'IMG' && a.closest('td.Document')) {
         let name = ''
@@ -192,7 +193,7 @@ export function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onA
         } catch {
           name = ''
         }
-        if (name) a.textContent = name.replace(/-timeStamp[^.]+/g, '')
+        if (name) a.textContent = name.replace(/-timeStamp[\d_]+/g, '')
       }
     })
     const listed = new Set(rowIds.split(' ').filter(Boolean))

@@ -314,7 +314,7 @@ export interface EntryEditorProps {
   /** Individuals involved / witnesses: the incident report a new entry belongs to. */
   linkEntryId?: string
   /** What each merge-report row shows (the page's ported widgets), by row. */
-  renderMerge?: (row: Extract<ClassicRow, { kind: 'merge' }>, entry: Entry) => MergeSlot | null
+  renderMerge?: (row: Extract<ClassicRow, { kind: 'merge' }>, entry: Entry, facts: Record<string, string>, draft: Values) => MergeSlot | null
   /** Buttons at the right of a section rule. */
   sectionTools?: (label: string) => ReactNode
 }
@@ -323,7 +323,8 @@ export interface EntryEditorProps {
  * Hints classic prints on a field its CUSTOM control shows read-only (in its own markup; other
  * locked fields lose their hint, e.g. a submitted incident's). Seen on Config 2026-12-10.
  */
-const HELP_WHEN_LOCKED: Record<string, string[]> = { contractorChangeOrders: ['cost'], setupTopLevelAssets: ['aiPhotoDrafts'] }
+// Help classic prints under a label the caller cannot edit (an invoice's Invoice paid, as the contractor sees it).
+const HELP_WHEN_LOCKED: Record<string, string[]> = { contractorChangeOrders: ['cost'], setupTopLevelAssets: ['aiPhotoDrafts'], propertyInvoices: ['paymentComplete'] }
 
 export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, onLocked, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
   const isNew = entryId === 'new'
@@ -437,6 +438,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
           ? { entry: blankEntry(manifest), blank: false }
           : { none: 'The first entry on this form cannot be added here yet. Use the classic FacilIQ page.' }
       }
+      // A self form serves its own blank entry for a new row (a contractor's + Contact).
+      if (kind === 'self') return { entry: first, blank: true }
       const one = await maestroGet<FormData>('form', { recordId, form, entryId: first.id })
       // A new entry may be submitted as it is created; the Maestro checks the type rule on save.
       if (one.submit) submit = { key: one.submit.key, blocked: '' }
@@ -526,7 +529,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     return <ClassicInput item={item} value={draft[key]} error={fieldErrors[key]} editable={editable(item)} onChange={v => change(key, v)} hiddenOptions={hiddenOptions[key]} pillStatus={form === 'projects' || form === 'maintenanceReq'} />
   }
   const renderMerge = (r: Extract<ClassicRow, { kind: 'merge' }>): MergeSlot | null => {
-    const own = mergeFor?.(r, entry)
+    const own = mergeFor?.(r, entry, facts, draft)
     if (own !== undefined && own !== null) return own
     return defaultMerge(r, {
       recordId, form, entry, draft, linked, facts,
@@ -728,7 +731,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         <div className="formactions">
           {anyWritable && (
             <Button type="submit" loading={saving} disabled={changed.length === 0}>
-              {creating ? 'Create' : 'Save'}
+              Save
             </Button>
           )}
           {canSubmit && !hasSubmitRow && (

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { contractorInvoicePath } from './ContractorInvoicePage'
 import { cleanInPlace } from '../../lib/safeHtml'
 import './invoices-classic.css'
 import { maestroPost } from '../../api'
@@ -149,6 +151,7 @@ function ClassicInvoiceList({ html, onEdit, onDelete }: { html: string; onEdit: 
 export default function Invoices({ data, html, busy, act, reload, setAsk }: { data: RfpPayload; html?: string; busy: boolean; act: Act; reload: () => Promise<void>; setAsk?: (a: DeleteAsk | null) => void }) {
   const policy = data.invoicePolicy
   const [openId, setOpenId] = useState<string | null>(null)
+  const navigate = useNavigate()
   const [explain, setExplain] = useState('')
   if (!policy) return null
   const open = openId ? data.invoices.find(i => i.id === openId) || null : null
@@ -160,8 +163,8 @@ export default function Invoices({ data, html, busy, act, reload, setAsk }: { da
     }
     act(async () => {
       const r = await maestroPost<{ invoiceId: string }>('contractorInvoiceCreate', { contractorId: data.contractorId, entryId: data.id })
-      setOpenId(r.invoiceId)
-      return 'Invoice started. Attach the invoice document, fill in the details, then submit it.'
+      navigate(contractorInvoicePath(data.contractorId, r.invoiceId))
+      return ''
     })
   }
 
@@ -178,7 +181,7 @@ export default function Invoices({ data, html, busy, act, reload, setAsk }: { da
       {html ? (
         <ClassicInvoiceList
           html={html}
-          onEdit={id => setOpenId(id)}
+          onEdit={id => navigate(contractorInvoicePath(data.contractorId, id))}
           onDelete={id => {
             const run = () => act(async () => {
               await maestroPost('contractorInvoiceDelete', { contractorId: data.contractorId, entryId: data.id, invoiceId: id })

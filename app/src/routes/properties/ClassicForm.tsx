@@ -410,6 +410,8 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
 export interface MergeSlot {
   node: ReactNode
   label?: string
+  /** Print the row's help under its label, as classic does on an editable page (invoice upload). */
+  help?: boolean
   /** Keep the row when the report prints nothing (classic still draws its label). */
   keep?: boolean
 }
@@ -471,7 +473,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
                 <tr key={r.id} className={`rform__row rform__slot rform__row--d${r.depth}`} data-key={r.id} data-topid={r.mf.topId} data-kind="merge">
                   {slot.label
                     ? <>
-                        <td className="rform__label"><span className="rform__lbl">{slot.label}</span></td>
+                        <td className="rform__label"><span className="rform__lbl">{slot.label}</span>{slot.help && r.mf.help && !r.mf.popupHint ? <><br /><span className="hint" dangerouslySetInnerHTML={{ __html: cleanHtml(r.mf.help) }} /></> : null}</td>
                         <td className="rform__help" />
                         <td className="rform__req" />
                         <td className="rform__val">{slot.keep ? <div className="rform__mergebody">{slot.node}</div> : <AutoHide>{slot.node}</AutoHide>}</td>

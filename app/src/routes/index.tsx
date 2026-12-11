@@ -124,6 +124,8 @@ function SiteEvaluationView() {
 }
 
 const ContractorRfp = lazy(() => import('../ported/contractor-rfp/ContractorRfpPage'))
+const ContractorInvoice = lazy(() => import('../ported/contractor-rfp/ContractorInvoicePage'))
+const ContractorDocument = lazy(() => import('../ported/contractor-rfp/ContractorInvoicePage').then(m => ({ default: m.ContractorDocument })))
 
 const Approvals = ported<{ type: string }>(() =>
   import('../ported/approvals/ApprovalsRoute').then(m => ({ default: m.ApprovalsRoute })))
@@ -236,6 +238,26 @@ function ContractorRfpView() {
   )
 }
 
+/** One of a company's invoices (classic: the contractor record's Invoices edit page). */
+/** A document on one of a company's invoices (classic: All Documents on the contractor record). */
+function ContractorDocumentView() {
+  const { contractorId = '', docId = '' } = useParams()
+  return (
+    <ContractorFrame contractorId={contractorId} nav={<ContractorRecordNav contractorId={contractorId} />}>
+      <ContractorDocument key={contractorId + docId} contractorId={contractorId} docId={docId} />
+    </ContractorFrame>
+  )
+}
+
+function ContractorInvoiceView() {
+  const { contractorId = '', invoiceId = '' } = useParams()
+  return (
+    <ContractorFrame contractorId={contractorId} nav={<ContractorRecordNav contractorId={contractorId} />}>
+      <ContractorInvoice key={contractorId + '|' + invoiceId} contractorId={contractorId} invoiceId={invoiceId} />
+    </ContractorFrame>
+  )
+}
+
 /** A contractor contact's routes: their Home, a company's record tabs and one project. Every staff path goes Home. */
 function ContractorRoutes() {
   return (
@@ -248,6 +270,8 @@ function ContractorRoutes() {
         <Route path="/contractor/:contractorId/training" element={<ContractorSelfView tab="training" />} />
         <Route path="/contractor/:contractorId/projects" element={<ContractorProjectsView />} />
         <Route path="/contractor/:contractorId/projects/:entryId" element={<ContractorRfpView />} />
+        <Route path="/contractor/:contractorId/invoices/:invoiceId" element={<ContractorInvoiceView />} />
+        <Route path="/contractor/:contractorId/documents/:docId" element={<ContractorDocumentView />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

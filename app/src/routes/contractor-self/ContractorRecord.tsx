@@ -10,11 +10,10 @@ import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
 import { EntryEditor } from '../properties/EntryEditor'
 import { SlotHost } from '../properties/slots'
 import VciPanels from '../contractors/VciPanels'
-import NewContactModal from '../contractors/NewContactModal'
 import { ContractorFrame } from '../../components/RecordHeader'
 import { Button, Card, DataTable, EmptyState, ErrorState, Spinner, type Column } from '../../ui'
 import {
-  createSelfContact, getSelfContacts, getSelfInfo, getSelfNewContact, getTraining,
+  getSelfContacts, getSelfInfo, getTraining,
   type SelfContactRow, type SelfContacts, type Training,
 } from './selfApi'
 
@@ -125,8 +124,7 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
   const [data, setData] = useState<SelfContacts | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [attempt, setAttempt] = useState(0)
-  const [adding, setAdding] = useState(false)
-  const [notice, setNotice] = useState('')
+  const navigate = useNavigate()
 
   useEffect(() => {
     let live = true
@@ -171,10 +169,8 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
         ) : (
           <>
             <div className="tabtools">
-              <Button size="sm" variant="secondary" onClick={() => { setNotice(''); setAdding(true) }}>+ Contact</Button>
-              <span className="muted">Contacts without a login are edited on the classic page.</span>
+              <Button size="sm" variant="secondary" onClick={() => navigate(`${recordTabPath(contractorId, 'contacts')}/new`)}>+ Contact</Button>
             </div>
-            {notice && <div className="banner banner--good" role="status">{notice}</div>}
             <DataTable
               caption="Contacts"
               columns={columns}
@@ -189,19 +185,6 @@ export function SelfContactsPage({ contractorId }: { contractorId: string }) {
           </>
         )}
       </Card>
-      {adding && (
-        <NewContactModal
-          load={() => getSelfNewContact(contractorId)}
-          create={values => createSelfContact(contractorId, values)}
-          onClose={saved => {
-            setAdding(false)
-            if (saved) {
-              setNotice('Contact added.')
-              setAttempt(n => n + 1)
-            }
-          }}
-        />
-      )}
     </Shell>
   )
 }
