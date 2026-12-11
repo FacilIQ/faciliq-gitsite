@@ -53,9 +53,6 @@ export const getInfoForm = (contractorId: string) => maestroGet<InfoForm>('contr
 export const saveInfo = (contractorId: string, values: Record<string, unknown>) =>
   maestroPost<InfoForm>('contractorInfoSave', { contractorId, values })
 
-export const getNewContact = (contractorId: string) => maestroGet<import('./InfoEditor').EditForm>('staffContactNew', { contractorId })
-export const createContact = (contractorId: string, values: Record<string, unknown>) =>
-  maestroPost<{ id: string }>('staffContactCreate', { contractorId, values })
 
 export const getDocs = (contractorId: string) => maestroGet<ContractorDocs>('contractorDocs', { contractorId })
 
