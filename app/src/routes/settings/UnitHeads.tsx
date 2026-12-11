@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
-import { Button, Card, DataTable, EmptyState, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
+import { Button, Card, DataTable, EmptyState, ErrorState, Modal, PageHeader, Spinner, type Column } from '../../ui'
 import { useSession } from '../../session'
 import { Back, Gate, classicUrl, partialId } from './SettingsPages'
 import './settingsLists.css'
@@ -27,6 +27,8 @@ interface HeadData {
   options: Record<string, Record<string, string>>
   required: Record<string, boolean>
   assetGroups: AssetGroup[]
+  /** Active asset groups (classic draws one block each); empty when the org has none. */
+  assetGroupMeta?: AgMeta[]
   workflows: Array<{ id: string; name: string; active: boolean }>
   classicEdit: string
   classicList: string
@@ -34,6 +36,106 @@ interface HeadData {
   writable?: boolean
 }
 /** Threshold cell as the classic list shows it: $1234.00. */
+interface AgMeta { id: string; name: string; appliesTo: string; excludeNormalFlow: boolean; assets: string[] }
+interface AgDraft { approve: boolean; flowType: '' | 'orgFlow' | 'finalApprover'; threshold: string; coThreshold: string; sortOrder: string; finalMinAmount: string }
+
+const agText = (v: unknown) => (v === null || v === undefined || v === '' ? '' : String(v))
+const agNum = (t: string): number | null | 'bad' => (t.trim() === '' ? null : isFinite(Number(t.trim())) ? Number(t.trim()) : 'bad')
+
+/**
+ * The classic Asset Group Approvals blocks (unit-head-asset-group-approvals), one per active group:
+ * the approve box, Approval flow, then thresholds (Org Flow) or sort order and minimum (Final
+ * Approver). Saved on their own (unitHeadAssetGroupsSave); groups not shown keep their settings.
+ */
+function AssetGroupBlocks({ entryId, data, onSaved }: { entryId: string; data: HeadData; onSaved: (d: HeadData) => void }) {
+  const meta = data.assetGroupMeta ?? []
+  const initial = () => {
+    const out: Record<string, AgDraft> = {}
+    meta.forEach(g => {
+      const s = data.assetGroups.find(x => x.id === g.id)
+      out[g.id] = {
+        approve: !!s?.approve,
+        flowType: s?.flowType === 'orgFlow' || s?.flowType === 'finalApprover' ? s.flowType : '',
+        threshold: agText(s?.threshold), coThreshold: agText(s?.coThreshold), sortOrder: agText(s?.sortOrder), finalMinAmount: agText(s?.finalMinAmount),
+      }
+    })
+    return out
+  }
+  const [draft, setDraft] = useState<Record<string, AgDraft>>(initial)
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [assetsOf, setAssetsOf] = useState<AgMeta | null>(null)
+  useEffect(() => setDraft(initial()), [data])
+  if (!meta.length) return null
+  const base = initial()
+  const dirty = meta.some(g => JSON.stringify(draft[g.id]) !== JSON.stringify(base[g.id]))
+  const set = (id: string, patch: Partial<AgDraft>) => { setMsg(null); setDraft(d => ({ ...d, [id]: { ...d[id], ...patch } })) }
+  const save = () => {
+    const groups: Record<string, unknown> = {}
+    for (const g of meta) {
+      const d = draft[g.id]
+      const nums = { threshold: agNum(d.threshold), coThreshold: agNum(d.coThreshold), sortOrder: agNum(d.sortOrder), finalMinAmount: agNum(d.finalMinAmount) }
+      if (Object.values(nums).includes('bad')) { setMsg({ ok: false, text: `${g.name}: amounts must be numbers.` }); return }
+      groups[g.id] = { approve: d.approve, flowType: d.flowType || null, ...nums }
+    }
+    setSaving(true)
+    setMsg(null)
+    maestroPost<HeadData>('unitHeadAssetGroupsSave', { entryId, groups })
+      .then(d => { onSaved(d); setMsg({ ok: true, text: 'Asset group approvals saved.' }) })
+      .catch(e => setMsg({ ok: false, text: errText(e) }))
+      .finally(() => setSaving(false))
+  }
+  const applies = (g: AgMeta) => (g.appliesTo === 'capex' ? 'Capex' : g.appliesTo === 'rm' ? 'R&M' : 'Capex and R&M') + ' · ' + (g.excludeNormalFlow ? 'Replaces normal flow' : 'Added to normal flow')
+  const input = (id: string, k: keyof AgDraft, label: string) => (
+    <div className="uh-row" style={{ paddingLeft: 48 }}>
+      <div className="uh-label"><label htmlFor={`ag-${id}-${k}`}>{label}</label></div>
+      <div className="uh-field"><input id={`ag-${id}-${k}`} className="input" inputMode="decimal" value={String(draft[id][k])} onChange={e => set(id, { [k]: e.target.value } as Partial<AgDraft>)} /></div>
+    </div>
+  )
+  return (
+    <div className="uh-ag">
+      <h3>Asset Group Approvals</h3>
+      <p className="muted">Approval settings for each active asset group. A group that replaces the normal flow routes its projects only through these approvers.</p>
+      {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {meta.map(g => {
+        const d = draft[g.id]
+        return (
+          <div key={g.id}>
+            <div className="uh-row">
+              <div className="uh-label">
+                <label htmlFor={`ag-${g.id}-approve`}>{g.name} approval</label>
+                <span className="muted uh-hint">{applies(g)}</span>
+                <button type="button" className="linkbtn" onClick={() => setAssetsOf(g)}>View assets ({g.assets.length})</button>
+              </div>
+              <div className="uh-field">
+                <label><input id={`ag-${g.id}-approve`} type="checkbox" checked={d.approve} onChange={e => set(g.id, { approve: e.target.checked })} /> This Unit Head has approval permissions for {g.name}</label>
+              </div>
+            </div>
+            {d.approve && (
+              <div className="uh-row" style={{ paddingLeft: 24 }}>
+                <div className="uh-label"><label htmlFor={`ag-${g.id}-flow`}>{g.name} approval flow</label></div>
+                <div className="uh-field">
+                  <select id={`ag-${g.id}-flow`} className="input" value={d.flowType} onChange={e => set(g.id, { flowType: e.target.value as AgDraft['flowType'] })}>
+                    <option value="" />
+                    <option value="orgFlow">Org Flow</option>
+                    <option value="finalApprover">Final Approver</option>
+                  </select>
+                </div>
+              </div>
+            )}
+            {d.approve && d.flowType === 'orgFlow' && <>{input(g.id, 'threshold', `${g.name} approval threshold`)}{input(g.id, 'coThreshold', `${g.name} change order approval threshold`)}</>}
+            {d.approve && d.flowType === 'finalApprover' && <>{input(g.id, 'sortOrder', `${g.name} final approver sort order`)}{input(g.id, 'finalMinAmount', `${g.name} final approver minimum amount`)}</>}
+          </div>
+        )
+      })}
+      <Button type="button" loading={saving} disabled={!dirty} onClick={save}>Save asset group approvals</Button>
+      <Modal open={!!assetsOf} title={assetsOf ? `${assetsOf.name}: assets` : ''} onClose={() => setAssetsOf(null)} width={480}>
+        {assetsOf && (assetsOf.assets.length ? <ul className="uh-list">{assetsOf.assets.map(a => <li key={a}>{a}</li>)}</ul> : <p className="muted">No assets in this group.</p>)}
+      </Modal>
+    </div>
+  )
+}
+
 function moneyCell(v: string | undefined): string {
   if (v === undefined || v === '') return ''
   const n = Number(v)
@@ -312,8 +414,7 @@ function UnitHeadEdit({ entryId }: { entryId: string }) {
                 <div className="uh-field">
                   {r.kind === 'assetGroups' ? (
                     <>
-                      {assetGroups}
-                      {data.classicEdit && <p className="muted">Asset group approvals are edited on the classic page. <a href={classicUrl(data.classicEdit)} target="_blank" rel="noopener noreferrer">Open in classic</a></p>}
+                      {data.assetGroupMeta?.length && entryId && !readOnly ? <AssetGroupBlocks entryId={entryId} data={data} onSaved={take} /> : assetGroups}
                     </>
                   ) : r.kind === 'workflows' ? (
                     data.workflows.length ? (

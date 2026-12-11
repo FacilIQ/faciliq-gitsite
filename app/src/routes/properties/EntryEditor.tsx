@@ -441,7 +441,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       }
       // A contractor-record form serves its own blank entry for a new row (+ Contact, staff or contractor).
       if (kind === 'self' || kind === 'contractor') return { entry: first, blank: true }
-      const one = await maestroGet<FormData>('form', { recordId, form, entryId: first.id })
+      const one = await maestroGet<FormData>('form', { recordId, form, entryId: first.id, ...(kind && kind !== 'property' ? { kind } : {}) })
       // A new entry may be submitted as it is created; the Maestro checks the type rule on save.
       if (one.submit) submit = { key: one.submit.key, blocked: '' }
       return { entry: one.entries[0] ?? first, blank: true }
