@@ -90,4 +90,4 @@
 .crfp__invoices .crfp__iconBtn img { width: 16px; height: 16px; }
 .crfp__invoices .crfp__iconBtn:focus-visible { outline: 2px solid #1D63AE; outline-offset: 2px; }
 /* The table scrolls inside its box, as classic's wrap does, instead of widening the page. */
-.crfp__invoices { max-width: calc(100vw - 48px); }
+.crfp__invoices { width: 0; min-width: 100%; }
