@@ -8,8 +8,10 @@
 // - Projects Created (incident-r-m-add): + R&M Project / + CapEx Project, the classic confirm, the
 //   shared asset picker, then /b/propertyAssets createProjectFromIncident with the classic
 //   parameters; the new project opens in the SPA editor. Ticket links open the SPA editor too.
-// Delete stays on the classic page (the delete column is off, as for notes and documents).
+// - Delete (classic's trash column, drawn for whoever may edit the rows): a confirm, then the Maestro
+//   deletes the row (incidentPersonDelete) and the widgets load again.
 import { BASENAME } from '../../lib/base'
+import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { setSafeHtml } from '../../lib/safeHtml'
 import { closeWait, popupWait, sanitize, wireCollapse } from '../project-contracting/mount'
 import { applyStatusBadges } from '../project-contracting/vendor/statusBadge'
@@ -37,6 +39,8 @@ export interface IncidentOptions {
   openPerson: (form: PersonForm, entryId: string) => void
   /** Whether the incident editor has unsaved edits (they are lost when a project opens). */
   isDirty: () => boolean
+  /** Delete one individual / witness (after the confirm); resolves when the widgets have reloaded. */
+  deletePerson: (form: PersonForm, entryId: string) => Promise<void>
 }
 
 /** headF writes `groups.addHeader("<id>", <open>)` in a script; the SPA honours `open` after the scripts go. */
@@ -76,7 +80,30 @@ function wirePeople(host: HTMLElement, form: PersonForm, opts: IncidentOptions, 
       add.dataset.person = 'new'
     }
   }
+  // Classic's trash link is javascript:delObj(...), which the sanitizer drops: draw the button in the
+  // Delete cell from the row's Edit link (before that link is rewired below).
+  host.querySelectorAll<HTMLTableCellElement>('td.Delete').forEach(td => {
+    const rowId = entryIdOf(td.closest('tr')?.querySelector('td.Edit a.linkCol')?.getAttribute('href') || '')
+    td.textContent = ''
+    if (!opts.canEdit || !rowId) return
+    const del = document.createElement('a')
+    del.className = 'linkCol'
+    del.setAttribute('role', 'button')
+    del.setAttribute('tabindex', '0')
+    del.dataset.personDelete = rowId
+    const span = document.createElement('span')
+    span.title = 'Delete'
+    const img = document.createElement('img')
+    img.src = CLASSIC_ORIGIN + '/images/icons/relate-icons/trash.svg'
+    img.className = 'svg'
+    img.alt = 'Delete'
+    span.appendChild(img)
+    del.appendChild(span)
+    td.appendChild(del)
+  })
+  if (!opts.canEdit) host.querySelectorAll('th.Delete').forEach(th => th.remove())
   host.querySelectorAll<HTMLAnchorElement>('a.linkCol').forEach(a => {
+    if (a.dataset.personDelete) return
     const id = entryIdOf(a.getAttribute('href') || '')
     if (!id) {
       a.remove()
@@ -89,16 +116,40 @@ function wirePeople(host: HTMLElement, form: PersonForm, opts: IncidentOptions, 
     a.dataset.person = id
     a.textContent = opts.canEdit ? 'Edit' : 'View'
   })
-  const fire = (el: HTMLElement) => opts.openPerson(form, el.dataset.person || 'new')
+  const fire = (el: HTMLElement) => {
+    if (el.dataset.personDelete) {
+      const id = el.dataset.personDelete
+      void swal()
+        .fire({
+          title: 'Delete?',
+          text: `Delete this ${form === 'witnesses' ? 'witness' : 'individual'}? This cannot be undone.`,
+          type: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Delete',
+          cancelButtonText: 'Cancel',
+          customClass: { popup: 'fq-pick-popup' },
+        })
+        .then(async result => {
+          if (!result.value) return
+          try {
+            await opts.deletePerson(form, id)
+          } catch (err) {
+            showError(err instanceof Error ? err.message : String(err))
+          }
+        })
+      return
+    }
+    opts.openPerson(form, el.dataset.person || 'new')
+  }
   host.addEventListener('click', e => {
-    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-person]')
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-person], [data-person-delete]')
     if (el && host.contains(el)) {
       e.preventDefault()
       fire(el)
     }
   }, { signal })
   host.addEventListener('keydown', e => {
-    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-person]')
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-person], [data-person-delete]')
     if (el && host.contains(el) && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault()
       fire(el)

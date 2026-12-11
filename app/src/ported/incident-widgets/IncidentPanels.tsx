@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ApiError, maestroGet } from '../../lib/useMaestro'
+import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Modal, Spinner } from '../../ui'
 import { EntryEditor } from '../../routes/properties/EntryEditor'
 import { mountIncidentClaims } from './claims'
@@ -69,9 +69,13 @@ export default function IncidentPanels({ recordId, entryId, isDirty, cancelled =
         navigate: p => navRef.current(p),
         openPerson: (form, id) => setPerson({ form, entryId: id }),
         isDirty: () => dirtyRef.current(),
+        deletePerson: async (form, id) => {
+          await maestroPost('incidentPersonDelete', { recordId, incidentId: entryId, form, entryId: id })
+          setAttempt(n => n + 1)
+        },
       },
     )
-  }, [data, indEl, witEl, projEl])
+  }, [data, indEl, witEl, projEl, recordId, entryId])
 
   useEffect(() => {
     if (!claimsEl) return
