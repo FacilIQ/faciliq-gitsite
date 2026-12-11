@@ -381,7 +381,9 @@ Plan: docs/FORM-PARITY-PLAN.md. Owner 12-09: Projects (and other forms) do not m
   - Date-times with a zone suffix (`[SystemV/MST7]`) print as classic instead of raw ISO (the strip pattern never matched).
   - Read-only-when-completed: a set date counts as a value (a note's Date is read-only once set, as classic).
   - Global note / document / photo pages: Edit on a list row opens the row's own page (classic's pencil). Note page: Linked item (notes on Property Information, invoices, change orders, buildings and site evaluations too), Send email (Share, and Reply when the note has text; both open the note on the classic site, where the recipient picker sends), Attached Photos with + Photo. Document and photo pages: the Document field takes an upload. Whoever may edit the linked entry's attachments may edit the row and the note's photos (classic's rule; before, supers only). The DropZone rows are not copied (precedent). 0 differences as super and as the non-admin staff test user on notes and documents; photos differ only by the DropZone row. A non-admin save went through (photo "Show to vendor/contractor", then put back).
-  - External agreements: Attached Documents (+ Document, View Project Documents) as classic.
+  - External agreements: Attached Documents (+ Document, View Project Documents) as classic; an image document prints its file name, as classic's documents script does. 0 differences.
+  - Vendor/Contractor Notes: the Edit column, as classic (opens the note on the contractor's record, classic site, new tab).
+  - Regression after these changes: no new differences; projects, R&M, action items, Property Information and contractor info dropped differences (dates, textareas). The 14 RFP / contract states are unchanged.
   - Claim log forms: read-only by design (changed through their own steps); 0 differences.
   - ticketNumberHistory: 0 differences.
   - Not compared by the harness: Unit Heads (its own port, 12-05/06), Personal Info (the legal gate port, 12-09), Deposits and MIMO graphs (compared as reports, see Status).
