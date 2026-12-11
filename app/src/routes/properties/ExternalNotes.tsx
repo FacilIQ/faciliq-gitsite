@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, ErrorState, Modal, Select, Spinner, TextArea } from '../../ui'
 import { ClassicSection } from './slots'
-import { Link } from 'react-router-dom'
 
 /*
  * Vendor/Contractor Notes on a CapEx project or R&M item (the classic external-notes-merge section).
@@ -16,6 +15,8 @@ import { Link } from 'react-router-dom'
 
 interface ExtNote {
   id: string
+  /** The contractor record the note is on. */
+  recordId?: string
   contractor: string
   when: string
   createdBy: string
@@ -199,8 +200,8 @@ export default function ExternalNotes({ recordId, form, entryId, inForm }: { rec
                   <td>{n.createdBy}</td>
                   <td>{n.recipients || <span className="inactive">[no data]</span>}</td>
                   <td className="eatt__pre">{n.note}</td>
-                  {/* Classic's pencil opens the note's own page (a Global Notes row). */}
-                  <td className="Edit">{n.id && <Link className="linkCol" to={`/properties/${recordId}/globalNotes/${n.id}`} aria-label="Edit"><img src={`${CLASSIC_ORIGIN}/images/icons/relate-icons/pencil.svg`} alt="" title="Edit" width={24} height={24} /></Link>}</td>
+                  {/* Classic's pencil opens the note on the contractor's record, in a new tab (classic site). */}
+                  <td className="Edit">{n.id && n.recordId && <a className="linkCol" href={`${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=view&_id2=${encodeURIComponent(n.id)}&_id=${encodeURIComponent(n.recordId)}`} target="_blank" rel="noopener noreferrer" aria-label="Edit (opens on the classic site)"><img src={`${CLASSIC_ORIGIN}/images/icons/relate-icons/pencil.svg`} alt="" title="Edit" width={24} height={24} /></a>}</td>
                 </tr>
               ))}
             </tbody>
