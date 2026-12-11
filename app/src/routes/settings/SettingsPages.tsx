@@ -154,11 +154,9 @@ export function UserProfilesPage() {
 function ProfileList() {
   const navigate = useNavigate()
   const { data, error, loading, reload } = useMaestro<{ rows: ProfileRow[] }>('userProfiles')
-  const catalog = useCatalog()
-  const classic = catalog.data?.items.find(i => i.id === 'userProfiles')?.classic || ''
   const columns: Column<ProfileRow>[] = [
     { key: 'user', header: 'User', sortable: true },
-    { key: 'email', header: 'Email', sortable: true, render: r => r.editable ? r.email : <>{r.email} <span className="muted">(classic only)</span></> },
+    { key: 'email', header: 'Email', sortable: true, },
     { key: 'locationAndTitle', header: 'Location and title', sortable: true },
     ...PERM_COLUMNS.map(([k, h]) => ({ key: k, header: h, sortable: true, value: (r: ProfileRow) => r.perms[k] || '' })),
   ]
@@ -168,7 +166,7 @@ function ProfileList() {
       <PageHeader
         title="User Profiles"
         subtitle="Profiles that are not archived."
-        actions={classic ? <a className="btn btn--secondary" href={classicUrl(classic)} target="_blank" rel="noopener noreferrer">+ User (classic)</a> : undefined}
+        actions={<Link className="btn btn--secondary" to="/settings/user-profiles/new">+ User</Link>}
       />
       {error ? <ErrorState title="Profiles did not load" message={error.message} onRetry={reload} /> : (
         <Card flush>
@@ -198,14 +196,16 @@ export function UserProfileEditPage() {
 function ProfileEdit({ entryId }: { entryId: string }) {
   // The classic User Profiles edit page: every field in classic order (EntryEditor on the Maestro
   // form read, kind "settings"). The save writes only the fields classic lets a Top Level Admin
-  // type here; User, Email and Selected user (the login link and invite) stay on classic.
+  // type here. A new profile (+ User, classic's New Staff User wizard) or one with no login linked
+  // also sets Select current user, Email, Resend and User: its save runs New User Invite, which links
+  // the login with that email or emails the create-account invite.
+  const navigate = useNavigate()
   return (
     <>
       <Link className="muted" to="/settings/user-profiles">← User Profiles</Link>
-      <PageHeader title="Edit user profile" />
-      <p className="muted">A profile with no login linked opens read-only here: saving it can send the FacilIQ invite, so it is edited on the classic page.</p>
+      <PageHeader title={entryId === 'new' ? 'New user' : 'Edit user profile'} />
       <Card>
-        <EntryEditor kind="settings" recordId="settings" form="userProfiles" entryId={entryId} />
+        <EntryEditor kind="settings" recordId="settings" form="userProfiles" entryId={entryId} onSaved={(saved, created) => { if (created) navigate('/settings/user-profiles/' + encodeURIComponent(saved.id), { replace: true }) }} />
       </Card>
     </>
   )
