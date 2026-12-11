@@ -30,7 +30,7 @@ export function classicDate(v: unknown): string {
 
 /** A platform ZonedDateTime string ends with its zone id ("...-07:00[SystemV/MST7]"); Date cannot read that. */
 function stripZone(v: string): string {
-  return v.replace(/[[^]]*]$/, '')
+  return v.replace(/\[[^\]]*\]$/, '')
 }
 
 /** A Date/Time field (dateFormat DATE_TIME) as classic prints it read-only: MM/DD/YYYY h:mmAM. */

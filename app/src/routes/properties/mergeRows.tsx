@@ -13,6 +13,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { applyWorkDateEvent, coerceMonth, isBudgetedCapex, limitsForContext, MONTH_LABELS, monthBlocked, nativeToRelate, relateToNative, workingYearHint, type WorkDateContext, type WorkDateSnapshot } from '../../ported/capex-work-date/workDatePolicy'
 import { maestroPost } from '../../lib/useMaestro'
+import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { Button, Modal } from '../../ui'
 import { Link } from 'react-router-dom'
 import type { Entry, SignatureValue } from '../../lib/fields'
@@ -152,6 +153,11 @@ const FORM_ROUTE: Record<string, string> = {
   maintenanceReq: 'maintenanceReq',
   incidentReport: 'incidentReport',
   actionItemsForm: 'actionItemsForm',
+  propertyInvoices: 'propertyInvoices',
+  contractorChangeOrders: 'contractorChangeOrders',
+  buildings: 'buildings',
+  siteAuditForm: 'siteAuditForm',
+  propertyInformation: 'propertyInformation',
 }
 
 /** A group report's cost line: Qty, UOM, per-unit cost and total, from the fields it owns. */
@@ -303,6 +309,21 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     case 'viewOnlyCapexProjectStatus':
     case 'viewOnlyRmProjectStatus':
       return { label: r.mf.label, node: <StatusPill label={String(ctx.entry.fields.status?.display ?? '')} /> }
+    case 'sendNotesAsEmail': {
+      // Send Notes as Email: Share (and Reply on a note with text). The recipient picker sends email
+      // from the classic page, so both open the note there in a new tab.
+      const href = `${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=view&_id=${encodeURIComponent(ctx.recordId)}&_id2=${encodeURIComponent(ctx.entry.id)}`
+      const hasNote = String(ctx.entry.fields.note?.value ?? '').replace(/<[^>]*>/g, '').trim() !== ''
+      return {
+        label: r.mf.label,
+        node: (
+          <div>
+            <a className="btn btn-default" href={href} target="_blank" rel="noopener noreferrer" aria-label="Share (opens on the classic site)">Share</a>
+            {hasNote && <> <a className="btn btn-default" href={href} target="_blank" rel="noopener noreferrer" aria-label="Reply (opens on the classic site)">Reply</a></>}
+          </div>
+        ),
+      }
+    }
     case 'globalFormsLinkedItemMerge': {
       const l = ctx.linked
       if (!l) return null

@@ -54,6 +54,8 @@ function readClassic(list) {
       const vc = cells[cells.length - 1]
       const moved = vc.querySelector('.vpiMain')
       const vtext = moved ? clean(vc.innerText.replace(moved.innerText, '')) : clean(vc.innerText)
+      // BlueStep's "out" icon: the report ran and crashed. Never read as an empty report.
+      if (tr.querySelector('img[bsid="formula:out"]')) { out[key] = { state: 'visible', label: '', value: '[classic report crashed: out]', editable: false, grouped: false }; continue }
       out[key] = { state: shown ? 'visible' : 'empty', label: cells.length > 1 ? clean(cells[0].innerText) : '', value: vtext.slice(0, 800), editable: false, grouped: false }
       continue
     }
@@ -78,7 +80,7 @@ function readClassic(list) {
     let value = ''
     if (valueCell) {
       const sel = valueCell.querySelector('select')
-      value = sel ? clean(sel.selectedOptions[0]?.textContent) : input && /^(text|email|tel|url|number)$/.test(input.type) ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell.innerText).replace(/ ?Record Files$/, '')
+      value = sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.tagName === 'TEXTAREA' ? clean(input.value) : input && /^(text|email|tel|url|number)$/.test(input.type) ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell.innerText).replace(/ ?Record Files$/, '')
     }
     out[key] = {
       state: visible(el) && (!tr || visible(tr)) ? 'visible' : 'hidden',
@@ -105,7 +107,7 @@ function readSpa(list) {
     const sel = valueCell && valueCell.querySelector('select')
     // A report row reads as classic's does: its text, select options included.
     const isMerge = tr.dataset.kind === 'merge'
-    const value = isMerge ? clean(valueCell?.innerText) : sel ? clean(sel.selectedOptions[0]?.textContent) : input && /^(text|email|tel|url|number)$/.test(input.type) ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell?.innerText)
+    const value = isMerge ? clean(valueCell?.innerText) : sel ? clean(sel.selectedOptions[0]?.textContent) : input && input.tagName === 'TEXTAREA' ? clean(input.value) : input && /^(text|email|tel|url|number)$/.test(input.type) ? input.value : input && input.type === 'date' ? (input.value ? input.value.slice(5, 7) + '/' + input.value.slice(8, 10) + '/' + input.value.slice(0, 4) : '') : clean(valueCell?.innerText)
     out[key] = {
       state: tr.offsetParent ? 'visible' : 'hidden',
       label: cells.length > 1 ? clean(cells[0].innerText) : '',

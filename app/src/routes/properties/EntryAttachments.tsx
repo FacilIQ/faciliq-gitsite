@@ -53,7 +53,7 @@ function rowIcon(name: 'pencil' | 'trash', title: string): HTMLElement {
  * section follows (ExternalNotes).
  */
 
-export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings', 'propertyInvoices', 'propertyInformation', 'rmPropertyBudget']
+export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings', 'propertyInvoices', 'propertyInformation', 'rmPropertyBudget', 'globalNotes']
 /** Forms whose document uploads carry a fixed type per button (invoice: + Invoice, + Lien Release). */
 const FIXED_DOC_TYPES: Record<string, Array<{ type: string; label: string; title: string }>> = {
   propertyInvoices: [
@@ -125,7 +125,7 @@ interface ProjectList {
 
 export type Kind = 'note' | 'document' | 'photo' | 'actionItem' | 'project' | 'rmItem' | 'buildingProject' | 'rmBudget' | 'activeContractor' | 'contact' | 'insuranceDoc'
 /** The form a project list's rows open in. */
-const LIST_ENTRY_FORM: Partial<Record<Kind, string>> = { actionItem: 'actionItemsForm', project: 'projects', rmItem: 'maintenanceReq', buildingProject: 'projects', rmBudget: 'rmPropertyBudget', activeContractor: 'propertyActiveContractors', insuranceDoc: 'propertyInsuranceDocuments' }
+const LIST_ENTRY_FORM: Partial<Record<Kind, string>> = { note: 'globalNotes', document: 'globalDocuments', photo: 'globalPhotos', actionItem: 'actionItemsForm', project: 'projects', rmItem: 'maintenanceReq', buildingProject: 'projects', rmBudget: 'rmPropertyBudget', activeContractor: 'propertyActiveContractors', insuranceDoc: 'propertyInsuranceDocuments' }
 /** Property Information's own lists: deleted through propertyListDelete. */
 const PROPERTY_LIST_FORM: Partial<Record<Kind, string>> = { rmBudget: 'rmPropertyBudget', activeContractor: 'propertyActiveContractors', contact: 'propertyManagementContacts', insuranceDoc: 'propertyInsuranceDocuments' }
 export type RowAction = { act: 'edit' | 'delete'; kind: Kind; id: string } | { act: 'share'; kind: 'photo'; id: string; show: boolean }
@@ -198,15 +198,8 @@ export function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onA
       }
       cell.replaceChildren()
       if (!id || !listed.has(id)) return
-      if (canEdit && kind !== 'photo') cell.appendChild(rowButton('edit', id, 'Edit'))
-      if (canEdit && kind === 'photo') {
-        const a = document.createElement('a')
-        a.href = `${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=view&_id2=${encodeURIComponent(id)}`
-        a.className = 'linkCol'
-        a.setAttribute('aria-label', 'Edit (opens on the classic site)')
-        a.appendChild(rowIcon('pencil', 'Edit'))
-        cell.appendChild(a)
-      }
+      // Classic's pencil opens the row's own edit page; here, that form's page in the GitSite.
+      if (canEdit) cell.appendChild(rowButton('edit', id, 'Edit'))
       if (canDelete && kind !== 'actionItem' && !PROPERTY_LIST_FORM[kind]) cell.appendChild(rowButton('delete', id, 'Delete'))
     })
     // Action items keep classic's own Delete column: its trash runs the SPA delete.
