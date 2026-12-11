@@ -174,10 +174,12 @@ export interface ClassicInputProps {
   onChange: (v: unknown) => void
   /** Show a read-only Status as the classic status pill (Projects, R&M). */
   pillStatus?: boolean
+  /** Unsigned signature buttons print nothing (a cancelled incident report, as classic). */
+  hideUnsignedButtons?: boolean
 }
 
 /** One field's value cell: an input when editable, else the value as classic prints it. */
-export function ClassicInput({ item, value, error, editable, onChange, hiddenOptions, pillStatus }: ClassicInputProps) {
+export function ClassicInput({ item, value, error, editable, onChange, hiddenOptions, pillStatus, hideUnsignedButtons }: ClassicInputProps) {
   const { field, mf } = item
   const kind = fieldKind(field.type)
   const id = `rf-${field.key}`
@@ -187,6 +189,8 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
   if (kind === 'signature') {
     // An unsigned signature the viewer cannot sign prints the platform's placeholder.
     if (!editable && !(value as SignatureValue | null)?.signed) return <div className="rform__static"><span className="inactive">[<i>no data</i>]</span></div>
+    // A cancelled incident report hides its unsigned signature buttons; made signatures stay (classic cancel.ts).
+    if (hideUnsignedButtons && !(value as SignatureValue | null)?.signed) return null
     return <><Signature field={field} value={value} editable={editable} onChange={onChange} caption={mf?.checkboxLabel} />{errEl}</>
   }
 
@@ -424,6 +428,8 @@ export interface ClassicFormProps {
   hiddenOptions?: Record<string, string[]>
   /** Read-only Status prints as the classic status pill (Projects, R&M). */
   pillStatus?: boolean
+  /** Unsigned signature buttons print nothing (a cancelled incident report, as classic). */
+  hideUnsignedButtons?: boolean
   /** Whether the label cell prints the field help (classic: the field is writable, even when a field control locks it). Default: editable. */
   helpShown?: (item: ViewItem) => boolean
   /** Document fields drawn as the classic upload box (Maestro fieldUpload). */
@@ -436,7 +442,7 @@ function StaticContent({ html }: { html: string }) {
   return <div ref={ref} />
 }
 
-export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions, pillStatus, helpShown, upload }: ClassicFormProps) {
+export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions, pillStatus, helpShown, upload, hideUnsignedButtons }: ClassicFormProps) {
   return (
     <div className="rform">
       <table className="rform__table">
@@ -484,7 +490,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
             const cell = upload && upload.keys.includes(f.key) ? (
               <DocumentUpload target={upload} fieldKey={f.key} value={draft[f.key]} />
             ) : (
-              <ClassicInput item={item} value={draft[f.key]} error={errors[f.key]} editable={isEditable} onChange={v => onChange(f.key, v)} hiddenOptions={hiddenOptions?.[f.key]} pillStatus={pillStatus} />
+              <ClassicInput item={item} value={draft[f.key]} error={errors[f.key]} editable={isEditable} onChange={v => onChange(f.key, v)} hiddenOptions={hiddenOptions?.[f.key]} pillStatus={pillStatus} hideUnsignedButtons={hideUnsignedButtons} />
             )
             if (wide) {
               return (

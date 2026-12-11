@@ -720,6 +720,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         sectionTools={sectionTools}
         hiddenOptions={hiddenOptions}
         pillStatus={form === 'projects' || form === 'maintenanceReq' || form === 'incidentReport'}
+        hideUnsignedButtons={irCancelled}
         upload={!locked && !creating && UPLOAD_FIELDS[form] ? { keys: UPLOAD_FIELDS[form], recordId, form, entryId: entry.id, clearable: UPLOAD_CLEARABLE[form] } : null}
       />
       </div>

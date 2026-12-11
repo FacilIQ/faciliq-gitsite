@@ -86,7 +86,7 @@ function readClassic(list) {
       state: visible(el) && (!tr || visible(tr)) ? 'visible' : 'hidden',
       label: cells.length > 1 ? clean(cells[0].innerText).replace(/\s*\*$/, '') : '',
       value: value.slice(0, 800),
-      editable: !!input,
+      editable: !!input && !input.closest("[inert]"),
       grouped: !!tr && (tr.classList.contains('groupedRow') || tr.classList.contains('GIndent')),
     }
   }
@@ -112,7 +112,7 @@ function readSpa(list) {
       state: tr.offsetParent ? 'visible' : 'hidden',
       label: cells.length > 1 ? clean(cells[0].innerText) : '',
       value: value.slice(0, 800),
-      editable: !!input,
+      editable: !!input && !input.closest("[inert]"),
       grouped: /rform__row--d[1-9]/.test(tr.className),
     }
   }
