@@ -53,7 +53,7 @@ function rowIcon(name: 'pencil' | 'trash', title: string): HTMLElement {
  * section follows (ExternalNotes).
  */
 
-export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings', 'propertyInvoices', 'propertyInformation', 'rmPropertyBudget', 'globalNotes']
+export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings', 'propertyInvoices', 'propertyInformation', 'rmPropertyBudget', 'globalNotes', 'externalAgreements']
 /** Forms whose document uploads carry a fixed type per button (invoice: + Invoice, + Lien Release). */
 const FIXED_DOC_TYPES: Record<string, Array<{ type: string; label: string; title: string }>> = {
   propertyInvoices: [
@@ -804,6 +804,11 @@ export default function EntryAttachments({ recordId, form, entryId, readOnly = f
     { kind: 'document', title: FIXED_DOC_TYPES[form] ? 'Attached Invoices / Lien Release Documents' : 'Attached Documents', html: data.documents, add: '+ Document', ids: data.rows.documents.map(r => r.id).join(' ') },
     { kind: 'photo', title: 'Attached Photos', html: data.photos, add: '+ Photo', ids: data.rows.photos.map(r => r.id).join(' ') },
   ]
+  // global-documents-merge: on an external agreement (a page with an Entry Id field, this list its
+  // first section) classic adds "View Project Documents" beside + Document; it scrolls to the list.
+  const viewProjectDocs = (
+    <button type="button" className="btn btn-default" style={{ float: 'right' }} onClick={e => e.currentTarget.parentElement?.scrollIntoView()}>View Project Documents</button>
+  )
   const done = (msg: string) => {
     setAdding(null)
     setEditing(null)
@@ -834,7 +839,7 @@ export default function EntryAttachments({ recordId, form, entryId, readOnly = f
         const fixedTypes = s.kind === 'document' ? FIXED_DOC_TYPES[form] : undefined
         const add = !canAddHere ? undefined
           : fixedTypes ? <>{fixedTypes.map(f => <span key={f.type}>{plus(f.label, 'document', f.type)}</span>)}</>
-          : <>{plus(s.add.replace(/^\+ /, ''), s.kind)}{s.kind === 'document' && data.docTypes.includes('warranty') && plus('Warranty', 'document', 'warranty')}</>
+          : <>{plus(s.add.replace(/^\+ /, ''), s.kind)}{s.kind === 'document' && data.docTypes.includes('warranty') && plus('Warranty', 'document', 'warranty')}{s.kind === 'document' && form === 'externalAgreements' && viewProjectDocs}</>
         return (
           <InSlot key={s.kind} name={SLOT_OF[s.kind]} fallback={
             <Card

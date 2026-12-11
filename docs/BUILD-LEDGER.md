@@ -362,7 +362,7 @@ Plan: docs/FORM-PARITY-PLAN.md. Owner 12-09: Projects (and other forms) do not m
 - (12-10 night) Asset: Site Evaluations panel (asset-site-evaluations on main): the report's cards, read-only, evaluation and project links open in the GitSite. The Maestro reads the freeform entries through `allPropertiesTopDown` (Config wiring added and provisioned; the client target not yet). 0 differences on both test assets (no linked entries there, so only the empty text was compared).
 - (12-10 night) Classic-side changes logged, not copied:
   - Invoice lists (CapEx, R&M, job page) print Type "Not set" for invoices whose type is set: `invoiceType.mergeTag()` appears to return nothing on classic (first seen 12-10; cause not confirmed). Same code on main and the branch. The GitSite prints the type.
-  - Building "Projects" prints nothing on both test buildings (about 100 assets each, archived or not); no script error is logged. The GitSite still draws the table.
+  - Building "Projects" prints nothing on both test buildings (about 100 assets each, archived or not); no script error is logged. The GitSite still draws the table. (Corrected 12-11: classic shows the `out` icon; the report throws on a summary column with no field, `f.field().variableName()`. See 12-11.)
   - Selected Properties became "Property coverage" (national vendor) on Config: unmerged `feat/faster-property-selection-vendor-rules`. Not ported.
   - Year Start on Property Settings is read-only text on classic now; file fields use the platform's new "Record Files" uploader. Neither is copied.
   - Property Information "Building systems" prints "Error in javascript" on classic.
@@ -371,5 +371,20 @@ Plan: docs/FORM-PARITY-PLAN.md. Owner 12-09: Projects (and other forms) do not m
   - All 14 RFP / contract states re-run as the contact: only the branch-only Bid column and RFP buttons differ. Attached Photos drew a PDF by name; classic draws the platform's file icon (alt = stored name). Photo lists now do the same (PDF icon, otherwise the generic file icon; other file types not seen).
   - Contractor logo as the contractor: upload by API and through the page's upload box, shown in the header, Clear through the page, then left empty. Refused: another company's record (404), Property photo and Company logo (403), any other field (400), signed out (403).
   - + Note on the contractor's own Info page, to their own contact only: listed at once, 0 differences with classic afterwards.
-  - Building Projects: still unexplained; not yet checked on a building with only a few assets.
-  - Site Evaluations with a linked entry (photos, links, pills) is not yet compared.
+  - Building Projects: explained 12-11 (classic crash, below).
+  - Site Evaluations with a linked entry: compared 12-11 (below).
+- (12-11) Open items closed:
+  - Site Evaluations with linked data (photos, notes, pills, links): match, except one label. Classic Config prints "Comments" (the field rename); main's site-audit merge brought back "Notes", which the GitSite prints. Not changed here; needs a decision on which is current.
+  - Money merge tags print as classic (`$0.00`, no markup for an empty money field).
+  - Building Projects: classic shows `out` (TypeError on a summary column with no field). The GitSite's copy guards that column and draws the table. The classic fix is one line in the building-projects report; not made (classic app).
+  - Asset Site Evaluations runs only where the org has freeform site evaluations (an org without them has no such widget).
+  - Date-times with a zone suffix (`[SystemV/MST7]`) print as classic instead of raw ISO (the strip pattern never matched).
+  - Read-only-when-completed: a set date counts as a value (a note's Date is read-only once set, as classic).
+  - Global note / document / photo pages: Edit on a list row opens the row's own page (classic's pencil). Note page: Linked item (notes on Property Information, invoices, change orders, buildings and site evaluations too), Send email (Share, and Reply when the note has text; both open the note on the classic site, where the recipient picker sends), Attached Photos with + Photo. Document and photo pages: the Document field takes an upload. Whoever may edit the linked entry's attachments may edit the row and the note's photos (classic's rule; before, supers only). The DropZone rows are not copied (precedent). 0 differences as super and as the non-admin staff test user on notes and documents; photos differ only by the DropZone row. A non-admin save went through (photo "Show to vendor/contractor", then put back).
+  - External agreements: Attached Documents (+ Document, View Project Documents) as classic.
+  - Claim log forms: read-only by design (changed through their own steps); 0 differences.
+  - ticketNumberHistory: 0 differences.
+  - Not compared by the harness: Unit Heads (its own port, 12-05/06), Personal Info (the legal gate port, 12-09), Deposits and MIMO graphs (compared as reports, see Status).
+  - Compare harness: a classic `out` icon reads as a crash; a textarea reads by its value on both sides.
+  - Leftover: a blank test invoice (no amount) stays on a Config test job. Neither classic's Delete nor the GitSite's could remove it as the contact; a super delete was not found through the API.
+  - Client target wiring for the asset Site Evaluations query (`allPropertiesTopDown`) is not done: client orgs are not deployed from this branch yet.
