@@ -1,5 +1,5 @@
 import { CLASSIC_ORIGIN } from '../../lib/classic'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, ErrorState, Modal, Select, Spinner, TextArea } from '../../ui'
 import { ClassicSection } from './slots'
@@ -10,7 +10,9 @@ import { ClassicSection } from './slots'
  * that contractor's job (the same notes the contractor sees on the job), newest first. Note text is
  * shown as text. + Note follows the classic wizard: contractor, note, the contacts to notify (none
  * is allowed: nobody is emailed), review. entryExternalNote writes the note and, when contacts were
- * picked, sends them the classic "view a note" email itself. Editing a note stays on the classic page.
+ * picked, sends them the classic "view a note" email itself. The pencil opens the note as classic's
+ * note page shows it (entryExternalNoteGet): Date, Created by, Note, Linked item and Entry ID
+ * read-only, Recipients editable (entryExternalNoteSave), the only field classic lets change.
  */
 
 interface ExtNote {
@@ -159,12 +161,80 @@ function AddDialog({ data, target, onClose, onDone }: {
   )
 }
 
+interface NoteView {
+  id: string
+  contractor: string
+  date: string
+  createdBy: string
+  note: string
+  linked: string
+  entryId: string
+  recipients: string
+  canEdit: boolean
+}
+
+function NoteDialog({ target, noteId, onClose, onSaved }: { target: { recordId: string; form: string; entryId: string }; noteId: string; onClose: () => void; onSaved: () => void }) {
+  const [view, setView] = useState<NoteView | null>(null)
+  const [recipients, setRecipients] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    maestroGet<NoteView>('entryExternalNoteGet', { ...target, noteId })
+      .then(v => { setView(v); setRecipients(v.recipients) })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+  }, [target, noteId])
+  const save = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      await maestroPost('entryExternalNoteSave', { ...target, noteId, recipients })
+      onSaved()
+    } catch (e) {
+      setError(e instanceof ApiError || e instanceof Error ? e.message : String(e))
+      setBusy(false)
+    }
+  }
+  const noData = <span className="inactive">[no data]</span>
+  return (
+    <Modal
+      open
+      title="Note"
+      onClose={onClose}
+      width={560}
+      footer={<>
+        <Button variant="secondary" onClick={onClose} disabled={busy}>{view?.canEdit ? 'Cancel' : 'Close'}</Button>
+        {view?.canEdit && <Button loading={busy} onClick={() => void save()}>Save</Button>}
+      </>}
+    >
+      {error && <div className="banner banner--bad" role="alert">{error}</div>}
+      {!view ? (!error && <Spinner />) : (
+        <dl className="eatt__review">
+          <dt>Date</dt>
+          <dd>{view.date}</dd>
+          <dt>Created by</dt>
+          <dd>{view.createdBy || noData}</dd>
+          <dt>Note</dt>
+          <dd className="eatt__pre">{view.note || noData}</dd>
+          <dt>Linked item</dt>
+          <dd>{view.linked || noData}</dd>
+          <dt>Entry ID</dt>
+          <dd>{view.entryId}</dd>
+          <dt>Recipients</dt>
+          <dd>{view.canEdit ? <TextArea label="Recipients" value={recipients} onChange={setRecipients} rows={3} /> : (view.recipients || noData)}</dd>
+        </dl>
+      )}
+    </Modal>
+  )
+}
+
 export default function ExternalNotes({ recordId, form, entryId, inForm }: { recordId: string; form: string; entryId: string; inForm?: boolean }) {
   const [data, setData] = useState<ExtData | null>(null)
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState('')
   const [notice, setNotice] = useState('')
 
+  const noteTarget = useMemo(() => ({ recordId, form, entryId }), [recordId, form, entryId])
   const load = useCallback(() => {
     maestroGet<ExtData>('entryExternalNotes', { recordId, form, entryId })
       .then(d => { setData(d); setError('') })
@@ -200,14 +270,26 @@ export default function ExternalNotes({ recordId, form, entryId, inForm }: { rec
                   <td>{n.createdBy}</td>
                   <td>{n.recipients || <span className="inactive">[no data]</span>}</td>
                   <td className="eatt__pre">{n.note}</td>
-                  {/* Classic's pencil opens the note on the contractor's record, in a new tab (classic site). */}
-                  <td className="Edit">{n.id && n.recordId && <a className="linkCol" href={`${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=view&_id2=${encodeURIComponent(n.id)}&_id=${encodeURIComponent(n.recordId)}`} target="_blank" rel="noopener noreferrer" aria-label="Edit (opens on the classic site)"><img src={`${CLASSIC_ORIGIN}/images/icons/relate-icons/pencil.svg`} alt="" title="Edit" width={24} height={24} /></a>}</td>
+                  {/* Classic's pencil opens the note's page; here the same rows in a dialog. */}
+                  <td className="Edit">{n.id && <button type="button" className="linkbtn linkCol" onClick={() => setEditing(n.id)} aria-label="Edit"><img src={`${CLASSIC_ORIGIN}/images/icons/relate-icons/pencil.svg`} alt="" title="Edit" width={24} height={24} /></button>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+      {editing && (
+        <NoteDialog
+          target={noteTarget}
+          noteId={editing}
+          onClose={() => setEditing('')}
+          onSaved={() => {
+            setEditing('')
+            setNotice('Note saved.')
+            load()
+          }}
+        />
+      )}
       {adding && (
         <AddDialog
           data={data}
