@@ -13,7 +13,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { applyWorkDateEvent, coerceMonth, isBudgetedCapex, limitsForContext, MONTH_LABELS, monthBlocked, nativeToRelate, relateToNative, workingYearHint, type WorkDateContext, type WorkDateSnapshot } from '../../ported/capex-work-date/workDatePolicy'
 import { maestroPost } from '../../lib/useMaestro'
-import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { Button, Modal } from '../../ui'
 import { Link } from 'react-router-dom'
 import type { Entry, SignatureValue } from '../../lib/fields'
@@ -30,6 +29,7 @@ import ChangeCostButton from '../../ported/change-cost/ChangeCostButton'
 import { maestroGet } from '../../lib/useMaestro'
 import { cleanHtml } from '../../lib/safeHtml'
 import AddRmProject from '../../ported/action-item-rm/AddRmProject'
+import NoteEmail from '../../ported/send-notes-email/NoteEmail'
 import InvoiceSubmit from '../../ported/invoice-submit/InvoiceSubmit'
 import { ContractCard, LienNotice } from '../../ported/invoice-submit/InvoicePage'
 
@@ -313,17 +313,26 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     case 'viewOnlyRmProjectStatus':
       return { label: r.mf.label, node: <StatusPill label={String(ctx.entry.fields.status?.display ?? '')} /> }
     case 'sendNotesAsEmail': {
-      // Send Notes as Email: Share (and Reply on a note with text). The recipient picker sends email
-      // from the classic page, so both open the note there in a new tab.
-      const href = `${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=view&_id=${encodeURIComponent(ctx.recordId)}&_id2=${encodeURIComponent(ctx.entry.id)}`
-      const hasNote = String(ctx.entry.fields.note?.value ?? '').replace(/<[^>]*>/g, '').trim() !== ''
+      // Send Notes as Email: Share (and Reply on a note with text), as classic's picker and calls.
+      const noteText = String(ctx.draft.note ?? ctx.entry.fields.note?.value ?? '').replace(/<[^>]*>/g, '').trim()
+      if (!ctx.entry.id) return { label: r.mf.label, node: <span className="muted">Save the note first.</span> }
       return {
         label: r.mf.label,
         node: (
-          <div>
-            <a className="btn btn-default" href={href} target="_blank" rel="noopener noreferrer" aria-label="Share (opens on the classic site)">Share</a>
-            {hasNote && <> <a className="btn btn-default" href={href} target="_blank" rel="noopener noreferrer" aria-label="Reply (opens on the classic site)">Reply</a></>}
-          </div>
+          <NoteEmail
+            target={{ recordId: ctx.recordId, noteId: ctx.entry.id }}
+            hasNote={noteText !== ''}
+            noteText={noteText}
+            createdBy={String(ctx.draft.createdBy ?? ctx.entry.fields.createdBy?.value ?? '')}
+            onShared={names => {
+              if (!names.length) return
+              const had = String(ctx.draft.recipients ?? ctx.entry.fields.recipients?.value ?? '').split(',').map(x => x.trim()).filter(Boolean)
+              const merged: string[] = []
+              for (const n of [...had, ...names]) if (n.trim() && !merged.includes(n.trim())) merged.push(n.trim())
+              ctx.setField('recipients', merged.join(', '))
+              ctx.saveSoon?.()
+            }}
+          />
         ),
       }
     }

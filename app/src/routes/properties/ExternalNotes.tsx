@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, ErrorState, Modal, Select, Spinner, TextArea } from '../../ui'
 import { ClassicSection } from './slots'
+import NoteEmail from '../../ported/send-notes-email/NoteEmail'
 
 /*
  * Vendor/Contractor Notes on a CapEx project or R&M item (the classic external-notes-merge section).
@@ -219,6 +220,21 @@ function NoteDialog({ target, noteId, onClose, onSaved }: { target: { recordId: 
           <dd>{view.linked || noData}</dd>
           <dt>Entry ID</dt>
           <dd>{view.entryId}</dd>
+          <dt>Send email</dt>
+          <dd>
+            <NoteEmail
+              target={{ ...target, noteId }}
+              hasNote={!!view.note}
+              onShared={names => {
+                if (!names.length) return
+                const merged: string[] = []
+                for (const n of [...recipients.split(',').map(x => x.trim()), ...names]) if (n && !merged.includes(n)) merged.push(n)
+                const next = merged.join(', ')
+                setRecipients(next)
+                void maestroPost('entryExternalNoteSave', { ...target, noteId, recipients: next }).then(() => onSaved()).catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+              }}
+            />
+          </dd>
           <dt>Recipients</dt>
           <dd>{view.canEdit ? <TextArea label="Recipients" value={recipients} onChange={setRecipients} rows={3} /> : (view.recipients || noData)}</dd>
         </dl>
