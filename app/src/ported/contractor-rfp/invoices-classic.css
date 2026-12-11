@@ -1,5 +1,5 @@
 /* Vendored from faciliq-relate-apps global-invoices/static/styles.css (the classic page loads it beside
-   the report), scoped to the job page's Attached Invoices. Do not edit by hand: vendor again. */
+   the report), scoped to the job page's Attached Invoices; rem values are px on the classic 10px root. Do not edit by hand: vendor again. */
 .crfp__invoices .float-end {
   float: right;
 }
@@ -36,14 +36,14 @@
 .crfp__invoices .giInvoicesTableWrap .documentsTable td[class="Contractor"],
 .crfp__invoices .giInvoicesTableWrap .documentsTable td[class="Invoice"],
 .crfp__invoices .giInvoicesTableWrap .documentsTable td[class="Submitted by"] {
-  max-width: 22rem;
+  max-width: 220px;
 }
 .crfp__invoices .giInvoicesTableWrap .documentsTable td[class="GL Code"] {
-  max-width: 14rem;
+  max-width: 140px;
 }
 .crfp__invoices .giInvoicesTableWrap .documentsTable td[class="Approvals"] {
-  max-width: 28rem;
-  min-width: 16rem;
+  max-width: 280px;
+  min-width: 160px;
   overflow: visible;
 }
 
