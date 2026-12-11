@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cleanInPlace } from '../../lib/safeHtml'
+import './invoices-classic.css'
 import { maestroPost } from '../../api'
 import { Button, Checkbox, DateInput, Modal, MoneyInput, Pill, Select, TextInput } from '../../ui'
 import { ClassicSection } from '../../routes/properties/slots'

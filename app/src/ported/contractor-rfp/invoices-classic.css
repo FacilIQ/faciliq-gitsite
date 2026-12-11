@@ -1,0 +1,170 @@
+/* Vendored from faciliq-relate-apps global-invoices/static/styles.css (the classic page loads it beside
+   the report), scoped to the job page's Attached Invoices. Do not edit by hand: vendor again. */
+.crfp__invoices .float-end {
+  float: right;
+}
+
+
+.crfp__invoices .giInvoicesTableWrap {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.crfp__invoices .giInvoicesTableWrap .documentsTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.crfp__invoices .giInvoicesTableWrap .documentsTable thead th {
+  background: #d6e6f5;
+  font-weight: 600;
+  color: #1a2b3c;
+  white-space: nowrap;
+  padding: 8px 10px;
+  border-bottom: 1px solid #b8cfe3;
+  vertical-align: bottom;
+}
+.crfp__invoices .giInvoicesTableWrap .documentsTable tbody td {
+  padding: 6px 10px;
+  vertical-align: top;
+}
+.crfp__invoices .giInvoicesTableWrap .documentsTable th.id.hide,
+.crfp__invoices .giInvoicesTableWrap .documentsTable td.id.hide {
+  display: none;
+}
+
+
+.crfp__invoices .giInvoicesTableWrap .documentsTable td[class="Contractor"],
+.crfp__invoices .giInvoicesTableWrap .documentsTable td[class="Invoice"],
+.crfp__invoices .giInvoicesTableWrap .documentsTable td[class="Submitted by"] {
+  max-width: 22rem;
+}
+.crfp__invoices .giInvoicesTableWrap .documentsTable td[class="GL Code"] {
+  max-width: 14rem;
+}
+.crfp__invoices .giInvoicesTableWrap .documentsTable td[class="Approvals"] {
+  max-width: 28rem;
+  min-width: 16rem;
+  overflow: visible;
+}
+
+
+.crfp__invoices .giTruncate {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.crfp__invoices .giApprStack {
+  margin: 0 0 8px;
+  font-size: 0.9em;
+  line-height: 1.35;
+  min-width: 0;
+}
+.crfp__invoices .giApprStack:last-child {
+  margin-bottom: 0;
+}
+.crfp__invoices .giApprLine {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 2px 0;
+  min-width: 0;
+}
+.crfp__invoices .giApprLabel {
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: #555;
+}
+.crfp__invoices .giApprLine .giTruncate {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+
+.crfp__invoices .giApprStack--edit {
+  max-width: 100%;
+  overflow: visible;
+  font-size: 0.9em;
+}
+.crfp__invoices .giApprStack--edit .giApprLine--edit {
+  display: block;
+  margin: 4px 0;
+  max-width: 100%;
+  min-width: 0;
+}
+.crfp__invoices .giApprStack--edit .giApprLabel {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.crfp__invoices .giApprStatusOpts {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.crfp__invoices .giApprStatusInner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 2px 3px;
+  border: 1px solid #c5c5c5;
+  border-radius: 2px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.crfp__invoices .giApprStatusOpt {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.crfp__invoices .giApprStatusOpt .btn,
+.crfp__invoices .giApprStatusOpt label,
+.crfp__invoices .giApprStatusOpt [class*="btn"] {
+  display: inline-block;
+  width: 100px !important;
+  max-width: 100px !important;
+  min-width: 100px !important;
+  padding: 2px 8px !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: normal !important;
+  height: auto !important;
+  white-space: nowrap;
+  text-align: center;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+.crfp__invoices .giApprStack--edit input[type="radio"],
+.crfp__invoices .giApprStack--edit input[type="checkbox"] {
+  margin: 0 1px 0 0;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.crfp__invoices .giApprStack--edit textarea[data-fid="notes"] {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0;
+  height: 2.7em;
+  min-height: 2.7em;
+  max-height: 10em;
+  line-height: 1.35;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.crfp__invoices .giApprStack--edit .relateSig {
+  white-space: nowrap;
+  max-width: 100%;
+  padding: 2px 8px !important;
+  font-size: 12px !important;
+}
