@@ -8,6 +8,7 @@ import { useSession } from '../../session'
 import { sanitize } from '../../ported/other-reports/links'
 import { setSafeHtml } from '../../lib/safeHtml'
 import { Back, Gate, classicUrl, useCatalog } from './SettingsPages'
+import { FlowDiagramModal, diagramSources } from './FlowDiagram'
 import './approvalFlow.css'
 import './settingsLists.css'
 
@@ -18,8 +19,8 @@ import './settingsLists.css'
  *  - Property Types: list, add, rename, delete an unused type (`propertyTypes`, `propertyTypeSave`,
  *    `propertyTypeDelete`). A type in use is deleted on classic.
  *  - Ownership Entities: list + the entity's Name (`ownershipEntities`, `ownershipEntity`,
- *    `ownershipEntitySave`). Owned properties stay on classic; adding an entity is not offered.
- *  - Approval Flow (Details): the classic page's markup (`approvalFlow`), read-only, without diagrams.
+ *    `ownershipEntitySave`), Owned properties included. Classic has no add control for an entity.
+ *  - Approval Flow (Details): the classic page's markup (`approvalFlow`), read-only; its diagrams open in FlowDiagram.
  */
 
 function errText(e: unknown): string {
@@ -56,7 +57,6 @@ function GlCodes() {
   const [filter, setFilter] = useState('')
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
-  const classic = useClassicLink('glCodes')
   useEffect(() => { if (data) setShown(data) }, [data])
 
   const stored = useMemo(() => {
@@ -149,7 +149,6 @@ function GlCodes() {
           </table>
         </div>
       </Card>
-      {classic && <p className="muted">Adding or editing default assets stays on the classic site. {classic}</p>}
     </>
   )
 }
@@ -179,7 +178,6 @@ function BuildingSystemFields() {
   const [saving, setSaving] = useState(false)
   const [dlgError, setDlgError] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
-  const classic = useClassicLink('buildingSystemFields', 'Default Assets on classic')
   const [params] = useSearchParams()
   const wanted = params.get('asset')
   const autoOpened = useRef(false)
@@ -267,7 +265,6 @@ function BuildingSystemFields() {
           </table>
         </div>
       </Card>
-      {classic && <p className="muted">Adding or editing default assets stays on the classic site. {classic}</p>}
       <Modal
         open={!!editing}
         width={560}
@@ -548,10 +545,10 @@ export function ApprovalFlowPage() {
  * Person links (`a.afm-person`, User Profiles rows) → the SPA profile editor; Unit Head links and any
  * other classic link open the classic site in a new tab; diagrams are dropped.
  */
-function mountApprovalFlow(host: HTMLElement, html: string, go: (path: string) => void): () => void {
+function mountApprovalFlow(host: HTMLElement, html: string, go: (path: string) => void, openDiagram: (id: string) => void): () => void {
   setSafeHtml(host, html)
   sanitize(host)
-  host.querySelectorAll('.afm-open, #afm-modal, .afm-src, .afm-hero h1').forEach(el => el.remove())
+  host.querySelectorAll('#afm-modal, .afm-src, .afm-hero h1').forEach(el => el.remove())
   host.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
     const href = a.getAttribute('href') || ''
     if (/^\s*javascript:/i.test(href)) { a.removeAttribute('href'); return }
@@ -569,6 +566,8 @@ function mountApprovalFlow(host: HTMLElement, html: string, go: (path: string) =
     }
   })
   const onClick = (e: MouseEvent) => {
+    const open = (e.target as HTMLElement | null)?.closest?.('[data-afm-open]') as HTMLElement | null
+    if (open) { e.preventDefault(); openDiagram(open.dataset.afmOpen || ''); return }
     const a = (e.target as HTMLElement | null)?.closest?.('a[data-spa-path]') as HTMLAnchorElement | null
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
@@ -584,7 +583,7 @@ function ApprovalFlow() {
   const [html, setHtml] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const classic = useClassicLink('approvalFlow', 'Open in classic (with diagrams)')
+  const [openId, setOpenId] = useState('')
   useEffect(() => {
     let live = true
     setHtml(null)
@@ -595,8 +594,10 @@ function ApprovalFlow() {
   useEffect(() => {
     const host = hostRef.current
     if (html === null || !host) return
-    return mountApprovalFlow(host, html, p => navigate(p))
+    return mountApprovalFlow(host, html, p => navigate(p), id => setOpenId(id))
   }, [html, navigate])
+  const sources = useMemo(() => (html ? diagramSources(html) : {}), [html])
+  const opened = useMemo(() => (openId && sources[openId] ? [sources[openId]] : []), [openId, sources])
   return (
     <>
       <Back />
@@ -608,7 +609,7 @@ function ApprovalFlow() {
       <Card>
         {error ? <ErrorState title="The approval flow did not load" message={error} onRetry={() => setAttempt(n => n + 1)} /> : html === null ? <div className="dt__state"><Spinner /></div> : null}
         <div ref={hostRef} />
-        {classic && <p className="muted">Diagrams are on the classic page. {classic}</p>}
+        {opened.length > 0 && <FlowDiagramModal diagrams={opened} onClose={() => setOpenId('')} />}
       </Card>
     </>
   )

@@ -24,6 +24,8 @@ export default defineConfig(({ command }) => ({
   // ported Preact apps (app/src/ported) run natively. Tailwind v4 is used only by those
   // ported apps, scoped under #ap-root with no preflight (see their styles.css).
   plugins: [preact(), tailwindcss()],
+  // Third-party license banners are not shipped in the bundle (the packages carry their licenses).
+  esbuild: { legalComments: 'none' },
   build: {
     // Emit the built SPA to the repository root so the zipball root IS the
     // artifact root. `emptyOutDir: false` because outDir is above `root`;
