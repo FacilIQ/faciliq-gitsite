@@ -45,6 +45,17 @@ function Cell({ cell }: { cell: ListCell | undefined }) {
   return <>{cell.text}</>
 }
 
+/** A list whose rows are a property form the GitSite edits. */
+export interface ListEntry {
+  recordId: string
+  form: string
+  addLabel: string
+  /** A classic createAndNav endpoint that makes the entry (otherwise a new entry page). */
+  create?: { path: string; params: Record<string, string> }
+  /** Classic's "Select" first column (EOM lists) instead of the Edit pencil. */
+  select?: boolean
+}
+
 /** One classic list. `action` + `params` pick the Maestro call; `label` names it for screen readers. */
 export default function RecordListTab({ action, params, label, noun, entry }: {
   action: 'recordList' | 'contractorAgreements'
@@ -53,20 +64,20 @@ export default function RecordListTab({ action, params, label, noun, entry }: {
   /** Lower-case plural for the empty state ("site visits"). */
   noun: string
   /** The list's entry form on this property, and classic's add button label. */
-  entry?: { recordId: string; form: string; addLabel: string; createAndNav?: boolean }
+  entry?: ListEntry
 }) {
   const navigate = useNavigate()
   const [adding, setAdding] = useState(false)
   const [addError, setAddError] = useState('')
-  // Add Site Visit: classic /b/propertyAssets createAndNav makes the entry (dated today) and answers
-  // with its page; the GitSite opens that entry here. Other lists open a new entry page.
+  // Add Site Visit / + Deposit / + Summary: the classic endpoint's createAndNav makes the entry and
+  // answers with its page; the GitSite opens that entry here. Other lists open a new entry page.
   const add = async () => {
     if (!entry) return
-    if (!entry.createAndNav) { navigate(entryPath('new')); return }
+    if (!entry.create) { navigate(entryPath('new')); return }
     setAdding(true)
     setAddError('')
     try {
-      const r = await fetch(`/b/propertyAssets?${new URLSearchParams({ action: 'createAndNav', propertyId: entry.recordId, form: entry.form })}`, { credentials: 'include', cache: 'no-store' })
+      const r = await fetch(`${entry.create.path}?${new URLSearchParams({ action: 'createAndNav', propertyId: entry.recordId, ...entry.create.params })}`, { credentials: 'include', cache: 'no-store' })
       const url = (await r.text()).trim()
       const id = r.ok ? new URL(url, window.location.origin).searchParams.get('_id2') || '' : ''
       if (!id) throw new Error()
@@ -86,13 +97,23 @@ export default function RecordListTab({ action, params, label, noun, entry }: {
   const shownFrom = from || win?.from || ''
   const shownTo = to || win?.to || ''
 
-  const columns = useMemo<Column<ListRow>[]>(() => (data?.columns ?? []).map((header, i) => ({
+  const columns = useMemo<Column<ListRow>[]>(() => {
+    const dataCols: Column<ListRow>[] = (data?.columns ?? []).map((header, i) => ({
     key: `c${i}`,
     header,
     sortable: true,
     value: (row: ListRow) => row.cells[i]?.text ?? '',
     render: (row: ListRow) => <Cell cell={row.cells[i]} />,
-  })).concat(entry && data?.canEdit ? [{
+  }))
+  // EOM lists: classic's first column is a "Select" link to the entry.
+  const selectCol: Column<ListRow>[] = entry?.select ? [{
+    key: 'select',
+    header: 'Select',
+    sortable: false,
+    value: () => '',
+    render: (row: ListRow) => <Link to={entryPath(row.id)} onClick={e => e.stopPropagation()}>Select</Link>,
+  }] : []
+  return selectCol.concat(dataCols).concat(entry && !entry.select && data?.canEdit ? [{
     key: 'edit',
     header: 'Edit',
     sortable: false,
@@ -102,7 +123,8 @@ export default function RecordListTab({ action, params, label, noun, entry }: {
         <img src={`${CLASSIC_ORIGIN}/images/icons/relate-icons/pencil.svg`} className="svg" alt="Edit" />
       </Link>
     ),
-  }] : []), [data?.columns, data?.canEdit, entry])
+  }] : [])
+  }, [data?.columns, data?.canEdit, entry])
 
   if (error) return <div className="tabpad"><ErrorState title={`${label} did not load`} message={error.message} onRetry={reload} /></div>
 

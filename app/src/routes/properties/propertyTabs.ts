@@ -48,12 +48,12 @@ const TAB_GROUP: Record<string, string> = { agreements: 'Contracts', externalAgr
 const MORE_GROUP = 'More'
 
 /** Classic list tabs the Maestro serves as rows (`recordList`), with the rule that shows each. */
-export const LIST_TABS: Record<string, { list: string; rule: keyof PropertyTabRules; label: string; noun: string; form?: string; addLabel?: string; createAndNav?: boolean }> = {
-  'site-visits': { list: 'siteVisits', rule: 'siteVisits', label: 'Site Visits', noun: 'site visits', form: 'siteVisits', addLabel: 'Add Site Visit', createAndNav: true },
+export const LIST_TABS: Record<string, { list: string; rule: keyof PropertyTabRules; label: string; noun: string; form?: string; addLabel?: string; create?: { path: string; params: Record<string, string> }; select?: boolean }> = {
+  'site-visits': { list: 'siteVisits', rule: 'siteVisits', label: 'Site Visits', noun: 'site visits', form: 'siteVisits', addLabel: 'Add Site Visit', create: { path: '/b/propertyAssets', params: { form: 'siteVisits' } } },
   'ops-budget': { list: 'opsBudget', rule: 'opsBudget', label: 'Ops Budget', noun: 'budgets', form: 'opsBudget', addLabel: '+ Budget' },
   agreements: { list: 'agreements', rule: 'agreements', label: 'Agreements', noun: 'agreements' },
-  'eom-deposit': { list: 'deposits', rule: 'eom', label: 'Deposit', noun: 'deposits' },
-  'eom-mimo': { list: 'mimoGraphs', rule: 'eom', label: 'MIMO Graphs', noun: 'MIMO graphs' },
+  'eom-deposit': { list: 'deposits', rule: 'eom', label: 'Deposit', noun: 'deposits', form: 'deposits', addLabel: '+ Deposit', create: { path: '/b/eomDeposits', params: {} }, select: true },
+  'eom-mimo': { list: 'mimoGraphs', rule: 'eom', label: 'MIMO Graphs', noun: 'MIMO graphs', form: 'financialSummaries', addLabel: '+ Summary', create: { path: '/b/eomFinancialSummaries', params: {} }, select: true },
 }
 /** Forms the EOM lists replace as tabs (their rows open from EOM > Deposit and MIMO Graphs). */
 const REPLACED_FORMS = new Set(['deposits', 'financialSummaries'])

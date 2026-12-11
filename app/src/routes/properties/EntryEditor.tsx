@@ -287,9 +287,9 @@ function canEdit(item: ViewItem, server: Field | undefined, stored: Values, lock
 const isRequired = (item: ViewItem) => item.field.required ?? !!item.mf?.required
 
 /** Document fields drawn as the classic upload box (the Maestro fieldUpload allowlist). */
-const UPLOAD_FIELDS: Record<string, string[]> = { opsBudget: ['uploadBudget'], propertyInformation: ['propertyPhoto'], propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'], globalDocuments: ['document'], globalPhotos: ['document'] }
+const UPLOAD_FIELDS: Record<string, string[]> = { opsBudget: ['uploadBudget'], deposits: ['depositDocument'], financialSummaries: ['mimoGraph', 'financialSummaryDocument'], propertyInformation: ['propertyPhoto'], propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'], globalDocuments: ['document'], globalPhotos: ['document'] }
 /** Upload fields classic leaves editable once set (Clear, then a new upload). */
-const UPLOAD_CLEARABLE: Record<string, string[]> = { opsBudget: ['uploadBudget'], propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'], globalDocuments: ['document'], globalPhotos: ['document'] }
+const UPLOAD_CLEARABLE: Record<string, string[]> = { opsBudget: ['uploadBudget'], deposits: ['depositDocument'], financialSummaries: ['mimoGraph', 'financialSummaryDocument'], propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'], globalDocuments: ['document'], globalPhotos: ['document'] }
 
 export interface EntryEditorProps {
   recordId: string
