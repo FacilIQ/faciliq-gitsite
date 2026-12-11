@@ -1,7 +1,9 @@
+import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, ErrorState, Modal, Select, Spinner, TextArea } from '../../ui'
 import { ClassicSection } from './slots'
+import { Link } from 'react-router-dom'
 
 /*
  * Vendor/Contractor Notes on a CapEx project or R&M item (the classic external-notes-merge section).
@@ -187,7 +189,7 @@ export default function ExternalNotes({ recordId, form, entryId, inForm }: { rec
         ) : (
           <table>
             <thead>
-              <tr><th>Contractor</th><th>Date/Time</th><th>Created By</th><th>Recipients</th><th>Note</th></tr>
+              <tr><th>Contractor</th><th>Date/Time</th><th>Created By</th><th>Recipients</th><th>Note</th><th className="Edit">Edit</th></tr>
             </thead>
             <tbody>
               {data.notes.map(n => (
@@ -197,6 +199,8 @@ export default function ExternalNotes({ recordId, form, entryId, inForm }: { rec
                   <td>{n.createdBy}</td>
                   <td>{n.recipients || <span className="inactive">[no data]</span>}</td>
                   <td className="eatt__pre">{n.note}</td>
+                  {/* Classic's pencil opens the note's own page (a Global Notes row). */}
+                  <td className="Edit">{n.id && <Link className="linkCol" to={`/properties/${recordId}/globalNotes/${n.id}`} aria-label="Edit"><img src={`${CLASSIC_ORIGIN}/images/icons/relate-icons/pencil.svg`} alt="" title="Edit" width={24} height={24} /></Link>}</td>
                 </tr>
               ))}
             </tbody>
