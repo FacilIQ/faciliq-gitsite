@@ -474,13 +474,9 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
   const notes = header.notes !== undefined ? header.notes : data.notes
   const unanswered = unansweredCount(data.sections, q => valueOf(ctx, q))
   let body: ReactNode
-  if (data.mode === 'v1') {
-    body = (
-      <div className="se-hint">
-        This evaluation uses the original question list, which opens on the classic site:{' '}
-        <a href={classicEntryUrl(data)} target="_blank" rel="noopener noreferrer">open it in classic</a>.
-      </div>
-    )
+  if (data.mode === 'v1' && data.sections.length === 0) {
+    // Version 1 (the original question list) with no questions: classic shows the header only.
+    body = null
   } else if (data.needsSection) {
     body = <div className="se-hint"><Spinner size={16} /> Opening the section…</div>
   } else {
@@ -555,7 +551,7 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
         </Card>
       )}
 
-      {data.canEdit && data.mode !== 'v1' && (
+      {data.canEdit && (
         <div className="se-actions">
           <Button disabled={!!busy} onClick={() => void run('Saving…', () => save(), 'Saved.')}>Save</Button>
           {data.canSubmit && <Button variant="approve" disabled={!!busy} onClick={() => setConfirmSubmit(true)}>Submit</Button>}
