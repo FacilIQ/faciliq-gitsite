@@ -211,6 +211,34 @@ function ProfileEdit({ entryId }: { entryId: string }) {
   )
 }
 
+// ------------------------------------------------------------------ Default asset
+
+/** /settings/default-assets/:entryId ('new' adds one): a default asset's classic edit page (supers). */
+export function DefaultAssetPage() {
+  const { entryId = '' } = useParams()
+  return <Gate title="Default Asset"><DefaultAsset key={entryId} entryId={entryId} /></Gate>
+}
+
+function DefaultAsset({ entryId }: { entryId: string }) {
+  const navigate = useNavigate()
+  return (
+    <>
+      <Link className="muted" to="/settings/gl-codes">← GL Codes</Link>
+      <PageHeader title={entryId === 'new' ? 'New default asset' : 'Default asset'} />
+      <Card>
+        <EntryEditor
+          kind="settings"
+          recordId="settings"
+          form="defaultAssets"
+          entryId={entryId}
+          onCancel={() => navigate('/settings/gl-codes')}
+          onSaved={(saved, created) => { if (created) navigate('/settings/default-assets/' + encodeURIComponent(saved.id), { replace: true }) }}
+        />
+      </Card>
+    </>
+  )
+}
+
 // ------------------------------------------------------------------ Property Settings
 
 export function PropertySettingsPage() {

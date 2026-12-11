@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BASENAME } from '../../lib/base'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
@@ -49,6 +49,8 @@ export function GlCodesPage() {
 
 function GlCodes() {
   const { data, error, loading, reload } = useMaestro<GlData>('glCodes')
+  const { session } = useSession()
+  const isSuper = !!session?.isSuper
   const [shown, setShown] = useState<GlData | null>(null)
   const [edits, setEdits] = useState<Record<string, Record<string, string>>>({})
   const [filter, setFilter] = useState('')
@@ -102,7 +104,11 @@ function GlCodes() {
       <PageHeader
         title="GL Codes"
         subtitle="GL codes on each default asset, organization-wide."
-        actions={<Button loading={saving} disabled={!changedCount} onClick={save}>Save{changedCount ? ` (${changedCount})` : ''}</Button>}
+        actions={<>
+          {/* Supers see R&M GL codes and edit default assets themselves (classic shows others only the Capex GL code). */}
+          {isSuper && <Link className="btn btn--secondary" to="/settings/default-assets/new">+ Default asset</Link>}
+          <Button loading={saving} disabled={!changedCount} onClick={save}>Save{changedCount ? ` (${changedCount})` : ''}</Button>
+        </>}
       />
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
       <Card flush>
@@ -123,7 +129,7 @@ function GlCodes() {
                   <tr key={'h' + s.section} className="stl-group"><td colSpan={shown.keys.length + 1}>{s.section || '(no section)'}</td></tr>,
                   ...rows.map(r => (
                     <tr key={r.id} className={changes[r.id] ? 'stl-changed' : undefined}>
-                      <td>{r.name}</td>
+                      <td>{isSuper ? <Link to={'/settings/default-assets/' + encodeURIComponent(r.id)}>{r.name || '[no data]'}</Link> : r.name}</td>
                       {shown.keys.map(k => (
                         <td key={k}>
                           <input
@@ -174,7 +180,19 @@ function BuildingSystemFields() {
   const [dlgError, setDlgError] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const classic = useClassicLink('buildingSystemFields', 'Default Assets on classic')
+  const [params] = useSearchParams()
+  const wanted = params.get('asset')
+  const autoOpened = useRef(false)
   useEffect(() => { if (data) setShown(data) }, [data])
+  // Opened from a default asset's page (?asset=<entry id>): that asset's picker, once.
+  useEffect(() => {
+    if (!shown || !wanted || autoOpened.current) return
+    const row = shown.sections.flatMap(x => x.rows).find(r => r.id === wanted)
+    if (!row) return
+    autoOpened.current = true
+    const labels = new Set(shown.fields.map(f => f.key))
+    setEditing({ row, picked: row.selected.filter(k => labels.has(k)), add: row.addToBuildingSystems })
+  }, [shown, wanted])
 
   if (error) return (<><Back /><PageHeader title="Building System Fields" /><ErrorState title="Building system fields did not load" message={error.message} onRetry={reload} /></>)
   if (loading || !shown) return <Loading title="Building System Fields" />
@@ -406,8 +424,62 @@ function OwnershipEntities() {
 
 interface EntityData {
   id: string
-  entry: { id: string; fields: Record<string, { value: unknown; writable: boolean; label: string }> }
+  entry: { id: string; fields: Record<string, { value: unknown; writable: boolean; label: string; options?: Array<{ value: string; label: string }> }> }
   ownedProperties: string[]
+}
+
+/** The selected ids of a relationship value as the Maestro reads it (an id, a list, or {id} rows). */
+function relIds(v: unknown): string[] {
+  const list = Array.isArray(v) ? v : v == null || v === '' ? [] : [v]
+  return list.map(x => (x && typeof x === 'object' ? String((x as { id?: unknown; value?: unknown }).id ?? (x as { value?: unknown }).value ?? '') : String(x))).filter(Boolean)
+}
+
+/**
+ * Classic's Owned properties: a checkbox for every property (classic prints each as "[no data]";
+ * here the property's name), ticked when the entity owns it. Saved with its own Save.
+ */
+function OwnedProperties({ recordId, data, onSaved }: { recordId: string; data: EntityData; onSaved: (d: EntityData) => void }) {
+  const field = data.entry.fields.ownedProperties
+  const stored = useMemo(() => relIds(field?.value), [field])
+  const [picked, setPicked] = useState<string[]>(stored)
+  const [filter, setFilter] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  useEffect(() => setPicked(stored), [stored])
+  const options = useMemo(() => [...(field?.options ?? [])].map(o => ({ ...o, label: o.label.replace(/^Property Information:\s*/, '') || '[no data]' })).sort((a, b) => a.label.localeCompare(b.label)), [field])
+  const shown = filter ? options.filter(o => o.label.toLowerCase().includes(filter.toLowerCase())) : options
+  const changed = picked.length !== stored.length || picked.some(id => !stored.includes(id))
+  if (!field) return null
+  if (!field.writable || !field.options) {
+    return data.ownedProperties.length
+      ? <ul className="stl-list">{data.ownedProperties.map((p, i) => <li key={i}>{p.replace(/^Property Information:\s*/, '')}</li>)}</ul>
+      : <p className="muted">None.</p>
+  }
+  const toggle = (id: string) => { setMsg(null); setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id])) }
+  const save = () => {
+    setSaving(true)
+    setMsg(null)
+    maestroPost<EntityData>('ownershipEntitySave', { recordId, values: { ownedProperties: picked } })
+      .then(d => { onSaved(d); setMsg({ ok: true, text: 'Saved.' }) })
+      .catch(e => setMsg({ ok: false, text: errText(e) }))
+      .finally(() => setSaving(false))
+  }
+  return (
+    <div className="stl-form">
+      {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      <div className="stl-inline">
+        <input className="input" placeholder="Filter properties" aria-label="Filter properties" value={filter} onChange={e => setFilter(e.target.value)} />
+        <Button loading={saving} disabled={!changed} onClick={save}>Save</Button>
+      </div>
+      <div role="group" aria-label="Owned properties" style={{ maxHeight: 420, overflowY: 'auto', marginTop: 8 }}>
+        {shown.map(o => (
+          <label key={o.value} style={{ display: 'block', paddingLeft: 15 }}>
+            <input type="checkbox" checked={picked.includes(o.value)} onChange={() => toggle(o.value)} /> {o.label}
+          </label>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 export function OwnershipEntityPage() {
@@ -428,7 +500,6 @@ function OwnershipEntity({ recordId }: { recordId: string }) {
       .catch(e => setError(errText(e)))
   }
   useEffect(load, [recordId])
-  const classicEdit = `${CLASSIC_ORIGIN}/shared/relate/editdatarecord.jsp?_event=edit&_id=${encodeURIComponent(recordId)}&_id2=1000001__FID_ownershipEntityInformation`
 
   const back = <Link className="muted" to="/settings/ownership-entities">← Ownership Entities</Link>
   if (error) return (<>{back}<PageHeader title="Ownership entity" /><ErrorState title="The entity did not load" message={error} onRetry={load} /></>)
@@ -461,10 +532,7 @@ function OwnershipEntity({ recordId }: { recordId: string }) {
         </form>
       </Card>
       <Card title={`Owned properties (${data.ownedProperties.length})`}>
-        {data.ownedProperties.length ? (
-          <ul className="stl-list">{data.ownedProperties.map((p, i) => <li key={i}>{p.replace(/^Property Information:\s*/, '')}</li>)}</ul>
-        ) : <p className="muted">None.</p>}
-        <p className="muted">Owned properties are edited on the classic site. <a href={classicEdit} target="_blank" rel="noopener noreferrer">Open in classic</a></p>
+        <OwnedProperties recordId={recordId} data={data} onSaved={setData} />
       </Card>
     </>
   )

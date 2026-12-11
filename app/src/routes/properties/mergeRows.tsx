@@ -327,6 +327,10 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
         ),
       }
     }
+    case 'defAssetBuildingSystemFieldsSelect':
+      return ctx.entry.id
+        ? { node: <Link to={'/settings/building-system-fields?asset=' + encodeURIComponent(ctx.entry.id)}>Edit building system fields</Link> }
+        : { node: <span className="muted">Save the default asset first.</span> }
     case 'globalFormsLinkedItemMerge': {
       const l = ctx.linked
       if (!l) return null
