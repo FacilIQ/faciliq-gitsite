@@ -407,3 +407,6 @@ Plan: docs/FORM-PARITY-PLAN.md. Owner 12-09: Projects (and other forms) do not m
 - (12-11 PM) Released to the client pilot: release = main, the Maestro deployed there; read-only smoke through the Maestro all 200. Regression on Config before the release: no new differences (two runs re-done after a proxy restart, both clean).
 - (12-11 PM) Staff contractor record: + Contact is a page too (was the dialog); Save and Cancel return to Contacts. Compared: only the user-choice line differs (fixed on "Invite a new User", as on the contractor's page). Missing names/email and a user id are refused.
 - (12-11 PM) Staff contact page for a pending invite now shows Date message sent and Resend email message, as classic (they were missing). Compared on a pending and a linked contact: no differences.
+- (12-11 PM) Draft contractor invoice page checked: created through + Invoice (no amount) on a completed test job; compared with classic, only the known card-placement line differs. Submit with blanks is refused with the required list, invoice status is refused, validate-only of Invoice # passes. The draft was deleted afterwards.
+- (12-11 PM) Removed the unused + Contact dialog.
+- Still open (contractor): "Remove user from user profile" on a linked contact is not exercised (the only linked test contacts are the logins the compare proxies use).
