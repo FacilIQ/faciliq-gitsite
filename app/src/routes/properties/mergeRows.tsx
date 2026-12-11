@@ -87,6 +87,8 @@ const SLOT_BY_REPORT: Record<string, string> = {
   assetInfoPopulation: 'buildingSystem',
   buildingProjects: 'buildingProjects',
   assetSiteEvaluations: 'siteEvaluations',
+  siteVisitMerge: 'siteVisit',
+  siteVisitsNotesMerge: 'notes',
   invoiceLienUpload: 'documents',
   // Property Information.
   rmPropertyLevelBudget: 'rmBudgets',

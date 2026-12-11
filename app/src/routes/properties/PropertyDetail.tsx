@@ -99,7 +99,7 @@ export default function PropertyDetail() {
                 : tab === SYSTEMS_TAB
                 ? <BuildingSystemsTab recordId={id} />
                 : LIST_TABS[tab]
-                ? <RecordListTab action="recordList" params={{ recordId: id, list: LIST_TABS[tab].list }} label={LIST_TABS[tab].label} noun={LIST_TABS[tab].noun} />
+                ? <RecordListTab action="recordList" params={{ recordId: id, list: LIST_TABS[tab].list }} label={LIST_TABS[tab].label} noun={LIST_TABS[tab].noun} entry={LIST_TABS[tab].form ? { recordId: id, form: LIST_TABS[tab].form!, addLabel: LIST_TABS[tab].addLabel || 'Add', createAndNav: LIST_TABS[tab].createAndNav } : undefined} />
                 : PROJECT_TABS[tab]
                 ? <Suspense fallback={<div className="dt__state"><Spinner /></div>}><PropertyProjectsTab
                     recordId={id}

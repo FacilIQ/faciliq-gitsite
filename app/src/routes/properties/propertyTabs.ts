@@ -48,9 +48,9 @@ const TAB_GROUP: Record<string, string> = { agreements: 'Contracts', externalAgr
 const MORE_GROUP = 'More'
 
 /** Classic list tabs the Maestro serves as rows (`recordList`), with the rule that shows each. */
-export const LIST_TABS: Record<string, { list: string; rule: keyof PropertyTabRules; label: string; noun: string }> = {
-  'site-visits': { list: 'siteVisits', rule: 'siteVisits', label: 'Site Visits', noun: 'site visits' },
-  'ops-budget': { list: 'opsBudget', rule: 'opsBudget', label: 'Ops Budget', noun: 'budgets' },
+export const LIST_TABS: Record<string, { list: string; rule: keyof PropertyTabRules; label: string; noun: string; form?: string; addLabel?: string; createAndNav?: boolean }> = {
+  'site-visits': { list: 'siteVisits', rule: 'siteVisits', label: 'Site Visits', noun: 'site visits', form: 'siteVisits', addLabel: 'Add Site Visit', createAndNav: true },
+  'ops-budget': { list: 'opsBudget', rule: 'opsBudget', label: 'Ops Budget', noun: 'budgets', form: 'opsBudget', addLabel: '+ Budget' },
   agreements: { list: 'agreements', rule: 'agreements', label: 'Agreements', noun: 'agreements' },
   'eom-deposit': { list: 'deposits', rule: 'eom', label: 'Deposit', noun: 'deposits' },
   'eom-mimo': { list: 'mimoGraphs', rule: 'eom', label: 'MIMO Graphs', noun: 'MIMO graphs' },

@@ -4,6 +4,7 @@ import PropertyFrame from './PropertyFrame'
 import FieldValue from '../../components/FieldValue'
 import EntryAttachments, { ATTACHMENT_FORMS } from './EntryAttachments'
 import BuildingSystemPanel from './BuildingSystemPanel'
+import SiteVisitPanel from './SiteVisitPanel'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { formatText } from '../../lib/textFormats'
 import { blankEntry, classicRows, entryTitle, fieldIndex, isSmartHide, manifestFor, ownedFields, type ViewItem } from '../../lib/manifest'
@@ -286,9 +287,9 @@ function canEdit(item: ViewItem, server: Field | undefined, stored: Values, lock
 const isRequired = (item: ViewItem) => item.field.required ?? !!item.mf?.required
 
 /** Document fields drawn as the classic upload box (the Maestro fieldUpload allowlist). */
-const UPLOAD_FIELDS: Record<string, string[]> = { propertyInformation: ['propertyPhoto'], propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'], globalDocuments: ['document'], globalPhotos: ['document'] }
+const UPLOAD_FIELDS: Record<string, string[]> = { opsBudget: ['uploadBudget'], propertyInformation: ['propertyPhoto'], propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'], globalDocuments: ['document'], globalPhotos: ['document'] }
 /** Upload fields classic leaves editable once set (Clear, then a new upload). */
-const UPLOAD_CLEARABLE: Record<string, string[]> = { propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'], globalDocuments: ['document'], globalPhotos: ['document'] }
+const UPLOAD_CLEARABLE: Record<string, string[]> = { opsBudget: ['uploadBudget'], propertyInsuranceDocuments: ['document'], vendorContractorInfo: ['contractorLogo'], setupTopLevelAssets: ['companyLogo'], globalDocuments: ['document'], globalPhotos: ['document'] }
 
 export interface EntryEditorProps {
   recordId: string
@@ -324,7 +325,7 @@ export interface EntryEditorProps {
  * locked fields lose their hint, e.g. a submitted incident's). Seen on Config 2026-12-10.
  */
 // Help classic prints under a label the caller cannot edit (an invoice's Invoice paid, as the contractor sees it).
-const HELP_WHEN_LOCKED: Record<string, string[]> = { contractorChangeOrders: ['cost'], setupTopLevelAssets: ['aiPhotoDrafts'], propertyInvoices: ['paymentComplete'] }
+const HELP_WHEN_LOCKED: Record<string, string[]> = { contractorChangeOrders: ['cost'], setupTopLevelAssets: ['aiPhotoDrafts'], propertyInvoices: ['paymentComplete'], opsBudget: ['uploadBudget'] }
 
 export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, onLocked, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
   const isNew = entryId === 'new'
@@ -839,6 +840,7 @@ export default function EntryEditorPage() {
   const attachments = ATTACHMENT_FORMS.includes(form) && entryId !== 'new'
   const incident = form === 'incidentReport' && entryId !== 'new'
   const asset = form === 'assets' && entryId !== 'new'
+  const siteVisit = form === 'siteVisits' && entryId !== 'new'
 
   // Classic draws the entry under the property's record page: name bar, header, record tabs.
   return (
@@ -882,6 +884,7 @@ export default function EntryEditorPage() {
         )
         return <InSlot name="contracting" fallback={<Card>{panel(false)}</Card>}>{panel(true)}</InSlot>
       })()}
+      {siteVisit && <InSlot name="siteVisit" fallback={<Card><SiteVisitPanel key={`${routeKey}|${saves}`} recordId={id} entryId={entryId} /></Card>}><SiteVisitPanel key={`${routeKey}|${saves}`} recordId={id} entryId={entryId} /></InSlot>}
       {asset && (() => {
         const panel = (bare: boolean) => (
           <BuildingSystemPanel

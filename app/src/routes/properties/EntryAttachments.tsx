@@ -53,7 +53,7 @@ function rowIcon(name: 'pencil' | 'trash', title: string): HTMLElement {
  * section follows (ExternalNotes).
  */
 
-export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings', 'propertyInvoices', 'propertyInformation', 'rmPropertyBudget', 'globalNotes', 'externalAgreements']
+export const ATTACHMENT_FORMS = ['projects', 'maintenanceReq', 'incidentReport', 'assets', 'actionItemsForm', 'contractorChangeOrders', 'buildings', 'propertyInvoices', 'propertyInformation', 'rmPropertyBudget', 'globalNotes', 'externalAgreements', 'siteVisits']
 /** Forms whose document uploads carry a fixed type per button (invoice: + Invoice, + Lien Release). */
 const FIXED_DOC_TYPES: Record<string, Array<{ type: string; label: string; title: string }>> = {
   propertyInvoices: [
@@ -811,7 +811,8 @@ export default function EntryAttachments({ recordId, form, entryId, readOnly = f
   ] : []
   const sections: Array<{ kind: Kind; title: string; html: string | null; add: string; ids: string }> = [
     { kind: 'actionItem', title: 'Attached Action Items', html: data.actionItems ?? null, add: '+ Action Item', ids: (data.rows.actionItems ?? []).map(r => r.id).join(' ') },
-    { kind: 'note', title: 'Internal Notes', html: data.notes, add: '+ Note', ids: data.rows.notes.map(r => r.id).join(' ') },
+    // Site visits (site-visits-notes-merge): "Attached Notes" with Add Note.
+    { kind: 'note', title: form === 'siteVisits' ? 'Attached Notes' : 'Internal Notes', html: data.notes, add: form === 'siteVisits' ? 'Add Note' : '+ Note', ids: data.rows.notes.map(r => r.id).join(' ') },
     { kind: 'document', title: FIXED_DOC_TYPES[form] ? 'Attached Invoices / Lien Release Documents' : 'Attached Documents', html: data.documents, add: '+ Document', ids: data.rows.documents.map(r => r.id).join(' ') },
     { kind: 'photo', title: 'Attached Photos', html: data.photos, add: '+ Photo', ids: data.rows.photos.map(r => r.id).join(' ') },
   ]
@@ -835,7 +836,7 @@ export default function EntryAttachments({ recordId, form, entryId, readOnly = f
       {sections.filter(s => s.html !== null).map(s => {
         const ai = s.kind === 'actionItem'
         const list = <ClassicList html={s.html || ''} label={s.title} kind={s.kind} rowIds={s.ids} canEdit={ai ? !!data.canEditActionItems : data.canEdit} canDelete={ai ? false : data.canDelete} onAction={onAction} />
-        // Classic: + Note / + Photo / + Document, and + Warranty beside + Document where warranties file.
+        // Classic: + Note / + Photo / + Document, and + Warranty beside + Document where warranties file. A label that starts with "Add" (site visit notes: "Add Note") has no plus, as classic.
         const plus = (label: string, kind: Kind, type?: string) => (
           <button type="button" className="btn btn-default" onClick={() => {
             setNotice('')
@@ -843,7 +844,7 @@ export default function EntryAttachments({ recordId, form, entryId, readOnly = f
             if (kind === 'actionItem') { navigate(`/properties/${recordId}/actionItemsForm/new?link=${encodeURIComponent(entryId)}`); return }
             setAddType(type ?? null)
             setAdding(kind)
-          }}><span className="boldPlus">+</span> {label}</button>
+          }}>{/^Add /.test(label) ? label : <><span className="boldPlus">+</span> {label}</>}</button>
         )
         // A cancelled incident report: classic hides the adds (btn-default) but keeps the rows' Edit links.
         const canAddHere = !readOnly && (ai ? !!data.canEditActionItems : data.canAdd)

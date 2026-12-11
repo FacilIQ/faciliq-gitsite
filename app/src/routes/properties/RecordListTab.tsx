@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { classicRecordUrl, openClassic } from '../../ported/contractor-projects/lib/links'
 import { safeHref } from '../../lib/safeHref'
 import useMaestro from '../../lib/useMaestro'
@@ -8,8 +10,9 @@ import { Button, DataTable, DateInput, ErrorState, type Column } from '../../ui'
  * Classic property list tabs the generic forms do not cover: Site Visits, Ops Budget, Contracts >
  * Agreements, EOM > Deposit and EOM > MIMO Graphs (Maestro `recordList`), and the staff contractor
  * Contracts > Agreements (`contractorAgreements`). The Maestro returns the classic list's columns
- * and rows. Adds and edits stay classic: a row opens its classic page in a new tab, and "Add on
- * classic" opens the list's classic page. Lists with a date window (Ops Budget, Deposit, MIMO
+ * and rows. With `entry` (Site Visits, Ops Budget) the list adds and edits as classic's does: its
+ * add button and the Edit pencil open the GitSite entry page. Other lists stay classic: a row opens
+ * its classic page in a new tab, and "Add or edit on classic" opens the list's classic page. Lists with a date window (Ops Budget, Deposit, MIMO
  * Graphs) show the window and re-query on Change dates; the window is not saved.
  */
 
@@ -21,6 +24,8 @@ export interface RecordListData {
   rows: ListRow[]
   window?: { from: string; to: string; saved?: boolean }
   classicUrl?: string
+  /** The caller may add and edit rows (lists with an entry form). */
+  canEdit?: boolean
 }
 
 function Cell({ cell }: { cell: ListCell | undefined }) {
@@ -41,13 +46,37 @@ function Cell({ cell }: { cell: ListCell | undefined }) {
 }
 
 /** One classic list. `action` + `params` pick the Maestro call; `label` names it for screen readers. */
-export default function RecordListTab({ action, params, label, noun }: {
+export default function RecordListTab({ action, params, label, noun, entry }: {
   action: 'recordList' | 'contractorAgreements'
   params: Record<string, string>
   label: string
   /** Lower-case plural for the empty state ("site visits"). */
   noun: string
+  /** The list's entry form on this property, and classic's add button label. */
+  entry?: { recordId: string; form: string; addLabel: string; createAndNav?: boolean }
 }) {
+  const navigate = useNavigate()
+  const [adding, setAdding] = useState(false)
+  const [addError, setAddError] = useState('')
+  // Add Site Visit: classic /b/propertyAssets createAndNav makes the entry (dated today) and answers
+  // with its page; the GitSite opens that entry here. Other lists open a new entry page.
+  const add = async () => {
+    if (!entry) return
+    if (!entry.createAndNav) { navigate(entryPath('new')); return }
+    setAdding(true)
+    setAddError('')
+    try {
+      const r = await fetch(`/b/propertyAssets?${new URLSearchParams({ action: 'createAndNav', propertyId: entry.recordId, form: entry.form })}`, { credentials: 'include', cache: 'no-store' })
+      const url = (await r.text()).trim()
+      const id = r.ok ? new URL(url, window.location.origin).searchParams.get('_id2') || '' : ''
+      if (!id) throw new Error()
+      navigate(entryPath(id))
+    } catch {
+      setAddError(`The ${noun.replace(/s$/, '')} was not created.`)
+      setAdding(false)
+    }
+  }
+  const entryPath = (rowId: string) => (entry ? `/properties/${encodeURIComponent(entry.recordId)}/${entry.form}/${encodeURIComponent(rowId)}` : '')
   const [range, setRange] = useState<{ from: string; to: string } | null>(null)
   const query = useMemo(() => (range ? { ...params, from: range.from, to: range.to } : params), [params, range])
   const { data, error, loading, reload } = useMaestro<RecordListData>(action, query)
@@ -63,7 +92,17 @@ export default function RecordListTab({ action, params, label, noun }: {
     sortable: true,
     value: (row: ListRow) => row.cells[i]?.text ?? '',
     render: (row: ListRow) => <Cell cell={row.cells[i]} />,
-  })), [data?.columns])
+  })).concat(entry && data?.canEdit ? [{
+    key: 'edit',
+    header: 'Edit',
+    sortable: false,
+    value: () => '',
+    render: (row: ListRow) => (
+      <Link to={entryPath(row.id)} title="Edit" className="linkCol" onClick={e => e.stopPropagation()}>
+        <img src={`${CLASSIC_ORIGIN}/images/icons/relate-icons/pencil.svg`} className="svg" alt="Edit" />
+      </Link>
+    ),
+  }] : []), [data?.columns, data?.canEdit, entry])
 
   if (error) return <div className="tabpad"><ErrorState title={`${label} did not load`} message={error.message} onRetry={reload} /></div>
 
@@ -86,10 +125,14 @@ export default function RecordListTab({ action, params, label, noun }: {
             <Button type="submit" size="sm" variant="secondary" disabled={!shownFrom || !shownTo || badRange}>Change dates</Button>
           </form>
         )}
-        {classic && (
+        {entry && data?.canEdit && (
+          <Button size="sm" variant="secondary" disabled={adding} onClick={() => void add()}>{entry.addLabel}</Button>
+        )}
+        {!entry && classic && (
           <a className="btn btn--secondary btn--sm" href={classic} target="_blank" rel="noopener noreferrer">Add or edit on classic</a>
         )}
       </div>
+      {addError && <div className="banner banner--bad" role="alert">{addError}</div>}
       <DataTable
         caption={label}
         columns={columns}
@@ -100,7 +143,7 @@ export default function RecordListTab({ action, params, label, noun }: {
         filterPlaceholder={`Filter ${noun}…`}
         emptyTitle={`No ${noun}`}
         emptyMessage={win ? `None between ${win.from} and ${win.to}.` : `This record has no ${noun} you can see.`}
-        onRowClick={r => openClassic(classicRecordUrl(r.url))}
+        onRowClick={r => (entry ? navigate(entryPath(r.id)) : openClassic(classicRecordUrl(r.url)))}
         maxHeight="60vh"
       />
     </>

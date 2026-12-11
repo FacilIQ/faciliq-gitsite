@@ -1,0 +1,26 @@
+/* The classic Site Visit report (site-visit-merge static/styles.css), scoped to .sv. */
+.sv { margin-top: 6px; }
+.sv__title { margin: 0; padding-top: 18px; font-size: 18px; text-transform: uppercase; color: var(--bs-primaryColor, #2563eb); font-weight: 700; }
+.sv__tools { display: flex; align-items: center; gap: 4px; margin: 6px 0; }
+.sv__btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 0; color: inherit; cursor: pointer; font: inherit; text-decoration: none; text-align: left; }
+.sv__tools .sv__btn { margin-right: 30px; }
+.sv__btn:disabled { opacity: .6; cursor: default; }
+.sv__search { position: relative; width: 30%; margin-left: 20px; }
+.sv__search input { border: solid 1px #ccc; width: 100%; padding: 2px 6px; border-radius: 4px; }
+.sv__hits { position: absolute; z-index: 5; left: 0; right: 0; margin: 2px 0 0; padding: 2px 0; list-style: none; background: #fff; border: 1px solid #ccc; border-radius: 4px; max-height: 300px; overflow: auto; line-height: 1.75; }
+.sv__hits li { padding: 0 12px; cursor: pointer; }
+.sv__hits li:hover, .sv__hits li:focus { background: #e8e8e8; }
+.sv__groupHead, .sv__sectionHead { cursor: pointer; }
+.sv__groupHead { background: #666; color: #fff; font-weight: bold; font-size: 1.1em; margin-top: 6px; padding: 2px 6px; }
+.sv__group { border: solid #666; }
+.sv__location { text-transform: uppercase; font-weight: bold; padding: 4px; }
+.sv__sectionHead { background: #ddd; padding: 4px 6px; margin-bottom: 1px; }
+.sv__caret { display: inline-block; width: 0; height: 0; margin: 0 8px 2px 0; vertical-align: middle; border-top: 5px solid currentColor; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+.sv__caret--up { rotate: -90deg; }
+.sv__asset { padding: 6px 24px; border-bottom: #eee solid 1px; display: flex; gap: 12px; }
+.sv__asset:hover { background: #eee; }
+.sv__asset--flash { background: color-mix(in srgb, var(--bs-primaryColor, #2563eb) 80%, white) !important; color: #fff; }
+.sv__asset--flash a, .sv__asset--flash .sv__btn { color: #fff; }
+.sv__assetName { width: 20%; }
+.sv__projects { display: flex; flex-flow: column; }
+.sv__table { margin-top: 6px; }
