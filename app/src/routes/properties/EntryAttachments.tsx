@@ -184,6 +184,16 @@ export function ClassicList({ html, label, kind, rowIds, canEdit, canDelete, onA
     })
     list.querySelectorAll<HTMLAnchorElement>('a[href]').forEach(a => {
       if (a.children.length === 0 && /-timeStamp/.test(a.textContent || '')) a.textContent = (a.textContent || '').replace(/-timeStamp[^.]+/g, '')
+      // global-documents-merge: an image document's thumbnail becomes its file name (link kept).
+      else if (kind === 'document' && a.children.length === 1 && a.firstElementChild?.tagName === 'IMG' && a.closest('td.Document')) {
+        let name = ''
+        try {
+          name = decodeURIComponent((a.getAttribute('href') || '').split('?')[0].split('/').pop() || '')
+        } catch {
+          name = ''
+        }
+        if (name) a.textContent = name.replace(/-timeStamp[^.]+/g, '')
+      }
     })
     const listed = new Set(rowIds.split(' ').filter(Boolean))
     // The classic Edit cell links to the row's own edit page (_id2 = the row). Here it holds this
