@@ -465,6 +465,6 @@ Checks after the finish line: Maestro unit tests 140 pass. Every new write refus
 Regression (regress.sh, 12-11 evening): 34 pages with no differences, 7 with one or two. None come from the finish-line work; each is a classic-side change or a classic error on Config:
 - CapEx Invoices list: classic shows the invoice Type as "Not set" where main's report (the GitSite) shows "Final invoice". Config's classic list runs a build other than main.
 - R&M "RFPs and Contracts Buttons": classic now has an "Active RFPs" heading (RFP work deployed to Config from a deploy branch, not on main yet).
-- Vendor/Contractor Info "Selected Properties": classic now shows "Property coverage / National vendor" (merged to main today). **Follow-up: port it.**
+- Vendor/Contractor Info "Selected Properties": classic on Config shows a "Property coverage" panel from an unmerged branch (property selection / vendor rules), not main. Main's National vendor (the note, and the picker locked while it is ticked) is already on the GitSite's Properties tab. Nothing to port until that branch merges.
 - Property Settings Year Start: classic draws the month as read-only text where it was a select.
 - Invoice breadcrumb ("out") and Property Information Building systems ("Error in javascript") crash on classic.
