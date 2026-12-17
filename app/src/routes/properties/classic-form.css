@@ -183,6 +183,8 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 
 /* Classic's site header (<style id="ptuc-label-case">) sets every form label in sentence case:
    lowercase, first letter capital. Acronym labels (EIN) keep their stored case. */
+.rform td.rform__label label, .rform td.rform__label .rform__lbl { display: inline-block; text-transform: lowercase; }
+.rform td.rform__label label::first-letter, .rform td.rform__label .rform__lbl::first-letter { text-transform: uppercase; }
 .rform tr[data-key="einNumber"] > td.rform__label label { text-transform: none; }
 
 /* The attachment tables as classic draws them: shaded header, cell grid, a bar over each photo type. */

@@ -1,8 +1,8 @@
 /**
  * Platform pages the classic record page links to (change history, print, PDF, record categories…).
  * They open on this site's own host, so the sign-in carries over. A non-super may open them only
- * with the classic site named in the address (`_a`), which the platform's own record navigation
- * (`/nav`) puts in its links for the signed-in caller; it is read from there, never built in.
+ * with the classic site named in the address (`_a`). The Maestro's session answer names it. The links
+ * in `/nav` carry one too, but it is whichever site the session opened last, so it is replaced.
  */
 
 export interface NavItem {
@@ -19,15 +19,24 @@ interface RawNav { nav?: RawItem[] | null }
 const navs = new Map<string, Promise<NavItem[]>>()
 let site = ''
 
+/** Use the Maestro's answer (SessionProvider, before any screen renders). */
+export function setClassicSite(id: unknown): void {
+  if (typeof id === 'string' && /^\d+___\d+$/.test(id)) site = id
+}
+
 /** A platform page on this host only: one leading slash, no scheme or protocol-relative host. */
 function localUrl(u: unknown): string {
   const s = typeof u === 'string' ? u : ''
   return /^\/(?![/\\])[^\s\\]*$/.test(s) ? s : ''
 }
 
+function withSite(url: string): string {
+  return site ? url.replace(/([?&]_a=)[0-9_]+/, `$1${site}`) : url
+}
+
 function toItems(list: RawItem[]): NavItem[] {
   return list.map(n => ({
-    label: String(n.n ?? ''), id: String(n.id ?? ''), url: localUrl(n.u),
+    label: String(n.n ?? ''), id: String(n.id ?? ''), url: withSite(localUrl(n.u)),
     ...(n.c ? { children: Array.isArray(n.c) && n.c.length ? toItems(n.c as RawItem[]) : null } : {}),
   })).filter(n => n.label)
 }
@@ -41,21 +50,9 @@ export function recordNav(recordId: string, parent = ''): Promise<NavItem[]> {
   const p = fetch(`/nav?${q}`, { credentials: 'same-origin' })
     .then(r => (r.ok ? r.json() : Promise.reject(new Error('The navigation did not load.'))) as Promise<RawNav>)
     .then(d => toItems(Array.isArray(d.nav) ? d.nav : []))
-    .then(items => {
-      for (const i of items) {
-        const a = /[?&]_a=([0-9_]+)/.exec(i.url)
-        if (a) { site = a[1]; break }
-      }
-      return items
-    })
   navs.set(key, p)
   p.catch(() => navs.delete(key))
   return p
-}
-
-/** Make sure the classic site is known before a link needs it (links are plain hrefs). */
-export function loadSite(recordId: string): Promise<string> {
-  return site ? Promise.resolve(site) : recordNav(recordId).then(() => site, () => site)
 }
 
 /** A platform page's address with the classic site in it. */

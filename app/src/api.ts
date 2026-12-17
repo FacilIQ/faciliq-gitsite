@@ -177,6 +177,8 @@ export interface Session {
   nav?: NavItem[]
   /** The org's classic site origin (where classic pages open). From the Maestro, never built in. */
   classicOrigin?: string
+  /** The classic site's id: platform pages opened on this host need it in the address (lib/platformPages.ts). */
+  classicSite?: string
   /** The org's form manifest set (lib/manifest.ts loadManifests); "" when the org has none. */
   manifestVersion?: string
   /** Platform admin pages (the classic super menu), sent for global supers only. */

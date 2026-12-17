@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { loadSite, platformUrl, recordNav, type NavItem } from '../lib/platformPages'
+import { platformUrl, recordNav, type NavItem } from '../lib/platformPages'
 import useMaestro from '../lib/useMaestro'
 import { Modal, Spinner } from '../ui'
 import Icon from './Icon'
@@ -31,19 +31,13 @@ export default function RecordLinks({ recordId, data, summary, tabFor }: {
   /** A page here for a classic navigation item ('' = open the classic page). */
   tabFor?: (label: string) => string
 }) {
-  const [ready, setReady] = useState(false)
   const [open, setOpen] = useState(false)
   const [nav, setNav] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const close = useCallback(() => setOpen(false), [])
   useDismiss(open, close, root)
-  useEffect(() => {
-    let live = true
-    loadSite(recordId).then(() => { if (live) setReady(true) })
-    return () => { live = false }
-  }, [recordId])
 
-  const items = !ready ? [] : [
+  const items = [
     ...(data?.files ? [{ label: 'Record Files', href: platformUrl('/shared/files/medialibrary.jsp', { _event: 'view', _id: data.files, _mediaName: 'Record Files', _layout: 'MANAGE' }) }] : []),
     { label: 'Record Categories', href: platformUrl('/shared/relate/changecategory.jsp', { _event: 'view', _id: recordId }) },
     ...(data?.canAdmin ? [

@@ -517,6 +517,6 @@ Also tested: required response settings in the template editor, project report f
 | Main menu | Recent Records |
 | Form pages | Classic title, History, Print, PDF, Last Modified |
 | Sections | A section classic hides for a status (Invoices before approval, Affected individuals) is hidden; nothing draws below Save and Cancel |
-| Details | Photo tables, Submit for approval box, Complete / Cancel place, label capitals |
+| Details | Photo tables, Submit for approval box, Complete / Cancel place |
 
-Platform pages (history, print, files) open on the site's own host and need the classic site id (`_a`) for anyone who is not a super; it is read from `/nav`, never built in (`lib/platformPages.ts`).
+Platform pages (history, print, files) open on the site's own host and need the classic site id (`_a`) for anyone who is not a super; the Maestro sends it with the session (`classicSite`, `lib/platformPages.ts`). The `_a` in `/nav` links is only the site the session opened last.

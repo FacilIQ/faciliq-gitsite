@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { historyUrl, loadSite, pdfUrl, printUrl, type PdfOptions } from '../lib/platformPages'
+import { useState } from 'react'
+import { historyUrl, pdfUrl, printUrl, type PdfOptions } from '../lib/platformPages'
 import { Button, Checkbox, Modal, Select, TextInput } from '../ui'
 import Icon from './Icon'
 
@@ -8,17 +8,10 @@ import Icon from './Icon'
  * them. They open the platform's own pages (change history, the print layout, the PDF converter).
  */
 export default function FormTools({ recordId, entryId, title, modified }: { recordId: string; entryId: string; title: string; modified: string }) {
-  const [ready, setReady] = useState(false)
   const [pdf, setPdf] = useState(false)
-  useEffect(() => {
-    let live = true
-    loadSite(recordId).then(() => { if (live) setReady(true) })
-    return () => { live = false }
-  }, [recordId])
 
   return (
     <div className="formtools">
-      {ready && (
         <div className="formtools__links">
           <a href={historyUrl(entryId)} target="_blank" rel="noopener"><Icon name="search" size={16} />History</a>
           <a
@@ -33,7 +26,6 @@ export default function FormTools({ recordId, entryId, title, modified }: { reco
           ><Icon name="printer" size={16} />Print</a>
           <button type="button" onClick={() => setPdf(true)}><Icon name="file" size={16} />PDF</button>
         </div>
-      )}
       {modified && <div className="formtools__modified"><strong>Last Modified:</strong> {modified}</div>}
       {pdf && <PdfDialog onClose={() => setPdf(false)} url={o => pdfUrl(recordId, entryId, title, o)} />}
     </div>

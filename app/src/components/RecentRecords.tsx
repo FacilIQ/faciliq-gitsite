@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { loadSite, platformUrl } from '../lib/platformPages'
+import { platformUrl } from '../lib/platformPages'
 import { maestroGet } from '../lib/useMaestro'
 import useDismiss from './useDismiss'
 
@@ -19,12 +19,7 @@ export default function RecentRecords() {
     if (open) return setOpen(false)
     setOpen(true)
     setFailed(false)
-    maestroGet<{ rows?: RecentRow[] }>('recentRecords', {}).then(async d => {
-      const list = Array.isArray(d.rows) ? d.rows : []
-      const other = list.find(r => r.kind === 'other')
-      if (other) await loadSite(other.id)
-      setRows(list)
-    }).catch(() => setFailed(true))
+    maestroGet<{ rows?: RecentRow[] }>('recentRecords', {}).then(d => setRows(Array.isArray(d.rows) ? d.rows : [])).catch(() => setFailed(true))
   }
 
   const item = (r: RecentRow) => {

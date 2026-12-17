@@ -907,7 +907,8 @@ export default function EntryEditorPage() {
   const [named, setNamed] = useState<{ key: string; title: string }>({ key: routeKey, title: '' })
   const entryName = named.key === routeKey ? named.title : ''
   const onTitle = useCallback((title: string) => setNamed({ key: routeKey, title }), [routeKey])
-  const [meta, setMeta] = useState<{ key: string; modified: string }>({ key: routeKey, modified: '' })
+  // Set once the entry has loaded: no History / Print / PDF for one that did not.
+  const [meta, setMeta] = useState<{ key: string; modified: string } | { key: ''; modified: '' }>({ key: '', modified: '' })
   const onModified = useCallback((modified: string) => setMeta({ key: routeKey, modified }), [routeKey])
   // A contracting write changes the entry (status, amounts): read it again, as the classic page reloaded.
   const [revision, setRevision] = useState(0)
@@ -929,7 +930,7 @@ export default function EntryEditorPage() {
       <PageHeader
         title={entryId === 'new' ? `New ${label} entry` : pageTitle(form)}
         documentTitle={entryName || undefined}
-        actions={entryId !== 'new' && <FormTools recordId={id} entryId={entryId} title={entryName || label} modified={meta.key === routeKey ? meta.modified : ''} />}
+        actions={entryId !== 'new' && meta.key === routeKey && <FormTools recordId={id} entryId={entryId} title={entryName || label} modified={meta.modified} />}
       />
       <Card>
         <EntryEditor
