@@ -468,3 +468,25 @@ Regression (regress.sh, 12-11 evening): 34 pages with no differences, 7 with one
 - Vendor/Contractor Info "Selected Properties": classic on Config shows a "Property coverage" panel from an unmerged branch (property selection / vendor rules), not main. Main's National vendor (the note, and the picker locked while it is ticked) is already on the GitSite's Properties tab. Nothing to port until that branch merges.
 - Property Settings Year Start: classic draws the month as read-only text where it was a select.
 - Invoice breadcrumb ("out") and Property Information Building systems ("Error in javascript") crash on classic.
+
+## Catch-up with classic (12-16)
+
+Classic changes merged between 12-11 and 12-16, brought over and tested on Config:
+
+| Area | What came over |
+| --- | --- |
+| Contractor RFP page | Bids belong to one RFP: Active RFP / Earlier RFPs, Submit bid dialog (amount, notes, document), Replaced and closed states |
+| Claims | "Other" determination reason with a required text |
+| Home | A tile can open a "Choose a system" list |
+| Contractor list and header | Records only or invite choice, duplicate check, Turn on / off Records only, Invite contact |
+| Property Photos tab | Classic table with source, type, date and filters |
+| Completion Verification | View photos popup; contractor photos show on the project with a Contractor tag |
+| Site evaluations | Evaluation month, required responses checked on submit (and refused by the server), month filters and columns |
+| Project conversion | Convert button and dialogs, Linked card, converted originals are read only |
+| Change orders, approvals | Panel styles, "supervisor acknowledgment" wording, approval modes, asset groups |
+
+Fixed while testing: the Contractor Notes section had no stylesheet (giant icons), a duplicate in the Records only dialog linked to a classic path, and the contractor photo query was not wired.
+
+Known and left as classic does it: a bid's Submitted date is the UTC date. A bid on an RFP whose property project was deleted is stored but stays "Not yet submitted".
+
+Open: HEIC photos upload without conversion (classic converts them in the browser with a CDN library the content security policy blocks).
