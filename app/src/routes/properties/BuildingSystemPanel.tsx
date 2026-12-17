@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { blankText, useStale } from '../../components/useStale'
 import useMaestro, { ApiError } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, DateInput, ErrorState, Modal, Select, Spinner, TextInput } from '../../ui'
 import { saveBuildingSystem, type BsField, type BuildingSystemAsset } from './buildingSystemsApi'
@@ -114,6 +115,7 @@ function EditDialog({ recordId, asset, dirty, onClose, onDone }: {
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(asset.fields.map(f => [f.key, f.value])))
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const stale = useStale()
 
   const changes = (): Record<string, string | boolean> => {
     const out: Record<string, string | boolean> = {}
@@ -134,11 +136,23 @@ function EditDialog({ recordId, asset, dirty, onClose, onDone }: {
     setBusy(true)
     setErr('')
     try {
-      await saveBuildingSystem(recordId, asset.assetId, body)
+      const loaded: Record<string, unknown> = { hideAsset: asset.hideAsset, addToBuildingSystems: asset.addToBuildingSystems }
+      asset.fields.forEach(f => (loaded[f.key] = f.value))
+      await saveBuildingSystem(recordId, asset.assetId, body, stale.seen(Object.fromEntries(Object.keys(body).map(k => [k, loaded[k]]))))
       onDone()
     } catch (e) {
       if (e instanceof ApiError && e.code === 'PARTIAL') return onDone(e.message)
-      setErr(e instanceof Error ? e.message : String(e))
+      const changed = stale.caught(e, (key, now) => {
+        const f = asset.fields.find(x => x.key === key)
+        const show = (v: unknown) => (typeof v === 'boolean' ? (v ? 'Yes' : 'No') : blankText(f ? shown({ ...f, value: String(v ?? '') }) : v))
+        return {
+          label: key === 'hideAsset' ? 'Asset not applicable to this building' : key === 'addToBuildingSystems' ? 'Add to Building Systems' : f?.label || key,
+          mine: show(body[key]),
+          theirs: show(now),
+          use: () => (key === 'hideAsset' ? setHide(!!now) : key === 'addToBuildingSystems' ? setAdd(!!now) : setValues(v => ({ ...v, [key]: String(now ?? '') }))),
+        }
+      })
+      setErr(changed || (e instanceof Error ? e.message : String(e)))
       setBusy(false)
     }
   }
@@ -160,6 +174,7 @@ function EditDialog({ recordId, asset, dirty, onClose, onDone }: {
     >
       {dirty && <p className="banner banner--alert" role="alert">Save or cancel your changes to the asset first; this dialog saves the asset on its own.</p>}
       {err && <p className="banner banner--alert" role="alert">{err}</p>}
+      {stale.choices(() => setErr(''))}
       {!asset.hasDefaultAsset && <p className="assets__sub">This asset has no default asset, so every building system field is offered.</p>}
       <div className="bsys__flags">
         <Checkbox label="Asset not applicable to this building" checked={hide} onChange={setHide} />

@@ -57,5 +57,5 @@ export const addToBuildingSystems = (recordId: string, assetIds: string[]) =>
   maestroPost<{ added: string[] }>('buildingSystemAdd', { recordId, assetIds })
 
 /** Edit Building System: the two checkboxes and the changed field values ("" clears a field). */
-export const saveBuildingSystem = (recordId: string, entryId: string, values: Record<string, string | boolean>) =>
-  maestroPost<BuildingSystemAsset>('buildingSystemSave', { recordId, entryId, values })
+export const saveBuildingSystem = (recordId: string, entryId: string, values: Record<string, string | boolean>, seen: Record<string, unknown>) =>
+  maestroPost<BuildingSystemAsset>('buildingSystemSave', { recordId, entryId, values, seen })

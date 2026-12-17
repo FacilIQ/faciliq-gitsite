@@ -213,6 +213,9 @@ let payload: ClaimPayload | null = null;
 let options: ClaimPageOptions | null = null;
 /** Something typed or picked that is not saved yet (the classic form's _fieldChanged). */
 let dirty = false;
+/** What the inputs held when the claim was drawn, and the stored values they were drawn from. */
+let start: Record<string, string> = {};
+let loaded: Record<string, string> = {};
 
 function readData(): ClaimRecord | null {
   return current;
@@ -907,6 +910,103 @@ function wireStatus(host: HTMLElement, d: ClaimRecord, setDate: (iso: string) =>
   apply();
 }
 
+/** Determination, its reason and the typed reason are one choice: a change to one sends all three. */
+const DECISION = ["determination", "determinationReason", "determinationReasonOther"];
+const CLAIM_LABELS: Record<string, string> = {
+  claimStatus: "Status",
+  assignedToUserId: "Assigned to",
+  nextActionDate: "Next action date",
+  determination: "Determination",
+  determinationReason: "Determination reason",
+  determinationReasonOther: "Other reason",
+  closingNotes: "Closing notes",
+};
+
+/** The inputs the user (or a status choice) changed: what nobody touched here is not written over. */
+function changedValues(): Record<string, string> {
+  const now = inputValues();
+  const keys = Object.keys(now).filter((k) => now[k] !== (start[k] ?? ""));
+  if (keys.some((k) => DECISION.indexOf(k) >= 0)) DECISION.forEach((k) => k in now && keys.indexOf(k) < 0 && keys.push(k));
+  const out: Record<string, string> = {};
+  keys.forEach((k) => (out[k] = now[k]));
+  return out;
+}
+
+/** Put a stored value in its input, as choosing it would. A status does not refill the next action date here. */
+function setInput(host: HTMLElement, d: ClaimRecord, key: string, value: string): void {
+  const el = input(key);
+  if (!el) return;
+  const date = host.querySelector<HTMLInputElement>('[data-slot="nextActionDate"] input[type="date"]');
+  if (key === "nextActionDate") {
+    if (date) {
+      date.value = value;
+      date.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    return;
+  }
+  if (key === "assignedToUserId") {
+    const select = host.querySelector<HTMLSelectElement>('[data-slot="assignedToUserId"] select');
+    if (select) {
+      if (!Array.from(select.options).some((o) => o.value === value)) select.add(new Option(personName(d, value), value));
+      select.value = value;
+    }
+    el.value = value;
+    touch(el);
+    return;
+  }
+  const day = date ? date.value : "";
+  if (el instanceof HTMLSelectElement && !Array.from(el.options).some((o) => o.value === value)) el.add(new Option(value, value));
+  el.value = value;
+  touch(el);
+  if (key === "claimStatus" && date && date.value !== day) {
+    date.value = day;
+    date.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+}
+
+function personName(d: ClaimRecord, id: string): string {
+  return (d.assignees.find((a) => a.userId === id) || { name: "" }).name || (id ? "Someone else" : d.unassignedLabel);
+}
+
+/** Both values of each field that changed since the claim was drawn, one choice per field; then Save again. */
+function showClashes(host: HTMLElement, d: ClaimRecord, now: Record<string, unknown>, mine: Record<string, string>): void {
+  host.querySelector(".clashes")?.remove();
+  const message = host.querySelector<HTMLElement>(".clRec-message");
+  if (!message) return;
+  const keys = Object.keys(CLAIM_LABELS).filter((k) => k in now);
+  const box = document.createElement("div");
+  box.className = "clashes";
+  const show = (k: string, v: string) =>
+    k === "assignedToUserId" ? esc(personName(d, v)) : v ? esc(k === "nextActionDate" ? day(v) : v) : '<span class="inactive">[no data]</span>';
+  box.innerHTML = keys
+    .map(
+      (k) => `<div class="clash" role="group" aria-label="${esc(CLAIM_LABELS[k])}" data-clash="${k}">
+        <div class="clash__label">${esc(CLAIM_LABELS[k])}</div>
+        <div class="clash__side"><span class="clash__who">Saved now</span><div class="clash__value">${show(k, String(now[k] ?? ""))}</div><button type="button" class="btn btn--secondary" data-use="${k}">Use saved value</button></div>
+        <div class="clash__side"><span class="clash__who">Yours</span><div class="clash__value">${show(k, mine[k] ?? "")}</div><button type="button" class="btn btn--secondary" data-keep="${k}">Keep mine</button></div>
+      </div>`,
+    )
+    .join("");
+  box.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-use], [data-keep]");
+    if (!b) return;
+    const key = b.dataset.use || b.dataset.keep || "";
+    const value = String(now[key] ?? "");
+    loaded[key] = value;
+    if (b.dataset.use) {
+      start[key] = value;
+      setInput(host, d, key, value);
+    }
+    box.querySelector(`[data-clash="${key}"]`)?.remove();
+    if (!box.querySelector("[data-clash]")) {
+      box.remove();
+      message.hidden = true;
+    }
+  });
+  message.after(box);
+  showMessage(host, `Not saved. ${keys.map((k) => CLAIM_LABELS[k]).join(", ")} changed while you were editing. Choose which to keep below, then save.`);
+}
+
 /**
  * Save: the classic page submits the form (Save and Refresh), so Claims Pre-Save checks and
  * finishes it and the claim opens again. Here the inputs go to the Maestro's claimSave, which
@@ -917,17 +1017,21 @@ async function submit(only?: Record<string, string>): Promise<void> {
   const host = document.getElementById("clRec");
   const d = readData();
   if (!host || !d || !options) return;
-  const values = only || inputValues();
+  const values = only || changedValues();
+  const seen: Record<string, string> = {};
+  Object.keys(values).forEach((k) => (seen[k] = loaded[k] ?? ""));
   host.querySelectorAll<HTMLButtonElement>("[data-save], [data-reopen]").forEach((b) => (b.disabled = true));
   busy("Saving…");
   try {
-    await options.maestroPost("claimSave", { recordId: d.propertyId, claimId: d.claimId, values });
+    await options.maestroPost("claimSave", { recordId: d.propertyId, claimId: d.claimId, values, seen });
     dirty = false;
     Swal.close();
     options.reload();
   } catch (e) {
     Swal.close();
     host.querySelectorAll<HTMLButtonElement>("[data-save], [data-reopen]").forEach((b) => (b.disabled = false));
+    const now = (e as { data?: { now?: Record<string, unknown> } }).data?.now;
+    if (now && !only) return showClashes(host, d, now, values);
     showMessage(host, (e as Error).message.replace(/\s*\{action=[A-Z_]+\}\s*$/, ""));
   }
 }
@@ -1925,6 +2029,16 @@ export function mountClaimRecord(host: HTMLElement, data: ClaimPayload, opts: Cl
   wireButtons(host);
   // Wiring sets up the inputs; nothing typed yet.
   dirty = false;
+  start = input("claimStatus") ? inputValues() : {};
+  loaded = {
+    claimStatus: d.status,
+    assignedToUserId: d.assignedToUserId,
+    nextActionDate: d.nextActionDate,
+    determination: d.determination,
+    determinationReason: d.determinationReason,
+    determinationReasonOther: d.determinationReasonOther,
+    closingNotes: d.closingNotes,
+  };
   return () => {
     host.removeEventListener("click", onNav);
     if (current === d) {

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost } from '../../api'
 import { Button, Card, EmptyState, ErrorState, Modal, PageHeader, Pill, Spinner } from '../../ui'
+import { blankText, storedNow, staleText, StaleChoices, type StaleValue } from '../../components/useStale'
+import { choosable, flatten, loadedValue, questionById, stillUnsaved, toSend, unflatten, withBudget, withStored, type HeaderEdit } from './unsaved'
 import { heicToJpeg } from '../../lib/heic'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
 import {
@@ -299,9 +301,17 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
   const [error, setError] = useState<Error | null>(null)
   const [version, setVersion] = useState(0)
   const [edits, setEdits] = useState<Record<string, AnswerEdit>>({})
-  const [header, setHeader] = useState<{ visitDate?: string; evaluationMonth?: string; siteStaffNames?: string; notes?: string }>({})
+  const [header, setHeader] = useState<HeaderEdit>({})
+  // What the page showed for each value when the user first changed it, by flat key (unsaved.ts).
+  const base = useRef<Record<string, unknown>>({})
+  const flatRef = useRef<Record<string, unknown>>({})
+  flatRef.current = flatten(header, edits)
+  const dataRef = useRef<SiteEvalPayload | null>(null)
+  dataRef.current = data
+  const [stale, setStale] = useState<StaleValue[]>([])
+  const staleNow = useRef<Record<string, unknown>>({})
   const [busy, setBusy] = useState('')
-  const [message, setMessage] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
+  const [message, setMessage] = useState<{ tone: 'ok' | 'err'; text: ReactNode } | null>(null)
   const [confirmSubmit, setConfirmSubmit] = useState(false)
   // Submit held back: a required item in another section, or the questions still missing one.
   const [offPage, setOffPage] = useState(false)
@@ -409,18 +419,109 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirtyCount])
 
+  /** Keep what the page showed for a value the first time it is edited. */
+  const remember = (key: string) => {
+    if (key in base.current || !dataRef.current) return
+    const v = loadedValue(dataRef.current, key)
+    if (v !== undefined) base.current[key] = v
+  }
+  const putEdits = (flat: Record<string, unknown>) => {
+    const u = unflatten(flat)
+    setHeader(u.header)
+    setEdits(u.edits)
+    for (const k of Object.keys(base.current)) if (!(k in flat)) delete base.current[k]
+  }
+  const editHeader = (patch: HeaderEdit) => {
+    Object.keys(patch).forEach(remember)
+    setHeader(h => ({ ...h, ...patch }))
+  }
+
   const setEdit = useCallback((q: Question, patch: AnswerEdit) => {
+    Object.keys(patch).forEach(k => remember(q.id + '.' + k))
     setEdits(prev => ({ ...prev, [q.id]: { ...(prev[q.id] || {}), ...patch } }))
   }, [])
 
   const save = useCallback(
     async (extra: { submit?: boolean; viewAll?: boolean } = {}) => {
-      await maestroPost('siteEvalSave', { recordId: propertyId, entryId, values: header, answers: edits, ...extra })
-      setEdits({})
-      setHeader({})
+      const all = flatRef.current
+      const { values, seen } = withBudget(toSend(all, base.current), all, base.current, k => (dataRef.current ? loadedValue(dataRef.current, k) : undefined))
+      const u = unflatten(values)
+      await maestroPost('siteEvalSave', { recordId: propertyId, entryId, values: u.header, answers: u.edits, seen, ...extra })
+      // The page holds the saved values at once: an edit made before it is read again starts from them.
+      const typed = stillUnsaved(flatRef.current, all)
+      setData(d => (d ? withStored(d, values) : d))
+      for (const k of Object.keys(typed)) if (k in values) base.current[k] = values[k]
+      putEdits(typed)
+      setStale([])
     },
-    [propertyId, entryId, header, edits],
+    [propertyId, entryId],
   )
+
+  const partName = (key: string): string => {
+    const at = key.lastIndexOf('.')
+    if (at < 0) return ({ visitDate: 'Date', evaluationMonth: 'Month', siteStaffNames: 'Site staff names', notes: 'Notes' } as Record<string, string>)[key] || key
+    const q = data && questionById(data, key.slice(0, at))
+    const part = ({ answer: 'Answer', comments: 'Comments', flag: 'Flag', actual: 'Actual', budgetGoal: 'Budget/Goal', percentageVariance: 'Percentage variance' } as Record<string, string>)[key.slice(at + 1)]
+    const name = (q && plainText(q.text)) || 'Question'
+    return `${name.length > 70 ? name.slice(0, 69).trimEnd() + '…' : name}: ${part}`
+  }
+  const partText = (key: string, v: unknown): ReactNode => {
+    const at = key.lastIndexOf('.')
+    const q = at >= 0 && data ? questionById(data, key.slice(0, at)) : null
+    if (typeof v === 'boolean') return v ? 'Flagged' : 'Not flagged'
+    if (q && key.endsWith('.answer')) return blankText(labelOf(q, String(v ?? '')) || v)
+    if (key === 'visitDate') return blankText(String(v ?? '').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$2/$3/$1'))
+    if (key === 'evaluationMonth') return blankText(data?.month?.choices.find(c => c.value === v)?.label ?? v)
+    return blankText(v)
+  }
+  const mineOf = (key: string) => (key in flatRef.current ? flatRef.current[key] : data ? loadedValue(data, key) : undefined)
+  const pickStale = (key: string, keepMine: boolean) => {
+    const now = staleNow.current[key]
+    const at = key.lastIndexOf('.')
+    const budget = /\.(actual|budgetGoal)$/.test(key)
+    const next = { ...flatRef.current }
+    const stored = { ...(keepMine ? {} : { [key]: now }) }
+    if (keepMine) {
+      next[key] = mineOf(key)
+      base.current[key] = now
+    } else delete next[key]
+    if (budget) {
+      // The percentage follows the two numbers as they now stand.
+      const id = key.slice(0, at)
+      const value = (k: string) => (id + '.' + k === key ? (keepMine ? next[key] : now) : mineOf(id + '.' + k)) as number | null
+      next[id + '.percentageVariance'] = variance(value('actual'), value('budgetGoal'))
+      base.current[id + '.percentageVariance'] = id + '.percentageVariance' in staleNow.current ? staleNow.current[id + '.percentageVariance'] : base.current[id + '.percentageVariance']
+    }
+    setData(d => (d ? withStored(d, stored) : d))
+    putEdits(next)
+    const left = stale.filter(s => s.key !== key)
+    setStale(left)
+    if (!left.length) setMessage(null)
+  }
+  /** A refused save: both values of what changed meanwhile, or what a completed evaluation did not take. */
+  const refused = (e: unknown): boolean => {
+    const now = storedNow(e)
+    if (now) {
+      staleNow.current = now
+      const keys = choosable(now)
+      setStale(keys.map(key => ({ key, label: partName(key), mine: partText(key, mineOf(key)), theirs: partText(key, now[key]) })))
+      setMessage({ tone: 'err', text: staleText(keys.map(partName)) })
+      setTimeout(() => document.querySelector('.se-page .clashes')?.scrollIntoView({ block: 'center' }), 0)
+      return true
+    }
+    if (e instanceof ApiError && e.code === 'COMPLETE') {
+      const { values } = toSend(flatRef.current, base.current)
+      setMessage({ tone: 'err', text: <>
+        <div>{e.message} Your unsaved changes were not saved:</div>
+        {Object.keys(values).map(k => <div key={k}>{partName(k)}: {partText(k, values[k])}</div>)}
+      </> })
+      setStale([])
+      putEdits({})
+      reload()
+      return true
+    }
+    return false
+  }
 
   const run = async (label: string, fn: () => Promise<void>, done?: string) => {
     setBusy(label)
@@ -430,8 +531,7 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
       if (done) setMessage({ tone: 'ok', text: done })
       reload()
     } catch (e) {
-      const err = e as Error
-      setMessage({ tone: 'err', text: err.message || 'That did not work.' })
+      if (!refused(e)) setMessage({ tone: 'err', text: (e as Error).message || 'That did not work.' })
     } finally {
       setBusy('')
     }
@@ -599,14 +699,14 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
           <div><dt>Location</dt><dd>{data.location || '—'}</dd></div>
           <div>
             <dt><label htmlFor="se-visit">Date</label></dt>
-            <dd><input id="se-visit" type="date" className="se-input" disabled={!editable} value={visitDate} onChange={e => setHeader(h => ({ ...h, visitDate: e.target.value }))} /></dd>
+            <dd><input id="se-visit" type="date" className="se-input" disabled={!editable} value={visitDate} onChange={e => editHeader({ visitDate: e.target.value })} /></dd>
           </div>
           {month && (
             <div>
               <dt>{data.complete.signed ? 'Month' : <label htmlFor="se-month">Month</label>}</dt>
               <dd>
                 {data.complete.signed ? month.text || '—' : (
-                  <select id="se-month" className="se-select" disabled={!editable} value={monthValue} onChange={e => setHeader(h => ({ ...h, evaluationMonth: e.target.value }))}>
+                  <select id="se-month" className="se-select" disabled={!editable} value={monthValue} onChange={e => editHeader({ evaluationMonth: e.target.value })}>
                     <option value="">No month selected</option>
                     {month.choices.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                   </select>
@@ -616,7 +716,7 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
           )}
           <div className="se-meta__wide">
             <dt><label htmlFor="se-staff">Site staff names</label></dt>
-            <dd><textarea id="se-staff" className="se-input" rows={3} disabled={!editable} value={staff} onChange={e => setHeader(h => ({ ...h, siteStaffNames: e.target.value }))} /></dd>
+            <dd><textarea id="se-staff" className="se-input" rows={3} disabled={!editable} value={staff} onChange={e => editHeader({ siteStaffNames: e.target.value })} /></dd>
           </div>
           {data.complete.signed && <div className="se-meta__wide"><dt>Notes</dt><dd className="se-pre">{data.notes || 'None'}</dd></div>}
         </dl>
@@ -637,6 +737,7 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
         <p>Sign Audit Complete on this evaluation? It can no longer be changed after that.</p>
       </Modal>
       {message && <div className={`se-msg se-msg--${message.tone}`} role={message.tone === 'err' ? 'alert' : 'status'}>{message.text}</div>}
+      <StaleChoices values={stale} onPick={pickStale} />
       {busy && <div className="se-msg" role="status"><Spinner size={14} /> {busy}</div>}
 
       <Card>
@@ -666,7 +767,7 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
       {data.allQuestionsGenerated && !data.complete.signed && (
         <Card title="Complete site evaluation">
           <label className="se-label" htmlFor="se-notes">Notes</label>
-          <textarea id="se-notes" className="se-input" rows={4} disabled={!editable} value={notes} onChange={e => setHeader(h => ({ ...h, notes: e.target.value }))} />
+          <textarea id="se-notes" className="se-input" rows={4} disabled={!editable} value={notes} onChange={e => editHeader({ notes: e.target.value })} />
           {data.submitted.signed && <p className="se-hint">Submitted{data.submitted.by ? ` by ${data.submitted.by}` : ''}{data.submitted.at ? `, ${data.submitted.at}` : ''}.</p>}
         </Card>
       )}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { blankText, useStale } from '../../components/useStale'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
 import { Button, Card, DataTable, EmptyState, ErrorState, Modal, PageHeader, Spinner, type Column } from '../../ui'
@@ -39,6 +40,7 @@ interface HeadData {
 interface AgMeta { id: string; name: string; appliesTo: string; excludeNormalFlow: boolean; assets: string[] }
 interface AgDraft { approve: boolean; flowType: '' | 'orgFlow' | 'finalApprover'; threshold: string; coThreshold: string; sortOrder: string; finalMinAmount: string }
 
+const AG_LABELS: Record<keyof AgDraft, string> = { approve: 'approval', flowType: 'approval flow', threshold: 'threshold', coThreshold: 'change order threshold', sortOrder: 'sort order', finalMinAmount: 'minimum amount' }
 const agText = (v: unknown) => (v === null || v === undefined || v === '' ? '' : String(v))
 const agNum = (t: string): number | null | 'bad' => (t.trim() === '' ? null : isFinite(Number(t.trim())) ? Number(t.trim()) : 'bad')
 
@@ -62,6 +64,7 @@ function AssetGroupBlocks({ entryId, data, onSaved }: { entryId: string; data: H
     return out
   }
   const [draft, setDraft] = useState<Record<string, AgDraft>>(initial)
+  const stale = useStale()
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [assetsOf, setAssetsOf] = useState<AgMeta | null>(null)
@@ -72,17 +75,35 @@ function AssetGroupBlocks({ entryId, data, onSaved }: { entryId: string; data: H
   const set = (id: string, patch: Partial<AgDraft>) => { setMsg(null); setDraft(d => ({ ...d, [id]: { ...d[id], ...patch } })) }
   const save = () => {
     const groups: Record<string, unknown> = {}
+    const loaded: Record<string, unknown> = {}
     for (const g of meta) {
       const d = draft[g.id]
       const nums = { threshold: agNum(d.threshold), coThreshold: agNum(d.coThreshold), sortOrder: agNum(d.sortOrder), finalMinAmount: agNum(d.finalMinAmount) }
       if (Object.values(nums).includes('bad')) { setMsg({ ok: false, text: `${g.name}: amounts must be numbers.` }); return }
       groups[g.id] = { approve: d.approve, flowType: d.flowType || null, ...nums }
+      const b = base[g.id]
+      const was: Record<string, unknown> = { approve: b.approve, flowType: b.flowType || null, threshold: agNum(b.threshold), coThreshold: agNum(b.coThreshold), sortOrder: agNum(b.sortOrder), finalMinAmount: agNum(b.finalMinAmount) }
+      Object.keys(was).forEach(k => (loaded[g.id + '.' + k] = was[k]))
     }
     setSaving(true)
     setMsg(null)
-    maestroPost<HeadData>('unitHeadAssetGroupsSave', { entryId, groups })
-      .then(d => { onSaved(d); setMsg({ ok: true, text: 'Asset group approvals saved.' }) })
-      .catch(e => setMsg({ ok: false, text: errText(e) }))
+    maestroPost<HeadData>('unitHeadAssetGroupsSave', { entryId, groups, seen: stale.seen(loaded) })
+      .then(d => { stale.reset(); onSaved(d); setMsg({ ok: true, text: 'Asset group approvals saved.' }) })
+      .catch(e => {
+        const changed = stale.caught(e, (key, now) => {
+          const at = key.lastIndexOf('.')
+          const id = key.slice(0, at)
+          const k = key.slice(at + 1) as keyof AgDraft
+          const show = (v: unknown) => (typeof v === 'boolean' ? (v ? 'Yes' : 'No') : v === 'orgFlow' ? 'Org Flow' : v === 'finalApprover' ? 'Final Approver' : blankText(v))
+          return {
+            label: `${meta.find(g => g.id === id)?.name ?? 'Asset group'}: ${AG_LABELS[k]}`,
+            mine: show(draft[id]?.[k]),
+            theirs: show(now),
+            use: () => setDraft(d => ({ ...d, [id]: { ...d[id], [k]: k === 'approve' ? !!now : agText(now) } })),
+          }
+        })
+        setMsg({ ok: false, text: changed || errText(e) })
+      })
       .finally(() => setSaving(false))
   }
   const applies = (g: AgMeta) => (g.appliesTo === 'capex' ? 'Capex' : g.appliesTo === 'rm' ? 'R&M' : 'Capex and R&M') + ' · ' + (g.excludeNormalFlow ? 'Replaces normal flow' : 'Added to normal flow')
@@ -97,6 +118,7 @@ function AssetGroupBlocks({ entryId, data, onSaved }: { entryId: string; data: H
       <h3>Asset Group Approvals</h3>
       <p className="muted">Approval settings for each active asset group. A group that replaces the normal flow routes its projects only through these approvers.</p>
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {stale.choices(() => setMsg(null))}
       {meta.map(g => {
         const d = draft[g.id]
         return (
@@ -273,6 +295,7 @@ function UnitHeadEdit({ entryId }: { entryId: string }) {
   const [data, setData] = useState<HeadData | null>(null)
   const [error, setError] = useState('')
   const [values, setValues] = useState<Record<string, unknown>>({})
+  const stale = useStale()
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -308,16 +331,26 @@ function UnitHeadEdit({ entryId }: { entryId: string }) {
     if (missing.length) { setMsg({ ok: false, text: 'Required: ' + missing.join(', ') }); return }
     setSaving(true)
     setMsg(null)
-    maestroPost<HeadData>('unitHeadSave', { entryId, values: changed })
+    maestroPost<HeadData>('unitHeadSave', { entryId, values: changed, ...(entryId ? { seen: stale.seen(Object.fromEntries(Object.keys(changed).map(k => [k, data.values[k] ?? null]))) } : {}) })
       .then(d => {
         if (!entryId) { navigate(`${BASE}/${encodeURIComponent(d.id)}`, { replace: true }); return }
+        stale.reset()
         take(d)
         setMsg({ ok: true, text: 'Saved.' })
       })
       .catch(e => {
         const created = partialId(e)
         if (created && !entryId) { navigate(`${BASE}/${encodeURIComponent(created)}`, { replace: true, state: { notice: errText(e) } }); return }
-        setMsg({ ok: false, text: errText(e) })
+        const changedNow = stale.caught(e, (key, now) => {
+          const r = data.rows.find(x => x.key === key)
+          const show = (v: unknown) => {
+            if (typeof v === 'boolean') return r?.radio?.find(o => o.value === String(v))?.label ?? (v ? 'Yes' : 'No')
+            const ids = Array.isArray(v) ? v : [v]
+            return blankText(ids.map(x => (x === null || x === undefined ? '' : data.options[key]?.[String(x)] ?? String(x))).join(', '))
+          }
+          return { label: r?.label || key, mine: show(values[key]), theirs: show(now), use: () => setValues(prev => ({ ...prev, [key]: now })) }
+        })
+        setMsg({ ok: false, text: changedNow || errText(e) })
       })
       .finally(() => setSaving(false))
   }
@@ -396,6 +429,7 @@ function UnitHeadEdit({ entryId }: { entryId: string }) {
       <PageHeader title={entryId ? String(data.values.unitHead || 'Unit head') : title} actions={readOnly ? undefined : <Button loading={saving} disabled={!dirty} onClick={save}>Save</Button>} />
       {readOnly && <p className="muted" role="status">Read only here for now. Edit unit heads on the classic page.</p>}
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {stale.choices(() => setMsg(null))}
       <Card>
         <form className="uh-form" onSubmit={e => { e.preventDefault(); if (dirty && !readOnly) save() }}>
           <fieldset className="uh-fieldset" disabled={readOnly}>

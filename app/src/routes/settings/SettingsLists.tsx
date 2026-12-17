@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { blankText, useStale } from '../../components/useStale'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BASENAME } from '../../lib/base'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
@@ -54,6 +55,7 @@ function GlCodes() {
   const isSuper = !!session?.isSuper
   const [shown, setShown] = useState<GlData | null>(null)
   const [edits, setEdits] = useState<Record<string, Record<string, string>>>({})
+  const stale = useStale()
   const [filter, setFilter] = useState('')
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -86,15 +88,32 @@ function GlCodes() {
     setEdits(prev => ({ ...prev, [id]: { ...(prev[id] || {}), [k]: v } }))
   }
   const save = () => {
+    const cell = (id: string, k: string) => String((stored[id] as unknown as Record<string, string>)?.[k] ?? '')
+    const loaded: Record<string, unknown> = {}
+    Object.keys(changes).forEach(id => Object.keys(changes[id]).forEach(k => (loaded[id + '.' + k] = cell(id, k))))
     setSaving(true)
     setMsg(null)
-    maestroPost<{ changed: number; list: GlData }>('glCodesSave', { values: changes })
+    maestroPost<{ changed: number; list: GlData }>('glCodesSave', { values: changes, seen: stale.seen(loaded) })
       .then(d => {
+        stale.reset()
         setShown(d.list)
         setEdits({})
         setMsg({ ok: true, text: `Saved ${d.changed} row${d.changed === 1 ? '' : 's'}.` })
       })
-      .catch(e => setMsg({ ok: false, text: errText(e) }))
+      .catch(e => {
+        const changed = stale.caught(e, (key, now) => {
+          const at = key.lastIndexOf('.')
+          const id = key.slice(0, at)
+          const k = key.slice(at + 1)
+          return {
+            label: `${stored[id]?.name || 'GL code'}${k === 'rmGlCode' ? ' (R&M)' : ''}`,
+            mine: blankText(changes[id]?.[k]),
+            theirs: blankText(now),
+            use: () => setEdits(prev => ({ ...prev, [id]: { ...(prev[id] || {}), [k]: String(now ?? '') } })),
+          }
+        })
+        setMsg({ ok: false, text: changed || errText(e) })
+      })
       .finally(() => setSaving(false))
   }
 
@@ -111,6 +130,7 @@ function GlCodes() {
         </>}
       />
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {stale.choices(() => setMsg(null))}
       <Card flush>
         <div className="stl-bar">
           <input className="input" type="search" placeholder="Filter assets or sections" value={filter} onChange={e => setFilter(e.target.value)} aria-label="Filter assets" />
@@ -177,6 +197,7 @@ function BuildingSystemFields() {
   const [search, setSearch] = useState('')
   const [saving, setSaving] = useState(false)
   const [dlgError, setDlgError] = useState('')
+  const stale = useStale()
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [params] = useSearchParams()
   const wanted = params.get('asset')
@@ -203,6 +224,7 @@ function BuildingSystemFields() {
     return known.length ? known.map(k => labelOf[k]).join(', ') : <span className="muted">All fields</span>
   }
   const open = (r: BsfRow) => {
+    stale.reset()
     setMsg(null)
     setDlgError('')
     setSearch('')
@@ -213,7 +235,7 @@ function BuildingSystemFields() {
     if (!editing) return
     setSaving(true)
     setDlgError('')
-    maestroPost<{ changed: boolean; row: BsfRow }>('buildingSystemFieldsSave', { entryId: editing.row.id, fields: editing.picked, addToBuildingSystems: editing.add })
+    maestroPost<{ changed: boolean; row: BsfRow }>('buildingSystemFieldsSave', { entryId: editing.row.id, fields: editing.picked, addToBuildingSystems: editing.add, seen: stale.seen({ fields: editing.row.selected, addToBuildingSystems: editing.row.addToBuildingSystems }) })
       .then(d => {
         setShown(prev => prev && ({ ...prev, sections: prev.sections.map(s => ({ ...s, rows: s.rows.map(r => (r.id === d.row.id ? d.row : r)) })) }))
         setMsg({ ok: true, text: d.changed ? `Saved ${d.row.name}.` : 'Nothing changed.' })
@@ -222,7 +244,13 @@ function BuildingSystemFields() {
       .catch(e => {
         // Part of the save was kept: show the row as stored and close (a resend is not needed).
         const row = e instanceof ApiError && e.code === 'PARTIAL' ? (e.data.row as BsfRow | undefined) : undefined
-        if (!row) return setDlgError(errText(e))
+        if (!row) {
+          const names = (v: unknown) => (Array.isArray(v) && v.length ? v.map(k => labelOf[String(k)] || String(k)).join(', ') : 'All fields')
+          const changed = stale.caught(e, (key, now) => key === 'fields'
+            ? { label: 'Building system fields', mine: names(editing.picked), theirs: names(now), use: () => setEditing(x => x && ({ ...x, picked: (now as string[] || []).filter(k => labelOf[k]) })) }
+            : { label: 'Add to building systems', mine: editing.add ? 'Yes' : 'No', theirs: now ? 'Yes' : 'No', use: () => setEditing(x => x && ({ ...x, add: !!now })) })
+          return setDlgError(changed || errText(e))
+        }
         setShown(prev => prev && ({ ...prev, sections: prev.sections.map(s => ({ ...s, rows: s.rows.map(r => (r.id === row.id ? row : r)) })) }))
         setMsg({ ok: false, text: e.message })
         setEditing(null)
@@ -286,6 +314,7 @@ function BuildingSystemFields() {
             </div>
             <p className="muted">{editing.picked.length ? `${editing.picked.length} picked.` : 'None picked: the dialog lists every field.'}</p>
             {dlgError && <p className="stl-error" role="alert">{dlgError}</p>}
+            {stale.choices(() => setDlgError(''))}
           </div>
         )}
       </Modal>
@@ -309,6 +338,7 @@ function PropertyTypes() {
   const editingId = editing?.id || ''
   // Focus the rename box when it opens (autoFocus does not fire on a re-rendered row).
   useEffect(() => { if (editingId) editRef.current?.focus() }, [editingId])
+  const stale = useStale()
   const [adding, setAdding] = useState('')
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -326,7 +356,12 @@ function PropertyTypes() {
       .finally(() => setBusy(''))
   }
   const add = () => run('add', maestroPost<{ list: { rows: TypeRow[] } }>('propertyTypeSave', { values: { ptName: adding } }).then(d => { setAdding(''); return d.list }), 'Added.')
-  const rename = () => editing && run('edit', maestroPost<{ list: { rows: TypeRow[] } }>('propertyTypeSave', { entryId: editing.id, values: { ptName: editing.name } }).then(d => { setEditing(null); return d.list }), 'Saved.')
+  const rename = () => editing && run('edit', maestroPost<{ list: { rows: TypeRow[] } }>('propertyTypeSave', { entryId: editing.id, values: { ptName: editing.name }, seen: stale.seen({ ptName: rows.find(r => r.id === editing.id)?.name ?? '' }) })
+    .then(d => { stale.reset(); setEditing(null); return d.list })
+    .catch(e => {
+      const changed = stale.caught(e, (_key, now) => ({ label: 'Name', mine: editing.name, theirs: blankText(now), use: () => setEditing({ id: editing.id, name: String(now ?? '') }) }))
+      throw changed ? new Error(changed) : e
+    }), 'Saved.')
   const remove = (r: TypeRow) => {
     if (!window.confirm(`Delete the property type "${r.name}"?`)) return
     run('del' + r.id, maestroPost<{ rows: TypeRow[] }>('propertyTypeDelete', { entryId: r.id }), 'Deleted.')
@@ -364,6 +399,7 @@ function PropertyTypes() {
       <Back />
       <PageHeader title="Property Types" subtitle="The organization's property types. Each property has one; default assets can apply to some." />
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {stale.choices(() => setMsg(null))}
       <Card>
         <form className="stl-inline" onSubmit={e => { e.preventDefault(); add() }}>
           <input className="input" placeholder="New property type" value={adding} onChange={e => setAdding(e.target.value)} aria-label="New property type name" />
@@ -439,6 +475,7 @@ function OwnedProperties({ recordId, data, onSaved }: { recordId: string; data: 
   const field = data.entry.fields.ownedProperties
   const stored = useMemo(() => relIds(field?.value), [field])
   const [picked, setPicked] = useState<string[]>(stored)
+  const stale = useStale()
   const [filter, setFilter] = useState('')
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -456,14 +493,19 @@ function OwnedProperties({ recordId, data, onSaved }: { recordId: string; data: 
   const save = () => {
     setSaving(true)
     setMsg(null)
-    maestroPost<EntityData>('ownershipEntitySave', { recordId, values: { ownedProperties: picked } })
-      .then(d => { onSaved(d); setMsg({ ok: true, text: 'Saved.' }) })
-      .catch(e => setMsg({ ok: false, text: errText(e) }))
+    maestroPost<EntityData>('ownershipEntitySave', { recordId, values: { ownedProperties: picked }, seen: stale.seen({ ownedProperties: stored }) })
+      .then(d => { stale.reset(); onSaved(d); setMsg({ ok: true, text: 'Saved.' }) })
+      .catch(e => {
+        const names = (v: unknown) => (Array.isArray(v) ? v : []).map(id => options.find(o => o.value === String(id))?.label ?? String(id)).join(', ') || 'None'
+        const changed = stale.caught(e, (_key, now) => ({ label: 'Owned properties', mine: names(picked), theirs: names(now), use: () => setPicked((Array.isArray(now) ? now : []).map(String)) }))
+        setMsg({ ok: false, text: changed || errText(e) })
+      })
       .finally(() => setSaving(false))
   }
   return (
     <div className="stl-form">
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {stale.choices(() => setMsg(null))}
       <div className="stl-inline">
         <input className="input" placeholder="Filter properties" aria-label="Filter properties" value={filter} onChange={e => setFilter(e.target.value)} />
         <Button loading={saving} disabled={!changed} onClick={save}>Save</Button>
@@ -488,6 +530,7 @@ function OwnershipEntity({ recordId }: { recordId: string }) {
   const [data, setData] = useState<EntityData | null>(null)
   const [error, setError] = useState('')
   const [name, setName] = useState('')
+  const stale = useStale()
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const load = () => {
@@ -507,9 +550,12 @@ function OwnershipEntity({ recordId }: { recordId: string }) {
   const save = () => {
     setSaving(true)
     setMsg(null)
-    maestroPost<EntityData>('ownershipEntitySave', { recordId, values: { name } })
-      .then(d => { setData(d); setName(String(d.entry.fields.name?.value ?? '')); setMsg({ ok: true, text: 'Saved.' }) })
-      .catch(e => setMsg({ ok: false, text: errText(e) }))
+    maestroPost<EntityData>('ownershipEntitySave', { recordId, values: { name }, seen: stale.seen({ name: stored }) })
+      .then(d => { stale.reset(); setData(d); setName(String(d.entry.fields.name?.value ?? '')); setMsg({ ok: true, text: 'Saved.' }) })
+      .catch(e => {
+        const changed = stale.caught(e, (_key, now) => ({ label: 'Name', mine: name, theirs: blankText(now), use: () => setName(String(now ?? '')) }))
+        setMsg({ ok: false, text: changed || errText(e) })
+      })
       .finally(() => setSaving(false))
   }
 
@@ -518,6 +564,7 @@ function OwnershipEntity({ recordId }: { recordId: string }) {
       {back}
       <PageHeader title={stored || 'Ownership entity'} />
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {stale.choices(() => setMsg(null))}
       <Card title="Ownership entity">
         <form className="stl-form" onSubmit={e => { e.preventDefault(); save() }}>
           <label className="stl-label" htmlFor="oe-name">Name <span className="stl-req" aria-hidden="true">*</span></label>

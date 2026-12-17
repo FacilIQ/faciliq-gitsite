@@ -1,5 +1,6 @@
 import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { blankText, useStale } from '../../components/useStale'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, ErrorState, Modal, Select, Spinner, TextArea } from '../../ui'
 import { ClassicSection, NoSlots } from './slots'
@@ -182,6 +183,18 @@ function NoteDialog({ target, noteId, onClose, onSaved }: { target: { recordId: 
   const [recipients, setRecipients] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const stale = useStale()
+  /** Writes the recipients; the answer is the note as stored, which the next save is compared with. */
+  const write = async (next: string) => {
+    const v = await maestroPost<NoteView>('entryExternalNoteSave', { ...target, noteId, recipients: next, seen: stale.seen({ recipients: view?.recipients ?? '' }) })
+    stale.reset()
+    setView(old => (old ? { ...old, recipients: v.recipients } : old))
+    onSaved()
+  }
+  const refused = (e: unknown, mine: string) => {
+    const changed = stale.caught(e, (_key, now) => ({ label: 'Recipients', mine: blankText(mine), theirs: blankText(now), use: () => setRecipients(String(now ?? '')) }))
+    setError(changed || (e instanceof Error ? e.message : String(e)))
+  }
   useEffect(() => {
     maestroGet<NoteView>('entryExternalNoteGet', { ...target, noteId })
       .then(v => { setView(v); setRecipients(v.recipients) })
@@ -191,10 +204,9 @@ function NoteDialog({ target, noteId, onClose, onSaved }: { target: { recordId: 
     setBusy(true)
     setError('')
     try {
-      await maestroPost('entryExternalNoteSave', { ...target, noteId, recipients })
-      onSaved()
+      await write(recipients)
     } catch (e) {
-      setError(e instanceof ApiError || e instanceof Error ? e.message : String(e))
+      refused(e, recipients)
       setBusy(false)
     }
   }
@@ -211,6 +223,7 @@ function NoteDialog({ target, noteId, onClose, onSaved }: { target: { recordId: 
       </>}
     >
       {error && <div className="banner banner--bad" role="alert">{error}</div>}
+      {stale.choices(() => setError(''))}
       {!view ? (!error && <Spinner />) : (
         <dl className="eatt__review">
           <dt>Date</dt>
@@ -234,7 +247,7 @@ function NoteDialog({ target, noteId, onClose, onSaved }: { target: { recordId: 
                 for (const n of [...recipients.split(',').map(x => x.trim()), ...names]) if (n && !merged.includes(n)) merged.push(n)
                 const next = merged.join(', ')
                 setRecipients(next)
-                void maestroPost('entryExternalNoteSave', { ...target, noteId, recipients: next }).then(() => onSaved()).catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+                void write(next).catch((e: unknown) => refused(e, next))
               }}
             />
           </dd>

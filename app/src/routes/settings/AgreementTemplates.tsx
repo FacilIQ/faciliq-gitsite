@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { blankText, useStale } from '../../components/useStale'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, maestroPost, useMaestro } from '../../lib/useMaestro'
 import { cleanHtml, setSafeHtml } from '../../lib/safeHtml'
@@ -36,6 +37,19 @@ interface ReadData { entryId: string; template: TemplateData; discontinued: bool
 interface NewState { templateName: string; agreementType: string; discontinued: boolean }
 
 const BASE = '/settings/agreement-templates'
+
+/** Two versions of a template as text, from a little before the first difference. */
+function differingText(a: string, b: string): [string, string] {
+  const plain = (h: string) => (new DOMParser().parseFromString(h.replace(/<\/(p|div|li|h\d|tr)>|<br\s*\/?>/gi, '$& '), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim()
+  const x = plain(a)
+  const y = plain(b)
+  if (x === y) return ['Formatting or merge field settings differ', 'Formatting or merge field settings differ']
+  let i = 0
+  while (i < x.length && x[i] === y[i]) i++
+  const from = Math.max(0, i - 40)
+  const cut = (t: string) => (from ? '…' : '') + t.slice(from, from + 240) + (t.length > from + 240 ? '…' : '')
+  return [cut(x), cut(y)]
+}
 
 function errText(e: unknown): string {
   return e instanceof ApiError || e instanceof Error ? e.message : 'Request failed.'
@@ -270,6 +284,7 @@ function Builder(props: { entryId: string; template: TemplateData; agreementType
   const counter = useRef(maxCustomCounter(tpl.current.fields))
   const [meta, setMeta] = useState<NewState>({ templateName: stored.templateName, agreementType: props.agreementType, discontinued: props.discontinued })
   const [metaDirty, setMetaDirty] = useState(!props.entryId)
+  const stale = useStale()
   const [editingName, setEditingName] = useState(false)
   const [addDraft, setAddDraft] = useState<FieldDraft | null>(null)
   const [configId, setConfigId] = useState<string | null>(null)
@@ -409,7 +424,8 @@ function Builder(props: { entryId: string; template: TemplateData; agreementType
     if (!meta.templateName.trim()) return setMsg({ ok: false, text: 'Template name cannot be empty' })
     // An untouched body is sent as stored, so a name-only change cannot reformat a live template.
     const content = e.isDirty() || !props.entryId ? e.getContent() : (stored.content || '')
-    const fields = fieldsInUse(tpl.current.fields, content)
+    const untouched = !!props.entryId && !e.isDirty()
+    const fields = untouched ? stored.fields : fieldsInUse(tpl.current.fields, content)
     setSaving(true)
     setMsg(null)
     maestroPost<ReadData>('agreementTemplateSave', {
@@ -417,13 +433,32 @@ function Builder(props: { entryId: string; template: TemplateData; agreementType
       template: { templateName: meta.templateName, content, fields },
       agreementType: meta.agreementType,
       discontinued: meta.discontinued,
+      // The text and its merge fields are compared as one value.
+      ...(props.entryId ? { seen: stale.seen({ templateName: stored.templateName, content: JSON.stringify([stored.content, stored.fields]), agreementType: props.agreementType, discontinued: props.discontinued }) } : {}),
     })
       .then(() => { e.setDirty(false); navigate(BASE) })
       .catch(err => {
         // Created, but not every field was set: open the new template instead of offering Save again.
         const created = partialId(err)
         if (created && !props.entryId) { e.setDirty(false); navigate(`${BASE}/${encodeURIComponent(created)}`, { replace: true, state: { notice: errText(err) } }); return }
-        setMsg({ ok: false, text: errText(err) })
+        const changed = stale.caught(err, (key, now) => {
+          if (key === 'templateName') return { label: 'Template name', mine: meta.templateName, theirs: blankText(now), use: () => setMeta(m => ({ ...m, templateName: String(now ?? '') })) }
+          if (key === 'agreementType') return { label: 'Agreement type', mine: blankText(meta.agreementType), theirs: blankText(now), use: () => setMeta(m => ({ ...m, agreementType: String(now ?? '') })) }
+          if (key === 'discontinued') return { label: 'Discontinued', mine: meta.discontinued ? 'Yes' : 'No', theirs: now ? 'Yes' : 'No', use: () => setMeta(m => ({ ...m, discontinued: !!now })) }
+          const [theirText, theirFields] = JSON.parse(String(now)) as [string, TemplateData['fields']]
+          const [a, b] = differingText(content, theirText || '')
+          return {
+            label: 'Template text',
+            mine: a,
+            theirs: b,
+            use: () => {
+              tpl.current.fields = theirFields
+              e.setContent(cleanHtml(theirText || ''))
+              e.setDirty(true)
+            },
+          }
+        })
+        setMsg({ ok: false, text: changed || errText(err) })
       })
       .finally(() => setSaving(false))
   }
@@ -445,6 +480,7 @@ function Builder(props: { entryId: string; template: TemplateData; agreementType
         actions={<Button variant="secondary" onClick={() => setEditingName(true)}>Edit name and type</Button>}
       />
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {stale.choices(() => setMsg(null))}
       {loadErr && <ErrorState title="The editor did not load" message={loadErr} />}
       <Card
         flush

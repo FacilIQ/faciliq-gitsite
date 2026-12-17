@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { blankText, useStale } from '../../components/useStale'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost, useMaestro } from '../../lib/useMaestro'
 import { Button, Card, DataTable, ErrorState, PageHeader, Spinner, type Column } from '../../ui'
@@ -105,6 +106,7 @@ export function ApprovalWorkflowPage() {
 
 function WorkflowEdit({ entryId, search }: { entryId: string; search: string }) {
   const navigate = useNavigate()
+  const stale = useStale()
   const hostRef = useRef<HTMLDivElement>(null)
   const [data, setData] = useState<WorkflowData | null>(null)
   const [error, setError] = useState('')
@@ -159,9 +161,10 @@ function WorkflowEdit({ entryId, search }: { entryId: string; search: string }) 
     if (!name.trim()) { setMsg({ ok: false, text: 'Name is required.' }); return }
     setSaving(true)
     setMsg(null)
-    maestroPost<WorkflowData>('approvalWorkflowSave', { entryId, values })
+    maestroPost<WorkflowData>('approvalWorkflowSave', { entryId, values, ...(entryId ? { seen: stale.seen(Object.fromEntries(Object.keys(values).map(k => [k, stored[k as keyof typeof stored]]))) } : {}) })
       .then(d => {
         if (!entryId) { navigate(`${BASE}/${encodeURIComponent(d.id)}`, { replace: true }); return }
+        stale.reset()
         take(d)
         setMsg({ ok: true, text: 'Saved.' })
       })
@@ -169,7 +172,15 @@ function WorkflowEdit({ entryId, search }: { entryId: string; search: string }) 
         // Created, but not every field was set: open the new workflow instead of offering Save again.
         const created = partialId(e)
         if (created && !entryId) { navigate(`${BASE}/${encodeURIComponent(created)}`, { replace: true, state: { notice: errText(e) } }); return }
-        setMsg({ ok: false, text: errText(e) })
+        const changed = stale.caught(e, (key, now) => {
+          const text = String(now ?? '')
+          if (key === 'awName') return { label: 'Name', mine: name, theirs: blankText(now), use: () => setName(text) }
+          if (key === 'awActive') return { label: 'Active', mine: active ? 'Yes' : 'No', theirs: now ? 'Yes' : 'No', use: () => setActive(!!now) }
+          if (key === 'awDescription') return { label: 'Description', mine: blankText(description), theirs: blankText(now), use: () => setDescription(text) }
+          // The rest of the form is one value: using the saved one draws the editor again from it.
+          return { label: 'Workflow settings', mine: 'The settings on this page', theirs: 'The settings someone else saved', use: () => { setData(d => d && ({ ...d, fields: { ...d.fields, awConfigJson: text } })); setJson(text) } }
+        })
+        setMsg({ ok: false, text: changed || errText(e) })
       })
       .finally(() => setSaving(false))
   }
@@ -182,6 +193,7 @@ function WorkflowEdit({ entryId, search }: { entryId: string; search: string }) 
         actions={canEdit ? <Button loading={saving} disabled={!dirty} onClick={save}>Save</Button> : undefined}
       />
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
+      {stale.choices(() => setMsg(null))}
       <Card>
         <form className="stl-form" onSubmit={e => { e.preventDefault(); if (canEdit && dirty) save() }}>
           <label className="stl-label" htmlFor="aw-name">Name <span className="stl-req" aria-hidden="true">*</span></label>

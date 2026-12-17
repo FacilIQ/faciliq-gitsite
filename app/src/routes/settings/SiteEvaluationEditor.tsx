@@ -256,7 +256,7 @@ function NodeView({ entryId }: { entryId: string }) {
   // The editor reads the node once; later saves answer the re-read entry.
   const api = useMemo(() => ({
     load: () => maestroGet<Node>('siteEvalTemplate', { entryId }),
-    save: (values: Record<string, unknown>) => maestroPost<Node>('siteEvalTemplateSave', { entryId, values }).then(n => { reload(); return n }),
+    save: (values: Record<string, unknown>, seen: Record<string, unknown>) => maestroPost<Node>('siteEvalTemplateSave', { entryId, values, seen }).then(n => { reload(); return n }),
   }), [entryId])
   if (error) return (<><Crumbs parents={[]} /><PageHeader title="Site Evaluation Editor" /><ErrorState title="This entry did not load" message={error.message} onRetry={reload} /></>)
   if (loading && !data) return (<><Crumbs parents={[]} /><PageHeader title="Site Evaluation Editor" /><Card><div className="dt__state"><Spinner /></div></Card></>)

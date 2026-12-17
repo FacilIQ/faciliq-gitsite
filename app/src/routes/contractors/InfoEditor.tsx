@@ -1,9 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ApiError } from '../../lib/useMaestro'
 import { controlLock, fieldKind, isEditableKind, type Entry, type Field, type SignatureValue } from '../../lib/fields'
 import { viewSections } from '../../lib/manifest'
 import { FieldInput, badKeys, initialValues, outgoing, same } from '../properties/EntryEditor'
 import { Button, Checkbox, ErrorState, Spinner } from '../../ui'
+import { ENTRY_LOCK_CODES, keepTyping, rebase, refusals, refusedFor } from '../../lib/rebase'
+import EditClashes, { ValueText, type Clash } from '../properties/EditClashes'
 import { getInfoForm, saveInfo } from './staffApi'
 
 /*
@@ -26,7 +28,8 @@ export interface EditForm {
 /** Load and save calls; staff by default, the contractor's own record passes its own. */
 export interface InfoEditorApi {
   load: () => Promise<EditForm>
-  save: (values: Values) => Promise<EditForm>
+  /** `seen`: what the form loaded for those keys; the Maestro refuses a save over a value it no longer holds. */
+  save: (values: Values, seen: Values) => Promise<EditForm>
 }
 
 /**
@@ -96,17 +99,29 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec
   const [draft, setDraft] = useState<Values>({})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [banner, setBanner] = useState<{ tone: 'good' | 'alert'; text: string } | null>(null)
+  const [banner, setBanner] = useState<{ tone: 'good' | 'alert'; text: ReactNode } | null>(null)
+  const [clashes, setClashes] = useState<Clash[]>([])
+  // Keys refused as changed that read back the same: not compared again, so the save cannot loop.
+  const uncompared = useRef<string[]>([])
+  const draftRef = useRef<Values>({})
+  draftRef.current = draft
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const calls: InfoEditorApi = api ?? { load: () => getInfoForm(contractorId), save: values => saveInfo(contractorId, values) }
+  const calls: InfoEditorApi = api ?? { load: () => getInfoForm(contractorId), save: (values, seen) => saveInfo(contractorId, values, seen) }
 
-  const adopt = (f: EditForm) => {
+  const valuesOf = (f: EditForm) => {
     const v = initialValues(f.entry, false)
     // Signatures edit as a box: signed or not.
     for (const fl of Object.values(f.entry.fields)) {
       if (fieldKind(fl.type) === 'signature') v[fl.key] = !!(fl.value as SignatureValue | null)?.signed
     }
+    return v
+  }
+
+  const adopt = (f: EditForm) => {
+    const v = valuesOf(f)
+    uncompared.current = []
+    setClashes([])
     setForm(f)
     setBase(v)
     setDraft(v)
@@ -140,8 +155,46 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec
     .map(s => ({ ...s, items: s.items.filter(i => controlLock(i.field, base) !== 'hidden') }))
     .filter(s => s.items.length > 0)
 
+  /** Refused because the entry changed or locked meanwhile: read it again and put the user's edits on top. */
+  async function mergeFresh(err: ApiError): Promise<boolean> {
+    const whole = ENTRY_LOCK_CODES.includes(err.code)
+    const refused = refusedFor(err.code === 'BAD_FIELDS' ? refusals(err.message) : {})
+    if (!whole && !refused.changed.length && !refused.locked.length) return false
+    const next = await calls.load()
+    const nextBase = valuesOf(next)
+    const now = draftRef.current
+    const r = rebase(base, now, nextBase, k => {
+      const fl = next.entry.fields[k]
+      return !whole && !!fl && fl.writable && next.editKeys.includes(k) && !refused.locked.includes(k) && !controlLock(fl, nextBase)
+    })
+    uncompared.current = refused.changed.filter(k => same(base[k], nextBase[k]))
+    const nameOf = (k: string) => entry.fields[k]?.label || k
+    const signed = (k: string, v: unknown) => (fieldKind(entry.fields[k]?.type) === 'signature' ? { signed: v === true } : v)
+    setForm(next)
+    setBase(nextBase)
+    setDraft(r.draft)
+    setErrors({})
+    setClashes(r.clashes.map(k => ({ key: k, label: nameOf(k), field: next.entry.fields[k], mine: signed(k, now[k]), theirs: nextBase[k] })))
+    const left = Object.keys(r.draft).some(k => !same(r.draft[k], nextBase[k]))
+    setBanner({ tone: 'alert', text: <>
+      {whole && <div>{err.message}</div>}
+      {r.lost.map(k => <div key={k}>{nameOf(k)} was locked while you were editing. Your change to it (<ValueText field={entry.fields[k]} value={signed(k, now[k])} />) was not saved.</div>)}
+      {r.clashes.length > 0 && <div>Not saved. {r.clashes.map(nameOf).join(', ')} changed while you were editing. Choose which to keep below, then save.</div>}
+      {!r.clashes.length && left && <div>{r.lost.length || whole ? 'Your other changes are still here and not saved yet. Save again to keep them.' : 'Not saved: this was updated while you were editing. Your changes are still here. Save again.'}</div>}
+    </> })
+    return true
+  }
+
+  function settle(c: Clash, keepMine: boolean) {
+    if (!keepMine) setDraft(d => ({ ...d, [c.key]: c.theirs }))
+    const rest = clashes.filter(x => x.key !== c.key)
+    setClashes(rest)
+    if (!rest.length) setBanner(null)
+  }
+
   async function save(e: FormEvent) {
     e.preventDefault()
+    if (clashes.length) return setBanner({ tone: 'alert', text: `Not saved. Choose which to keep for: ${clashes.map(c => c.label).join(', ')}.` })
     if (!changed.length) return setBanner({ tone: 'good', text: 'Nothing changed.' })
     // Every Required field on the page, as the classic Save checks them (not only the changed ones);
     // a field the form hides (showWhen, field control) is not required there.
@@ -152,16 +205,26 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec
       return setBanner({ tone: 'alert', text: `Not saved. Fill in: ${missing.map(f => f.label).join(', ')}.` })
     }
     const values: Values = {}
-    for (const f of changed) values[f.key] = outgoing(fieldKind(f.type), draft[f.key])
+    const seen: Values = {}
+    for (const f of changed) {
+      values[f.key] = outgoing(fieldKind(f.type), draft[f.key])
+      if (!uncompared.current.includes(f.key)) seen[f.key] = base[f.key] ?? null
+    }
+    const sent = draft
     setSaving(true)
     setBanner(null)
     setErrors({})
     try {
-      adopt(await calls.save(values))
+      const next = await calls.save(values, seen)
+      const typing = draftRef.current
+      adopt(next)
+      // Typed while the save was running: still there, still unsaved.
+      setDraft(d => keepTyping(d, sent, typing))
       setSaved(true)
       setBanner({ tone: 'good', text: 'Saved.' })
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError(err instanceof Error ? err.message : 'Save failed.')
+      if (await mergeFresh(apiErr).catch(() => false)) return
       const keys = badKeys(apiErr.message, entry)
       const labels = keys.map(k => entry.fields[k]?.label || k)
       if (apiErr.code === 'REQUIRED') {
@@ -186,6 +249,7 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec
   return (
     <form onSubmit={save} noValidate>
       {banner && <div className={`banner banner--${banner.tone}`} role={banner.tone === 'alert' ? 'alert' : 'status'}>{banner.text}</div>}
+      <EditClashes clashes={clashes} onPick={settle} />
       {ak && spec.archiveNote && draft[ak] === true && base[ak] !== true && (
         <div className="banner banner--warn" role="status">{spec.archiveNote}</div>
       )}
@@ -217,7 +281,7 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec
       )}
       <div className="formactions">
         <Button type="submit" loading={saving} disabled={!changed.length}>Save</Button>
-        {changed.length > 0 && !saving && <Button variant="ghost" onClick={() => { setDraft(base); setErrors({}) }}>Undo changes</Button>}
+        {changed.length > 0 && !saving && <Button variant="ghost" onClick={() => { setDraft(base); setErrors({}); setClashes([]); setBanner(null) }}>Undo changes</Button>}
         {onDone && <Button variant="secondary" onClick={() => onDone(saved)}>{saved ? 'Done' : 'Cancel'}</Button>}
         {changed.length > 0 && <span className="muted">{changed.length} unsaved change{changed.length === 1 ? '' : 's'}</span>}
       </div>

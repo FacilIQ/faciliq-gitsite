@@ -50,8 +50,8 @@ export interface ContractorDocs {
 
 export const getInfoForm = (contractorId: string) => maestroGet<InfoForm>('contractorInfoForm', { contractorId })
 
-export const saveInfo = (contractorId: string, values: Record<string, unknown>) =>
-  maestroPost<InfoForm>('contractorInfoSave', { contractorId, values })
+export const saveInfo = (contractorId: string, values: Record<string, unknown>, seen: Record<string, unknown>) =>
+  maestroPost<InfoForm>('contractorInfoSave', { contractorId, values, seen })
 
 
 export const getDocs = (contractorId: string) => maestroGet<ContractorDocs>('contractorDocs', { contractorId })

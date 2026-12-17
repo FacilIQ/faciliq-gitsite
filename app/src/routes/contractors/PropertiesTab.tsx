@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { blankText, useStale } from '../../components/useStale'
 import { ApiError } from '../../lib/useMaestro'
 import { Button, Card, Checkbox, ErrorState, Spinner } from '../../ui'
 import { confirmReview, getDocs, getInfoForm, saveInfo, type ContractorDocs, type InfoForm } from './staffApi'
@@ -20,6 +21,7 @@ export default function PropertiesTab({ contractorId }: { contractorId: string }
   const [editing, setEditing] = useState(false)
   const [picked, setPicked] = useState<string[]>([])
   const [q, setQ] = useState('')
+  const stale = useStale()
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ tone: 'good' | 'alert'; text: string } | null>(null)
   const [reviewed, setReviewed] = useState<string[]>([])
@@ -56,14 +58,17 @@ export default function PropertiesTab({ contractorId }: { contractorId: string }
     setBusy(true)
     setNotice(null)
     try {
-      const f = await saveInfo(contractorId, { selProperties: picked })
+      const f = await saveInfo(contractorId, { selProperties: picked }, stale.seen({ selProperties: stored }))
+      stale.reset()
       setForm(f)
       setPicked(asIds(f.entry.fields.selProperties?.value))
       setEditing(false)
       setNotice({ tone: 'good', text: 'Selected Properties saved.' })
       setDocs(await getDocs(contractorId))
     } catch (e) {
-      setNotice({ tone: 'alert', text: e instanceof ApiError ? e.message : String(e) })
+      const names = (ids: string[]) => blankText(ids.map(name).join(', '))
+      const changed = stale.caught(e, (_key, now) => ({ label: 'Selected Properties', mine: names(picked), theirs: names(asIds(now)), use: () => setPicked(asIds(now)) }))
+      setNotice({ tone: 'alert', text: changed || (e instanceof ApiError ? e.message : String(e)) })
     } finally {
       setBusy(false)
     }
@@ -91,9 +96,10 @@ export default function PropertiesTab({ contractorId }: { contractorId: string }
   return (
     <div className="tabpad cprops">
       {notice && <div className={`banner banner--${notice.tone}`} role={notice.tone === 'alert' ? 'alert' : 'status'}>{notice.text}</div>}
+      {stale.choices(() => setNotice(null))}
       <Card
         title="Selected Properties"
-        actions={canPick && !editing ? <Button size="sm" variant="secondary" onClick={() => { setEditing(true); setPicked(stored) }} disabled={national}>Edit</Button> : undefined}
+        actions={canPick && !editing ? <Button size="sm" variant="secondary" onClick={() => { stale.reset(); setEditing(true); setPicked(stored) }} disabled={national}>Edit</Button> : undefined}
       >
         {national && (
           <p className="banner banner--info" role="status">National vendor: this contractor covers every property. The picks below are kept, and the picker is off while National vendor is ticked.</p>
@@ -119,7 +125,7 @@ export default function PropertiesTab({ contractorId }: { contractorId: string }
             </div>
             <div className="formactions">
               <Button loading={busy} disabled={!dirty} onClick={savePicks}>Save</Button>
-              <Button variant="secondary" onClick={() => { setEditing(false); setPicked(stored) }} disabled={busy}>Cancel</Button>
+              <Button variant="secondary" onClick={() => { stale.reset(); setEditing(false); setPicked(stored) }} disabled={busy}>Cancel</Button>
             </div>
           </div>
         )}

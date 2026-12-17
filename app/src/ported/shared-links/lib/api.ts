@@ -22,6 +22,9 @@ let last: PageData | null = null;
 
 export function rememberPage(page: PageData): void {
   last = page;
+  shown = {};
+  page.folders.forEach((f) => show(f.id, f.name));
+  Object.values(page.filesByFolderId).forEach((list) => list.forEach((x) => show(x.fileId, x.name, x.url)));
 }
 
 function folderOf(page: PageData, id: string): FolderEntry {
@@ -49,6 +52,28 @@ async function save(pageId: string, op: string, body: Record<string, unknown>): 
   const page = await maestroPost<PageData>("sharedLinksSave", { pageId, op, ...body });
   last = page;
   return page;
+}
+
+// Name and URL of each folder and link as this page shows them: an edit is refused when they hold
+// something else now. Updated per item, since an answer may carry other people's changes the page does not show.
+let shown: Record<string, { name: string; url?: string }> = {};
+
+function show(id: string, name: string, url?: string): void {
+  shown[id] = { name, url };
+}
+
+/** An edit of one folder or link, compared with what the page shows. */
+async function edit(pageId: string, op: string, id: string, body: Record<string, unknown>): Promise<PageData> {
+  try {
+    return await save(pageId, op, { ...body, ...(shown[id] ? { seen: shown[id] } : {}) });
+  } catch (e) {
+    const now = e instanceof ApiError ? (e.data.now as { name?: string; url?: string } | undefined) : undefined;
+    if (!now) throw e;
+    // Saving again goes over the value named here.
+    shown[id] = { ...shown[id], ...now };
+    const what = [now.name !== undefined ? `renamed to "${now.name}"` : "", now.url !== undefined ? `given the URL ${now.url || "(none)"}` : ""].filter(Boolean).join(" and ");
+    throw new ApiError(`Not saved. This was ${what} while you were editing. ${op === "folderRename" ? `To use "${body.name}" instead, rename it again.` : "Save again to replace it with yours."}`, { code: "CHANGED", data: { now } });
+  }
 }
 
 async function upload(pageId: string, q: Record<string, string>, file: File): Promise<PageData> {
@@ -80,11 +105,15 @@ async function upload(pageId: string, q: Record<string, string>, file: File): Pr
 
 export async function addFolder(pageId: string, name: string, parentFolderId: string | null): Promise<FolderEntry> {
   const page = await save(pageId, "folderAdd", { name, parentFolderId: parentFolderId || "" });
-  return folderOf(page, page.createdId || "");
+  const f = folderOf(page, page.createdId || "");
+  show(f.id, f.name);
+  return f;
 }
 
 export async function editFolder(pageId: string, folderId: string, name: string): Promise<FolderEntry> {
-  return folderOf(await save(pageId, "folderRename", { folderId, name }), folderId);
+  const f = folderOf(await edit(pageId, "folderRename", folderId, { folderId, name }), folderId);
+  show(f.id, f.name);
+  return f;
 }
 
 export async function deleteFolder(pageId: string, folderId: string): Promise<void> {
@@ -103,15 +132,21 @@ export async function moveFolder(
 
 export async function addWebLink(pageId: string, folderId: string, name: string, url: string): Promise<FolderLink> {
   const page = await save(pageId, "linkAdd", { folderId, name, url });
-  return fileOf(page, page.createdId || "");
+  const f = fileOf(page, page.createdId || "");
+  show(f.fileId, f.name, f.url);
+  return f;
 }
 
 export async function editWebLink(pageId: string, fileId: string, folderId: string, name: string, url: string): Promise<FolderLink> {
-  return fileOf(await save(pageId, "linkEdit", { fileId, folderId, name, url }), fileId);
+  const f = fileOf(await edit(pageId, "linkEdit", fileId, { fileId, folderId, name, url }), fileId);
+  show(f.fileId, f.name, f.url);
+  return f;
 }
 
 export async function editFileName(pageId: string, fileId: string, folderId: string, name: string): Promise<FolderLink> {
-  return fileOf(await save(pageId, "linkEdit", { fileId, folderId, name }), fileId);
+  const f = fileOf(await edit(pageId, "linkEdit", fileId, { fileId, folderId, name }), fileId);
+  show(f.fileId, f.name, f.url);
+  return f;
 }
 
 export async function deleteFile(pageId: string, fileId: string): Promise<string> {

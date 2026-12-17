@@ -1,5 +1,6 @@
 /** @jsxImportSource preact */
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { ApiError } from "../../../api";
 import { addFolder, deleteFolder, editFolder, moveFolder } from "../lib/api";
 import {
   applyFolderMove,
@@ -531,9 +532,11 @@ export function FolderTree({
         const folder = await editFolder(pageId, id, name);
         onFoldersChange((current) => current.map((f) => (f.id === id ? folder : f)));
       } catch (err) {
+        // Renamed by someone else meanwhile: show that name. The message names what was typed.
+        const now = err instanceof ApiError && err.code === "CHANGED" ? (err.data.now as { name?: string }).name : undefined;
         if (previous) {
           onFoldersChange((current) =>
-            current.map((f) => (f.id === id ? { ...f, name: previous.name } : f)),
+            current.map((f) => (f.id === id ? { ...f, name: now ?? previous.name } : f)),
           );
         }
         onError(errorMessage(err, "Failed to rename folder."));

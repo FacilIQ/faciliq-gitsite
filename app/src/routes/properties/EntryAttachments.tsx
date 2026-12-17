@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { blankText, useStale } from '../../components/useStale'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { heicToJpeg } from '../../lib/heic'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
@@ -471,6 +472,8 @@ function AddDialog({ kind, recordId, form, entryId, docTypes, initialType, onClo
   )
 }
 
+const dayText = (iso: string) => iso.replace(/^(\d{4})-(\d{2})-(\d{2}).*$/, '$2/$3/$1')
+
 /** Edit a note (Date, Note) or a document's name. */
 export function EditDialog({ kind, row, target, onClose, onDone }: {
   kind: 'note' | 'document'
@@ -484,6 +487,7 @@ export function EditDialog({ kind, row, target, onClose, onDone }: {
   const [name, setName] = useState(row.name || '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const stale = useStale()
 
   const submit = async () => {
     setError('')
@@ -500,10 +504,18 @@ export function EditDialog({ kind, row, target, onClose, onDone }: {
     if (!Object.keys(values).length) return onClose()
     setBusy(true)
     try {
-      await maestroPost('entryAttachmentEdit', { ...target, kind, rowId: row.id, values })
+      const loaded: Record<string, unknown> = { date: row.date ?? '', note: row.note ?? '', documentName: row.name ?? '' }
+      await maestroPost('entryAttachmentEdit', { ...target, kind, rowId: row.id, values, seen: stale.seen(Object.fromEntries(Object.keys(values).map(k => [k, loaded[k]]))) })
       onDone(kind === 'note' ? 'Note saved.' : 'Document name saved.')
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      const put: Record<string, (v: string) => void> = { date: setDate, note: setNote, documentName: setName }
+      const changed = stale.caught(e, (key, now) => ({
+        label: key === 'date' ? 'Date' : key === 'note' ? 'Note' : 'Document name',
+        mine: key === 'date' ? dayText(values[key]) : values[key],
+        theirs: blankText(key === 'date' ? dayText(String(now ?? '')) : now),
+        use: () => put[key]?.(String(now ?? '')),
+      }))
+      setError(changed || (e instanceof Error ? e.message : String(e)))
     } finally {
       setBusy(false)
     }
@@ -522,6 +534,7 @@ export function EditDialog({ kind, row, target, onClose, onDone }: {
     >
       <div className="eatt__form">
         {error && <div className="banner banner--alert" role="alert">{error}</div>}
+        {stale.choices(() => setError(''))}
         {kind === 'note' ? (
           <>
             <DateInput label="Date" required value={date} onChange={setDate} />
@@ -716,6 +729,7 @@ function ContactDialog({ recordId, row, onClose, onDone }: { recordId: string; r
   const [role, setRole] = useState(row?.role ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const stale = useStale()
   const submit = async () => {
     if (!name.trim() || !role.trim()) {
       setError('Name and role are required')
@@ -724,10 +738,16 @@ function ContactDialog({ recordId, row, onClose, onDone }: { recordId: string; r
     setError('')
     setBusy(true)
     try {
-      await maestroPost('managementContactSave', { recordId, rowId: row?.id ?? '', name: name.trim(), role: role.trim() })
+      await maestroPost('managementContactSave', { recordId, rowId: row?.id ?? '', name: name.trim(), role: role.trim(), ...(row ? { seen: stale.seen({ name: row.name, role: row.role }) } : {}) })
       onDone(row ? 'The contact was saved.' : 'The contact was added.')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save. Try again.')
+      const changed = stale.caught(e, (key, now) => ({
+        label: key === 'name' ? 'Name' : 'Role',
+        mine: key === 'name' ? name.trim() : role.trim(),
+        theirs: blankText(now),
+        use: () => (key === 'name' ? setName : setRole)(String(now ?? '')),
+      }))
+      setError(changed || (e instanceof Error ? e.message : 'Could not save. Try again.'))
     } finally {
       setBusy(false)
     }

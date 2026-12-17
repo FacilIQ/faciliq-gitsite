@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { blankText, useStale } from '../../components/useStale'
 import { useNavigate } from 'react-router-dom'
 import { contractorInvoicePath } from './ContractorInvoicePage'
 import { cleanInPlace } from '../../lib/safeHtml'
@@ -218,6 +219,8 @@ export default function Invoices({ data, html, busy, act, reload, setAsk }: { da
   )
 }
 
+const FIELD_NAMES: Record<keyof InvoiceFields, string> = { serviceCompletionDate: 'Service completion date', invoiceDate: 'Invoice date', invoiceNum: 'Invoice #', invoiceType: 'Invoice type', invoiceAmount: 'Invoice amount' }
+
 function InvoiceEditor({ data, inv, busy, act, reload, onClose }: { data: RfpPayload; inv: RfpInvoice; busy: boolean; act: Act; reload: () => Promise<void>; onClose: () => void }) {
   const [pending, setPending] = useState<Array<{ name: string; kind: 'invoice' | 'lien' }>>([])
   const timers = useRef<number[]>([])
@@ -233,6 +236,9 @@ function InvoiceEditor({ data, inv, busy, act, reload, onClose }: { data: RfpPay
     invoiceAmount: inv.amount,
   })
   const [problem, setProblem] = useState('')
+  const stale = useStale()
+  // The invoice as this form loaded it: the page reads it again behind the dialog, the form does not.
+  const loaded = useRef<Record<string, unknown>>({ serviceCompletionDate: inv.serviceCompletionDate, invoiceDate: inv.invoiceDate, invoiceNum: inv.invoiceNum, invoiceType: inv.invoiceType, invoiceAmount: inv.amount })
   const [confirming, setConfirming] = useState(false)
   const [ready, setReady] = useState(false)
   const set = (patch: Partial<InvoiceFields>) => { setF({ ...f, ...patch }); setProblem('') }
@@ -301,7 +307,19 @@ function InvoiceEditor({ data, inv, busy, act, reload, onClose }: { data: RfpPay
         ...f,
         invoiceNum: f.invoiceNum.trim(),
         submit,
+        seen: stale.seen(loaded.current),
+      }).catch(e => {
+        const changed = stale.caught(e, (key, now) => {
+          const k = key as keyof InvoiceFields
+          const show = (v: unknown) => blankText(k === 'invoiceType' ? policy.types.find(t => t.value === v)?.label ?? v
+            : k === 'invoiceAmount' && v !== null && v !== '' ? '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            : typeof v === 'string' ? v.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$2/$3/$1') : v)
+          return { label: FIELD_NAMES[k], mine: show(f[k]), theirs: show(now), use: () => setF(x => ({ ...x, [k]: k === 'invoiceAmount' ? now : String(now ?? '') })) }
+        })
+        throw changed ? new Error(changed) : e
       })
+      stale.reset()
+      loaded.current = { ...f, invoiceNum: f.invoiceNum.trim() }
       setConfirming(false)
       return submit ? 'Invoice submitted for approval.' : 'Invoice saved as a draft. Submit it when it is ready.'
     }, submit ? onClose : undefined)
@@ -359,6 +377,7 @@ function InvoiceEditor({ data, inv, busy, act, reload, onClose }: { data: RfpPay
           </>
         )}
         {problem && <p className="crfp__warn" role="alert">{problem}</p>}
+        {stale.choices(() => setProblem(''))}
         {done && !problem && <p className="crfp__notice crfp__notice--good" role="status">{done}</p>}
       </div>
     </Modal>
