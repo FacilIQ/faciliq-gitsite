@@ -489,6 +489,20 @@ Fixed while testing: the Contractor Notes section had no stylesheet (giant icons
 
 Known and left as classic does it: a bid's Submitted date is the UTC date. A bid on an RFP whose property project was deleted is stored but stays "Not yet submitted".
 
-Open: HEIC photos upload without conversion (classic converts them in the browser with a CDN library the content security policy blocks).
+HEIC photos are converted to JPEG in the browser before upload (lib/heic.ts, a bundled worker; no CDN).
 
 Page comparison after the catch-up (staff pages): 30 with no differences, 8 with some. The new ones come from classic work that is not on main yet: the Assigned To list on an action item (unit head rules), and two Property Settings inputs (AI drafted descriptions, Hide legal entity name). They come over once merged.
+
+### Second batch (12-16)
+
+| Area | What came over |
+| --- | --- |
+| Notes | Sharing sends the property (the notifications endpoint now requires it); recipients follow unit head rules |
+| Action items | Assigned To (form and claim dialog) lists only people the user may assign on the property |
+| Unit Heads settings | Can send notes and action items to, Selected unit heads, Vendors can send notes; left out on an org without the fields |
+| Contractor job page | "Formerly" number and the ticket number history |
+| Photos | HEIC converts before upload |
+
+Fixed while testing: a new entry borrowed the "read only once completed" lock of the entry its form was read from, so Assigned To could come up locked on a new action item.
+
+Also tested: required response settings in the template editor, project report filters, the evaluation month filter, converting with an open change order, the submitter approval row.
