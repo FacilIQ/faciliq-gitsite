@@ -176,6 +176,8 @@ function isoInDays(days: number): string {
 export interface ClaimChoices {
   statuses: { value: string; group: string }[];
   determinations: { value: string; reasons: string[] }[];
+  /** "Other", or "" on an org without the typed reason field. */
+  otherReason?: string;
   reopened: string;
 }
 
@@ -271,8 +273,9 @@ function buildInputs(d: ClaimRecord, choices: ClaimChoices): string {
   const reasons =
     option("", "", !d.determinationReason) +
     choices.determinations
-      .map((x) => `<optgroup label="${esc(x.value)}">${x.reasons.map((r) => option(r, r, r === d.determinationReason && x.value === d.determination)).join("")}</optgroup>`)
-      .join("");
+      .map((x) => `<optgroup label="${esc(x.value)}">${x.reasons.filter((r) => r !== choices.otherReason).map((r) => option(r, r, r === d.determinationReason && x.value === d.determination)).join("")}</optgroup>`)
+      .join("") +
+    (choices.otherReason ? option(choices.otherReason, choices.otherReason, d.determinationReason === choices.otherReason) : "");
   const next = day(d.nextActionDate);
   return `<div id="clRecInputs" class="clRec-hide">
       <select class="form-control" data-fid="claimStatus" aria-label="Claim status">${groups}</select>
@@ -280,6 +283,7 @@ function buildInputs(d: ClaimRecord, choices: ClaimChoices): string {
       <input type="text" class="form-control" data-fid="nextActionDate" value="${esc(next)}">
       <select class="form-control" data-fid="determination" aria-label="Determination">${determinations}</select>
       <select class="form-control" data-fid="determinationReason" aria-label="Determination reason">${reasons}</select>
+      ${choices.otherReason ? `<input type="text" class="form-control" data-fid="determinationReasonOther" aria-label="Other reason" value="${esc(d.determinationReasonOther)}">` : ""}
       <textarea class="form-control" data-fid="closingNotes" rows="3" aria-label="Closing notes">${esc(d.closingNotes)}</textarea>
     </div>`;
 }
@@ -294,6 +298,7 @@ function inputValues(): Record<string, string> {
     nextActionDate: m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : "",
     determination: v("determination"),
     determinationReason: v("determinationReason"),
+    ...(input("determinationReasonOther") ? { determinationReasonOther: v("determinationReasonOther") } : {}),
     closingNotes: v("closingNotes"),
   };
 }

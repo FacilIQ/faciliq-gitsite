@@ -3631,3 +3631,64 @@
   outline: 2px solid #0664ba;
   outline-offset: 2px;
 }
+
+/* Tile chooser: its dialog sits on the body, so these are not scoped to the Home root. */
+/* ---------- Tile chooser (inside SweetAlert): a tile with several destinations ---------- */
+
+.fh2Choose {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.fh2ChooseHint {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #5b6b7c;
+}
+
+.fh2ChooseOpt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid #e2e7ec;
+  border-radius: 10px;
+  background: #fff;
+  color: #1b2f4e !important; /* beats the host's link color */
+  text-decoration: none !important; /* beats the host's a:hover underline */
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.fh2ChooseOpt:hover {
+  border-color: #c9e4fd;
+  background: #eff6fe;
+}
+
+.fh2ChooseOpt:focus-visible {
+  outline: 2px solid #0664ba;
+  outline-offset: 2px;
+}
+
+.fh2ChooseName {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.fh2ChooseSub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #5b6b7c;
+}
+
+.fh2ChooseArrow {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #0664ba;
+}

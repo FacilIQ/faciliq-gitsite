@@ -2,7 +2,7 @@
 // copied for the GitSite port. Only what the Claims list's queues need. Keep in step with the
 // source: the /b/claims endpoint applies the same rules. Dates are calendar dates "YYYY-MM-DD".
 
-export const CLOSED_STATUSES = ["Paid", "Denied", "No Action", "No Coverage", "Duplicate"] as const;
+export const CLOSED_STATUSES = ["Paid", "Denied", "No Further Action Required", "No Coverage", "Duplicate"] as const;
 
 export const NEW_STATUS = "New";
 export const DOCUMENTATION_PENDING = "Documentation Pending";

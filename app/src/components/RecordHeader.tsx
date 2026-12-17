@@ -1,3 +1,4 @@
+import { mountTypeControls } from '../ported/contractor-header/typeControls'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CLASSIC_ORIGIN } from '../lib/classic'
@@ -155,6 +156,13 @@ function ChInsurance({ line }: { line: InsuranceLine }) {
   )
 }
 
+/** Records only switch and Invite contact (top level admins; the endpoint decides). */
+function TypeControls({ contractorId }: { contractorId: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => (ref.current && contractorId ? mountTypeControls(ref.current, contractorId) : undefined), [contractorId])
+  return <div ref={ref} className="crhTypeControls" />
+}
+
 /** The contractor-header report, drawn with its classic markup and look (ported/contractor-header). */
 function ContractorHeaderBody({ data }: { data: ContractorHeaderData }) {
   const thumb = localPath(data.logo?.thumb)
@@ -175,6 +183,7 @@ function ContractorHeaderBody({ data }: { data: ContractorHeaderData }) {
             <span title="This contractor does not log in. Your team maintains their information." style={{ color: '#1B2F4E', background: '#F2F1EE', border: '1px solid #8A8680' }}>Records only</span>
           </div>
         )}
+        <TypeControls contractorId={data.id} />
         <div className="ch-certs">
           {data.insurance.map(l => <ChInsurance key={l.label} line={l} />)}
         </div>

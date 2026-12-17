@@ -99,6 +99,12 @@
 .pc-swal .coBtn-stop:hover { background: #b91c1c; filter: none; }
 .pp-root .coBtn-plain,
 .pc-swal .coBtn-plain { background: #6c757d; }
+.pp-root .coBtn-secondary,
+.pc-swal .coBtn-secondary { background: #EFF6FE; border: 1px solid #C9E4FD; color: #0664BA !important; }
+.pp-root .coBtn-secondary:hover,
+.pc-swal .coBtn-secondary:hover { background: #C9E4FD; color: #033D72 !important; filter: none; }
+.pp-root .coBtn-secondary:focus-visible,
+.pc-swal .coBtn-secondary:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
 .pp-root .coBtn-review,
 .pc-swal .coBtn-review { background: #0664ba; }
 .pp-root .coBtn-review:hover,
@@ -216,6 +222,106 @@
 .pc-swal .coSwal .coCancelWarn { margin: 12px 0 0; padding: 8px 12px; border: 1px solid #f97316; border-radius: 4px; background: #fff7ed; color: #c2410c; font-size: 13px; text-align: left; }
 .pp-root .coBtn:focus-visible,
 .pc-swal .coBtn:focus-visible { outline: 2px solid #0664ba; outline-offset: 2px; }
+.pp-root .coTable tr.coaStrip > td,
+.pc-swal .coTable tr.coaStrip > td,
+.pp-root .coTable tr.coaPanelRow > td,
+.pc-swal .coTable tr.coaPanelRow > td { padding: 0; border-top: 0; background: #fff; }
+.pp-root .coaStripToggle,
+.pc-swal .coaStripToggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 12px; border: 0; border-left: 3px solid #EAB308; background: #FEFCE8; color: #1B2F4E; font-size: 12px; text-align: left; cursor: pointer; }
+.pp-root .coaStripStatic,
+.pc-swal .coaStripStatic { cursor: default; }
+.pp-root tr.coaStrip-approved .coaStripToggle,
+.pc-swal tr.coaStrip-approved .coaStripToggle { border-left-color: #22C55E; background: #F0FDF4; }
+.pp-root tr.coaStrip-rejected .coaStripToggle,
+.pc-swal tr.coaStrip-rejected .coaStripToggle { border-left-color: #EF4444; background: #FEF2F2; }
+.pp-root tr.coaStrip-cancelled .coaStripToggle,
+.pc-swal tr.coaStrip-cancelled .coaStripToggle { border-left-color: #8A97A5; background: #F2F1EE; }
+.pp-root .coaStripToggle .coaDot,
+.pc-swal .coaStripToggle .coaDot { width: 8px; height: 8px; border-radius: 50%; background: #EAB308; flex: 0 0 auto; }
+.pp-root tr.coaStrip-approved .coaDot,
+.pc-swal tr.coaStrip-approved .coaDot { background: #22C55E; }
+.pp-root tr.coaStrip-rejected .coaDot,
+.pc-swal tr.coaStrip-rejected .coaDot { background: #EF4444; }
+.pp-root tr.coaStrip-cancelled .coaDot,
+.pc-swal tr.coaStrip-cancelled .coaDot { background: #8A97A5; }
+.pp-root .coaStripToggle .coaHeadline,
+.pc-swal .coaStripToggle .coaHeadline { font-weight: 700; }
+.pp-root .coaStripToggle .coaMeta,
+.pc-swal .coaStripToggle .coaMeta { color: #5B6B7C; }
+.pp-root .coaStripToggle .coaBadge,
+.pc-swal .coaStripToggle .coaBadge { margin-left: auto; }
+.pp-root .coaStripToggle .coaChevron,
+.pc-swal .coaStripToggle .coaChevron { border: solid #5B6B7C; border-width: 0 2px 2px 0; padding: 3px; transform: rotate(45deg); transition: transform .15s; }
+.pp-root .coaStripToggle[aria-expanded="true"] .coaChevron,
+.pc-swal .coaStripToggle[aria-expanded="true"] .coaChevron { transform: rotate(-135deg); }
+.pp-root .coaBadge,
+.pc-swal .coaBadge { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.pp-root .coaBadge::before,
+.pc-swal .coaBadge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pp-root .coaBadge-pending,
+.pc-swal .coaBadge-pending { color: #A16207; background: #FEF9C3; }
+.pp-root .coaBadge-approved,
+.pc-swal .coaBadge-approved { color: #15803D; background: #DCFCE7; }
+.pp-root .coaBadge-rejected,
+.pc-swal .coaBadge-rejected { color: #B91C1C; background: #FEE2E2; }
+.pp-root .coaBadge-muted,
+.pc-swal .coaBadge-muted,
+.pp-root .coaRow-waiting .coaBadge-pending,
+.pc-swal .coaRow-waiting .coaBadge-pending { color: #5B6B7C; background: #F2F1EE; }
+.pp-root .coaPanel,
+.pc-swal .coaPanel { padding: 8px 12px 12px 15px; border-left: 3px solid #59ADFA; background: #fff; }
+.pp-root table.coaChain,
+.pc-swal table.coaChain { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pp-root table.coaChain th,
+.pc-swal table.coaChain th { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: #5B6B7C; font-weight: 700; padding: 6px 10px; border-bottom: 1px solid #E2E7EC; text-align: left; }
+.pp-root table.coaChain td,
+.pc-swal table.coaChain td { padding: 8px 10px; border-bottom: 1px solid #E2E7EC; vertical-align: top; background: #fff; }
+.pp-root table.coaChain .coaName,
+.pc-swal table.coaChain .coaName { font-weight: 600; color: #1B2F4E; }
+.pp-root table.coaChain .coaTitle,
+.pc-swal table.coaChain .coaTitle { color: #5B6B7C; font-size: 11px; }
+.pp-root table.coaChain .coaYou,
+.pc-swal table.coaChain .coaYou { color: #0664BA; font-size: 11px; font-weight: 600; margin-left: 4px; }
+.pp-root table.coaChain .coaNotes,
+.pc-swal table.coaChain .coaNotes { font-style: italic; color: #1B2F4E; }
+.pp-root table.coaChain tr.coaRow-active > td,
+.pc-swal table.coaChain tr.coaRow-active > td { background: #EFF6FE; }
+.pp-root table.coaChain tr.coaRow-active > td:first-child,
+.pc-swal table.coaChain tr.coaRow-active > td:first-child { border-left: 3px solid #0664BA; }
+.pp-root table.coaChain tr.coaRow-waiting > td,
+.pc-swal table.coaChain tr.coaRow-waiting > td,
+.pp-root table.coaChain tr.coaRow-waiting .coaName,
+.pc-swal table.coaChain tr.coaRow-waiting .coaName { color: #8A97A5; }
+.pp-root .coaDecision,
+.pc-swal .coaDecision { display: inline-flex; gap: 6px; }
+.pp-root .coaApprove,
+.pc-swal .coaApprove,
+.pp-root .coaReject,
+.pc-swal .coaReject { border: 0; border-radius: 3px; padding: 3px 12px; font-size: 12px; line-height: 18px; color: #fff; cursor: pointer; }
+.pp-root .coaApprove,
+.pc-swal .coaApprove { background: #16A34A; }
+.pp-root .coaReject,
+.pc-swal .coaReject { background: #DC2626; }
+.pp-root .coaApprove:hover,
+.pc-swal .coaApprove:hover { background: #15803D; }
+.pp-root .coaReject:hover,
+.pc-swal .coaReject:hover { background: #B91C1C; }
+.pc-swal .swal2-popup.coaSwal .coaDialog { text-align: left; }
+.pc-swal .swal2-popup.coaSwal .coaDialogSub { margin: 0 0 10px; color: #5B6B7C; font-size: 13px; }
+.pc-swal .swal2-popup.coaSwal .coaDialogLabel { display: block; font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+.pc-swal .swal2-popup.coaSwal .coaDialogLabel span { font-weight: 400; color: #5B6B7C; }
+.pc-swal .swal2-popup.coaSwal .coaDialogNote { width: 100%; min-height: 60px; font-size: 13px; border: 1px solid #E2E7EC; border-radius: 3px; padding: 6px 8px; }
+.pc-swal .swal2-popup.coaSwal .coaDialogSign { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; }
+.pc-swal .swal2-popup.coaSwal .swal2-confirm[disabled] { opacity: .6; cursor: default; }
+.pc-swal .swal2-popup.coaSwal .swal2-icon.swal2-success { border-color: #22C55E !important; color: #22C55E !important; }
+.pc-swal .swal2-popup.coaSwal .swal2-icon.swal2-success [class^="swal2-success-line"] { background-color: #22C55E !important; }
+.pc-swal .swal2-popup.coaSwal .swal2-icon.swal2-success .swal2-success-ring { border-color: rgba(34, 197, 94, 0.3) !important; }
+.pp-root .coTable .coFrom,
+.pc-swal .coTable .coFrom { margin-top: 2px; font-size: 12px; color: #5B6B7C; }
+.pp-root .coTable .coFrom a,
+.pc-swal .coTable .coFrom a { color: #0664BA; font-weight: 600; }
+.pp-root .coTable .coFrom a:focus-visible,
+.pc-swal .coTable .coFrom a:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
 .pp-root .float-end,
 .pc-swal .float-end { float: right; }
 .pp-root .giInvoicesTableWrap,

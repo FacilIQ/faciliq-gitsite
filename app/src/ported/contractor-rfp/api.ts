@@ -46,6 +46,29 @@ export interface RfpContract {
   label: string
   active: boolean
   signed: boolean
+  /** rejected | cancelled once closed, with its reason. */
+  outcome?: string
+  reason?: string
+}
+
+/** One RFP on the job (global-rfpagreements), with its own bid. */
+export interface RfpLine {
+  id: string
+  name: string
+  templateName: string
+  active: boolean
+  /** The newest RFP still active: the one to bid on now. */
+  isActiveRfp: boolean
+  sentOn: string
+  bid: number | null
+  bidOn: string
+  /** The bid is recorded on the RFP but Submit bid never saved. */
+  bidPending: boolean
+  notes: string
+  /** rejected | cancelled | replaced | '' */
+  outcome: string
+  reason: string
+  docs: Array<{ filename: string; url: string }>
 }
 
 export interface RfpResponse {
@@ -178,6 +201,12 @@ export async function updateBid(rfpEntryId: string, bidAmount: number): Promise<
   return r.body
 }
 
+/** Record the bid on the active RFP (amount, notes, the uploaded files' names): /b/agreements recordRfpBid. */
+export async function recordRfpBid(rfpEntryId: string, agreementId: string, bidAmount: number, notes: string, docNames: string[]): Promise<void> {
+  const r = await postJson('/b/agreements?action=recordRfpBid', { rfpEntryId, agreementId, bidAmount, notes, docNames })
+  if (!r.body || !r.body.success) throw new Error((r.body && r.body.error) || 'The bid could not be recorded on the RFP.')
+}
+
 /** The offer was sent again but this row still has the earlier answer: clear it first. */
 export async function clearStaleResponse(rfpId: string): Promise<void> {
   const r = await postJson('/b/agreements?action=clearStaleResponse', { rfpId })
@@ -242,6 +271,7 @@ export interface UploadTarget {
   entryId: string
   documentType?: 'document' | 'photo'
   fileType?: string
+  showInRfp?: boolean
 }
 
 /** Upload files one per request (as the classic change-order dialog does). Returns how many failed and why. */
@@ -253,6 +283,7 @@ export async function uploadFiles(target: UploadTarget, files: File[]): Promise<
     documentType: target.documentType || 'document',
   })
   if (target.fileType) qs.set('fileType', target.fileType)
+  if (target.showInRfp) qs.set('showInRfp', 'true')
   let failed = 0
   const messages: string[] = []
   for (const file of files) {

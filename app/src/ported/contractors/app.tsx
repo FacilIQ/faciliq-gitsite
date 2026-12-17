@@ -2,6 +2,7 @@
 import type { ComponentChildren } from "preact";
 import { useMemo, useState } from "preact/hooks";
 import { Plus, Printer } from "lucide-preact";
+import { inviteContractorClick } from "./lib/inviteContractorChoice";
 import { FilterPanel, VirtualDataTable, printPage, type TableColumn } from "../table-preact";
 import {
   CellText,
@@ -208,10 +209,19 @@ export function App({ rows, inviteHref, error, prefs = NO_TABLE_PREFS }: AppProp
               Print
             </button>
             {inviteHref ? (
-              // GitSite port: the invite wizard is a classic page; it opens there in a new tab. The
-              // classic list first asked "Records only or invite" (SweetAlert + /b/agreements); that
-              // dialog needs the classic page, so the SPA goes straight to the wizard.
-              <a class="ap-primary-btn" href={classicUrl(inviteHref)} target="_blank" rel="noopener noreferrer">
+              // GitSite port: the invite wizard is a classic page; it opens there in a new tab.
+              <a
+                class="ap-primary-btn"
+                href={classicUrl(inviteHref)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => {
+                  // Asks Records only or invite first; ctrl/middle click still opens the wizard.
+                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+                  event.preventDefault();
+                  void inviteContractorClick(() => window.open(classicUrl(inviteHref), "_blank", "noopener"), spaNavigate);
+                }}
+              >
                 <Plus {...ICON} />
                 Invite Contractor
               </a>

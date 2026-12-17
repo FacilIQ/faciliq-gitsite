@@ -22,6 +22,7 @@ import {
   type WidgetId,
   type WriteContext,
 } from "./homeWrites";
+import { bindTileChooser, type TileLinks } from "./tileChooser";
 
 /*
  * Homepage 2.0 client, ported from faciliq-relate-apps
@@ -42,7 +43,8 @@ import {
  *     in a new tab.
  */
 
-type PageConfig = FullPageConfig;
+/** tileLinks: tiles with several destinations, by tile key. */
+type PageConfig = FullPageConfig & { tileLinks?: TileLinks };
 
 interface PendingActions {
   approve: boolean;
@@ -1578,6 +1580,7 @@ export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void 
   initAdminDrawer(ctx, page);
   initArrangeMode(ctx, page);
   initQuickCreate(ctx, page);
+  disposers.push(bindTileChooser(root, config.tileLinks, esc));
 
   // A template preview's sample rows point nowhere ("#"); keep their clicks on the page.
   if (sampleMode && !config.layout.editing) {

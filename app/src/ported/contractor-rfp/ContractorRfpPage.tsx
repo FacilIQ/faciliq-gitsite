@@ -15,15 +15,18 @@ import {
   clearStaleResponse,
   money,
   projectWorkBlocked,
+  recordRfpBid,
   signAgreement,
   updateBid,
   uploadFiles,
   type RfpChangeOrder,
   type RfpContract,
+  type RfpLine,
   type RfpPayload,
 } from './api'
 import ContractDialog from './ContractDialog'
 import Invoices from './Invoices'
+import { BidDialog, ClosedPill, RfpsSection, type BidDraft } from './Rfps'
 import './styles.css'
 
 /*
@@ -81,7 +84,7 @@ interface RfpLists {
   notes: string
   documents: string
   photos: string
-  rfps: Array<{ id: string; name: string; templateName: string; active: boolean }>
+  rfps: RfpLine[]
   errors: string[]
 }
 
@@ -97,6 +100,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
   const [ask, setAsk] = useState<Ask | null>(null)
   const [busy, setBusy] = useState(false)
   const [noteForm, setNoteForm] = useState<NoteForm | null>(null)
+  const [bidDialog, setBidDialog] = useState<{ problem: string } | null>(null)
   const navigate = useNavigate()
   /** Re-reads the form after an action (status, amounts and signatures change). */
   const [formKey, setFormKey] = useState(0)
@@ -141,6 +145,33 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
     }
   }, [load])
 
+  /** Submit bid: upload the document, record the bid on the active RFP, then sign Submit bid. */
+  const finishBid = useCallback(async (d: RfpPayload) => {
+    await maestroPost('contractorRfpRespond', { contractorId, entryId: d.id, answer: 'submitBid' })
+  }, [contractorId])
+  const submitBid = async (d: RfpPayload, agreementId: string, bid: BidDraft) => {
+    setBusy(true)
+    let recorded = false
+    try {
+      const up = await uploadFiles({ curPropertyId: d.vendorInfoId, entryId: d.id, fileType: 'RFP', showInRfp: true }, bid.files)
+      if (up.failed) throw new Error('The bid document could not be uploaded. ' + up.messages.join(' '))
+      await recordRfpBid(d.id, agreementId, bid.amount, bid.notes, bid.files.map(f => f.name))
+      recorded = true
+      await finishBid(d)
+      setBidDialog(null)
+      setNotice({ tone: 'good', text: 'Bid submitted' })
+    } catch (e) {
+      // Recorded but not signed: the page offers "Finish submitting bid", so the files are not sent twice.
+      if (recorded) { setBidDialog(null); setNotice({ tone: 'alert', text: errorText(e) }) } else setBidDialog({ problem: errorText(e) })
+    } finally {
+      setBusy(false)
+      if (recorded) {
+        await load()
+        setFormKey(n => n + 1)
+      }
+    }
+  }
+
   if (loading && !data) return <Card><div className="dt__state"><Spinner /></div></Card>
   if (error && !data) {
     const err = error as ApiError
@@ -149,6 +180,19 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
     return <Card><ErrorState message={err.message} onRetry={load} /></Card>
   }
   if (!data) return null
+
+  const activeRfp = (lists?.rfps ?? []).find(r => r.isActiveRfp) ?? null
+  const bidOpen = data.response.mode === 'bid' && !data.response.bidSubmitted.signed && !!activeRfp
+  const openBid = () => {
+    if (blocked) return setNotice({ tone: 'alert', text: REVIEW_MESSAGE })
+    const n = data.response.unsignedContracts
+    if (n > 0) return setNotice({ tone: 'alert', text: `You have ${n} unsigned contract${n > 1 ? 's' : ''}. All contracts must be signed before you can proceed.` })
+    setBidDialog({ problem: '' })
+  }
+  const finishPending = () => {
+    if (blocked) return setNotice({ tone: 'alert', text: REVIEW_MESSAGE })
+    void act(async () => { await finishBid(data); return 'Bid submitted' })
+  }
 
   const renderMerge = (r: Parameters<NonNullable<Parameters<typeof EntryEditor>[0]['renderMerge']>>[0], entry: Entry): MergeSlot | null => {
     const fid = reportFid(r.mf)
@@ -170,9 +214,17 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
       case 'rfpPhotos':
         return { node: <PhotosSection data={data} html={lists?.photos ?? ''} busy={busy} act={act} /> }
       case 'globalRFPAgreements':
-        return { node: <RfpsSection rows={lists?.rfps ?? []} busy={busy} /> }
+        return {
+          node: (
+            <RfpsSection
+              rows={lists?.rfps ?? []}
+              status={data.status}
+              submitBid={bidOpen && !activeRfp?.bidPending ? <button type="button" className="rfpSubmitBidBtn" disabled={busy} onClick={openBid}>Submit bid</button> : null}
+            />
+          ),
+        }
       case 'contractorRfpButtons':
-        return { node: <Respond data={data} blocked={blocked} busy={busy} act={act} setAsk={setAsk} /> }
+        return { node: <Respond data={data} activeRfp={activeRfp} onFinishBid={finishPending} blocked={blocked} busy={busy} act={act} setAsk={setAsk} /> }
       case 'contractorChangeOrders':
         return { node: <ChangeOrders data={data} busy={busy} act={act} setAsk={setAsk} /> }
       case 'GlobalInvoices':
@@ -210,6 +262,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
           />
         </SlotHost>
       </div>
+      {bidDialog && activeRfp && <BidDialog data={data} busy={busy} problem={bidDialog.problem} onClose={() => setBidDialog(null)} onSubmit={bid => { void submitBid(data, activeRfp.id, bid) }} />}
       <Modal
         open={!!ask}
         title={ask?.title || ''}
@@ -409,31 +462,6 @@ function PhotosSection({ data, html, busy, act }: { data: RfpPayload; html: stri
   )
 }
 
-/** global-rfpagreements: the job's RFP agreements (contracts are in the Accept / Reject box). */
-function RfpsSection({ rows }: { rows: RfpLists['rfps']; busy: boolean }) {
-  const [viewing, setViewing] = useState<RfpLists['rfps'][number] | null>(null)
-  return (
-    <ClassicSection title="RFPs">
-      {rows.length === 0 ? (
-        <div className="cBox hint">No RFPs Found</div>
-      ) : (
-        <table className="table table-striped table-condensed" id="rfpsTable">
-          <thead><tr><th>RFP Name</th><th>View</th></tr></thead>
-          <tbody>
-            {rows.map(r => (
-              <tr key={r.id}>
-                <td>{r.templateName}</td>
-                <td>{r.active ? <a href="#" className="viewAgreementBtn" onClick={e => { e.preventDefault(); setViewing(r) }}>View</a> : <span className="hint agreementClosed">Unavailable</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      {viewing && <ContractDialog agreementId={viewing.id} title={viewing.name || viewing.templateName} busy={false} onClose={() => setViewing(null)} onConfirm={() => setViewing(null)} />}
-    </ClassicSection>
-  )
-}
-
 /** sign-contracts-merge: the read-only Project summary. */
 function ProjectSummary({ data, status, entry }: { data: RfpPayload; status: string; entry: Entry }) {
   const showNte = entry.fields.showNteAmount?.value === true
@@ -484,14 +512,14 @@ function JobComplete({ data, sig, contractorId, busy, act, setAsk }: { data: Rfp
 }
 
 function contractPill(c: RfpContract, rejected: boolean): ReactNode {
-  if (!c.active) return <span className="rfpPill rfpPillMuted">Cancelled</span>
+  if (!c.active) return <ClosedPill outcome={c.outcome || 'cancelled'} reason={c.reason} />
   if (c.signed) return <span className="rfpPill rfpPillGood">Signed</span>
   if (rejected) return <span className="rfpPill rfpPillBad">Rejected</span>
   return <span className="rfpPill rfpPillWait">Awaiting signature</span>
 }
 
 /** contractor-rfp-buttons: Submit bid, Accept / Reject job, Sign / Reject contract, or how it was answered. */
-function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; blocked: boolean; busy: boolean; act: Act; setAsk: (a: Ask | null) => void }) {
+function Respond({ data, activeRfp, onFinishBid, blocked, busy, act, setAsk }: { data: RfpPayload; activeRfp: RfpLine | null; onFinishBid: () => void; blocked: boolean; busy: boolean; act: Act; setAsk: (a: Ask | null) => void }) {
   const r = data.response
   const [bid, setBid] = useState<number | null>(data.bidAmount)
   const [problem, setProblem] = useState('')
@@ -616,8 +644,13 @@ function Respond({ data, blocked, busy, act, setAsk }: { data: RfpPayload; block
   let body: ReactNode = null
   if (r.mode === 'bid') {
     body = r.bidSubmitted.signed ? (
-      <div className="crfp__sigRow"><span>Bid submitted</span><span>{r.bidSubmitted.tag || [r.bidSubmitted.by, r.bidSubmitted.on].filter(Boolean).join(', ')}</span></div>
-    ) : (
+      <div className="rfpBidPanel"><p className="rfpResponseBlurb"><strong>Bid submitted{data.bidAmount != null ? ` for ${money(data.bidAmount)}` : ''}{r.bidSubmitted.on ? ` on ${r.bidSubmitted.on}` : ''}.</strong></p></div>
+    ) : activeRfp?.bidPending ? (
+      <div className="rfpBidPanel">
+        <p className="rfpResponseBlurb">Your bid of {money(activeRfp.bid)} was recorded but not submitted yet.</p>
+        <button type="button" className="rfpSubmitBidBtn rfpFinishBidBtn" disabled={busy} onClick={onFinishBid}>Finish submitting bid</button>
+      </div>
+    ) : activeRfp ? null : (
       <div className="crfp__sigRow">
         <span>Submit bid</span>
         <span className="crfp__inline">
