@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { mount, type PageData } from './client'
+import './styles.css'
 
 /** Mounts the ported classic Contractor Notes client on the notes JSON the Maestro returned. */
 export default function ContractorNotes({ html }: { html: string }) {

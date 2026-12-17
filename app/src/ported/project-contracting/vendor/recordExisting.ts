@@ -5,6 +5,7 @@
 import { pickContactsToNotify, selectContractorsAndContacts } from "./contractorPick";
 import { recordedDeleteBlocks } from "./recordedDeleteBlock";
 import { findDuplicates } from "./contractorDuplicateMatch";
+import { contractorHref } from "../../../lib/contractorLinks";
 const PATHS = {
   sendContract: { label: "Send contract to contractor", help: "The contractor will review and sign in FacilIQ." },
   assignContractor: { label: "Assign to contractor", help: "The contractor will review and accept in FacilIQ." },
@@ -503,7 +504,7 @@ function addRecordsOnlyContractor(typed, then, options = {}) {
         const details = [row.city, row.state].filter(Boolean).join(", ");
         li.innerHTML = `<div class="dupCheckItemBody">
             <div class="dupCheckItemHead">
-              ${row.url ? `<a class="dupCheckName" href="${escapeText(row.url)}" target="_blank" rel="noopener">${escapeText(row.name || "(no name)")}</a>` : `<span class="dupCheckName">${escapeText(row.name || "(no name)")}</span>`}
+              ${row.url ? `<a class="dupCheckName" href="${escapeText(contractorHref(row.id))}" target="_blank" rel="noopener">${escapeText(row.name || "(no name)")}</a>` : `<span class="dupCheckName">${escapeText(row.name || "(no name)")}</span>`}
               <span class="dupCheckTag">${m.strength === "strong" ? "Likely duplicate" : "Possible match"}</span>
               <span class="dupCheckTag dupCheckKind">${row.recordsOnly ? "Records only" : "Uses FacilIQ"}</span>
               ${row.archived ? `<span class="dupCheckTag dupCheckKind">Archived</span>` : ""}

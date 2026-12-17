@@ -1,0 +1,39 @@
+/* Contractor Notes sections. The compose dialog and picker carry their own CSS (shared/contractorNotesClient.ts). */
+.contractorNotes { width: 100%; }
+.cnSection { margin: 0 0 18px; }
+.cnSection .sectionHeader { display: flex; align-items: center; cursor: pointer; }
+.cnSection .sectionTitle { flex: 1; display: flex; align-items: center; gap: 8px; }
+.cnSection .sectionTitle label { cursor: pointer; margin: 0; }
+.cnSection .sectionTitle svg { width: 16px; height: 16px; color: #0664BA; }
+.cnSection .sectionBtn .btn { margin-left: 8px; }
+.cnSection .cnTwisty { width: 10px; text-align: center; font-size: 11px; color: #4a5b6c; }
+.cnBody { margin-top: 6px; }
+.cnBody[hidden] { display: none; }
+.cnSection .cnBanner { margin: 4px 0 8px; }
+.cnTableWrap { max-height: 320px; overflow: auto; }
+.cnSection table.notesTable { width: 100%; margin-bottom: 0; }
+.cnSection table.notesTable td { vertical-align: top; }
+.cnSection td.cnWhen { white-space: nowrap; width: 1%; }
+.cnSection td.cnFrom { white-space: nowrap; width: 1%; }
+.cnSection td.cnNote { white-space: pre-wrap; word-break: break-word; }
+.cnSection td.cnNotified { width: 18%; }
+.cnSection td.cnReplyCell { white-space: nowrap; width: 1%; text-align: right; }
+.cnSection .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.cnSidePill { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.cnSidePillOrg { background: #EFF6FE; color: #0664BA; border: 1px solid #C9E4FD; }
+.cnSidePillContractor { background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; }
+/* The vendor status pills (contractor-header statusPill): Approved / Not Approved. */
+.cnDecision { display: inline-flex; align-items: center; margin: 0 0 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.cnDecisionApproved { background: #DCFCE7; color: #15803D; }
+.cnDecisionNotApproved { background: #FEE2E2; color: #B91C1C; }
+.cnSection a.cnReply, .cnSection a.cnReply:hover, .cnSection a.cnReply:focus { display: inline-block; padding: 2px 10px; border: 0; border-radius: 4px; background: #0664BA; color: #fff; font-size: 12px; font-weight: 600; line-height: 1.5; text-decoration: none; }
+.cnSection a.cnReply:hover { background: #054F94; }
+.cnNone { padding: 6px 2px; color: #4a5b6c; font-style: italic; }
+.cnNew { background: #FEFCE8; }
+@media only screen and (max-width: 767px) {
+  .cnTableWrap { max-width: 88vw; overflow-x: auto; }
+}
+/* Bootstrap table basics the classic host page supplies. */
+.cnSection table.notesTable { border-collapse: collapse; }
+.cnSection table.notesTable th, .cnSection table.notesTable td { padding: 5px; text-align: left; border-top: 1px solid #ddd; }
+.cnSection table.notesTable thead th { border-top: 0; border-bottom: 2px solid #ddd; vertical-align: bottom; }

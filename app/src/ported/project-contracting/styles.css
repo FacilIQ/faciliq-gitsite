@@ -229,3 +229,7 @@
 .pc-swal .swal2-popup.cvSwal .swal2-icon.swal2-success { border-color: #22C55E !important; color: #22C55E !important; }
 .pc-swal .swal2-popup.cvSwal .swal2-icon.swal2-success [class^="swal2-success-line"] { background-color: #22C55E !important; }
 .pc-swal .swal2-popup.cvSwal .swal2-icon.swal2-success .swal2-success-ring { border-color: rgba(34, 197, 94, 0.3) !important; }
+
+/* Bootstrap's .form-control, as on the classic page. */
+.pc-swal input.form-control { height: 34px; padding: 6px 12px; font-size: 14px; line-height: 1.42857143; color: #555; background: #fff; border: 1px solid #ccc; border-radius: 4px; }
+.pc-swal input.form-control:focus { border-color: #66afe9; outline: 0; box-shadow: 0 0 8px rgba(102, 175, 233, .6); }
