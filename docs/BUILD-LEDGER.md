@@ -491,4 +491,4 @@ Known and left as classic does it: a bid's Submitted date is the UTC date. A bid
 
 Open: HEIC photos upload without conversion (classic converts them in the browser with a CDN library the content security policy blocks).
 
-Page comparison after the catch-up (staff pages): 28 with no differences, 8 with some. The new ones come from classic work that is not on main yet: the Assigned To list on an action item (unit head rules), and two Property Settings inputs (AI drafted descriptions, Hide legal entity name). They come over once merged.
+Page comparison after the catch-up (staff pages): 30 with no differences, 8 with some. The new ones come from classic work that is not on main yet: the Assigned To list on an action item (unit head rules), and two Property Settings inputs (AI drafted descriptions, Hide legal entity name). They come over once merged.
