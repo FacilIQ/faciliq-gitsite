@@ -1,0 +1,211 @@
+/* Tailwind v4 WITHOUT preflight (the FacilIQ shell owns global/base styles). The report table CSS
+   comes from ../property-projects/styles.css (imported by PropertyPhotosTab). */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+
+@source "./**/*.{tsx,ts}";
+@source "../table-preact/**/*.{tsx,ts}";
+
+@layer utilities {
+  #ap-root[data-app="property-photos"] {
+    @tailwind utilities;
+  }
+}
+
+@theme {
+  --spacing: 4px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+/* Thumbnail cell: a plain button around the image, so a keyboard can open the photo. */
+#ap-root .pp-thumb-btn {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+#ap-root .pp-thumb {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 1px solid #E2E7EC;
+  border-radius: 6px;
+  background: #F2F1EE;
+}
+
+#ap-root .pp-file {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border: 1px solid #E2E7EC;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5B6B7C;
+}
+
+/* Before / After: the house tag (Blue 50 bg, Blue 100 border, Blue 700 text). */
+#ap-root .pp-type {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid #DBEAFE;
+  border-radius: 999px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Full-size dialog: the house dialog (overlay, radius, aria), wider so the photo shows full size. */
+#ap-root .pp-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10070;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+#ap-root .pp-modal__panel {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  max-height: calc(100vh - 32px);
+  border-radius: 10px;
+  background: #FFFFFF;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.25);
+  color: #1B2F4E;
+}
+
+#ap-root .pp-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #E2E7EC;
+}
+
+#ap-root .pp-modal__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+#ap-root .pp-modal__sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #5B6B7C;
+  word-break: break-all;
+}
+
+#ap-root .pp-modal__x {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #5B6B7C;
+  cursor: pointer;
+}
+
+#ap-root .pp-modal__x:hover {
+  background: #EFF6FE;
+}
+
+#ap-root .pp-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px;
+}
+
+#ap-root .pp-modal__img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 260px);
+  margin: 0 auto;
+}
+
+#ap-root .pp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 16px 0 0;
+}
+
+#ap-root .pp-meta dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5B6B7C;
+}
+
+#ap-root .pp-meta dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+#ap-root .pp-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid #E2E7EC;
+}
+
+/* Secondary and primary buttons (house roles). */
+#ap-root .pp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border: 1px solid #C9E4FD;
+  border-radius: 6px;
+  background: #EFF6FE;
+  color: #0664BA;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#ap-root .pp-btn:hover {
+  background: #C9E4FD;
+  color: #033D72;
+}
+
+#ap-root .pp-btn--primary {
+  border-color: #0664BA;
+  background: #0664BA;
+  color: #FFFFFF;
+}
+
+#ap-root .pp-btn--primary:hover {
+  border-color: #033D72;
+  background: #033D72;
+  color: #FFFFFF;
+}
+
+#ap-root .pp-btn:focus-visible,
+#ap-root .pp-thumb-btn:focus-visible,
+#ap-root .pp-modal__x:focus-visible {
+  outline: 2px solid #0664BA;
+  outline-offset: 2px;
+}

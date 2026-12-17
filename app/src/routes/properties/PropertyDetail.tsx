@@ -112,6 +112,8 @@ export default function PropertyDetail() {
                 ? <ActionItemsTab recordId={id} />
                 : tab === 'incidentReport'
                 ? <Suspense fallback={<div className="dt__state"><Spinner /></div>}><PropertyIncidentsTab recordId={id} /></Suspense>
+                : tab === 'globalPhotos'
+                ? <Suspense fallback={<div className="dt__state"><Spinner /></div>}><PropertyPhotosTab recordId={id} /></Suspense>
                 : tab === 'siteAuditForm'
                 ? <SiteEvaluationsTab recordId={id} />
                 : <FormTab recordId={id} form={forms.find(f => f.name === tab)} onChanged={reload} />}
@@ -180,6 +182,8 @@ const PropertyProjectsTab = lazy(() =>
   }> })))
 
 /** Incident Reports: the Preact port of classic's incident-report-merge tab. */
+const PropertyPhotosTab = lazy(() =>
+  import('../../ported/property-photos/PropertyPhotosTab').then(m => ({ default: m.PropertyPhotosTab as unknown as ComponentType<{ recordId: string }> })))
 const PropertyIncidentsTab = lazy(() =>
   import('../../ported/property-incidents/PropertyIncidentsTab').then(m => ({ default: m.PropertyIncidentsTab as unknown as ComponentType<{ recordId: string }> })))
 
