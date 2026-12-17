@@ -116,7 +116,6 @@
 #ap-root[data-app="approvals"] .apEmpty { box-sizing: border-box; width: 100%; padding: 14px 16px; border: 1px dashed #C1C0BD; border-radius: 8px; background: #fff; color: #4a5b6c; font-size: 13px; }
 #ap-root[data-app="approvals"] .apOverlay { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, 0.45); }
 #ap-root[data-app="approvals"] .apDialog { box-sizing: border-box; width: 100%; max-width: 480px; max-height: calc(100vh - 32px); overflow: auto; border-radius: 10px; background: #fff; box-shadow: 0 12px 40px rgba(15, 23, 42, 0.3); font-size: 14px; color: #1B2F4E; }
-#ap-root[data-app="approvals"] .apDialog.apWideDialog { max-width: 860px; }
 #ap-root[data-app="approvals"] .apDialogHead { padding: 16px 20px 0; font-size: 17px; font-weight: 700; }
 #ap-root[data-app="approvals"] .apDialogSub { padding: 4px 20px 0; font-size: 13px; color: #4a5b6c; }
 #ap-root[data-app="approvals"] .apDialogBody { padding: 14px 20px 4px; }
@@ -130,10 +129,6 @@
 #ap-root[data-app="approvals"] .apError { margin-top: 8px; font-size: 13px; color: #DC2626; }
 #ap-root[data-app="approvals"] .apError:empty { display: none; }
 #ap-root[data-app="approvals"] .apDialogFoot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px 18px; }
-#ap-root[data-app="approvals"] .apPhotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-#ap-root[data-app="approvals"] .apPhotos a { display: block; border: 1px solid #DCDBD8; border-radius: 6px; overflow: hidden; background: #F7F7F5; text-decoration: none; color: #1B2F4E; font-size: 12px; }
-#ap-root[data-app="approvals"] .apPhotos img { display: block; width: 100%; height: 140px; object-fit: cover; }
-#ap-root[data-app="approvals"] .apPhotos span { display: block; padding: 4px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* approvals-contractors/static/styles.css */
 #ap-root[data-app="approvals"] .contractorApprovals { box-sizing: border-box; width: 100%; margin: 4px 0 16px; color: #1B2F4E; font-size: 14px; }

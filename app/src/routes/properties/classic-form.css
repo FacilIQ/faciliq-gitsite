@@ -117,6 +117,8 @@
 .rform .cBox.hint, .rform .hint { padding: 12px 0; color: #333; }
 /* Classic's empty list: "No Entries Found" in italics, indented under its section. */
 .rform .groupedRow > .cBox.hint, .rform .eatt__list > .cBox.hint, .rform .photoTypeList > .cBox.hint { padding: 12px 12px; font-style: italic; }
+/* A contractor's own photo in the project's list (shared/photoUpload.ts). */
+.eatt__list .photoContractorTag { display: inline-block; padding: 2px 8px; border: 1px solid #C9E4FD; border-radius: 999px; background: #EFF6FE; color: #0664BA; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .rform__list { margin: 0; }
 
 /* A report row whose panel draws nothing (classic prints an empty row; here it takes no space). */

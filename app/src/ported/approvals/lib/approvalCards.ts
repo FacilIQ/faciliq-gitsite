@@ -19,6 +19,8 @@
 import { runFollowUp } from "./pendingDecisions";
 import { cardLink, classicUrl, type ResolvedLink } from "./spaLinks";
 import { APPROVAL_TYPES } from "./types";
+import { openPhotoViewer, type ViewerPhoto } from "./photoViewer";
+import { maestroGet } from "../../../api";
 
 export type ApprovalKind =
   | "capex"
@@ -95,8 +97,8 @@ export interface ApprovalCard {
   saveNote?: DecideTarget;
   /** Admins: change who must sign. */
   reassign?: DecideTarget;
-  /** Completion verification: image / file URLs for View photos. */
-  photos?: Array<{ url: string; name: string }>;
+  /** Completion verification: View photos opens the project's photos, read when it is clicked. */
+  viewPhotos?: boolean;
   /** A secondary link next to the buttons (Review packet). */
   link?: { label: string; href: string };
   /** Extra words the page search matches (the property's unit names). */
@@ -180,10 +182,10 @@ async function post(target: DecideTarget, extra: Record<string, string>): Promis
   return data;
 }
 
-function overlay(ctx: MountCtx, html: string, wide = false): { root: HTMLElement; close: () => void } {
+function overlay(ctx: MountCtx, html: string): { root: HTMLElement; close: () => void } {
   const root = document.createElement("div");
   root.className = "apOverlay";
-  root.innerHTML = `<div class="apDialog${wide ? " apWideDialog" : ""}" role="dialog" aria-modal="true">${html}</div>`;
+  root.innerHTML = `<div class="apDialog" role="dialog" aria-modal="true">${html}</div>`;
   ctx.host.appendChild(root);
   const close = () => root.remove();
   root.addEventListener("click", (ev) => {
@@ -241,7 +243,7 @@ function cardHtml(c: ApprovalCard, kind: ApprovalKind, showPendingWith: boolean,
   ].join(dot);
   // GitSite: secondary links open the classic page in a new tab.
   const link = c.link ? `<a class="apLink" href="${esc(classicUrl(c.link.href))}" target="_blank" rel="noopener">${EYE}${esc(c.link.label)}</a>` : "";
-  const photos = c.photos ? `<button type="button" class="apLink apPhotosBtn">${EYE}View photos (${c.photos.length})</button>` : "";
+  const photos = c.viewPhotos ? `<button type="button" class="apLink apPhotosBtn">${EYE}View photos</button>` : "";
   const noteBtn = c.saveNote ? `<button type="button" class="apLink apNoteBtn">${c.note ? "Edit note" : "Add note"}</button>` : "";
   const batch = !c.viewOnly && !!c.saveDraft;
   const buttons = batch
@@ -263,21 +265,11 @@ function cardHtml(c: ApprovalCard, kind: ApprovalKind, showPendingWith: boolean,
   </div>`;
 }
 
-function openPhotos(ctx: MountCtx, c: ApprovalCard): void {
-  const items = (c.photos || [])
-    .map((p) => {
-      const isImage = /\.(png|jpe?g|gif|webp|bmp|heic)(\?|$)/i.test(p.name || p.url);
-      const url = classicUrl(p.url);
-      return `<a href="${esc(url)}" target="_blank" rel="noopener">${isImage ? `<img src="${esc(url)}" alt="${esc(p.name)}" loading="lazy">` : ""}<span>${esc(p.name || "File")}</span></a>`;
-    })
-    .join("");
-  overlay(
-    ctx,
-    `<div class="apDialogHead">Photos: ${esc(c.title)}</div>
-     <div class="apDialogBody">${items ? `<div class="apPhotos">${items}</div>` : '<div class="apEmpty">No photos were uploaded for this job.</div>'}</div>
-     <div class="apDialogFoot"><button type="button" class="apBtn apBtnGhost apCancel">Close</button></div>`,
-    true,
-  );
+/** One card's photos (Completion Verification): the page's own server code answers photosFor with that card's only. */
+async function loadCardPhotos(cardId: string): Promise<ViewerPhoto[]> {
+  const data = await maestroGet<{ allowed?: boolean; photos?: ViewerPhoto[] }>("approval", { type: "completion", photosFor: cardId });
+  if (!data || !data.allowed || !data.photos) throw new Error("photos: not available");
+  return data.photos.map((p) => ({ ...p, url: classicUrl(p.url), thumbUrl: p.thumbUrl ? classicUrl(p.thumbUrl) : "" }));
 }
 
 function openNote(ctx: MountCtx, c: ApprovalCard, card: HTMLElement): void {
@@ -935,7 +927,7 @@ export function mountApprovalPage(root: HTMLElement, data: ApprovalPageData, o: 
       if (data.batch && c.saveDraft && !c.viewOnly) wireBatchCard(ctx, c, card, paintSubmit);
       card.querySelector(".apPhotosBtn")?.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        openPhotos(ctx, c);
+        openPhotoViewer({ title: c.title, load: () => loadCardPhotos(c.id) });
       });
       card.querySelector(".apNoteBtn")?.addEventListener("click", (ev) => {
         ev.stopPropagation();
@@ -963,6 +955,7 @@ export function mountApprovalPage(root: HTMLElement, data: ApprovalPageData, o: 
     ctx.disposed = true;
     ctx.observers.forEach((ob) => ob.disconnect());
     ctx.host.querySelectorAll(".apOverlay").forEach((el) => el.remove());
+    document.querySelector<HTMLButtonElement>(".pvOverlay .pvClose")?.click();
     root.innerHTML = "";
     root.classList.remove("approvalPage");
   };
