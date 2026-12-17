@@ -66,7 +66,8 @@ const INCIDENT = keyed([
   [["Incomplete"], "proposed", "Incomplete"],
   [["Submitted"], "submitted", "Submitted"],
   [["Completed"], "workComplete", "Completed"],
-  [["Rejected"], "rejected", "Rejected"]
+  [["Rejected"], "rejected", "Rejected"],
+  [["Cancelled"], "cancelled", "Cancelled"]
 ]);
 const CLAIM = keyed([
   [["New"], "proposed", "New"],
@@ -81,7 +82,7 @@ const CLAIM = keyed([
   [["Reopened"], "converted", "Reopened"],
   [["Paid"], "paid", "Paid"],
   [["Denied"], "rejected", "Denied"],
-  [["No Action"], "proposed", "No Action"],
+  [["No Further Action Required", "No Action"], "proposed", "No Further Action Required"],
   [["No Coverage"], "rejected", "No Coverage"],
   [["Duplicate"], "proposed", "Duplicate"]
 ]);

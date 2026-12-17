@@ -239,7 +239,7 @@ function lockPickPopup() {
   popup.style.setProperty("max-width", px, "important");
 }
 function selectContractorsAndContacts(options) {
-  const { title = "Select contractors", allowMultiple = true, restrictToContractorId, mode = "send", onAddNew, onComplete } = options;
+  const { title = "Select contractors", allowMultiple = true, restrictToContractorId, mode = "send", onAddNew, beforeContacts, onComplete } = options;
   const vendorInputType = allowMultiple ? "checkbox" : "radio";
   const vendorInputName = allowMultiple ? "" : ' name="contractorPick"';
   const contractorsHtml = `
@@ -267,6 +267,16 @@ function selectContractorsAndContacts(options) {
       onComplete(contractorIds.map((id) => ({ contractorId: id, contractorName: selected.get(id) || "", status: statusById.get(id), recordsOnly: recordsOnlyIds.has(id), contacts: [] })));
       return;
     }
+    if (beforeContacts) {
+      const picked = contractorIds.map((id) => ({ contractorId: id, contractorName: selected.get(id) || "" }));
+      beforeContacts(picked).then((go) => {
+        if (go) loadContacts(contractorIds);
+      });
+      return;
+    }
+    loadContacts(contractorIds);
+  };
+  const loadContacts = (contractorIds) => {
     popupWait("Loading contacts");
     loadPickFields().then((fields) => contactRows(contractorIds, fields, selected)).then((map) => {
       closeWait();

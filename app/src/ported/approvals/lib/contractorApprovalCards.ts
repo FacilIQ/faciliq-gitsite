@@ -199,6 +199,8 @@ function openDialog(ctx: CardCtx, card: HTMLElement, approve: boolean, root: HTM
       picked: p && !pickerFailed ? p.selected() : [],
       hasPicker: !!p && !pickerFailed,
       pickerLoaded,
+      // Records only: the server offers no contractor contacts.
+      contractorAvailable: !pickerLoaded || !picker || !!picker.el.querySelector('input[value^="contractor:"]'),
     });
     if (shareNeed) shareNeed.hidden = !state.needContractor;
     confirm.disabled = !state.ready;

@@ -1,5 +1,5 @@
 /**
- * Claims rules (docs/claims/PLAN.md, ClickUp wdxg9fj385). Pure: no `B`, no DOM, no clock.
+ * Claims rules (docs/claims/PLAN.md). Pure: no `B`, no DOM, no clock.
  * A person changes a claim on its own form page; Claims Pre-Save runs every save through
  * `applyUpdate`. The option lists on the form are built from these lists (claims-native.mjs).
  *
@@ -15,11 +15,23 @@ export const OPEN_STATUSES = [
   "Adjuster Review",
   "Approved – Payment Pending",
   "Legal Review",
-  "Damage to Company Property",
   "Reopened",
 ] as const;
 
-export const CLOSED_STATUSES = ["Paid", "Denied", "No Action", "No Coverage", "Duplicate"] as const;
+export const CLOSED_STATUSES = ["Paid", "Denied", "No Further Action Required", "No Coverage", "Duplicate"] as const;
+
+/**
+ * Status values a claim may still carry from before a rename (2026-12-14: No Action became No
+ * Further Action Required, item name and value). The option item is renamed in place, so a claim's
+ * own field reads the new value; the `savedValues` JSON of an older save can still hold the old one.
+ * Damage to Company Property is an OBSOLETE item now: no claim had it, and none can pick it.
+ */
+export const LEGACY_STATUSES: Record<string, string> = { "No Action": "No Further Action Required" };
+
+/** The status as it is called today. */
+export function currentStatus(status: string): string {
+  return LEGACY_STATUSES[status] || status;
+}
 
 export const ALL_STATUSES: readonly string[] = [...OPEN_STATUSES, ...CLOSED_STATUSES];
 
@@ -32,7 +44,7 @@ export const PAID_STATUS = "Paid";
 export type ClaimState = "Open" | "Closed";
 
 export function isClosedStatus(status: string): boolean {
-  return (CLOSED_STATUSES as readonly string[]).indexOf(status) !== -1;
+  return (CLOSED_STATUSES as readonly string[]).indexOf(currentStatus(status)) !== -1;
 }
 
 export function claimState(status: string): ClaimState {
@@ -73,7 +85,6 @@ export const STATUS_DAYS: Record<string, number> = {
   "Adjuster Review": 45,
   "Approved – Payment Pending": 30,
   "Legal Review": 14,
-  "Damage to Company Property": 30,
 };
 
 /** Days until the next action is due, or null when the status has no timeline (Reopened, closed). */
@@ -156,8 +167,16 @@ export const DETERMINATIONS: Record<string, readonly string[]> = {
   ],
 };
 
+/**
+ * The reason a person types in: offered under every determination, and picking it needs the text in
+ * Other reason (`determinationReasonOther`). One item in the list, outside the determination groups.
+ */
+export const OTHER_REASON = "Other";
+
+/** A determination's reasons, Other last. None for a determination that is not one of the choices. */
 export function reasonsFor(determination: string): readonly string[] {
-  return DETERMINATIONS[determination] || [];
+  const own = DETERMINATIONS[determination];
+  return own ? [...own, OTHER_REASON] : [];
 }
 
 export const NOTE_TYPES = [
@@ -257,6 +276,8 @@ export interface ClaimValues {
   pendingReason: string;
   determination: string;
   determinationReason: string;
+  /** What the person typed when the reason is Other; "" for any other reason. */
+  determinationReasonOther: string;
   /** "" when blank, else a plain number string with two decimals ("1250.00"). */
   paymentAmount: string;
   determinationDate: string;
@@ -278,6 +299,7 @@ export type ClaimPatch = Partial<
     | "pendingReason"
     | "determination"
     | "determinationReason"
+    | "determinationReasonOther"
     | "paymentAmount"
     | "closingNotes"
   >
@@ -314,6 +336,7 @@ export function emptyClaim(): ClaimValues {
     pendingReason: "",
     determination: "",
     determinationReason: "",
+    determinationReasonOther: "",
     paymentAmount: "",
     determinationDate: "",
     determinedBy: "",
@@ -347,6 +370,7 @@ const LABELS: Array<[keyof ClaimValues, string]> = [
   ["pendingReason", "Pending Reason"],
   ["determination", "Determination"],
   ["determinationReason", "Determination Reason"],
+  ["determinationReasonOther", "Other Reason"],
   ["paymentAmount", "Payment Amount"],
   ["determinationDate", "Determination Date"],
   ["determinedBy", "Determined By"],
@@ -364,6 +388,7 @@ const PATCH_KEYS = [
   "pendingReason",
   "determination",
   "determinationReason",
+  "determinationReasonOther",
   "paymentAmount",
   "closingNotes",
 ] as const;
@@ -443,6 +468,8 @@ export function applyUpdate(
   }
   if (has("determinationReason")) next.determinationReason = clean(patch.determinationReason);
   if (!next.determination) next.determinationReason = "";
+  if (has("determinationReasonOther")) next.determinationReasonOther = clean(patch.determinationReasonOther);
+  if (next.determinationReason !== OTHER_REASON) next.determinationReasonOther = "";
   if (
     next.determinationReason &&
     reasonsFor(next.determination).indexOf(next.determinationReason) === -1
@@ -456,7 +483,7 @@ export function applyUpdate(
 
   // Status.
   if (has("claimStatus")) {
-    const status = clean(patch.claimStatus);
+    const status = currentStatus(clean(patch.claimStatus));
     if (ALL_STATUSES.indexOf(status) === -1) return fail(current, "Status is not one of the choices.");
     if (status === REOPENED_STATUS && status !== current.claimStatus && !isClosedStatus(current.claimStatus)) {
       return fail(current, "Reopened is only for a closed claim.");
@@ -515,12 +542,19 @@ export interface MissingField {
   message: string;
 }
 
-export type RequiredKey = "claimStatus" | "determination" | "determinationReason" | "documentation" | "payments";
+export type RequiredKey =
+  | "claimStatus"
+  | "determination"
+  | "determinationReason"
+  | "determinationReasonOther"
+  | "documentation"
+  | "payments";
 
 export interface RequiredValues {
   claimStatus: string;
   determination: string;
   determinationReason?: string;
+  determinationReasonOther?: string;
 }
 
 /**
@@ -534,6 +568,7 @@ export function requiredFields(values: RequiredValues): RequiredKey[] {
   const det = clean(values.determination);
   if (isClosedStatus(status)) out.push("determination");
   if (det && reasonsFor(det).length) out.push("determinationReason");
+  if (det && clean(values.determinationReason) === OTHER_REASON) out.push("determinationReasonOther");
   if (status === DOCUMENTATION_PENDING) out.push("documentation");
   if (status === PAID_STATUS) out.push("payments");
   return out;
@@ -551,6 +586,9 @@ export function missingFields(values: RequiredValues, documentationRows: number,
     if (key === "determination" && !det) out.push({ key, message: "A determination is required to close a claim." });
     if (key === "determinationReason" && !clean(values.determinationReason)) {
       out.push({ key, message: `Pick a determination reason for ${det}.` });
+    }
+    if (key === "determinationReasonOther" && !clean(values.determinationReasonOther)) {
+      out.push({ key, message: "Type the other reason." });
     }
     if (key === "documentation" && documentationRows < 1) {
       out.push({ key, message: "Documentation Pending needs at least one documentation item. Use + Add Documentation." });

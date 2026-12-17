@@ -30,6 +30,8 @@ export interface Property {
   ownershipEntityKey?: string | null;
   /** Property Information acquisition date, MM/dd/y. */
   acquisitionDate: string | null;
+  /** Property Types name; "" when blank or the org has no field. Absent in older payloads. */
+  propertyType?: string;
   /** Names on the property header Management card (unit heads + contacts). */
   managementNames: string[];
   unitPath: UnitRef[];

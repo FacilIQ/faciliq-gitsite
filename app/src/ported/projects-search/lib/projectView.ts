@@ -90,6 +90,8 @@ function readFilters(value: unknown): ProjectFilters {
     unitIds: stringList(raw.unitIds),
     peopleIds: stringList(raw.peopleIds),
     ownershipEntities: stringList(raw.ownershipEntities),
+    propertyTypes: stringList(raw.propertyTypes),
+    previousOwnerships: stringList(raw.previousOwnerships),
     unitLabels: stringMap(raw.unitLabels),
     peopleLabels: stringMap(raw.peopleLabels),
     expectedDateFrom: typeof raw.expectedDateFrom === "string" ? raw.expectedDateFrom : "",
@@ -150,6 +152,8 @@ export interface DatabaseFilters {
   notStatuses: string[];
   /** One supervisor name, matched with `=` on the supervisor text field. */
   supervisor: string | null;
+  /** One property name, matched with `=` on propertyInformation.propertyName. */
+  property: string | null;
 }
 
 /**
@@ -162,9 +166,16 @@ function singleSupervisor(filters: ProjectFilters): string | null {
   return name && name === name.trim() ? name : null;
 }
 
+/** One property name the query can match with `=`. Several names, or outer spaces, stay on the row walk. */
+function singleProperty(filters: ProjectFilters): string | null {
+  if (filters.properties.length !== 1) return null;
+  const name = filters.properties[0];
+  return name && name === name.trim() ? name : null;
+}
+
 /**
  * Filters the database applies: the expected-date range, a single status, excluded
- * statuses, and a single supervisor. Anything else is checked against built rows.
+ * statuses, a single supervisor, and a single property. Anything else is checked against built rows.
  */
 export function databaseFilters(view: ProjectView): DatabaseFilters {
   const { filters } = view;
@@ -175,6 +186,7 @@ export function databaseFilters(view: ProjectView): DatabaseFilters {
     status: filters.statuses.length === 1 ? statusSearchValue(filters.statuses[0]) : null,
     notStatuses,
     supervisor: singleSupervisor(filters),
+    property: singleProperty(filters),
   };
 }
 
@@ -190,13 +202,15 @@ export function needsRowFiltering(view: ProjectView): boolean {
     view.search.length > 0 ||
     filters.statuses.length > 1 ||
     filters.types.length > 0 ||
-    filters.properties.length > 0 ||
+    (filters.properties.length > 0 && singleProperty(filters) == null) ||
     (filters.supervisors.length > 0 && singleSupervisor(filters) == null) ||
     filters.priorities.length > 0 ||
     (filters.assets ?? []).length > 0 ||
     filters.unitIds.length > 0 ||
     filters.peopleIds.length > 0 ||
     filters.ownershipEntities.length > 0 ||
+    (filters.propertyTypes ?? []).length > 0 ||
+    (filters.previousOwnerships ?? []).length > 0 ||
     hasRowOnlyExclusions(filters) ||
     filters.pendingApproval === true ||
     filters.openOlderThanDays != null ||

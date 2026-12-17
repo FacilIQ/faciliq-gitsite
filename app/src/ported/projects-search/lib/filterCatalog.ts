@@ -21,6 +21,10 @@ export const TITLE_COLUMN_PREFIX = "title:";
 export interface FilterCatalog {
   properties: string[];
   ownershipEntities: string[];
+  /** Property type names on the user's properties. Absent from an endpoint older than this field. */
+  propertyTypes?: string[];
+  /** Previous Ownership values on the user's properties. Absent from an endpoint older than this field. */
+  previousOwnerships?: string[];
   units: UnitOption[];
   assets: string[];
   supervisors: string[];
@@ -34,6 +38,10 @@ export interface FilterCatalog {
 export interface CatalogProperty {
   name: string;
   ownership: string;
+  /** Property type name. Blank when unset or the org has no Property type field. */
+  propertyType?: string;
+  /** Free-text Previous Ownership. Blank when unset or the org has no such field. */
+  previousOwnership?: string;
   unitPath: UnitRef[];
   /** Platform id (digits, three underscores, digits). Used when the record has no view URL. */
   id?: string;
@@ -76,12 +84,16 @@ export function assembleFilterCatalog(input: {
 }): FilterCatalog {
   const properties = new Set<string>();
   const ownershipEntities = new Set<string>();
+  const propertyTypes = new Set<string>();
+  const previousOwnerships = new Set<string>();
   const paths: UnitRef[][] = [];
   const propertyPages = new Map<string, string>();
 
   for (const property of input.properties) {
     addText(properties, property.name);
     addText(ownershipEntities, property.ownership);
+    addText(propertyTypes, property.propertyType ?? "");
+    addText(previousOwnerships, property.previousOwnership ?? "");
     if (property.unitPath.length > 0) paths.push(property.unitPath);
     const viewUrl = property.viewUrl?.trim() || propertyRecordUrl(property.id);
     const name = property.name.trim();
@@ -115,6 +127,8 @@ export function assembleFilterCatalog(input: {
   return {
     properties: sortText(properties),
     ownershipEntities: sortText(ownershipEntities),
+    propertyTypes: sortText(propertyTypes),
+    previousOwnerships: sortText(previousOwnerships),
     units: flattenUnitTree(unitTreeFromPaths(paths)),
     assets: sortText(assets),
     supervisors: sortText(supervisors),
@@ -174,6 +188,8 @@ export function parseFilterCatalog(value: unknown): FilterCatalog {
   return {
     properties,
     ownershipEntities,
+    propertyTypes: stringList(raw.propertyTypes) ?? [],
+    previousOwnerships: stringList(raw.previousOwnerships) ?? [],
     units,
     assets,
     supervisors,

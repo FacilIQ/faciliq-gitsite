@@ -44,7 +44,8 @@ const BUSY_MESSAGE = {
   attachDocuments: "Attaching documents\u2026",
   createDraft: "Creating change order\u2026",
   updateDraft: "Saving change order\u2026",
-  submit: "Submitting change order\u2026"
+  submit: "Submitting change order\u2026",
+  decide: "Recording your decision\u2026"
 };
 async function post(action, data) {
   const busy = BUSY_MESSAGE[action];
@@ -112,8 +113,8 @@ function opened(fn) {
   };
   return { onOpen: once, didOpen: once };
 }
-function sideButton(id, label) {
-  return `<div class="coSideAction"><button type="button" id="${id}" class="coBtn ${/reject/i.test(label) ? "coBtn-stop" : "coBtn-plain"}">${esc(label)}</button></div>`;
+function sideButton(id, label, cls = /reject/i.test(label) ? "coBtn-stop" : "coBtn-plain") {
+  return `<div class="coSideAction"><button type="button" id="${id}" class="coBtn ${cls}">${esc(label)}</button></div>`;
 }
 function wireSideButton(id, onChoose) {
   document.getElementById(id)?.addEventListener("click", () => {
@@ -374,12 +375,13 @@ async function detailsDialog(title, confirmText, description = "", cost = "", do
   }
   return confirmed(r) ? r.value : null;
 }
-async function termsDialog(side, confirmText) {
+async function termsDialog(side, confirmText, onBehalf = null) {
   const property = side === "property";
+  const who = onBehalf ? onBehalf.contractorName || "The contractor" : "";
   const r = await Swal.fire({
     title: property ? "Owner's Acknowledgment" : "Contract Terms and Conditions",
     ...SIZE,
-    html: property ? termsBlock(OWNER_TERMS, "coOwnerAck", "I acknowledge these terms") : termsBlock(CONTRACTOR_TERMS, "coContractorAck", "I accept these terms"),
+    html: property ? onBehalf ? `<div class="coTerms"><strong>${esc(who)} does not use FacilIQ (Records only).</strong> By acknowledging, you also record ${esc(who)}'s acceptance of the Contract Terms below, as of now. Nothing is sent to ${esc(who)}.</div><div class="coTerms">${esc(CONTRACTOR_TERMS)}</div>` + termsBlock(OWNER_TERMS, "coOwnerAck", `I acknowledge these terms, and record that ${who} accepted the Contract Terms`) : termsBlock(OWNER_TERMS, "coOwnerAck", "I acknowledge these terms") : termsBlock(CONTRACTOR_TERMS, "coContractorAck", "I accept these terms"),
     showCancelButton: true,
     confirmButtonText: confirmText,
     preConfirm: () => property ? requireChecked("coOwnerAck", "Please acknowledge the terms to continue") : requireChecked("coContractorAck", "Please accept the terms to submit")
@@ -410,19 +412,46 @@ async function done(title, text) {
   showBusy("Refreshing\u2026");
   __spa.reload();
 }
+function uploadNote(failedUploads) {
+  if (!failedUploads) return "";
+  const what = failedUploads === 1 ? "One document" : `${failedUploads} documents`;
+  return ` ${what} did not upload. Add ${failedUploads === 1 ? "it" : "them"} from the project's documents.`;
+}
 function submittedText(side, failedUploads) {
   const next = side === "property" ? "The contractor has been asked to accept it." : "The property has been asked to acknowledge it.";
-  if (!failedUploads) return next;
-  const what = failedUploads === 1 ? "One document" : `${failedUploads} documents`;
-  return `${next} ${what} did not upload. Add ${failedUploads === 1 ? "it" : "them"} from the project's documents.`;
+  return next + uploadNote(failedUploads);
 }
-async function addChangeOrder(side, rfpEntryId) {
+async function recordAcceptanceAndFinish(id, onBehalf, failedUploads) {
+  const who = onBehalf.contractorName || "The contractor";
+  let statusLabel = "";
+  try {
+    statusLabel = (await post("accept", { id })).changeOrder.statusLabel || "";
+  } catch (e) {
+    hideBusy();
+    await Swal.fire({
+      type: "warning",
+      icon: "warning",
+      title: "Change order submitted",
+      text: `Your acknowledgment was saved, but ${who}'s acceptance was not recorded (${e instanceof Error ? e.message : String(e)}). Use Record response on the change order.` + uploadNote(failedUploads),
+      ...SIZE
+    });
+    showBusy("Refreshing\u2026");
+    __spa.reload();
+    return;
+  }
+  await done(
+    "Change order recorded",
+    `Your acknowledgment and ${who}'s acceptance were both recorded. ${who} does not use FacilIQ, so nothing was sent to them: no acknowledgment, signature request or email.` + (statusLabel ? ` Status: ${statusLabel}.` : "") + uploadNote(failedUploads)
+  );
+}
+async function addChangeOrder(side, rfpEntryId, onBehalf = null) {
   const details = await detailsDialog("New change order", "Next");
   if (!details) return;
-  if (!await termsDialog(side, "Submit change order")) return;
+  if (!await termsDialog(side, "Submit change order", onBehalf)) return;
   try {
     const created = (await post("create", { rfpEntryId, side, description: details.description, cost: details.cost })).changeOrder;
     const failed = await uploadDocuments(created.propertyId, created.id, details.files);
+    if (onBehalf) return recordAcceptanceAndFinish(created.id, onBehalf, failed);
     await done("Change order submitted", submittedText(side, failed));
   } catch (e) {
     fail(e);
@@ -441,7 +470,8 @@ async function propertyAdd(button) {
   }
   const rfpEntryId = await pickTarget(targets);
   if (!rfpEntryId) return;
-  await addChangeOrder("property", rfpEntryId);
+  const target = targets.find((t) => t.rfpEntryId === rfpEntryId);
+  await addChangeOrder("property", rfpEntryId, target && target.recordsOnly ? { contractorName: target.contractorName } : null);
 }
 async function contractorAdd(button) {
   if (button.dataset.coRfpActive !== "true") {
@@ -462,11 +492,13 @@ async function editDraft(row) {
   }
   const details = await detailsDialog("Change order", "Next", view.description, String(view.cost), view.documents || []);
   if (!details) return;
-  if (!await termsDialog(side, "Submit change order")) return;
+  const onBehalf = side === "property" && row.dataset.coRecordsOnly === "true" ? { contractorName: row.dataset.coContractorName || "" } : null;
+  if (!await termsDialog(side, "Submit change order", onBehalf)) return;
   try {
     await post("updateDraft", { id, description: details.description, cost: details.cost });
     const failed = await uploadDocuments(view.propertyId, id, details.files);
     await post("submit", { id });
+    if (onBehalf) return recordAcceptanceAndFinish(id, onBehalf, failed);
     await done("Change order submitted", submittedText(side, failed));
   } catch (e) {
     fail(e);
@@ -476,8 +508,9 @@ function termsRecord(view) {
   const signed = (by) => by ? `Signed by ${esc(by)}` : `<span class="coMuted">Not signed yet</span>`;
   return `<div class="coTermsRecord">${detailRow("Owner's Acknowledgment", signed(view.ownerTermsSignedBy))}${detailRow("Contract Terms", signed(view.contractorTermsSignedBy))}</div>`;
 }
-async function contractorReview(row) {
+async function contractorReview(row, onBehalf = false) {
   const id = row.dataset.coId || "";
+  const who = row.dataset.coContractorName || "The contractor";
   let view;
   try {
     view = (await post("view", { id })).changeOrder;
@@ -489,29 +522,32 @@ async function contractorReview(row) {
   let rejectChosen = false;
   const pick = {};
   const r = await Swal.fire({
-    title: "Review change order",
+    title: onBehalf ? "Record the contractor's response" : "Review change order",
     ...SIZE,
-    html: `<div class="coDetail">${detailRow("Project", esc(view.masterTicket))}${detailRow("Description", esc(view.description))}${detailRow("Additional cost", money(view.cost))}` + docsBlock(docs) + termsRecord(view) + `</div>` + termsBlock(CONTRACTOR_TERMS, "coContractorAck", "I accept these terms") + sideButton("coRejectChange", "Reject this change order"),
+    html: (onBehalf ? `<div class="coTerms">${esc(who)} does not use FacilIQ. Record the answer they gave you to this change order.</div>` : "") + `<div class="coDetail">${detailRow("Project", esc(view.masterTicket))}${detailRow("Description", esc(view.description))}${detailRow("Additional cost", money(view.cost))}` + docsBlock(docs) + termsRecord(view) + `</div>` + termsBlock(CONTRACTOR_TERMS, "coContractorAck", onBehalf ? `${who} accepted these terms` : "I accept these terms") + sideButton("coRejectChange", onBehalf ? `${who} rejected this change order` : "Reject this change order"),
     showCancelButton: true,
-    confirmButtonText: "Accept",
+    confirmButtonText: onBehalf ? "Record acceptance" : "Accept",
     cancelButtonText: "Close",
     customClass: { ...DIALOG_CLASS, confirmButton: "coConfirmGo" },
-    preConfirm: () => requireChecked("coContractorAck", "Please accept the terms to accept the change order"),
+    preConfirm: () => requireChecked("coContractorAck", onBehalf ? "Confirm the contractor accepted the terms" : "Please accept the terms to accept the change order"),
     ...opened(() => {
       wireDocs(pick);
       wireSideButton("coRejectChange", () => rejectChosen = true);
     })
   });
   if (pick.doc) {
-    if (await showDocument(pick.doc)) return contractorReview(row);
+    if (await showDocument(pick.doc)) return contractorReview(row, onBehalf);
     return;
   }
   if (rejectChosen) {
-    const reason = await withReason("Reject change order", "Reject");
+    const reason = await withReason(onBehalf ? "Record the contractor's rejection" : "Reject change order", onBehalf ? "Record rejection" : "Reject");
     if (!reason) return;
     try {
       await post("reject", { id, reason });
-      await done("Change order rejected", "The property has been told why.");
+      await done(
+        onBehalf ? "Rejection recorded" : "Change order rejected",
+        onBehalf ? "The change order is marked rejected by the contractor." : "The property has been told why."
+      );
     } catch (e) {
       fail(e);
     }
@@ -521,26 +557,48 @@ async function contractorReview(row) {
   try {
     const after = await post("accept", { id });
     hideBusy();
-    await Swal.fire({ type: "success", icon: "success", title: "Change order accepted", text: `Status: ${after.changeOrder.statusLabel}`, ...SIZE });
+    await Swal.fire({ type: "success", icon: "success", title: onBehalf ? "Acceptance recorded" : "Change order accepted", text: `Status: ${after.changeOrder.statusLabel}`, ...SIZE });
     showBusy("Refreshing\u2026");
     __spa.reload();
   } catch (e) {
     fail(e);
   }
 }
+function showHistory(rows) {
+  const columns = Object.keys(rows[0]);
+  const cell = (v) => esc(v).replace(/\n/g, "<br>");
+  return Swal.fire({
+    title: "Change History",
+    html: `<table class="table table-striped table-condensed changeHistoryTable"><thead><tr>${columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${columns.map((c) => `<td>${cell(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table>`,
+    width: "800px",
+    showCloseButton: true,
+    showConfirmButton: true,
+    confirmButtonText: "Close",
+    customClass: DIALOG_CLASS
+  });
+}
 async function viewOnly(row) {
   const id = row.dataset.coId || "";
   try {
     const view = (await post("view", { id })).changeOrder;
     const docs = view.documents || [];
+    const history = view.history || [];
+    let historyChosen = false;
     const pick = {};
     await Swal.fire({
       title: "Change order",
       ...SIZE,
-      html: `<div class="coDetail">${detailRow("Project", esc(view.masterTicket))}${detailRow("Status", esc(view.statusLabel))}` + (view.rejectionReason ? detailRow("Reason", esc(view.rejectionReason)) : "") + detailRow("Description", esc(view.description)) + detailRow("Additional cost", money(view.cost)) + docsBlock(docs) + termsRecord(view) + `</div>`,
+      html: `<div class="coDetail">${detailRow("Project", esc(view.masterTicket))}${detailRow("Status", esc(view.statusLabel))}` + (view.rejectionReason ? detailRow("Reason", esc(view.rejectionReason)) : "") + detailRow("Description", esc(view.description)) + detailRow("Additional cost", money(view.cost)) + docsBlock(docs) + termsRecord(view) + `</div>` + (history.length ? sideButton("coViewHistory", "View change history", "coBtn-secondary") : ""),
       confirmButtonText: "Close",
-      ...opened(() => wireDocs(pick))
+      ...opened(() => {
+        wireDocs(pick);
+        wireSideButton("coViewHistory", () => historyChosen = true);
+      })
     });
+    if (historyChosen) {
+      await showHistory(history);
+      return;
+    }
     if (pick.doc && await showDocument(pick.doc)) return viewOnly(row);
   } catch (e) {
     fail(e);
@@ -645,6 +703,8 @@ async function onAction(button) {
     }
     case "review":
       return contractorReview(row);
+    case "recordResponse":
+      return contractorReview(row, true);
     case "view":
       return viewOnly(row);
     default:
@@ -719,8 +779,97 @@ function purgeStaleEmptyDrafts() {
   if (!ids.length) return;
   post("purgeEmpty", { ids: ids.join(",") }).catch((e) => console.warn("change-order cleanup skipped", e));
 }
+function coaPanelFor(strip) {
+  const id = strip.getAttribute("data-co-id") || "";
+  return strip.parentElement?.querySelector(`tr.coaPanelRow[data-co-id="${CSS.escape(id)}"]`) || null;
+}
+function clearChangeOrderBadgeCache() {
+  try {
+    const cache = JSON.parse(sessionStorage.getItem("bs_notif_cache") || "{}");
+    if (cache.pendingApprovals) delete cache.pendingApprovals.changeOrderApproval;
+    sessionStorage.setItem("bs_notif_cache", JSON.stringify(cache));
+  } catch {
+  }
+}
+function openCoDecision(coId, sigId, approved) {
+  const verb = approved ? "approve" : "reject";
+  const sync = () => {
+    const confirm = Swal.getConfirmButton?.();
+    const note = document.getElementById("coaDialogNote");
+    const sign = document.getElementById("coaDialogSign");
+    if (confirm) confirm.disabled = !sign?.checked || !approved && !(note?.value || "").trim();
+  };
+  const onOpen = () => {
+    const note = document.getElementById("coaDialogNote");
+    const sign = document.getElementById("coaDialogSign");
+    note?.addEventListener("input", sync);
+    note?.addEventListener("keydown", (ev) => ev.stopPropagation());
+    sign?.addEventListener("change", sync);
+    sync();
+    note?.focus();
+  };
+  Swal.fire({
+    title: approved ? "Approve change order" : "Reject change order",
+    html: `<div class="coaDialog"><p class="coaDialogSub">${approved ? "Approving passes the change order to the next approver, or approves it at the last step." : "Rejecting ends this change order. Your note is sent with the rejection."}</p><label class="coaDialogLabel" for="coaDialogNote">Note <span>${approved ? "(optional)" : "(required)"}</span></label><textarea id="coaDialogNote" class="coaDialogNote" rows="3"></textarea><label class="coaDialogSign"><input type="checkbox" id="coaDialogSign"> Sign</label></div>`,
+    showCancelButton: true,
+    confirmButtonText: `Sign and ${verb}`,
+    cancelButtonText: "Cancel",
+    confirmButtonColor: approved ? "#16A34A" : "#DC2626",
+    cancelButtonColor: "#5B6B7C",
+    customClass: { popup: `coaSwal ${approved ? "coaSwal-approve" : "coaSwal-reject"}` },
+    focusConfirm: false,
+    onOpen,
+    didOpen: onOpen,
+    preConfirm: () => {
+      const note = document.getElementById("coaDialogNote")?.value.trim() || "";
+      const signed = !!document.getElementById("coaDialogSign")?.checked;
+      if (!signed) {
+        Swal.showValidationMessage("Sign to record your decision.");
+        return false;
+      }
+      if (!approved && !note) {
+        Swal.showValidationMessage("Add a note explaining the rejection.");
+        return false;
+      }
+      return note;
+    }
+  }).then((result) => {
+    if (!result || result.dismiss || result.value === void 0 || result.value === false) return;
+    post("decide", { id: coId, signatureId: sigId, approve: approved ? "true" : "false", notes: String(result.value) }).then(() => {
+      clearChangeOrderBadgeCache();
+      return done(approved ? "Approved" : "Rejected", approved ? "Your sign-off has been recorded." : "The change order has been rejected.");
+    }).catch(fail);
+  });
+}
+function initApprovalPanels() {
+  document.querySelectorAll("tr.coaStrip").forEach((strip) => {
+    const toggle = strip.querySelector("button.coaStripToggle");
+    toggle?.addEventListener("click", () => {
+      const panel = coaPanelFor(strip);
+      if (!panel) return;
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+  document.querySelectorAll("tr.coaPanelRow").forEach((panel) => {
+    panel.addEventListener("click", (e) => {
+      const btn = e.target.closest(".coaApprove, .coaReject");
+      const row = btn?.closest("tr.coaRow-active");
+      if (!btn || !row) return;
+      const coId = panel.getAttribute("data-co-id") || "";
+      const sigId = row.getAttribute("data-sig-id") || "";
+      ensureLibs(false).then(() => openCoDecision(coId, sigId, btn.getAttribute("data-decision") === "true")).catch(fail);
+    });
+  });
+}
 export function initChangeOrders(opts) {
   Object.assign(__spa, opts);
+  try {
+    initApprovalPanels();
+  } catch (e) {
+    console.warn("change-order approval panels failed", e);
+  }
   try {
     purgeStaleEmptyDrafts();
   } catch (e) {

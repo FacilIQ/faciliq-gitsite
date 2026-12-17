@@ -53,6 +53,7 @@ function openDecisionDialog(panel, tr, approved, opts) {
     confirmButtonText: `Sign and ${verb}`,
     cancelButtonText: "Cancel",
     confirmButtonColor: approved ? "#16A34A" : "#DC2626",
+    cancelButtonColor: "#5B6B7C",
     customClass: { popup: `cvSwal ${approved ? "cvSwal-approve" : "cvSwal-reject"}` },
     focusConfirm: false,
     onOpen: () => {

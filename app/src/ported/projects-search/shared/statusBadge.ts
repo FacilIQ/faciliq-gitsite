@@ -99,6 +99,7 @@ const INCIDENT: Record<string, StatusStyle> = keyed([
   [["Submitted"], "submitted", "Submitted"],
   [["Completed"], "workComplete", "Completed"],
   [["Rejected"], "rejected", "Rejected"],
+  [["Cancelled"], "cancelled", "Cancelled"],
 ]);
 
 /** Claims (Claim Status, lib/claims/rules.ts). Light pill = still being worked; solid or red = closed. */
@@ -115,7 +116,7 @@ const CLAIM: Record<string, StatusStyle> = keyed([
   [["Reopened"], "converted", "Reopened"],
   [["Paid"], "paid", "Paid"],
   [["Denied"], "rejected", "Denied"],
-  [["No Action"], "proposed", "No Action"],
+  [["No Further Action Required", "No Action"], "proposed", "No Further Action Required"],
   [["No Coverage"], "rejected", "No Coverage"],
   [["Duplicate"], "proposed", "Duplicate"],
 ]);

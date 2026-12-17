@@ -48,6 +48,11 @@ export interface DecisionDialogState {
   /** A picker is showing (loading or loaded). False when the card has no contractor id or the picker failed. */
   hasPicker: boolean;
   pickerLoaded: boolean;
+  /**
+   * The loaded picker offers contractor contacts. False for a Records only contractor (never emailed):
+   * a rejection then needs no contractor recipient. Omitted = true.
+   */
+  contractorAvailable?: boolean;
 }
 
 /**
@@ -56,8 +61,10 @@ export interface DecisionDialogState {
  */
 export function decisionDialogReady(s: DecisionDialogState): { ready: boolean; needContractor: boolean } {
   const contractorPicked = s.picked.some((v) => v.indexOf("contractor:") === 0);
-  const needContractor = !s.approve && s.hasPicker && !contractorPicked;
-  const shareWithoutPeople = s.share && s.hasPicker && s.picked.length === 0;
+  const noContractorSide = s.contractorAvailable === false;
+  const needContractor = !s.approve && s.hasPicker && !noContractorSide && !contractorPicked;
+  // A rejection always shares; with no contractor side it may reach nobody (the note is kept internally).
+  const shareWithoutPeople = s.share && s.hasPicker && s.picked.length === 0 && !(noContractorSide && !s.approve);
   const ready =
     s.signed && (s.approve || !!s.note.trim()) && !shareWithoutPeople && !needContractor;
   return { ready, needContractor: needContractor && s.pickerLoaded };

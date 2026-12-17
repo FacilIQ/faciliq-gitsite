@@ -37,6 +37,8 @@ export function propertyPageSearch(query: PropertyPageQuery): string {
     filters.cities.length > 0 ||
     filters.states.length > 0 ||
     filters.ownershipEntities.length > 0 ||
+    filters.propertyTypes.length > 0 ||
+    filters.excludedPropertyTypes.length > 0 ||
     filters.managementNames.length > 0 ||
     Boolean(filters.address.trim()) ||
     Boolean(filters.propertyNumber.trim()) ||

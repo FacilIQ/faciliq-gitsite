@@ -30,6 +30,11 @@ export type WorkDateContext = {
   currentYear?: number;
   /** Property Settings choice. Omitted or unknown stays on the 1st. */
   monthDayAnchor?: MonthDayAnchor | string | null;
+  /**
+   * One-org setting (the server sends it). Revenue Add may be dated in a future year as well as the
+   * working year. Omitted keeps every other org on the working year.
+   */
+  revenueFutureYears?: boolean;
 };
 
 export type WorkDateEvent =
@@ -79,14 +84,28 @@ export function projectTypeLabel(projectType: string | null | undefined): string
   return raw;
 }
 
+/**
+ * Revenue Add (`revenueAdd`) is planned ahead, so it may also take a future year.
+ * Some orgs label the same option Value Add.
+ */
+export function isRevenueAdd(projectType: string | null | undefined): boolean {
+  return /^(revenue|value) add\b/i.test(projectTypeLabel(projectType));
+}
+
 export function budgetedCapexHint(): string {
   return "* Budgeted Capex projects can only be scheduled for a future budget year.";
 }
 
 /** "* Solar projects can only be scheduled for this working year." */
-export function workingYearHint(projectType: string | null | undefined): string {
+export function workingYearHint(
+  projectType: string | null | undefined,
+  revenueFutureYears = false,
+): string {
   const label = projectTypeLabel(projectType);
   if (!label) return "";
+  if (revenueFutureYears && isRevenueAdd(label)) {
+    return `* ${label} projects can be scheduled for this working year or a future year.`;
+  }
   return `* ${label} projects can only be scheduled for this working year.`;
 }
 
@@ -341,8 +360,10 @@ export function workingYearLimits(
 
 /**
  * Budgeted Capex can only be dated in a future budget year, so the year select
- * starts at the next one. Everything else is the current working year — on a
- * calendar org that is this calendar year; on a custom-year org the months
+ * starts at the next one. With revenueFutureYears, Revenue Add starts at the current
+ * working year and runs into the future years too. Everything else is the
+ * current working year —
+ * on a calendar org that is this calendar year; on a custom-year org the months
  * after the next budget start belong to next year. A committed year outside
  * the allowed set is kept as an option so historical projects still load.
  */
@@ -353,6 +374,7 @@ export function workDateLimits(opts: {
   committedYear?: string | number | null;
   yearsAhead?: number;
   monthDayAnchor?: MonthDayAnchor | string | null;
+  revenueFutureYears?: boolean;
 }): WorkDateLimits {
   const committed = parseInt(String(opts.committedYear ?? ""), 10);
   const hasCommitted = !Number.isNaN(committed) && committed >= 1900 && committed <= 2100;
@@ -388,6 +410,12 @@ export function workDateLimits(opts: {
     minMonth = working.minMonth;
     maxYear = working.maxYear;
     maxMonth = working.maxMonth;
+    if (opts.revenueFutureYears && isRevenueAdd(opts.projectType)) {
+      maxYear = working.maxYear + (opts.yearsAhead ?? YEARS_AHEAD);
+      maxMonth = 12;
+      years = [];
+      for (let year = minYear; year <= maxYear; year += 1) years.push(year);
+    }
   }
 
   if (hasCommitted && years.indexOf(committed) === -1) {
@@ -408,6 +436,7 @@ export function limitsForContext(
     currentYear: ctx.currentYear ?? new Date().getFullYear(),
     committedYear,
     monthDayAnchor: ctx.monthDayAnchor,
+    revenueFutureYears: ctx.revenueFutureYears,
   });
 }
 
@@ -580,15 +609,17 @@ export function applyWorkDateEvent(
       return seeded;
     }
     if (!ctx.currentYear) return seeded;
-    // Non-Budgeted work is dated in the current working year. Opening an
-    // existing project never rewrites its year. Type-change and empty load
-    // land inside the working window (and snap a too-late month down).
+    // Non-Budgeted work is dated in the current working year (Revenue Add may
+    // also use a future year). Opening an existing project never rewrites its
+    // year. Type-change and empty load land inside that window (and snap a
+    // too-late month down).
     const limits = workDateLimits({
       projectType,
       budgetedMinIso: min,
       currentYear: ctx.currentYear,
       committedYear: seeded.year,
       monthDayAnchor: anchor,
+      revenueFutureYears: ctx.revenueFutureYears,
     });
     if (event.type === "load" && seeded.year) return seeded;
     const y = parseInt(seeded.year, 10);
@@ -609,6 +640,7 @@ export function applyWorkDateEvent(
         budgetedMinIso: min,
         currentYear: ctx.currentYear,
         monthDayAnchor: anchor,
+        revenueFutureYears: ctx.revenueFutureYears,
       });
       const y = parseInt(event.year, 10);
       if (!Number.isNaN(y) && y >= limits.minYear && y <= limits.maxYear) {

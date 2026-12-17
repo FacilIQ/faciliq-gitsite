@@ -4,6 +4,8 @@ import {
   excludedValues,
   readExcluded,
   rememberSelectedLabels,
+  showPropertyTypeFilter,
+  showPreviousOwnershipFilter,
   TEXT_FILTER_FIELDS,
   type ListFilterKey,
   type ProjectFilters,
@@ -24,6 +26,10 @@ export interface ProjectFilterFieldOptions {
   unitOptions: UnitOption[];
   peopleOptions: PersonOption[];
   ownershipOptions: string[];
+  /** Property types on the user's properties. The dropdown shows only when there are two or more. */
+  propertyTypeOptions?: string[];
+  /** Previous Ownership values on the user's properties. The dropdown shows only when there is one. */
+  previousOwnershipOptions?: string[];
   /** Property, ownership, unit, asset, supervisor, and users are still loading as one list. */
   optionsLoading?: boolean;
   /** Project rows are still arriving, so the supervisor list can still grow. */
@@ -75,6 +81,8 @@ export function ProjectFilterFields({
   unitOptions,
   peopleOptions,
   ownershipOptions,
+  propertyTypeOptions = [],
+  previousOwnershipOptions = [],
   optionsLoading = false,
   supervisorOptionsLoading = false,
   onSupervisorsOpen,
@@ -133,6 +141,28 @@ export function ProjectFilterFields({
           emptyMessage="No ownership."
           loading={optionsLoading}
         />
+        {showPreviousOwnershipFilter(previousOwnershipOptions) ? (
+          <CheckboxDropdown
+            id={`${idPrefix}-previous-ownership`}
+            label="Previous ownership"
+            options={previousOwnershipOptions}
+            {...choice("previousOwnerships")}
+            placeholder="All previous ownership"
+            emptyMessage="No previous ownership."
+            loading={optionsLoading}
+          />
+        ) : null}
+        {showPropertyTypeFilter(propertyTypeOptions) ? (
+          <CheckboxDropdown
+            id={`${idPrefix}-property-type`}
+            label="Property type"
+            options={propertyTypeOptions}
+            {...choice("propertyTypes")}
+            placeholder="All property types"
+            emptyMessage="No property types."
+            loading={optionsLoading}
+          />
+        ) : null}
         {coreFieldsOnly ? null : (
           <CheckboxDropdown
             id={`${idPrefix}-unit`}

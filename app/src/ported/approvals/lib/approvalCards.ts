@@ -562,6 +562,10 @@ export function clearBadge(cacheKey: string): void {
   try {
     const cache = JSON.parse(sessionStorage.getItem("bs_notif_cache") || "{}");
     if (cache.pendingApprovals) delete cache.pendingApprovals[cacheKey];
+    // The header trusts the stored red dot (fiqB.pa.<type>) only when it is newer than the user's
+    // own last decision on that type; until the builder's next run it checks live instead.
+    cache.actedAt = cache.actedAt || {};
+    cache.actedAt[cacheKey] = Date.now();
     sessionStorage.setItem("bs_notif_cache", JSON.stringify(cache));
   } catch (e) {
     /* sessionStorage blocked; the badge clears on its own TTL */

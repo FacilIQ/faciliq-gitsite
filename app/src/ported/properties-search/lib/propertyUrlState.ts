@@ -70,6 +70,9 @@ export function readFiltersFromUrl(search = window.location.search): PropertyFil
     cities: readStringList(params, URL_KEYS.city),
     states: readStringList(params, URL_KEYS.state),
     ownershipEntities: readStringList(params, URL_KEYS.ownership),
+    // Property type is not in the link; Remember my filters keeps it.
+    propertyTypes: [],
+    excludedPropertyTypes: [],
     managementNames: readRepeatedParams(params, URL_KEYS.management),
     address: params.get(URL_KEYS.address)?.trim() ?? "",
     propertyNumber: params.get(URL_KEYS.propertyNumber)?.trim() ?? "",
@@ -145,6 +148,8 @@ export function filtersMatchDefault(filters: PropertyFilters): boolean {
     filters.cities.length === 0 &&
     filters.states.length === 0 &&
     filters.ownershipEntities.length === 0 &&
+    filters.propertyTypes.length === 0 &&
+    filters.excludedPropertyTypes.length === 0 &&
     filters.managementNames.length === 0 &&
     !filters.address.trim() &&
     !filters.propertyNumber.trim() &&

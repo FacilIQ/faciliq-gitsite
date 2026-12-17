@@ -30,6 +30,8 @@ export function restorePropertyFilters(saved: unknown): RememberedPropertyFilter
       cities: strings(record.cities),
       states: strings(record.states),
       ownershipEntities: strings(record.ownershipEntities),
+      propertyTypes: strings(record.propertyTypes),
+      excludedPropertyTypes: strings(record.excludedPropertyTypes),
       managementNames: strings(record.managementNames),
       address: text(record.address),
       propertyNumber: text(record.propertyNumber),
@@ -42,13 +44,21 @@ export function restorePropertyFilters(saved: unknown): RememberedPropertyFilter
   };
 }
 
-/** Restored list values that are no longer among the filter's options are dropped silently. */
+/**
+ * Restored list values that are no longer among the filter's options are dropped silently. With
+ * fewer than two property types the dropdown is hidden, so its remembered values go too. A type
+ * list the server cut short may be missing a remembered type, so then types are kept as saved.
+ */
 export function dropStaleFilterValues(filters: PropertyFilters, options: PropertyFilterOptions): PropertyFilters {
+  const types = options.propertyTypes.length >= 2 ? options.propertyTypes : [];
+  const keepType = (values: string[]) => (options.propertyTypesTruncated ? values : keepKnown(values, types));
   return {
     ...filters,
     cities: keepKnown(filters.cities, options.cities),
     states: keepKnown(filters.states, options.states),
     ownershipEntities: keepKnown(filters.ownershipEntities, options.ownershipEntities),
+    propertyTypes: keepType(filters.propertyTypes),
+    excludedPropertyTypes: keepType(filters.excludedPropertyTypes),
     managementNames: keepKnown(filters.managementNames, options.managementNames),
   };
 }

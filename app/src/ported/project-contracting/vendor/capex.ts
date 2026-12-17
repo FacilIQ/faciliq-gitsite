@@ -5,14 +5,21 @@
 const __spa = { reload: () => {} };
 import { cleanHtml } from "../../../lib/safeHtml";
 import { applyStatusBadges } from "./statusBadge";
+import { bootRfpNoteIcons } from "./rfpNoteIcon";
 import { selectContractorsAndContacts, withAgreements } from "./contractorPick";
 import { vendorStatusBadge } from "./vendorPickStatus";
 import { initCompletionPanels, initViewContractPopups } from "./completionPanel";
-import { choosePath, NOT_YET_APPROVED, PATHS, pageAllowsOutsideWork, recordExisting, wireArchiveBid, wireCompleteRecordsOnly, wireDeleteRecorded, wireMarkRecordedSigned, wireLogBid, wireUploadContract, setNextBidPreset } from "./recordExisting";
+import { choosePath, markFiqPopup, pinStandardPopup, NOT_YET_APPROVED, PATHS, pageAllowsOutsideWork, recordExisting, wireArchiveBid, wireCompleteRecordsOnly, wireDeleteRecorded, wireMarkRecordedSigned, wireLogBid, wireUploadContract, setNextBidPreset } from "./recordExisting";
 
 /** Text for an HTML template (names come from records). */
 function escVendorText(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c] as string);
+}
+function throwIfRefused(body) {
+  if (body && body.success === false) throw Object.assign(new Error(String(body.error || "The request was refused.")), { refused: true });
+}
+function refusalText(err, fallback) {
+  return err && err.refused ? err.message : fallback;
 }
 function parseAgreementJson(json) {
   if (json && typeof json === "object") return json;
@@ -274,6 +281,8 @@ function renderContentWithFields(template) {
 }
 const initContractProjectPage = () => {
   document.querySelectorAll("#rfpsTable tbody td[class='Bid documents'] a, .viewRecordedDoc[data-docvalue]").forEach((curDoc) => {
+    const rawHref = curDoc.getAttribute("data-docvalue") || curDoc.getAttribute("href") || "";
+    if (/editdatarecord\.jsp/i.test(rawHref)) return;
     curDoc.removeAttribute("target");
     curDoc.removeAttribute("onclick");
     if (!curDoc.classList.contains("viewRecordedDoc")) curDoc.setAttribute("style", "cursor: pointer;");
@@ -282,8 +291,9 @@ const initContractProjectPage = () => {
       e.stopImmediatePropagation();
       const hrefValue = curDoc.getAttribute("data-docvalue") || curDoc.getAttribute("href");
       if (!hrefValue) return;
+      const docPath = hrefValue.toLowerCase();
       let html = "";
-      if (hrefValue.includes(".docx") || hrefValue.includes(".doc")) {
+      if (docPath.includes(".docx") || docPath.includes(".doc")) {
         Swal.fire({
           title: "Document Viewer",
           html: `<div style="text-align:center;padding:20px;"><div style="font-size:48px;margin-bottom:20px;">\u{1F4C4}</div><p>This file is not in a readily viewable state.</p><p style="color:#666;font-size:.9em;">Would you like to convert it or download the original?</p></div>`,
@@ -309,11 +319,11 @@ const initContractProjectPage = () => {
             document.body.removeChild(link);
           }
         });
-      } else if (hrefValue.includes(".pdf")) {
+      } else if (docPath.includes(".pdf")) {
         html = `<iframe class="pdfView" style="width:100%;padding-bottom:2rem;height:70rem;resize:vertical;" src="/b/inlinepdf${hrefValue}"></iframe>`;
         Swal.fire({ html, showCloseButton: true, showConfirmButton: false, width: "90%", heightAuto: false, customClass: { container: "document-viewer-modal" } });
         document.querySelector(".swal2-popup.swal2-modal.swal2-show")?.classList.add("docSwal");
-      } else if (hrefValue.includes(".jpg") || hrefValue.includes(".jpeg") || hrefValue.includes(".png") || hrefValue.includes(".gif") || hrefValue.includes(".bmp") || hrefValue.includes(".webp")) {
+      } else if (docPath.includes(".jpg") || docPath.includes(".jpeg") || docPath.includes(".png") || docPath.includes(".gif") || docPath.includes(".bmp") || docPath.includes(".webp")) {
         html = `<img class="swalImg" src="${hrefValue}"><br><a href="${hrefValue}">Download Image</a>`;
         Swal.fire({ html, showCloseButton: true, showConfirmButton: false, width: "90%", heightAuto: false, customClass: { container: "document-viewer-modal" } });
       } else {
@@ -346,134 +356,151 @@ const initContractProjectPage = () => {
     });
   });
   document.querySelector("#generateRfpButton")?.addEventListener("click", () => {
+    let rfpDecisions = {};
     selectContractorsAndContacts({
       title: "Select contractors for RFP",
       allowMultiple: true,
-      onComplete: (selectedData) => withAgreements((agreements) => {
-        const dataObject = { Agreements: agreements, Contractors: {} };
-        console.log("RFP - Selected contractors and contacts:", selectedData);
-        const rfpAgreements = Object.entries(dataObject.Agreements).filter(([key, agreement]) => agreement.Type === "rfp");
-        if (rfpAgreements.length === 0) {
-          Swal.fire("No RFP Templates", "No RFP templates are available.", "warning");
-          return;
-        }
-        let html = `<select id="agreementSelect" class="form-control">`;
-        rfpAgreements.forEach(([key, agreementItem]) => {
-          html += `<option value="${escVendorText(agreementItem.ID)}">${escVendorText(agreementItem.Name)}</option>`;
-        });
-        html += `</select>`;
-        Swal.fire({
-          title: "Select an RFP template",
-          html,
-          showCancelButton: true,
-          confirmButtonText: "Next",
-          cancelButtonText: "Cancel",
-          preConfirm: () => {
-            return document.querySelector("#agreementSelect").value;
+      beforeContacts: (picked) => resolveContractorRouting(String(document.querySelector("#generateRfpButton")?.dataset.projectId || ""), "Capex", picked.map((c) => c.contractorId), "rfp").then((decisions) => {
+        if (!decisions) return false;
+        rfpDecisions = decisions;
+        return true;
+      }),
+      onComplete: (selectedData) => {
+        withAgreements((agreements) => {
+          const dataObject = { Agreements: agreements, Contractors: {} };
+          console.log("RFP - Selected contractors and contacts:", selectedData);
+          const rfpAgreements = Object.entries(dataObject.Agreements).filter(([key, agreement]) => agreement.Type === "rfp");
+          if (rfpAgreements.length === 0) {
+            Swal.fire("No RFP Templates", "No RFP templates are available.", "warning");
+            return;
           }
-        }).then((result) => {
-          if (result.value) {
-            const selectedAgreement = dataObject.Agreements[result.value];
-            const template = parseAgreementJson(selectedAgreement.Json);
-            const fieldsHtml = renderContentWithFields(template);
-            Swal.fire({
-              title: `Edit RFP: ${escVendorText(template.templateName)}`,
-              html: fieldsHtml,
-              showCancelButton: true,
-              confirmButtonText: "Create RFP",
-              cancelButtonText: "Cancel",
-              width: "800px",
-              onOpen: () => {
-                const confirmButton = document.querySelector(".swal2-confirm");
-                if (confirmButton) {
-                  confirmButton.disabled = !validateRequiredFields();
-                }
-                document.querySelectorAll(".agreement-field").forEach((field) => {
-                  field.addEventListener("input", () => {
-                    if (confirmButton) {
-                      confirmButton.disabled = !validateRequiredFields();
-                    }
-                  });
-                  field.addEventListener("change", () => {
-                    if (confirmButton) {
-                      confirmButton.disabled = !validateRequiredFields();
-                    }
-                  });
-                });
-              },
-              preConfirm: () => {
-                const fieldValues = {};
-                document.querySelectorAll(".agreement-field").forEach((input) => {
-                  const fieldId = input.dataset.fieldId;
-                  const inputElement = input;
-                  if (inputElement.type === "checkbox") {
-                    fieldValues[fieldId] = inputElement.checked;
-                  } else if (inputElement.tagName === "SELECT" && inputElement.hasAttribute("multiple")) {
-                    const selectElement = inputElement;
-                    fieldValues[fieldId] = Array.from(selectElement.selectedOptions).map((opt) => opt.value);
-                  } else {
-                    fieldValues[fieldId] = inputElement.value;
+          let html = `<select id="agreementSelect" class="form-control">`;
+          rfpAgreements.forEach(([key, agreementItem]) => {
+            html += `<option value="${escVendorText(agreementItem.ID)}">${escVendorText(agreementItem.Name)}</option>`;
+          });
+          html += `</select>`;
+          Swal.fire({
+            title: "Select an RFP template",
+            html,
+            showCancelButton: true,
+            confirmButtonText: "Next",
+            cancelButtonText: "Cancel",
+            preConfirm: () => {
+              return document.querySelector("#agreementSelect").value;
+            }
+          }).then((result) => {
+            if (result.value) {
+              const selectedAgreement = dataObject.Agreements[result.value];
+              const template = parseAgreementJson(selectedAgreement.Json);
+              const fieldsHtml = renderContentWithFields(template);
+              Swal.fire({
+                title: `Edit RFP: ${escVendorText(template.templateName)}`,
+                html: fieldsHtml,
+                showCancelButton: true,
+                confirmButtonText: "Create RFP",
+                cancelButtonText: "Cancel",
+                width: "800px",
+                onOpen: () => {
+                  const confirmButton = document.querySelector(".swal2-confirm");
+                  if (confirmButton) {
+                    confirmButton.disabled = !validateRequiredFields();
                   }
-                });
-                return fieldValues;
-              }
-            }).then((fieldResult) => {
-              if (fieldResult.value) {
-                let contractorListHtml = '<table class="table table-striped table-responsive__table"><tbody>';
-                selectedData.forEach((contractor) => {
-                  contractorListHtml += `<tr><td>${escVendorText(contractor.contractorName)}</td></tr>`;
-                });
-                contractorListHtml += "</tbody></table>";
-                Swal.fire({
-                  title: "Review and Send RFP",
-                  html: `
+                  document.querySelectorAll(".agreement-field").forEach((field) => {
+                    field.addEventListener("input", () => {
+                      if (confirmButton) {
+                        confirmButton.disabled = !validateRequiredFields();
+                      }
+                    });
+                    field.addEventListener("change", () => {
+                      if (confirmButton) {
+                        confirmButton.disabled = !validateRequiredFields();
+                      }
+                    });
+                  });
+                },
+                preConfirm: () => {
+                  const fieldValues = {};
+                  document.querySelectorAll(".agreement-field").forEach((input) => {
+                    const fieldId = input.dataset.fieldId;
+                    const inputElement = input;
+                    if (inputElement.type === "checkbox") {
+                      fieldValues[fieldId] = inputElement.checked;
+                    } else if (inputElement.tagName === "SELECT" && inputElement.hasAttribute("multiple")) {
+                      const selectElement = inputElement;
+                      fieldValues[fieldId] = Array.from(selectElement.selectedOptions).map((opt) => opt.value);
+                    } else {
+                      fieldValues[fieldId] = inputElement.value;
+                    }
+                  });
+                  return fieldValues;
+                }
+              }).then((fieldResult) => {
+                if (fieldResult.value) {
+                  let contractorListHtml = '<table class="table table-striped table-responsive__table"><tbody>';
+                  selectedData.forEach((contractor) => {
+                    contractorListHtml += `<tr><td>${escVendorText(contractor.contractorName)}</td></tr>`;
+                  });
+                  contractorListHtml += "</tbody></table>";
+                  Swal.fire({
+                    title: "Review and Send RFP",
+                    html: `
                         <div>Send <em>${escVendorText(template.templateName)}</em> to contractor${selectedData.length > 1 ? "s" : ""} selected below:</div>
                         <br>
                         ${contractorListHtml}
                       `,
-                  showCancelButton: true,
-                  confirmButtonText: "Send RFP",
-                  cancelButtonText: "Cancel"
-                }).then((reviewResult) => {
-                  if (reviewResult.value) {
-                    const projectID = document.querySelector("#generateRfpButton").dataset.projectId;
-                    const contractorIDs = selectedData.map((c) => c.contractorId).join(",");
-                    const rfpData = {
-                      agreementID: result.value,
-                      agreementName: template.templateName,
-                      projectID,
-                      contractors: selectedData,
-                      fieldValues: fieldResult.value,
-                      projectType: "Capex",
-                      agreementType: "RFP"
-                    };
-                    confirmDiscardIfDirty().then((okToDiscard) => {
-                      if (!okToDiscard) return;
-                      popupWait();
-                      fetch("/b/agreements?action=createContract", {
-                        method: "POST",
-                        headers: {
-                          "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify(rfpData)
-                      }).then((resp) => {
-                        resp.json().then(() => {
-                          closeWait();
-                          Swal.fire("Success!", "RFP created successfully", "success");
-                          reloadRecordPage();
+                    showCancelButton: true,
+                    confirmButtonText: "Send RFP",
+                    cancelButtonText: "Cancel"
+                  }).then((reviewResult) => {
+                    if (reviewResult.value) {
+                      const projectID = document.querySelector("#generateRfpButton").dataset.projectId;
+                      const contractorIDs = selectedData.map((c) => c.contractorId).join(",");
+                      const rfpData = {
+                        agreementID: result.value,
+                        agreementName: template.templateName,
+                        projectID,
+                        contractors: selectedData,
+                        fieldValues: fieldResult.value,
+                        projectType: "Capex",
+                        agreementType: "RFP"
+                      };
+                      confirmDiscardIfDirty().then((okToDiscard) => {
+                        if (!okToDiscard) return;
+                        Promise.resolve(rfpDecisions).then((decisions) => {
+                          if (!decisions) return;
+                          rfpData.contractors = selectedData.map((c) => ({ ...c, ...decisions[c.contractorId] || {} }));
+                          popupWait();
+                          fetch("/b/agreements?action=createContract", {
+                            method: "POST",
+                            headers: {
+                              "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(rfpData)
+                          }).then((resp) => {
+                            return resp.json().then((body) => {
+                              throwIfRefused(body);
+                              closeWait();
+                              if (body && body.success === false) {
+                                Swal.fire("Error", body.error || "Failed to create the RFP. Please try again.", "error");
+                                return;
+                              }
+                              Swal.fire("Success!", "RFP created successfully", "success");
+                              reloadRecordPage();
+                            });
+                          }).catch((err) => {
+                            closeWait();
+                            Swal.fire("Error", refusalText(err, "Failed to create the RFP. Please try again."), "error");
+                          });
                         });
-                      }).catch(() => {
-                        closeWait();
-                        Swal.fire("Error", "Failed to create the RFP. Please try again.", "error");
                       });
-                    });
-                  }
-                });
-              }
-            });
-          }
+                    }
+                  });
+                }
+              });
+            }
+          });
         });
-      })
+      }
     });
   });
   document.querySelector("#generateAssignButton")?.addEventListener("click", () => {
@@ -501,6 +528,11 @@ const initContractProjectPage = () => {
     });
   });
   const toCents = (n) => Math.round(n * 100);
+  const budgetForWorkingTotal = (workingTotal) => {
+    const el = document.querySelector("[data-reallocated-net]");
+    const net = parseFloat(el && el.dataset.reallocatedNet || "0") || 0;
+    return Math.max(0, (toCents(workingTotal) - toCents(net)) / 100);
+  };
   const ceilToCents = (n) => {
     const cents = n * 100;
     const nearest = Math.round(cents);
@@ -541,11 +573,11 @@ const initContractProjectPage = () => {
     );
     return false;
   };
-  function resolveContractorRouting(projectID, projectType, contractorIds) {
+  function resolveContractorRouting(projectID, projectType, contractorIds, kind = "award", presets = {}) {
     return fetch("/b/agreements?action=getContractorProjectRouting", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ projectID, projectType, contractorIds })
+      body: JSON.stringify({ projectID, projectType, contractorIds, forRfp: kind === "rfp" })
     }).then((r) => r.json()).then((payload) => {
       const results = payload && payload.results || [];
       const decisions = {};
@@ -553,10 +585,66 @@ const initContractProjectPage = () => {
         if (i >= results.length) return Promise.resolve(decisions);
         const r = results[i];
         const who = r.contractorName ? `<strong>${escVendorText(r.contractorName)}</strong>` : "This contractor";
+        const reuseVoided = () => {
+          const eligible = r.eligibleProjects || [];
+          if (eligible.length === 0) {
+            decisions[r.contractorId] = { forceNew: true };
+            return step(i + 1);
+          }
+          if (eligible.length === 1) {
+            decisions[r.contractorId] = { targetRfpEntryId: eligible[0].rfpEntryId };
+            return step(i + 1);
+          }
+          const opts = {};
+          eligible.forEach((p) => {
+            const amt = p.bidAmount ? ` \u2014 $${Number(p.bidAmount).toLocaleString()}` : "";
+            opts[p.rfpEntryId] = escVendorText(`${p.label}${amt} (${p.status || "no status"})`);
+          });
+          return Swal.fire({
+            title: "Which project?",
+            input: "select",
+            inputOptions: opts,
+            inputPlaceholder: "Select a contractor project",
+            inputValidator: (v) => v ? null : "Select a contractor project",
+            showCancelButton: true,
+            confirmButtonText: "Use this project"
+          }).then((sel) => {
+            if (!sel.value) return null;
+            decisions[r.contractorId] = { targetRfpEntryId: sel.value };
+            return step(i + 1);
+          });
+        };
         if (r.error) {
           return Swal.fire("Error", `Could not check ${r.contractorName || "this contractor"}: ${r.error}`, "error").then(() => null);
         }
-        if (r.route === "new" || r.route === "attachSilent") return step(i + 1);
+        if (presets[r.contractorId]) {
+          decisions[r.contractorId] = presets[r.contractorId];
+          return step(i + 1);
+        }
+        if (r.route === "new") return step(i + 1);
+        if (r.route === "attachSilent") {
+          if (kind !== "rfp") return step(i + 1);
+          return choosePath("Active RFP already sent", [
+            { value: "void", label: "Void it and send this one", help: "The earlier RFP is cancelled and kept as history, with any bid on it. This one becomes the one they bid on." }
+          ], `${who} already has an active RFP on this project.`).then((picked) => {
+            if (picked !== "void") return null;
+            const open = r.eligibleProjects || [];
+            decisions[r.contractorId] = { voidOpenRfp: true, ...open.length ? { targetRfpEntryId: open[0].rfpEntryId } : {} };
+            return step(i + 1);
+          });
+        }
+        if (r.route === "conflictActive" && kind === "rfp") {
+          return Swal.fire({
+            title: "Already working on this project",
+            html: `<p class="fiqIntro">${who} already has an active contract or assignment on this project. Use a change order for new scope instead of an RFP.</p>`,
+            confirmButtonText: "OK",
+            confirmButtonColor: "#0664BA",
+            onOpen: () => {
+              markFiqPopup();
+              pinStandardPopup();
+            }
+          }).then(() => null);
+        }
         if (r.route === "conflictActive") {
           return Swal.fire({
             title: "Existing active project",
@@ -571,6 +659,11 @@ const initContractProjectPage = () => {
             return step(i + 1);
           });
         }
+        if (kind === "rfp") {
+          const closed = r.eligibleProjects || [];
+          if (closed.length) decisions[r.contractorId] = { targetRfpEntryId: closed[closed.length - 1].rfpEntryId };
+          return step(i + 1);
+        }
         return Swal.fire({
           title: "Previously cancelled project",
           html: `<div style="text-align:left;"><p>${who} has a cancelled contract or assignment on this project.</p><p>Add this to that existing contractor project, or start a new one?</p></div>`,
@@ -579,35 +672,7 @@ const initContractProjectPage = () => {
           confirmButtonText: "Use existing project",
           cancelButtonText: "Create a new project"
         }).then((res) => {
-          if (res.value) {
-            const eligible = r.eligibleProjects || [];
-            if (eligible.length === 0) {
-              decisions[r.contractorId] = { forceNew: true };
-              return step(i + 1);
-            }
-            if (eligible.length === 1) {
-              decisions[r.contractorId] = { targetRfpEntryId: eligible[0].rfpEntryId };
-              return step(i + 1);
-            }
-            const opts = {};
-            eligible.forEach((p) => {
-              const amt = p.bidAmount ? ` \u2014 $${Number(p.bidAmount).toLocaleString()}` : "";
-              opts[p.rfpEntryId] = escVendorText(`${p.label}${amt} (${p.status || "no status"})`);
-            });
-            return Swal.fire({
-              title: "Which project?",
-              input: "select",
-              inputOptions: opts,
-              inputPlaceholder: "Select a contractor project",
-              inputValidator: (v) => v ? null : "Select a contractor project",
-              showCancelButton: true,
-              confirmButtonText: "Use this project"
-            }).then((sel) => {
-              if (!sel.value) return null;
-              decisions[r.contractorId] = { targetRfpEntryId: sel.value };
-              return step(i + 1);
-            });
-          }
+          if (res.value) return reuseVoided();
           if (res.dismiss === "cancel") {
             decisions[r.contractorId] = { forceNew: true };
             return step(i + 1);
@@ -744,9 +809,10 @@ const initContractProjectPage = () => {
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify(isPreApproval ? { ...assignmentData, persist: true } : { ...assignmentData, ...routing })
+          body: JSON.stringify(isPreApproval ? { ...assignmentData, persist: true, ...ctx.targetRfpEntryId ? { targetRfpEntryId: ctx.targetRfpEntryId } : {} } : { ...assignmentData, ...routing })
         }).then((resp) => {
-          return resp.json().then(() => {
+          return resp.json().then((body) => {
+            throwIfRefused(body);
             closeWait();
             Swal.fire(
               isPreApproval ? "Pre-Assigned!" : "Assigned!",
@@ -755,9 +821,9 @@ const initContractProjectPage = () => {
             );
             reloadRecordPage();
           });
-        }).catch(() => {
+        }).catch((err) => {
           closeWait();
-          Swal.fire("Error", isPreApproval ? "Failed to stage pre-assignment" : "Failed to assign project", "error");
+          Swal.fire("Error", refusalText(err, isPreApproval ? "Failed to stage pre-assignment" : "Failed to assign project"), "error");
         });
       };
       const proceedWithAssign = () => {
@@ -765,7 +831,7 @@ const initContractProjectPage = () => {
           postAssign({});
           return;
         }
-        resolveContractorRouting(projectID, "Capex", [contractorID]).then((decisions) => {
+        resolveContractorRouting(projectID, "Capex", [contractorID], "award", ctx.targetRfpEntryId ? { [contractorID]: { targetRfpEntryId: ctx.targetRfpEntryId } } : {}).then((decisions) => {
           if (!decisions) return;
           postAssign(decisions[contractorID] || {});
         });
@@ -788,7 +854,7 @@ const initContractProjectPage = () => {
             fetch("/b/agreements?action=raiseCostEstimate", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ projectID, projectType: "Capex", typeOfProject, newAmount: newTotal, persist: true })
+              body: JSON.stringify({ projectID, projectType: "Capex", typeOfProject, newAmount: budgetForWorkingTotal(newTotal), persist: true })
             }).then((resp) => resp.json()).then(() => {
               closeWait();
               proceedWithAssign();
@@ -951,7 +1017,8 @@ const initContractProjectPage = () => {
               },
               body: JSON.stringify(internalData)
             }).then((resp) => {
-              resp.json().then(() => {
+              return resp.json().then((body) => {
+                throwIfRefused(body);
                 closeWait();
                 Swal.fire("Created!", "Assigned to your maintenance tech", "success");
                 reloadRecordPage();
@@ -959,7 +1026,7 @@ const initContractProjectPage = () => {
             }).catch((err) => {
               closeWait();
               console.error("Internal assignment error:", err);
-              Swal.fire("Error", "Failed to create internal action item", "error");
+              Swal.fire("Error", refusalText(err, "Failed to create internal action item"), "error");
             });
           });
         }
@@ -1143,21 +1210,22 @@ const initContractProjectPage = () => {
     if (!cancelVendorBtn) return;
     const rfpId = cancelVendorBtn.dataset.rfpId;
     const projectID = cancelVendorBtn.dataset.projectId;
+    const agreementId = cancelVendorBtn.dataset.agreementId || void 0;
     const defaultReason = cancelVendorBtn.dataset.defaultReason || "";
     const mode = cancelVendorBtn.dataset.mode === "reject" ? "reject" : "cancel";
     const isReject = mode === "reject";
     Swal.fire({
-      title: isReject ? "Reject Bid" : "Cancel Vendor",
+      title: isReject ? "Reject Bid" : agreementId ? "Cancel Contract" : "Cancel Vendor",
       html: `
         <div style="text-align:left;">
-          <p>${isReject ? "This will reject this contractor's bid and notify the contractor by email." : "This will cancel this vendor's assignment/contract and notify the contractor by email."}</p>
+          <p>${isReject ? "This will reject this contractor's bid and notify the contractor by email." : agreementId ? "This will cancel this contract and notify the contractor by email. Their other active contracts on this project are not affected." : "This will cancel this vendor's assignment/contract and notify the contractor by email."}</p>
           <label for="cancelVendorReason">${isReject ? "Reason for rejection" : "Reason for cancellation"} <span style="color:red;">*</span></label>
           <textarea id="cancelVendorReason" class="form-control" rows="4" style="width:100%;margin-top:5px;" placeholder="Enter a reason...">${defaultReason}</textarea>
         </div>
       `,
       type: "warning",
       showCancelButton: true,
-      confirmButtonText: isReject ? "Yes, Reject Bid" : "Yes, Cancel Vendor",
+      confirmButtonText: isReject ? "Yes, Reject Bid" : agreementId ? "Yes, Cancel Contract" : "Yes, Cancel Vendor",
       cancelButtonText: "Back",
       preConfirm: () => {
         const reason = document.getElementById("cancelVendorReason").value.trim();
@@ -1174,11 +1242,11 @@ const initContractProjectPage = () => {
         fetch("/b/agreements?action=cancelVendor", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rfpId, projectID, projectType: "Capex", reason, mode })
+          body: JSON.stringify({ rfpId, projectID, projectType: "Capex", reason, mode, agreementId })
         }).then((resp) => resp.json()).then((data) => {
           closeWait();
           if (data && data.success) {
-            Swal.fire(isReject ? "Rejected" : "Cancelled", isReject ? "The bid has been rejected." : "The vendor has been cancelled.", "success");
+            Swal.fire(isReject ? "Rejected" : "Cancelled", isReject ? "The bid has been rejected." : agreementId ? "The contract has been cancelled." : "The vendor has been cancelled.", "success");
             rederiveAndSelfSave();
           } else {
             Swal.fire("Error", data && data.error || (isReject ? "Failed to reject bid. Please try again." : "Failed to cancel vendor. Please try again."), "error");
@@ -1190,6 +1258,7 @@ const initContractProjectPage = () => {
       }
     });
   });
+  bootRfpNoteIcons();
   document.addEventListener("click", (e) => {
     const target = e.target;
     const acceptBtn = target.closest(".acceptBidButton");
@@ -1201,7 +1270,8 @@ const initContractProjectPage = () => {
       requireNte: acceptBtn.dataset.requireNte === "true",
       isPreApproval: acceptBtn.dataset.preApproval === "true",
       typeOfProject: acceptBtn.dataset.typeOfProject || "",
-      runningTotalBase: parseFloat(acceptBtn.dataset.runningTotalBase || "0") || 0
+      runningTotalBase: parseFloat(acceptBtn.dataset.runningTotalBase || "0") || 0,
+      targetRfpEntryId: acceptBtn.dataset.rfpEntryId || void 0
     };
     if (!contractorId) {
       Swal.fire("Error", "Missing contractor information for this bid.", "error");
@@ -1484,16 +1554,17 @@ const initContractProjectPage = () => {
                     headers: {
                       "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({ ...preContractData, persist: true })
+                    body: JSON.stringify({ ...preContractData, contractors: ctx.targetRfpEntryId && selectedData.length === 1 ? selectedData.map((c) => ({ ...c, targetRfpEntryId: ctx.targetRfpEntryId })) : selectedData, persist: true })
                   }).then((resp) => {
-                    resp.json().then(() => {
+                    return resp.json().then((body) => {
+                      throwIfRefused(body);
                       closeWait();
                       Swal.fire("Success!", "Contract staged; it will be applied on approval", "success");
                       reloadRecordPage();
                     });
-                  }).catch(() => {
+                  }).catch((err) => {
                     closeWait();
-                    Swal.fire("Error", "Failed to stage pre-contract", "error");
+                    Swal.fire("Error", refusalText(err, "Failed to stage pre-contract"), "error");
                   });
                 };
                 const newTotal = (toCents(runningTotalBase) + toCents(amount) * selectedData.length) / 100;
@@ -1515,7 +1586,7 @@ const initContractProjectPage = () => {
                       fetch("/b/agreements?action=raiseCostEstimate", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ projectID, projectType: "Capex", typeOfProject, newAmount: newTotal, persist: true })
+                        body: JSON.stringify({ projectID, projectType: "Capex", typeOfProject, newAmount: budgetForWorkingTotal(newTotal), persist: true })
                       }).then((resp) => resp.json()).then(() => {
                         closeWait();
                         proceedWithPreContract();
@@ -1557,7 +1628,9 @@ const initContractProjectPage = () => {
                     resolveContractorRouting(
                       projectID,
                       "Capex",
-                      selectedData.map((c) => c.contractorId)
+                      selectedData.map((c) => c.contractorId),
+                      "award",
+                      ctx.targetRfpEntryId && selectedData.length === 1 ? { [selectedData[0].contractorId]: { targetRfpEntryId: ctx.targetRfpEntryId } } : {}
                     ).then(
                       (decisions) => decisions && confirmContractAmountChange(
                         template,
@@ -1580,14 +1653,15 @@ const initContractProjectPage = () => {
                         },
                         body: JSON.stringify(contractData)
                       }).then((resp) => {
-                        return resp.json().then(() => {
+                        return resp.json().then((body) => {
+                          throwIfRefused(body);
                           closeWait();
                           Swal.fire("Success!", "Contract created successfully", "success");
                           reloadRecordPage();
                         });
-                      }).catch(() => {
+                      }).catch((err) => {
                         closeWait();
-                        Swal.fire("Error", "Failed to create the contract. Please try again.", "error");
+                        Swal.fire("Error", refusalText(err, "Failed to create the contract. Please try again."), "error");
                       });
                     });
                   });

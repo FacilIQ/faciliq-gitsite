@@ -18,6 +18,7 @@ export const TOGGLEABLE_COLUMN_KEYS = [
   "createdBy",
   "propertyName",
   "propertyNumber",
+  "propertyType",
   "unit",
   "supervisor",
   "asset",

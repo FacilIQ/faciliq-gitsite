@@ -7,6 +7,8 @@ export interface PropertyFilters {
   cities: string[];
   states: string[];
   ownershipEntities: string[];
+  propertyTypes: string[];
+  excludedPropertyTypes: string[];
   managementNames: string[];
   address: string;
   propertyNumber: string;
@@ -18,6 +20,8 @@ export const EMPTY_PROPERTY_FILTERS: PropertyFilters = {
   cities: [],
   states: [],
   ownershipEntities: [],
+  propertyTypes: [],
+  excludedPropertyTypes: [],
   managementNames: [],
   address: "",
   propertyNumber: "",
@@ -33,6 +37,24 @@ export interface PropertyFilterChip {
 
 function includesTerm(value: string | null | undefined, term: string): boolean {
   return (value ?? "").toLowerCase().includes(term.toLowerCase());
+}
+
+/**
+ * The Property type dropdown shows only when there is a choice to make: two or more types in
+ * scope. It stays while a type filter is still set, so an active filter is never hidden, and
+ * when the server's type list was cut short (`truncated`), so a large org never loses it.
+ */
+export function showPropertyTypeFilter(
+  options: readonly string[],
+  filters: PropertyFilters,
+  truncated = false,
+): boolean {
+  return (
+    truncated ||
+    options.length >= 2 ||
+    filters.propertyTypes.length > 0 ||
+    filters.excludedPropertyTypes.length > 0
+  );
 }
 
 export function applyPropertyFilters(
@@ -55,6 +77,9 @@ export function applyPropertyFilters(
     if (filters.ownershipEntities.length > 0 && !filters.ownershipEntities.includes(ownership)) {
       return false;
     }
+    const propertyType = row.propertyType?.trim() ?? "";
+    if (filters.propertyTypes.length > 0 && !filters.propertyTypes.includes(propertyType)) return false;
+    if (filters.excludedPropertyTypes.includes(propertyType)) return false;
     if (
       filters.managementNames.length > 0 &&
       !filters.managementNames.some((name) => management.includes(name))
@@ -75,6 +100,8 @@ export function countActivePropertyFilters(filters: PropertyFilters): number {
   if (filters.cities.length > 0) count += 1;
   if (filters.states.length > 0) count += 1;
   if (filters.ownershipEntities.length > 0) count += 1;
+  if (filters.propertyTypes.length > 0) count += 1;
+  if (filters.excludedPropertyTypes.length > 0) count += 1;
   if (filters.managementNames.length > 0) count += 1;
   if (filters.address.trim()) count += 1;
   if (filters.propertyNumber.trim()) count += 1;
@@ -119,6 +146,22 @@ export function buildPropertyFilterChips(filters: PropertyFilters): PropertyFilt
       id: "ownershipEntities",
       label,
       onRemove: (current) => ({ ...current, ownershipEntities: [] }),
+    });
+  }
+
+  if (filters.propertyTypes.length > 0) {
+    chips.push({
+      id: "propertyTypes",
+      label: `Property type: ${filters.propertyTypes.join(", ")}`,
+      onRemove: (current) => ({ ...current, propertyTypes: [] }),
+    });
+  }
+
+  if (filters.excludedPropertyTypes.length > 0) {
+    chips.push({
+      id: "excludedPropertyTypes",
+      label: `Property type: not ${filters.excludedPropertyTypes.join(", ")}`,
+      onRemove: (current) => ({ ...current, excludedPropertyTypes: [] }),
     });
   }
 
@@ -179,10 +222,17 @@ export function buildPropertyFilterChips(filters: PropertyFilters): PropertyFilt
 
 export function collectFilterOptions(
   rows: PropertyTableRow[],
-): { cities: string[]; states: string[]; ownershipEntities: string[]; managementNames: string[] } {
+): {
+  cities: string[];
+  states: string[];
+  ownershipEntities: string[];
+  propertyTypes: string[];
+  managementNames: string[];
+} {
   const cities = new Set<string>();
   const states = new Set<string>();
   const ownershipEntities = new Set<string>();
+  const propertyTypes = new Set<string>();
   const managementNames = new Set<string>();
 
   for (const row of rows) {
@@ -192,6 +242,8 @@ export function collectFilterOptions(
     if (city) cities.add(city);
     if (state) states.add(state);
     if (usableDisplayText(ownership)) ownershipEntities.add(ownership);
+    const propertyType = row.propertyType?.trim();
+    if (usableDisplayText(propertyType)) propertyTypes.add(propertyType);
     const names = Array.isArray(row.managementNames) ? row.managementNames : [];
     for (const name of names) {
       const trimmed = name?.trim();
@@ -203,6 +255,7 @@ export function collectFilterOptions(
     cities: [...cities].sort((a, b) => a.localeCompare(b)),
     states: [...states].sort((a, b) => a.localeCompare(b)),
     ownershipEntities: [...ownershipEntities].sort((a, b) => a.localeCompare(b)),
+    propertyTypes: [...propertyTypes].sort((a, b) => a.localeCompare(b)),
     managementNames: [...managementNames].sort((a, b) => a.localeCompare(b)),
   };
 }

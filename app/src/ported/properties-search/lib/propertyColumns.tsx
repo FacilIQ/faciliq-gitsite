@@ -62,6 +62,7 @@ export const PROPERTY_COLUMN_WIDTHS = {
   photoThumbnailUrl: "112px",
   name: "260px",
   propertyNumber: "120px",
+  propertyType: "200px",
   address: "200px",
   city: "200px",
   propertyContact: "200px",
@@ -101,6 +102,10 @@ export function buildPropertyColumns(
     fixedColumn("propertyNumber", {
       label: "Property #",
       render: (row) => displayValue(row.propertyNumber),
+    }),
+    fixedColumn("propertyType", {
+      label: "Property type",
+      render: (row) => displayValue(row.propertyType),
     }),
     fixedColumn("address", {
       label: "Address",

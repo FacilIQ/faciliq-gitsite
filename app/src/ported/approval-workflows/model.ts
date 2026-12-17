@@ -32,15 +32,25 @@ export const MODULE_LABELS: Record<WorkflowModule, string> = {
   incidents: "Incident reports",
 };
 
-/** One level of the regular (org-flow) ladder. Every eligible person on every listed unit head signs. */
-export interface Level {
+/**
+ * How a step with several eligible people completes false / absent =
+ * All must approve: every eligible person signs (today's behavior, and every existing step's
+ * default). true = Any one can approve: the first approval completes the step and the others'
+ * pending approvals are removed. A rejection by anyone rejects, either way.
+ */
+export interface StepApproval {
+  anyOne?: boolean;
+}
+
+/** One level of the regular (org-flow) ladder. Every eligible person on every listed unit head signs, unless anyOne. */
+export interface Level extends StepApproval {
   unitHeadIds: string[];
   /** Applies at or above this amount (project cost, or the change-order amount on the CO ladder). */
   bottom: number;
 }
 
 /** A final approver, signed after the regular levels, lowest sort order first (as today). */
-export interface FinalApprover {
+export interface FinalApprover extends StepApproval {
   unitHeadIds: string[];
   sortOrder: number;
   /** Applies only to projects at or above this amount; null = every project. */
@@ -74,7 +84,23 @@ export interface WorkflowConfig {
   scope: WorkflowScope;
   entityIds: string[];
   types: Record<string, TypeFlow>;
+  /**
+   * Asset-group workflows, keyed by Asset Groups entry id. Same shape as a
+   * project type. The group's own "exclude normal flow" setting decides whether its ladder
+   * replaces the project type's approvers or is added to them (see approvalRouting.ts).
+   */
+  groups: Record<string, TypeFlow>;
   steps: Step[];
+}
+
+/** An Asset Groups entry as the editor shows it. */
+export interface AssetGroupInfo {
+  id: string;
+  name: string;
+  active: boolean;
+  /** true = replaces the project type's approvers; false = added to them. */
+  excludeNormalFlow: boolean;
+  appliesTo: "capex" | "rm" | "both";
 }
 
 // ---- reading ------------------------------------------------------------------------------------
@@ -102,7 +128,7 @@ export function emptyTypeFlow(): TypeFlow {
 export function emptyConfig(): WorkflowConfig {
   const types: Record<string, TypeFlow> = {};
   for (const t of PROJECT_TYPES) types[t.key] = emptyTypeFlow();
-  return { v: 1, module: "projects", scope: "entities", entityIds: [], types, steps: [] };
+  return { v: 1, module: "projects", scope: "entities", entityIds: [], types, groups: {}, steps: [] };
 }
 
 function readLevels(raw: unknown): Level[] {
@@ -110,6 +136,7 @@ function readLevels(raw: unknown): Level[] {
   return raw.map((l: any) => ({
     unitHeadIds: ids(l?.unitHeadIds),
     bottom: Math.max(0, num(l?.bottom) ?? 0),
+    ...(l?.anyOne === true ? { anyOne: true } : {}),
   }));
 }
 
@@ -119,7 +146,19 @@ function readFinals(raw: unknown): FinalApprover[] {
     unitHeadIds: ids(f?.unitHeadIds),
     sortOrder: num(f?.sortOrder) ?? i + 1,
     minAmount: num(f?.minAmount),
+    ...(f?.anyOne === true ? { anyOne: true } : {}),
   }));
+}
+
+function readTypeFlow(tf: any): TypeFlow | null {
+  if (!tf || typeof tf !== "object") return null;
+  const co = tf.co && typeof tf.co === "object" ? tf.co : {};
+  return normalizeLevels({
+    enabled: tf.enabled === true,
+    levels: readLevels(tf.levels),
+    finals: readFinals(tf.finals),
+    co: { enabled: co.enabled === true, levels: readLevels(co.levels), finals: readFinals(co.finals) },
+  });
 }
 
 /** Parses the memo. Anything unreadable becomes an empty workflow, never a throw. */
@@ -137,15 +176,14 @@ export function parseConfig(raw: string | null | undefined): WorkflowConfig {
   cfg.entityIds = ids(doc.entityIds);
   const types = doc.types && typeof doc.types === "object" ? doc.types : {};
   for (const t of PROJECT_TYPES) {
-    const tf = types[t.key];
-    if (!tf || typeof tf !== "object") continue;
-    const co = tf.co && typeof tf.co === "object" ? tf.co : {};
-    cfg.types[t.key] = normalizeLevels({
-      enabled: tf.enabled === true,
-      levels: readLevels(tf.levels),
-      finals: readFinals(tf.finals),
-      co: { enabled: co.enabled === true, levels: readLevels(co.levels), finals: readFinals(co.finals) },
-    });
+    const tf = readTypeFlow(types[t.key]);
+    if (tf) cfg.types[t.key] = tf;
+  }
+  const groups = doc.groups && typeof doc.groups === "object" && !Array.isArray(doc.groups) ? doc.groups : {};
+  for (const [id, raw] of Object.entries(groups)) {
+    const key = String(id).trim();
+    const gf = readTypeFlow(raw);
+    if (key && gf) cfg.groups[key] = gf;
   }
   cfg.steps = Array.isArray(doc.steps) ? doc.steps.map((s: any) => ({ unitHeadIds: ids(s?.unitHeadIds) })) : [];
   return cfg;
@@ -286,8 +324,7 @@ export function unitHeadIdsIn(cfg: WorkflowConfig): string[] {
   const out = new Set<string>();
   const add = (list: string[]) => list.forEach((id) => out.add(id));
   if (cfg.module === "projects") {
-    for (const t of PROJECT_TYPES) {
-      const tf = cfg.types[t.key];
+    for (const tf of [...PROJECT_TYPES.map((t) => cfg.types[t.key]), ...Object.values(cfg.groups)]) {
       if (!tf || !tf.enabled) continue;
       tf.levels.forEach((l) => add(l.unitHeadIds));
       tf.finals.forEach((f) => add(f.unitHeadIds));
@@ -340,10 +377,12 @@ export function removeUnitHead(cfg: WorkflowConfig, unitHeadId: string): Workflo
     return out;
   };
   for (const [key, tf] of Object.entries(cfg.types)) types[key] = { ...strip(tf), co: strip(tf.co) };
+  const groups: Record<string, TypeFlow> = {};
+  for (const [key, gf] of Object.entries(cfg.groups)) groups[key] = { ...strip(gf), co: strip(gf.co) };
   const steps = cfg.steps
     .map((s) => ({ unitHeadIds: s.unitHeadIds.filter((id) => id !== unitHeadId) }))
     .filter((s) => s.unitHeadIds.length);
-  return { ...cfg, types, steps };
+  return { ...cfg, types, groups, steps };
 }
 
 // ---- routing (phase 2) --------------------------------------------------------------------------
@@ -372,6 +411,8 @@ export interface WorkflowRoleSettings {
   coThreshold: number | null;
   sortOrder: number | null;
   finalMinAmount: number | null;
+  /** The step's "Any one can approve" setting (StepApproval). */
+  anyOne: boolean;
 }
 
 /** One workflow role: a unit head with the settings of the level or final approver it sits in. */
@@ -401,11 +442,66 @@ export function workflowCovers(cfg: WorkflowConfig, propertyEntityIds: string[])
  * "Use this workflow" and saving, or removing a type's last unit head, falls back to the old flow
  * instead of auto-approving every item of that type (senior review, 2026-11-20).
  */
-function ladderFor(cfg: WorkflowConfig, typeKey: string, isChangeOrder: boolean): Ladder | null {
-  const type = cfg.types[typeKey];
-  if (!type || !type.enabled) return null;
-  const ladder = isChangeOrder ? (type.co.enabled ? type.co : null) : type;
+function flowLadder(flow: TypeFlow | undefined, isChangeOrder: boolean): Ladder | null {
+  if (!flow || !flow.enabled) return null;
+  const ladder = isChangeOrder ? (flow.co.enabled ? flow.co : null) : flow;
   return ladder && ladder.levels.length + ladder.finals.length > 0 ? ladder : null;
+}
+
+function ladderFor(cfg: WorkflowConfig, typeKey: string, isChangeOrder: boolean): Ladder | null {
+  return flowLadder(cfg.types[typeKey], isChangeOrder);
+}
+
+/**
+ * Active Capex/R&M workflows that cover the property, in the order they apply: ownership-entity
+ * workflows first, then org-wide; by name within each.
+ */
+function coveringWorkflows(workflows: StoredWorkflow[], propertyEntityIds: string[]): { wf: StoredWorkflow; cfg: WorkflowConfig }[] {
+  const candidates = workflows
+    .filter((wf) => wf.active)
+    .map((wf) => ({ wf, cfg: parseConfig(wf.json) }))
+    .filter(({ cfg }) => cfg.module === "projects" && workflowCovers(cfg, propertyEntityIds))
+    .sort((a, b) => a.wf.name.localeCompare(b.wf.name));
+  return [...candidates.filter(({ cfg }) => cfg.scope === "entities"), ...candidates.filter(({ cfg }) => cfg.scope === "orgWide")];
+}
+
+/** Levels become org-flow roles, final approvers final-approver roles; one role per unit head. */
+function ladderRoles(wf: StoredWorkflow, flow: Ladder, isChangeOrder: boolean): WorkflowRole[] {
+  const roles: WorkflowRole[] = [];
+  const push = (unitHeadId: string, settings: WorkflowRoleSettings) =>
+    roles.push({ workflowId: wf.id, workflowName: wf.name, unitHeadId, settings });
+  for (const level of flow.levels) {
+    for (const uh of level.unitHeadIds) {
+      push(uh, { approve: true, flowType: "orgFlow", threshold: level.bottom, coThreshold: isChangeOrder ? level.bottom : null, sortOrder: null, finalMinAmount: null, anyOne: level.anyOne === true });
+    }
+  }
+  for (const fin of flow.finals) {
+    for (const uh of fin.unitHeadIds) {
+      push(uh, { approve: true, flowType: "finalApprover", threshold: null, coThreshold: null, sortOrder: fin.sortOrder, finalMinAmount: fin.minAmount, anyOne: fin.anyOne === true });
+    }
+  }
+  return roles;
+}
+
+/**
+ * The roles an asset group gets from the workflows covering this property, or null when no
+ * covering workflow has that group turned on with a set-up ladder. Null means off where a workflow
+ * routes the project type, and the Unit Heads asset-group settings where the Unit Heads flow does
+ * (see groupsThatApply in approvalRouting.ts). Same precedence as project
+ * types: entity workflow first, then org-wide. A change order uses the group's change-order
+ * ladder; without one, null.
+ */
+export function workflowGroupRoles(
+  workflows: StoredWorkflow[],
+  groupId: string,
+  propertyEntityIds: string[],
+  isChangeOrder = false,
+): WorkflowRole[] | null {
+  for (const { wf, cfg } of coveringWorkflows(workflows, propertyEntityIds)) {
+    const ladder = flowLadder(cfg.groups[groupId], isChangeOrder);
+    if (ladder) return ladderRoles(wf, ladder, isChangeOrder);
+  }
+  return null;
 }
 
 /**
@@ -422,17 +518,9 @@ export function selectWorkflow(
   propertyEntityIds: string[],
   isChangeOrder = false,
 ): { workflow: StoredWorkflow; ladder: Ladder } | null {
-  const candidates = workflows
-    .filter((wf) => wf.active)
-    .map((wf) => ({ wf, cfg: parseConfig(wf.json) }))
-    .filter(({ cfg }) => cfg.module === "projects")
-    .sort((a, b) => a.wf.name.localeCompare(b.wf.name));
-  for (const scope of ["entities", "orgWide"] as const) {
-    for (const { wf, cfg } of candidates) {
-      if (cfg.scope !== scope || !workflowCovers(cfg, propertyEntityIds)) continue;
-      const ladder = ladderFor(cfg, typeKey, isChangeOrder);
-      if (ladder) return { workflow: wf, ladder };
-    }
+  for (const { wf, cfg } of coveringWorkflows(workflows, propertyEntityIds)) {
+    const ladder = ladderFor(cfg, typeKey, isChangeOrder);
+    if (ladder) return { workflow: wf, ladder };
   }
   return null;
 }
@@ -452,24 +540,7 @@ export function workflowRoles(
 ): WorkflowRole[] | null {
   const picked = selectWorkflow(workflows, typeKey, propertyEntityIds, isChangeOrder);
   if (!picked) return null;
-  const roles: WorkflowRole[] = [];
-  {
-    const wf = picked.workflow;
-    const flow = picked.ladder;
-    const push = (unitHeadId: string, settings: WorkflowRoleSettings) =>
-      roles.push({ workflowId: wf.id, workflowName: wf.name, unitHeadId, settings });
-    for (const level of flow.levels) {
-      for (const uh of level.unitHeadIds) {
-        push(uh, { approve: true, flowType: "orgFlow", threshold: level.bottom, coThreshold: isChangeOrder ? level.bottom : null, sortOrder: null, finalMinAmount: null });
-      }
-    }
-    for (const fin of flow.finals) {
-      for (const uh of fin.unitHeadIds) {
-        push(uh, { approve: true, flowType: "finalApprover", threshold: null, coThreshold: null, sortOrder: fin.sortOrder, finalMinAmount: fin.minAmount });
-      }
-    }
-  }
-  return roles;
+  return ladderRoles(picked.workflow, picked.ladder, isChangeOrder);
 }
 
 // ---- one workflow per entity per kind (editor) ----------------------------------------------------
@@ -571,7 +642,7 @@ function listNames(names: string[]): string {
  * property). Routing skips such a role at those properties. Invoices and incident reports are
  * checked against their own Full Access rule later; for now only Capex/R&M levels are checked.
  */
-export function coverageWarnings(cfg: WorkflowConfig, data: CoverageData, unitHeadName: (id: string) => string): string[] {
+export function coverageWarnings(cfg: WorkflowConfig, data: CoverageData, unitHeadName: (id: string) => string, groups: AssetGroupInfo[] = []): string[] {
   if (cfg.module !== "projects") return [];
   const props = coveredProperties(cfg, data);
   if (!props.length) return [];
@@ -589,17 +660,28 @@ export function coverageWarnings(cfg: WorkflowConfig, data: CoverageData, unitHe
         : `${label} (${who}): nobody with ${access} Full Access covers ${missing.length} of ${props.length} properties (${listNames(missing.map((m) => m.name))}). It is skipped there.`,
     );
   };
-  for (const t of PROJECT_TYPES) {
-    const tf = cfg.types[t.key];
-    if (!tf?.enabled) continue;
-    tf.levels.forEach((l, i) => check(`${t.label} level ${i + 1}`, l.unitHeadIds, t.domain));
-    tf.finals.forEach((f, i) => check(`${t.label} final approver ${i + 1}`, f.unitHeadIds, t.domain));
-    if (tf.co.enabled) {
-      tf.co.levels.forEach((l, i) => check(`${t.label} change orders level ${i + 1}`, l.unitHeadIds, t.domain));
-      tf.co.finals.forEach((f, i) => check(`${t.label} change orders final approver ${i + 1}`, f.unitHeadIds, t.domain));
+  const checkFlow = (label: string, tf: TypeFlow | undefined, domains: ("capex" | "rm")[]) => {
+    if (!tf?.enabled) return;
+    for (const domain of domains) {
+      const suffix = domains.length > 1 ? (domain === "capex" ? " (CapEx)" : " (R&M)") : "";
+      tf.levels.forEach((l, i) => check(`${label} level ${i + 1}${suffix}`, l.unitHeadIds, domain));
+      tf.finals.forEach((f, i) => check(`${label} final approver ${i + 1}${suffix}`, f.unitHeadIds, domain));
+      if (tf.co.enabled) {
+        tf.co.levels.forEach((l, i) => check(`${label} change orders level ${i + 1}${suffix}`, l.unitHeadIds, domain));
+        tf.co.finals.forEach((f, i) => check(`${label} change orders final approver ${i + 1}${suffix}`, f.unitHeadIds, domain));
+      }
     }
+  };
+  for (const t of PROJECT_TYPES) checkFlow(t.label, cfg.types[t.key], [t.domain]);
+  for (const g of groups) {
+    checkFlow(`Asset group ${g.name}`, cfg.groups[g.id], g.appliesTo === "both" ? ["capex", "rm"] : [g.appliesTo]);
   }
   return out;
+}
+
+/** Asset groups this workflow has turned on, in the order the editor lists them. */
+export function enabledGroups(cfg: WorkflowConfig, groups: AssetGroupInfo[]): AssetGroupInfo[] {
+  return groups.filter((g) => cfg.groups[g.id]?.enabled);
 }
 
 // ---- summary + checks ---------------------------------------------------------------------------
@@ -610,6 +692,8 @@ export function summarize(cfg: WorkflowConfig): string {
   if (cfg.module === "projects") {
     const n = PROJECT_TYPES.filter((t) => cfg.types[t.key]?.enabled).length;
     parts.push(`${n} project type${n === 1 ? "" : "s"}`);
+    const g = Object.values(cfg.groups).filter((gf) => gf.enabled).length;
+    if (g) parts.push(`${g} asset group${g === 1 ? "" : "s"}`);
   } else {
     parts.push(`${cfg.steps.length} step${cfg.steps.length === 1 ? "" : "s"}`);
   }
@@ -618,30 +702,37 @@ export function summarize(cfg: WorkflowConfig): string {
 }
 
 /** Problems that make a workflow do nothing or do something surprising. Shown, never blocking. */
-export function warnings(cfg: WorkflowConfig): string[] {
+export function warnings(cfg: WorkflowConfig, groups: AssetGroupInfo[] = []): string[] {
   const out: string[] = [];
   if (cfg.scope === "entities" && !cfg.entityIds.length) out.push("No ownership entities selected, so this workflow applies to nothing.");
   if (cfg.module === "projects") {
     const enabled = PROJECT_TYPES.filter((t) => cfg.types[t.key]?.enabled);
-    if (!enabled.length) out.push("No project types turned on.");
-    for (const t of enabled) {
-      const tf = cfg.types[t.key];
-      if (!tf.levels.length && !tf.finals.length) out.push(`${t.label}: no levels or final approvers, so it uses the old approval flow.`);
+    const onGroups = enabledGroups(cfg, groups);
+    if (!enabled.length && !onGroups.length) out.push("No project types turned on.");
+    // oldFlow null = an asset group: an empty ladder is off there (adds no approvals).
+    const checkFlow = (label: string, tf: TypeFlow, oldFlow: string | null) => {
+      if (!tf.levels.length && !tf.finals.length) out.push(`${label}: no levels or final approvers, so it ${oldFlow ? `uses ${oldFlow}` : "adds no approvals"}.`);
       tf.levels.forEach((l, i) => {
-        if (!l.unitHeadIds.length) out.push(`${t.label}: level ${i + 1} has no unit head.`);
+        if (!l.unitHeadIds.length) out.push(`${label}: level ${i + 1} has no unit head.`);
       });
       tf.finals.forEach((f, i) => {
-        if (!f.unitHeadIds.length) out.push(`${t.label}: final approver ${i + 1} has no unit head.`);
+        if (!f.unitHeadIds.length) out.push(`${label}: final approver ${i + 1} has no unit head.`);
       });
       if (tf.co.enabled) {
-        if (!tf.co.levels.length && !tf.co.finals.length) out.push(`${t.label}: the change-order workflow has no levels or final approvers, so change orders use the old approval flow.`);
+        if (!tf.co.levels.length && !tf.co.finals.length) out.push(`${label}: the change-order workflow has no levels or final approvers, so ${oldFlow ? `change orders use ${oldFlow}` : "it adds no approvals to change orders"}.`);
         tf.co.levels.forEach((l, i) => {
-          if (!l.unitHeadIds.length) out.push(`${t.label}: change-order level ${i + 1} has no unit head.`);
+          if (!l.unitHeadIds.length) out.push(`${label}: change-order level ${i + 1} has no unit head.`);
         });
         tf.co.finals.forEach((f, i) => {
-          if (!f.unitHeadIds.length) out.push(`${t.label}: change-order final approver ${i + 1} has no unit head.`);
+          if (!f.unitHeadIds.length) out.push(`${label}: change-order final approver ${i + 1} has no unit head.`);
         });
       }
+    };
+    for (const t of enabled) checkFlow(t.label, cfg.types[t.key], "the old approval flow");
+    for (const g of onGroups) {
+      const label = `Asset group ${g.name}`;
+      if (!g.active) out.push(`${label} is inactive in Asset Groups, so this has no effect until it is turned back on there.`);
+      checkFlow(label, cfg.groups[g.id], null);
     }
   } else {
     if (!cfg.steps.length) out.push("No steps.");

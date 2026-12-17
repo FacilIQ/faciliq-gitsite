@@ -45,8 +45,10 @@ export const PROJECT_COLUMN_WIDTHS = {
   ticketNumber: "220px",
   createdDate: "140px",
   ownershipEntity: "180px",
+  previousOwnership: "180px",
   propertyName: "220px",
   propertyNumber: "120px",
+  propertyType: "180px",
   unit: "180px",
   category: "180px",
   supervisor: "180px",
@@ -183,9 +185,17 @@ export function buildProjectColumns(options: ProjectColumnOptions = {}): TableCo
       label: "Property #",
       render: (row) => displayValue(row.propertyNumber),
     }),
+    fixedColumn("propertyType", {
+      label: "Property type",
+      render: (row) => displayValue(row.propertyType),
+    }),
     fixedColumn("ownershipEntity", {
       label: "Ownership Entity",
       render: (row) => displayValue(row.ownershipEntity),
+    }),
+    fixedColumn("previousOwnership", {
+      label: "Previous Ownership",
+      render: (row) => displayValue(row.previousOwnership),
     }),
     fixedColumn("category", {
       label: "Category",

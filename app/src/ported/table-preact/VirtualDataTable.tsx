@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { ComponentChildren } from "preact";
 import { ChevronDown, Search } from "lucide-preact";
 import { sumColumnMinWidths, columnWidthPx, columnWidthStyle } from "./columnWidths";
+import { scrollTopAfterRowsChange } from "./scrollReset";
 import { sumColumn } from "./sumDefinedNumbers";
 import { cellText, type TableColumn } from "./table";
 import { useVirtualDataTable } from "./useVirtualDataTable";
@@ -94,6 +95,11 @@ interface VirtualDataTableProps<T extends Record<string, unknown>> {
   preserveRowSlots?: boolean;
   /** Caller-owned dataset identity (a tab, say). Changing it starts at the top. */
   viewKey?: string;
+  /**
+   * When true on the render where `rows` change, the body keeps its vertical scroll instead of
+   * returning to the first row (a reload of the same list, say). Filters and search leave it unset.
+   */
+  keepScrollOnRowsChange?: boolean;
   /**
    * When false, sum columns show a placeholder instead of a partial total.
    * Defaults to true for callers that already have every row.
@@ -529,6 +535,7 @@ export function VirtualDataTable<T extends Record<string, unknown>>({
   onNeedRows,
   preserveRowSlots = false,
   viewKey = "",
+  keepScrollOnRowsChange = false,
   totalsReady = true,
   columnTotals: providedTotals,
   onRequestTotals,
@@ -712,9 +719,10 @@ export function VirtualDataTable<T extends Record<string, unknown>>({
     } else {
       loadedBatchesRef.current = new Set();
       loadingBatchesRef.current.clear();
-      scrollTopRef.current = 0;
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = 0;
+      // Kept: the live position (the browser already clamped it to the new rows); scrollLeft is never reset here.
+      scrollTopRef.current = scrollTopAfterRowsChange(keepScrollOnRowsChange, switchedView, scrollRef.current?.scrollTop ?? null);
+      if (scrollRef.current && scrollRef.current.scrollTop !== scrollTopRef.current) {
+        scrollRef.current.scrollTop = scrollTopRef.current;
       }
       setMaterializedVersion(0);
     }

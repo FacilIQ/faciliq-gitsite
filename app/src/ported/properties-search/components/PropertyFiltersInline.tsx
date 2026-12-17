@@ -1,5 +1,6 @@
 /** @jsxImportSource preact */
-import type { HasContactFilter, PropertyFilters } from "../lib/propertyFilters";
+import { CheckboxDropdown as IncludeExcludeDropdown } from "../../table-preact/report";
+import { showPropertyTypeFilter, type HasContactFilter, type PropertyFilters } from "../lib/propertyFilters";
 import { PROPERTY_TABS } from "../lib/propertyTabs";
 import type { PropertyPageTab } from "../lib/propertyPageParams";
 import { CheckboxDropdown } from "./CheckboxDropdown";
@@ -11,6 +12,9 @@ interface PropertyFiltersInlineProps {
   cityOptions: string[];
   stateOptions: string[];
   ownershipOptions: string[];
+  propertyTypeOptions: string[];
+  /** The server's type list was cut short: keep the dropdown even with fewer than two types. */
+  propertyTypesTruncated?: boolean;
   managementOptions: string[];
   onChange: (filters: PropertyFilters) => void;
 }
@@ -24,6 +28,8 @@ export function PropertyFiltersInline({
   cityOptions,
   stateOptions,
   ownershipOptions,
+  propertyTypeOptions,
+  propertyTypesTruncated = false,
   managementOptions,
   onChange,
 }: PropertyFiltersInlineProps) {
@@ -142,6 +148,21 @@ export function PropertyFiltersInline({
             emptyMessage="No ownership in this tab."
           />
         </div>
+
+        {showPropertyTypeFilter(propertyTypeOptions, filters, propertyTypesTruncated) && (
+          <div class="ap-filters-popover__field-slot">
+            <IncludeExcludeDropdown
+              id="property-filter-inline-property-type"
+              label="Property type"
+              options={propertyTypeOptions}
+              selected={filters.propertyTypes}
+              excluded={filters.excludedPropertyTypes}
+              onChange={(propertyTypes, excludedPropertyTypes) => patch({ propertyTypes, excludedPropertyTypes })}
+              placeholder="All property types"
+              emptyMessage="No property types in this tab."
+            />
+          </div>
+        )}
 
         <div class="ap-filters-popover__field-slot">
           <CheckboxDropdown

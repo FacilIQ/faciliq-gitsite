@@ -6,6 +6,8 @@ export interface FilterChip {
   id: string;
   label: string;
   onRemove: () => void;
+  /** Shown in place of `label`, e.g. a control that edits this filter in place. `label` still names the remove button. */
+  content?: ComponentChildren;
 }
 
 const BODY_ID = "ap-filter-panel-body";
@@ -66,7 +68,7 @@ export function FilterPanel({
           ) : (
             chips.map((chip) => (
               <span key={chip.id} class="ap-filter-chip">
-                {chip.label}
+                {chip.content ?? chip.label}
                 <button
                   type="button"
                   class="ap-filter-chip__remove"

@@ -17,4 +17,4 @@ export const INCIDENT_TYPES = [
 ] as const;
 
 /** Incident Status options, as the IR search header listed them. */
-export const INCIDENT_STATUSES = ["Submitted", "Incomplete", "Completed", "Rejected"] as const;
+export const INCIDENT_STATUSES = ["Submitted", "Incomplete", "Completed", "Rejected", "Cancelled"] as const;

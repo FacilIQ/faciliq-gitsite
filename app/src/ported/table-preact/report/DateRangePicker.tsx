@@ -14,9 +14,14 @@ interface DateRangePickerProps {
   onChange: (range: { from: string; to: string }) => void;
   /** Trigger text when no range is set, and the panel's accessible name. */
   label?: string;
+  /**
+   * Draws the trigger as plain text (no calendar icon or box), e.g. inside a filter chip.
+   * The text shown on the trigger.
+   */
+  triggerText?: string;
 }
 
-export function DateRangePicker({ from, to, onChange, label = "Date" }: DateRangePickerProps) {
+export function DateRangePicker({ from, to, onChange, label = "Date", triggerText }: DateRangePickerProps) {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -131,14 +136,18 @@ export function DateRangePicker({ from, to, onChange, label = "Date" }: DateRang
       <button
         ref={triggerRef}
         type="button"
-        class={"ap-date-range__trigger" + (active ? " ap-date-range__trigger--active" : "")}
+        class={
+          triggerText != null
+            ? "ap-date-range__text-trigger"
+            : "ap-date-range__trigger" + (active ? " ap-date-range__trigger--active" : "")
+        }
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((current) => !current)}
       >
-        <Calendar size={16} strokeWidth={2} aria-hidden={true} />
-        <span class="ap-date-range__label">{formatDateRangeLabel(from, to, label)}</span>
-        <ChevronDown size={16} strokeWidth={2} aria-hidden={true} />
+        {triggerText != null ? null : <Calendar size={16} strokeWidth={2} aria-hidden={true} />}
+        <span class="ap-date-range__label">{triggerText ?? formatDateRangeLabel(from, to, label)}</span>
+        <ChevronDown size={triggerText != null ? 14 : 16} strokeWidth={2} aria-hidden={true} />
       </button>
       {panel ? createPortal(panel, document.body) : null}
     </div>

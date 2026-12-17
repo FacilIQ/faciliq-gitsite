@@ -46,6 +46,8 @@ import {
   collectKnownLabelsFromRows,
   countPanelProjectFilters,
   EMPTY_PROJECT_FILTERS,
+  withoutHiddenPropertyTypes,
+  withoutHiddenPreviousOwnerships,
   listFilterIds,
   supervisorFilterOptions,
   withDiscoveredLabels,
@@ -211,7 +213,6 @@ export function ReportPage({
   const rowCache = useMemo(() => new RowCache<ProjectTableRow[]>(48), []);
 
   const activeTab = view.tab;
-  const appliedFilters = view.filters;
   const visibleColumnKeys = useMemo(() => new Set(view.columns), [view.columns]);
   const sortKey = view.sortKey as (keyof ProjectTableRow & string) | null;
   const sortDir = view.sortDir;
@@ -226,6 +227,14 @@ export function ReportPage({
 
   const filterCatalog = useFilterCatalog(initialComplete ? initialProjects : null);
   const catalog = filterCatalog.catalog;
+  // A remembered, saved or URL Property type value is ignored while the dropdown is hidden.
+  const appliedFilters = useMemo(
+    () =>
+      catalog
+        ? withoutHiddenPreviousOwnerships(withoutHiddenPropertyTypes(view.filters, catalog.propertyTypes), catalog.previousOwnerships)
+        : view.filters,
+    [catalog, view.filters],
+  );
   const reportTitles = catalog?.reportTitles;
   const columns = useMemo(
     () => buildProjectColumns({ onViewNotes: setNotesProject, titles: reportTitles }),
@@ -425,6 +434,8 @@ export function ReportPage({
       ),
       assets: catalog?.assets ?? [],
       ownershipEntities: catalog?.ownershipEntities ?? [],
+      propertyTypes: catalog?.propertyTypes ?? [],
+      previousOwnerships: catalog?.previousOwnerships ?? [],
       units,
       people,
     };
@@ -449,6 +460,8 @@ export function ReportPage({
       supervisors: supervisorFilterOptions(catalog.supervisors, tabScopedRows),
       assets: catalog.assets,
       ownershipEntities: catalog.ownershipEntities,
+      propertyTypes: catalog.propertyTypes ?? [],
+      previousOwnerships: catalog.previousOwnerships ?? [],
       unitIds: catalog.units.map((unit) => unit.id),
       peopleIds: catalog.people.map((person) => person.id),
     });
@@ -773,6 +786,8 @@ export function ReportPage({
               unitOptions={filterOptions.units}
               peopleOptions={filterOptions.people}
               ownershipOptions={filterOptions.ownershipEntities}
+              propertyTypeOptions={filterOptions.propertyTypes}
+              previousOwnershipOptions={filterOptions.previousOwnerships}
               optionsLoading={filterCatalog.loading}
               supervisorOptionsLoading={supervisorsStillArriving}
               onSupervisorsOpen={requestFullSet}
@@ -812,6 +827,8 @@ export function ReportPage({
           unitOptions={filterOptions.units}
           peopleOptions={filterOptions.people}
           ownershipOptions={filterOptions.ownershipEntities}
+          propertyTypeOptions={filterOptions.propertyTypes}
+          previousOwnershipOptions={filterOptions.previousOwnerships}
           optionsLoading={filterCatalog.loading}
           supervisorOptionsLoading={supervisorsStillArriving}
           onSupervisorsOpen={requestFullSet}

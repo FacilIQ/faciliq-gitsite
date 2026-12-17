@@ -98,25 +98,41 @@ const initInvoicesPage = () => {
     } catch (err) {
       targets = [];
     }
-    fetch("/b/agreements?action=callerIsTopLevelAdmin").then((r) => r.json()).catch(() => ({})).then((who) => {
-      const admin = !!(who && who.admin);
-      const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-      const options = targets.map((t, i) => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:normal;"><input type="radio" name="invoiceTarget" value="${esc(t.rfpEntryId)}"${i === 0 ? " checked" : ""}>${esc(t.label)}</label>`).join("") + `<label style="display:flex;gap:8px;align-items:center;margin:8px 0 0 0;font-weight:normal;"><input type="radio" name="invoiceTarget" value="noContract"${targets.length ? "" : " checked"}>No contract (does not close a contract or change status)</label>` + (admin ? `<label style="display:flex;gap:8px;align-items:center;margin:4px 0 0 0;font-weight:normal;"><input type="radio" name="invoiceTarget" value="historical">Historical (no contract; does not change status)</label>` : "");
-      Swal.fire({
-        title: "Which contract is this invoice for?",
-        html: `<div style="text-align:left;">${options}</div>`,
-        showCancelButton: true,
-        confirmButtonText: "Next",
-        cancelButtonText: "Cancel",
-        preConfirm: () => document.querySelector('input[name="invoiceTarget"]:checked')?.value || false
-      }).then((res) => {
-        if (!res || !res.value) return;
-        const base = addInvoiceBtn.href.replace(/&(rfpEntryId|historical|noContract)=[^&]*/g, "");
-        addInvoiceBtn.href = base + (res.value === "historical" ? "&historical=true" : res.value === "noContract" ? "&noContract=true" : `&rfpEntryId=${encodeURIComponent(res.value)}`);
-        invoiceTargetChosen = true;
-        addInvoiceBtn.click();
-        invoiceTargetChosen = false;
-      });
+    const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    const go = (value) => {
+      const base = addInvoiceBtn.href.replace(/&(rfpEntryId|historical|noContract)=[^&]*/g, "");
+      addInvoiceBtn.href = base + (value === "noContract" ? "&noContract=true" : `&rfpEntryId=${encodeURIComponent(value)}`);
+      invoiceTargetChosen = true;
+      addInvoiceBtn.click();
+      invoiceTargetChosen = false;
+    };
+    const confirmNoContract = (hasTargets) => Swal.fire({
+      icon: "warning",
+      title: "This invoice is not attached to anything",
+      html: '<div style="text-align:left;">' + (hasTargets ? "You chose no contract or assignment." : "This project has no contract or assignment.") + " The invoice will be filed under <b>Other invoices</b>. It will not count toward a contract or change the project status. You can attach a contract to it later.</div>",
+      showCancelButton: true,
+      confirmButtonText: "Add invoice anyway",
+      cancelButtonText: "Cancel",
+      focusCancel: true
+    }).then((res) => {
+      if (res && res.value) go("noContract");
+    });
+    if (!targets.length) {
+      confirmNoContract(false);
+      return;
+    }
+    const options = targets.map((t, i) => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:normal;"><input type="radio" name="invoiceTarget" value="${esc(t.rfpEntryId)}"${i === 0 ? " checked" : ""}>${esc(t.label)}</label>`).join("") + `<label style="display:flex;gap:8px;align-items:center;margin:8px 0 0 0;font-weight:normal;"><input type="radio" name="invoiceTarget" value="noContract">Other (no contract)</label>`;
+    Swal.fire({
+      title: "Which contract is this invoice for?",
+      html: `<div style="text-align:left;">${options}</div>`,
+      showCancelButton: true,
+      confirmButtonText: "Next",
+      cancelButtonText: "Cancel",
+      preConfirm: () => document.querySelector('input[name="invoiceTarget"]:checked')?.value || false
+    }).then((res) => {
+      if (!res || !res.value) return;
+      if (res.value === "noContract") confirmNoContract(true);
+      else go(res.value);
     });
   }, true);
   document.addEventListener("click", (e) => {

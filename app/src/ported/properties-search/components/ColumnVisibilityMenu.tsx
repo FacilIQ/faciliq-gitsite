@@ -8,6 +8,7 @@ import type { PropertyTableRow } from "../types";
 export const TOGGLEABLE_COLUMN_KEYS = [
   "name",
   "propertyNumber",
+  "propertyType",
   "address",
   "city",
   "propertyContact",
@@ -18,7 +19,7 @@ export const TOGGLEABLE_COLUMN_KEYS = [
 export type ToggleableColumnKey = (typeof TOGGLEABLE_COLUMN_KEYS)[number];
 
 export const DEFAULT_VISIBLE_COLUMN_KEYS: ToggleableColumnKey[] = TOGGLEABLE_COLUMN_KEYS.filter(
-  (key) => key !== "acquisitionDate",
+  (key) => key !== "acquisitionDate" && key !== "propertyType",
 );
 
 interface ColumnVisibilityMenuProps {

@@ -23,6 +23,8 @@ import {
   setTop,
   topOf,
   warnings,
+  emptyTypeFlow,
+  type AssetGroupInfo,
   type CoverageData,
   type OtherWorkflow,
   type Ladder,
@@ -32,7 +34,10 @@ import {
 } from "./model";
 
 type Option = { id: string; name: string; detail?: string };
-type Meta = { unitHeads: Option[]; entities: Option[]; canEdit: boolean; coverage?: CoverageData; others?: OtherWorkflow[]; selfId?: string };
+type Meta = { unitHeads: Option[]; entities: Option[]; canEdit: boolean; coverage?: CoverageData; others?: OtherWorkflow[]; selfId?: string; assetGroups?: AssetGroupInfo[] };
+
+/** Tab key for an asset group; project types use their own key. */
+const GROUP_TAB = "ag:";
 
 export interface EditorOptions {
   meta: Meta;
@@ -100,6 +105,18 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     return input;
   }
 
+  /** A step's "All must approve" / "Any one can approve" setting. */
+  function approvalModeSelect(anyOne: boolean | undefined, onChange: (anyOne: boolean) => void, label: string): HTMLSelectElement {
+    const pick = el("select", "awPick awMode");
+    pick.setAttribute("aria-label", label);
+    pick.appendChild(new Option("All must approve", "all"));
+    pick.appendChild(new Option("Any one can approve", "any"));
+    pick.value = anyOne ? "any" : "all";
+    pick.disabled = !meta.canEdit;
+    pick.addEventListener("change", () => onChange(pick.value === "any"));
+    return pick;
+  }
+
   const nameOf = (list: Option[], id: string, missing = "Missing unit head (deleted?)"): string => list.find((o) => o.id === id)?.name || missing;
 
   // ---- state ------------------------------------------------------------------------------------
@@ -116,8 +133,11 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
   }
 
   function setFlow(key: string, flow: TypeFlow): void {
-    commit({ ...cfg, types: { ...cfg.types, [key]: flow } });
+    if (key.startsWith(GROUP_TAB)) commit({ ...cfg, groups: { ...cfg.groups, [key.slice(GROUP_TAB.length)]: flow } });
+    else commit({ ...cfg, types: { ...cfg.types, [key]: flow } });
   }
+
+  const groupsMeta = (): AssetGroupInfo[] => meta.assetGroups || [];
 
   // ---- pieces -----------------------------------------------------------------------------------
 
@@ -216,7 +236,7 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
   function coverSection(): HTMLElement {
     const { box, body } = section(
       "Covers",
-      "Runs in addition to the property and unit-head approvals. Approvers still need a Full Access profile on the unit head that covers the property.",
+      "Replaces the unit-head approvals for each project type and asset group it turns on. Approvers still need a Full Access profile on the unit head that covers the property.",
     );
     body.appendChild(
       radios(
@@ -345,6 +365,14 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     return box;
   }
 
+  /** Sets a step's approval mode; "All must approve" is stored as no flag, like every existing step. */
+  function withMode<T extends { anyOne?: boolean }>(step: T, anyOne: boolean): T {
+    const next = { ...step };
+    if (anyOne) next.anyOne = true;
+    else delete next.anyOne;
+    return next;
+  }
+
   /** The ladder at a glance: one block per level with its range. */
   function bandStrip(ladder: Ladder): HTMLElement {
     const strip = el("div", "awStrip");
@@ -364,7 +392,7 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     const wrap = el("div", "awTableWrap");
     const table = el("table", "awTable");
     const head = el("tr");
-    for (const h of ["Level", "Unit heads", amount, ""]) head.appendChild(el("th", "", h));
+    for (const h of ["Level", "Unit heads", "Approvals", amount, ""]) head.appendChild(el("th", "", h));
     const thead = el("thead");
     thead.appendChild(head);
     const tbody = el("tbody");
@@ -377,6 +405,12 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
         unitHeadPicker(lvl.unitHeadIds, (ids) => save({ ...ladder, levels: ladder.levels.map((l, j) => (j === i ? { ...l, unitHeadIds: ids } : l)) })),
       );
       tr.appendChild(who);
+
+      const mode = el("td");
+      mode.appendChild(
+        approvalModeSelect(lvl.anyOne, (anyOne) => save({ ...ladder, levels: ladder.levels.map((l, j) => (j === i ? withMode(l, anyOne) : l)) }), `Level ${i + 1} approvals`),
+      );
+      tr.appendChild(mode);
 
       const range = el("td", "awRange");
       range.appendChild(moneyInput(lvl.bottom, (n) => save(setBottom(ladder, i, n ?? 0)), `Level ${i + 1} from`));
@@ -395,7 +429,7 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     if (!ladder.levels.length) {
       const tr = el("tr");
       const td = el("td", "awMuted", "No levels yet.");
-      td.colSpan = 4;
+      td.colSpan = 5;
       tr.appendChild(td);
       tbody.appendChild(tr);
     }
@@ -408,7 +442,7 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     const wrap = el("div", "awTableWrap");
     const table = el("table", "awTable");
     const head = el("tr");
-    for (const h of ["Sort order", "Unit heads", "Minimum amount", ""]) head.appendChild(el("th", "", h));
+    for (const h of ["Sort order", "Unit heads", "Approvals", "Minimum amount", ""]) head.appendChild(el("th", "", h));
     const thead = el("thead");
     thead.appendChild(head);
     const tbody = el("tbody");
@@ -431,6 +465,9 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
       const who = el("td");
       who.appendChild(unitHeadPicker(fin.unitHeadIds, (ids) => save({ ...ladder, finals: ladder.finals.map((f, j) => (j === i ? { ...f, unitHeadIds: ids } : f)) })));
       tr.appendChild(who);
+      const mode = el("td");
+      mode.appendChild(approvalModeSelect(fin.anyOne, (anyOne) => save({ ...ladder, finals: ladder.finals.map((f, j) => (j === i ? withMode(f, anyOne) : f)) }), "Final approver approvals"));
+      tr.appendChild(mode);
       const min = el("td", "awRange");
       min.appendChild(moneyInput(fin.minAmount, (n) => save({ ...ladder, finals: ladder.finals.map((f, j) => (j === i ? { ...f, minAmount: n } : f)) }), "Minimum amount"));
       if (fin.minAmount === null) min.appendChild(el("span", "awMuted", " Every one"));
@@ -443,7 +480,7 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     if (!ladder.finals.length) {
       const tr = el("tr");
       const td = el("td", "awMuted", "No final approvers.");
-      td.colSpan = 4;
+      td.colSpan = 5;
       tr.appendChild(td);
       tbody.appendChild(tr);
     }
@@ -462,7 +499,7 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
         (isCo
           ? "Each level signs when the change order's amount is at or above its starting amount, lowest first. "
           : "Each level signs when the cost is at or above its starting amount, lowest first. ") +
-          "Change a level's start or top and the levels around it move with it, so there are never gaps. Everyone with a Full Access profile on the unit head that covers the property signs.",
+          "Change a level's start or top and the levels around it move with it, so there are never gaps. Everyone with a Full Access profile on the unit head that covers the property is asked. All must approve: each of them signs. Any one can approve: the first approval completes the level and the others' requests are removed.",
       ),
     );
     if (ladder.levels.length) body.appendChild(bandStrip(ladder));
@@ -537,36 +574,63 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     const { box, body } = section("Approval levels by project type");
     const tabs = el("div", "awTabs");
     tabs.setAttribute("role", "tablist");
-    for (const t of PROJECT_TYPES) {
-      const tf = cfg.types[t.key];
-      const tab = el("button", "awTab" + (t.key === activeType ? " awTabOn" : ""));
+    const tabButton = (key: string, label: string, enabled: boolean, extraCls = ""): void => {
+      const tab = el("button", "awTab" + extraCls + (key === activeType ? " awTabOn" : ""));
       tab.type = "button";
       tab.setAttribute("role", "tab");
-      tab.setAttribute("aria-selected", String(t.key === activeType));
-      tab.appendChild(document.createTextNode(t.label));
-      if (tf?.enabled) tab.appendChild(el("span", "awDot", "●"));
+      tab.setAttribute("aria-selected", String(key === activeType));
+      tab.appendChild(document.createTextNode(label));
+      if (enabled) tab.appendChild(el("span", "awDot", "●"));
       tab.addEventListener("click", () => {
-        activeType = t.key;
+        activeType = key;
         copyOpen = false;
         render();
       });
       tabs.appendChild(tab);
+    };
+    for (const t of PROJECT_TYPES) tabButton(t.key, t.label, !!cfg.types[t.key]?.enabled);
+    // Asset groups come after the project types.
+    const groupList = groupsMeta();
+    if (groupList.length) {
+      tabs.appendChild(el("span", "awTabSep", "Asset groups"));
+      for (const g of groupList) tabButton(GROUP_TAB + g.id, g.name, !!cfg.groups[g.id]?.enabled, g.active ? " awTabGroup" : " awTabGroup awTabInactive");
     }
     body.appendChild(tabs);
 
     const key = activeType;
-    const flow = cfg.types[key];
-    const label = PROJECT_TYPES.find((t) => t.key === key)?.label || key;
+    const isGroup = key.startsWith(GROUP_TAB);
+    const group = isGroup ? groupList.find((g) => GROUP_TAB + g.id === key) : undefined;
+    if (isGroup && !group) {
+      activeType = PROJECT_TYPES[0].key;
+      return projectsSection();
+    }
+    const flow = isGroup ? cfg.groups[group!.id] || emptyTypeFlow() : cfg.types[key];
+    const label = group ? group.name : PROJECT_TYPES.find((t) => t.key === key)?.label || key;
+    if (group) {
+      const applies = group.appliesTo === "capex" ? "CapEx projects" : group.appliesTo === "rm" ? "R&M projects" : "CapEx and R&M projects";
+      body.appendChild(
+        el(
+          "p",
+          "awHint",
+          `${applies} whose asset is in this group. ` +
+            (group.excludeNormalFlow
+              ? "This group replaces the project type's approvers: only these levels and final approvers sign."
+              : "This group adds to the project type's approvers: these levels and final approvers sign as well.") +
+            " Replace or add, and which assets are in the group, are set in Asset Groups." +
+            (group.active ? "" : " The group is inactive there, so this has no effect until it is turned back on."),
+        ),
+      );
+    }
     const on = el("label", "awToggle");
     const onCb = el("input");
     onCb.type = "checkbox";
     onCb.checked = flow.enabled;
     onCb.disabled = !meta.canEdit;
     onCb.addEventListener("change", () => setFlow(key, { ...flow, enabled: onCb.checked }));
-    on.append(onCb, document.createTextNode(` Use this workflow for ${label}`));
+    on.append(onCb, document.createTextNode(isGroup ? ` Use this workflow for the ${label} asset group` : ` Use this workflow for ${label}`));
     const bar = el("div", "awRow awSpread");
     bar.appendChild(on);
-    if (meta.canEdit && flow.enabled) {
+    if (meta.canEdit && flow.enabled && !isGroup) {
       const copyBtn = button("Copy to other types…", "awSecondary", () => {
         copyOpen = !copyOpen;
         render();
@@ -577,7 +641,15 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     body.appendChild(bar);
     if (copyOpen && flow.enabled) body.appendChild(copyPanel(key));
     if (!flow.enabled) {
-      body.appendChild(el("p", "awMuted", `${label} projects are not routed by this workflow; they use the old approval flow.`));
+      body.appendChild(
+        el(
+          "p",
+          "awMuted",
+          isGroup
+            ? `Off: the ${label} group adds no approvals to the project types this workflow routes. Types it does not route keep the Unit Heads asset group settings.`
+            : `${label} projects are not routed by this workflow; they use the old approval flow.`,
+        ),
+      );
       return box;
     }
 
@@ -598,7 +670,15 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     coOn.append(coCb, document.createTextNode(` Use a change-order workflow for ${label}`));
     co.appendChild(coOn);
     if (!flow.co.enabled) {
-      co.appendChild(el("p", "awMuted", `Change orders on ${label} projects use the old approval flow. Turn this on to set who approves them here; it can be different people from the main workflow.`));
+      co.appendChild(
+        el(
+          "p",
+          "awMuted",
+          isGroup
+            ? `Off: the ${label} group adds no approvals to change orders this workflow routes. Turn this on to set who approves them here.`
+            : `Change orders on ${label} projects use the old approval flow. Turn this on to set who approves them here; it can be different people from the main workflow.`,
+        ),
+      );
     } else {
       ladderEditor(co, flow.co, (l) => setFlow(key, { ...flow, co: { ...flow.co, levels: l.levels, finals: l.finals } }), true);
     }
@@ -668,10 +748,10 @@ export function mountWorkflowEditor(host: HTMLElement, opts: EditorOptions): () 
     root.appendChild(moduleSection());
     root.appendChild(coverSection());
     root.appendChild(cfg.module === "projects" ? projectsSection() : stepsSection());
-    const warn = warnings(cfg);
+    const warn = warnings(cfg, groupsMeta());
     if (warn.length) root.appendChild(warningBox("Check before saving", warn));
     // Levels nobody could sign at some covered properties (no Full Access profile there).
-    const gaps = meta.coverage ? coverageWarnings(cfg, meta.coverage, (id) => nameOf(meta.unitHeads, id)) : [];
+    const gaps = meta.coverage ? coverageWarnings(cfg, meta.coverage, (id) => nameOf(meta.unitHeads, id), groupsMeta()) : [];
     if (gaps.length) root.appendChild(warningBox("Not everyone is covered", gaps));
     window.scrollTo(0, keepScroll);
   }

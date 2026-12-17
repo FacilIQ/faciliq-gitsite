@@ -75,3 +75,32 @@
   padding-top: 12px;
 }
 
+
+/* DateRangePicker triggerText: plain text in a filter chip; the chip draws the box. */
+#ap-root .ap-date-range__text-trigger {
+  display: inline-flex;
+  max-width: 320px;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent !important;
+  padding: 0;
+  font: inherit;
+  color: inherit !important;
+  cursor: pointer;
+}
+#ap-root .ap-date-range__text-trigger:hover,
+#ap-root .ap-date-range__text-trigger[aria-expanded="true"] {
+  color: #0664ba !important;
+}
+#ap-root .ap-date-range__text-trigger:focus-visible {
+  outline: 2px solid #0664ba;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Rows stay in place, dimmed, while a reload of the same list is in flight. */
+#ap-root .ap-table-reloading {
+  opacity: 0.6;
+  transition: opacity 120ms ease;
+}

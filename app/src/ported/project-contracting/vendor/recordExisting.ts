@@ -41,9 +41,10 @@ function waitClose() {
   }
   Swal.close();
 }
-function choosePath(title, choices) {
+function choosePath(title, choices, introHtml = "") {
   let picked = null;
-  const html = `<div class="recordPathList" style="display:flex;flex-direction:column;gap:8px;text-align:left;margin-top:12px;">${choices.map((choice) => {
+  const intro = introHtml ? `<p class="fiqIntro">${introHtml}</p>` : "";
+  const html = `${intro}<div class="recordPathList" style="display:flex;flex-direction:column;gap:8px;text-align:left;margin-top:12px;">${choices.map((choice) => {
     const disabled = !!choice.disabledNote;
     return `<button type="button" class="fiqChoice recordPathChoice" data-value="${escapeText(choice.value)}"${disabled ? " disabled" : ""}>
       <strong>${escapeText(choice.label)}</strong>
@@ -58,6 +59,7 @@ function choosePath(title, choices) {
     cancelButtonText: "Cancel",
     onOpen: () => {
       markFiqPopup();
+      pinStandardPopup();
       document.querySelectorAll(".recordPathChoice").forEach((button) => {
         button.addEventListener("click", () => {
           if (button.disabled) return;
@@ -194,8 +196,17 @@ const FIQ_POP_CSS = `
 .fiqPop .fiqChoice:hover:not([disabled]) { background: #EFF6FE !important; border-color: #0664BA; }
 .fiqPop .fiqChoice:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
 .fiqPop .fiqChoice[disabled] { opacity: .6; cursor: not-allowed; }
+.fiqPop .fiqIntro { text-align: left !important; margin: 4px 0 0 0; font-size: 14px; color: #1B2F4E; }
 .fiqPop .fiqChoice .fiqChoiceHelp { display: block; font-size: 12px; color: #5B6B7C; margin-top: 2px; }
 `;
+function pinStandardPopup() {
+  const popup = document.querySelector(".swal2-popup");
+  if (!popup) return;
+  popup.classList.remove("pickPopup");
+  popup.style.setProperty("min-width", "0", "important");
+  popup.style.removeProperty("max-width");
+  popup.style.setProperty("width", "32em", "important");
+}
 function markFiqPopup() {
   if (!document.getElementById("fiqPopStyle")) {
     const style = document.createElement("style");
@@ -912,6 +923,7 @@ export {
   choosePath,
   markFiqPopup,
   pageAllowsOutsideWork,
+  pinStandardPopup,
   recordExisting,
   setNextBidPreset,
   uploadContractDocument,

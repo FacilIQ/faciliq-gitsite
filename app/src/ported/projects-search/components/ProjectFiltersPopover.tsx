@@ -21,6 +21,8 @@ interface ProjectFiltersPopoverProps {
   unitOptions: UnitOption[];
   peopleOptions: PersonOption[];
   ownershipOptions: string[];
+  propertyTypeOptions?: string[];
+  previousOwnershipOptions?: string[];
   optionsLoading?: boolean;
   supervisorOptionsLoading?: boolean;
   onSupervisorsOpen?: () => void;
@@ -48,6 +50,8 @@ export function ProjectFiltersPopover({
   unitOptions,
   peopleOptions,
   ownershipOptions,
+  propertyTypeOptions,
+  previousOwnershipOptions,
   optionsLoading = false,
   supervisorOptionsLoading = false,
   onSupervisorsOpen,
@@ -175,6 +179,8 @@ export function ProjectFiltersPopover({
             unitOptions={unitOptions}
             peopleOptions={peopleOptions}
             ownershipOptions={ownershipOptions}
+            propertyTypeOptions={propertyTypeOptions}
+            previousOwnershipOptions={previousOwnershipOptions}
             optionsLoading={optionsLoading}
             supervisorOptionsLoading={supervisorOptionsLoading}
             onSupervisorsOpen={onSupervisorsOpen}

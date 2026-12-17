@@ -95,6 +95,9 @@ export interface PropertyFilterOptions {
   cities: string[];
   states: string[];
   ownershipEntities: string[];
+  propertyTypes: string[];
+  /** The server's type pass hit its cap: some types may be missing, so nothing is hidden or pruned. */
+  propertyTypesTruncated?: boolean;
   managementNames: string[];
   error?: string | null;
 }
@@ -127,6 +130,8 @@ export async function fetchPropertyOptions(
     cities: payload.cities ?? [],
     states: payload.states ?? [],
     ownershipEntities: payload.ownershipEntities ?? [],
+    propertyTypes: payload.propertyTypes ?? [],
+    propertyTypesTruncated: payload.propertyTypesTruncated === true,
     managementNames: payload.managementNames ?? [],
     error: payload.error ?? null,
   };

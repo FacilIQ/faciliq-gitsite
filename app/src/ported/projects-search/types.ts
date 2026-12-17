@@ -51,6 +51,9 @@ export type Project = {
   propertyNumber: string;
   /** Property ownership entity name. Blank when the property has none. */
   ownershipEntity?: string;
+  propertyType?: string;
+  /** Property Previous Ownership text. Blank when unset or the org has no such field. */
+  previousOwnership?: string;
   description: string;
   status: string;
   type: string;

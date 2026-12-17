@@ -96,6 +96,10 @@ interface ClaimRecord {
   daysOpen: number;
   determination: string;
   determinationReason: string;
+  /** The typed reason when the reason is Other. */
+  determinationReasonOther: string;
+  /** The reason item that asks for the typed reason ("Other"). */
+  otherReason: string;
   determinationDate: string;
   determinedBy: string;
   relatedClaims: { claimNumber: string; status: string; url: string }[];
@@ -529,10 +533,21 @@ function determinationFields(d: ClaimRecord): string {
   const decided = d.determinationDate
     ? `${field("Determination date", "determinationDate", day(d.determinationDate))}${field("Determined by", "determinedBy", d.determinedBy)}`
     : "";
+  const isOther = !!d.otherReason && d.determinationReason === d.otherReason;
+  // Read-only, an Other reason reads as what was typed. Editing, the typed reason has its own box
+  // under the pair, shown while Other is picked (wireReasons).
+  const reasonText = isOther && d.determinationReasonOther && !canWork(d) ? `${d.otherReason}: ${d.determinationReasonOther}` : d.determinationReason;
+  const other = canWork(d)
+    ? `<div class="clRec-pair" data-other-reason${isOther ? "" : " hidden"}>
+          <span></span>
+          ${field("Other reason", "determinationReasonOther", d.determinationReasonOther, false, "Required when the reason is Other.", true)}
+        </div>`
+    : "";
   return `<div class="clRec-pair">
           ${field("Determination", "determination", d.determination, false, canWork(d) ? "Required to close the claim." : "", canWork(d))}
-          ${field("Determination reason", "determinationReason", d.determinationReason, false, canWork(d) ? "Required once a determination is picked." : "", canWork(d))}
+          ${field("Determination reason", "determinationReason", reasonText, false, canWork(d) ? "Required once a determination is picked." : "", canWork(d))}
         </div>
+        ${other}
         ${decided}`;
 }
 
@@ -789,17 +804,32 @@ function wireDate(host: HTMLElement): (iso: string) => void {
   };
 }
 
-/** Determination reason lists only the chosen determination's reasons; a new determination clears it. */
-function wireReasons(): void {
+/**
+ * Determination reason lists only the chosen determination's reasons, then Other (one item outside
+ * the groups); a new determination clears it. Other shows the Other reason box.
+ */
+function wireReasons(host: HTMLElement, d: ClaimRecord): void {
   const det = input("determination") as HTMLSelectElement | null;
   const reason = input("determinationReason") as HTMLSelectElement | null;
   if (!det || !reason) return;
   const groups = Array.from(reason.querySelectorAll("optgroup")).map((g) => g.cloneNode(true) as HTMLOptGroupElement);
-  // An org whose list has no groups (some sites) filters by the rules instead.
-  const loose = groups.length
-    ? []
-    : Array.from(reason.options).filter((o) => o.value).map((o) => o.cloneNode(true) as HTMLOptionElement);
+  const isOtherOption = (o: HTMLOptionElement) => !!d.otherReason && (o.textContent || "").trim() === d.otherReason;
+  // Options outside any group: every option on an org whose list has no groups (some sites;
+  // filtered by the rules), and Other everywhere.
+  const loose = Array.from(reason.options)
+    .filter((o) => o.value && (!groups.length || (o.parentElement === reason && isOtherOption(o))))
+    .map((o) => o.cloneNode(true) as HTMLOptionElement);
   const blank = reason.querySelector("option[value='']");
+  const otherRow = host.querySelector<HTMLElement>("[data-other-reason]");
+  const otherInput = input("determinationReasonOther") as HTMLInputElement | HTMLTextAreaElement | null;
+  const showOther = () => {
+    const on = selectedText(reason) === d.otherReason;
+    if (otherRow) otherRow.hidden = !on;
+    if (!on && otherInput && otherInput.value) {
+      otherInput.value = "";
+      touch(otherInput);
+    }
+  };
   const show = () => {
     const chosen = selectedText(det);
     const current = reason.value;
@@ -807,10 +837,11 @@ function wireReasons(): void {
     Array.from(reason.options).filter((o) => o.value).forEach((o) => o.remove());
     let options: HTMLOptionElement[] = [];
     const group = groups.find((g) => g.label === chosen);
+    const allowed = reasonsFor(chosen);
     if (group) options = Array.from((group.cloneNode(true) as HTMLOptGroupElement).querySelectorAll("option"));
-    else if (!groups.length) {
-      const allowed = reasonsFor(chosen);
-      options = loose.filter((o) => allowed.indexOf((o.textContent || "").trim()) !== -1).map((o) => o.cloneNode(true) as HTMLOptionElement);
+    if (allowed.length) {
+      const extra = group ? loose.filter(isOtherOption) : loose.filter((o) => allowed.indexOf((o.textContent || "").trim()) !== -1);
+      options = options.concat(extra.map((o) => o.cloneNode(true) as HTMLOptionElement));
     }
     options.forEach((o) => {
       o.selected = o.value === current;
@@ -818,6 +849,7 @@ function wireReasons(): void {
     });
     if (!Array.from(reason.options).some((o) => o.value === current) && blank) (blank as HTMLOptionElement).selected = true;
     reason.disabled = !options.length;
+    showOther();
   };
   show();
   det.addEventListener("change", () => {
@@ -825,6 +857,7 @@ function wireReasons(): void {
     show();
     touch(reason);
   });
+  reason.addEventListener("change", showOther);
 }
 
 /** Reopened is never picked from the dropdown: a closed claim has its Reopen button. */
@@ -1496,15 +1529,23 @@ function showMessage(host: HTMLElement, text: string): void {
 }
 
 /** What the claim still needs, read from the page as it is now (unsaved choices included). */
-function valuesNow(): { claimStatus: string; determination: string; determinationReason: string } | null {
+function valuesNow(): {
+  claimStatus: string;
+  determination: string;
+  determinationReason: string;
+  determinationReasonOther: string;
+} | null {
   const status = input("claimStatus") as HTMLSelectElement | null;
   const det = input("determination") as HTMLSelectElement | null;
   const reason = input("determinationReason") as HTMLSelectElement | null;
+  const other = input("determinationReasonOther");
   if (!status) return null;
   return {
     claimStatus: selectedText(status),
     determination: det ? selectedText(det) : "",
     determinationReason: reason && reason.value ? selectedText(reason) : "",
+    // No box (an org without the field yet): nothing to require.
+    determinationReasonOther: other ? other.value.trim() : "-",
   };
 }
 
@@ -1543,6 +1584,8 @@ function markMissing(host: HTMLElement, report: boolean): boolean {
     claimStatus: host.querySelector<HTMLElement>(`[data-slot="claimStatus"]`)?.closest<HTMLElement>(".clRec-field") || null,
     determination: host.querySelector<HTMLElement>(`[data-slot="determination"]`)?.closest<HTMLElement>(".clRec-field") || null,
     determinationReason: host.querySelector<HTMLElement>(`[data-slot="determinationReason"]`)?.closest<HTMLElement>(".clRec-field") || null,
+    determinationReasonOther:
+      host.querySelector<HTMLElement>(`[data-slot="determinationReasonOther"]`)?.closest<HTMLElement>(".clRec-field") || null,
     documentation: host.querySelector<HTMLElement>(`[data-card="documentation"]`),
     payments: host.querySelector<HTMLElement>(`[data-card="payments"]`),
   };
@@ -1578,7 +1621,8 @@ function wireSave(host: HTMLElement): void {
     if (markMissing(host, true)) void submit();
   });
   ["claimStatus", "determination", "determinationReason"].forEach((fid) => input(fid)?.addEventListener("change", () => markMissing(host, false)));
-  ["claimStatus", "assignedToUserId", "nextActionDate", "determination", "determinationReason", "closingNotes"].forEach((fid) => {
+  input("determinationReasonOther")?.addEventListener("input", () => markMissing(host, false));
+  ["claimStatus", "assignedToUserId", "nextActionDate", "determination", "determinationReason", "determinationReasonOther", "closingNotes"].forEach((fid) => {
     const el = input(fid);
     el?.addEventListener("input", () => (dirty = true));
     el?.addEventListener("change", () => (dirty = true));
@@ -1851,13 +1895,13 @@ export function mountClaimRecord(host: HTMLElement, data: ClaimPayload, opts: Cl
     // Closed: values stay as text. Reopen sends the status alone.
     wireReopen(host, d);
   } else if (canWrite) {
-    ["claimStatus", "determination", "determinationReason", "closingNotes"].forEach((fid) => {
+    ["claimStatus", "determination", "determinationReason", "determinationReasonOther", "closingNotes"].forEach((fid) => {
       const el = input(fid);
       if (el) place(host, fid, el);
     });
     wireAssign(host, d);
     const setDate = wireDate(host);
-    wireReasons();
+    wireReasons(host, d);
     wireStatus(host, d, setDate);
     wireSave(host);
   }

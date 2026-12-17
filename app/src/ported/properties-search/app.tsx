@@ -62,6 +62,7 @@ const EMPTY_OPTIONS: PropertyFilterOptions = {
   cities: [],
   states: [],
   ownershipEntities: [],
+  propertyTypes: [],
   managementNames: [],
 };
 
@@ -89,6 +90,8 @@ function mergeOptions(remote: PropertyFilterOptions, fromRows: PropertyFilterOpt
     cities: merge(remote.cities, fromRows.cities),
     states: merge(remote.states, fromRows.states),
     ownershipEntities: merge(remote.ownershipEntities, fromRows.ownershipEntities),
+    propertyTypes: merge(remote.propertyTypes, fromRows.propertyTypes),
+    propertyTypesTruncated: remote.propertyTypesTruncated,
     managementNames: merge(remote.managementNames, fromRows.managementNames),
   };
 }
@@ -179,7 +182,7 @@ export function App({
     ? (pages.rows.map((property) => spreadLevelsForTable(property) as PropertyTableRow))
     : localRows;
 
-  const filterOptions = useMemo(() => {
+  const filterOptions = useMemo<PropertyFilterOptions>(() => {
     const fromRows = collectFilterOptions(remote ? tableRows : filtersOpen ? tabScopedRows : []);
     if (!remote) return fromRows;
     return mergeOptions(remoteOptions, fromRows);
@@ -358,6 +361,8 @@ export function App({
           cityOptions={filterOptions.cities}
           stateOptions={filterOptions.states}
           ownershipOptions={filterOptions.ownershipEntities}
+          propertyTypeOptions={filterOptions.propertyTypes}
+          propertyTypesTruncated={filterOptions.propertyTypesTruncated === true}
           managementOptions={filterOptions.managementNames}
           onChange={setAppliedFilters}
         />

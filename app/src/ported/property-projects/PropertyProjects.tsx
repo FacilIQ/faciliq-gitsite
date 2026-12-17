@@ -1,13 +1,13 @@
 /*
  * GitSite port of faciliq-relate-apps apps/merge-reports/vanilla/shared/propertyProjects/PropertyProjects.tsx
  * as Config runs it (branch deploy/no-profile-repair-and-maintenance-config). Changes: the Expected
- * Date range, row clicks and "+ Capex Project" go through props (PropertyProjectsActions), and the
+ * Date range's rows, row clicks and "+ Capex Project" go through props (PropertyProjectsActions), and the
  * rows may arrive with their notes and unit heads already read (initialEnrichment).
  */
 /** @jsxImportSource preact */
 import { statusStyle } from "../projects-search/shared/statusBadge";
 import { statusBadgeStyle } from "../claims/lib/statusPill";
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { MessageSquareText, Printer } from "lucide-preact";
 import { FilterPanel, VirtualDataTable, fitTicketColumn, printPage, type TableColumn } from "../table-preact";
 import {
@@ -31,7 +31,8 @@ import {
 } from "../table-preact/report";
 import { ProjectNotesDialog } from "../projects-search/components/ProjectNotesDialog";
 import type { Project, ProjectTableRow } from "../projects-search/types";
-import { applyEnrichment, loadEnrichment, type Enrichment } from "./projectEnrichment";
+import type { Enrichment } from "./projectEnrichment";
+import { createRangeLoader, type DateRange } from "./reload";
 import type { PropertyProjectRow, PropertyProjectsPayload } from "./types";
 import {
   DEFAULT_FILTERS,
@@ -158,10 +159,17 @@ export function propertyTableId(source: PropertyProjectsPayload["source"]): stri
   return source === "capex" ? "capexDetails" : "rmDetails";
 }
 
+/** One range's rows, with their notes and unit heads (one report endpoint read gives both). */
+export interface RangeRows {
+  rows: PropertyProjectRow[];
+  enrichment: Enrichment | null;
+  error: string | null;
+}
+
 /** GitSite: what the classic page did with window.location and its create dialog. */
 export interface PropertyProjectsActions {
-  /** A new Expected Date range (classic reloaded the page with ?from=&to=). */
-  onRange: (from: string, to: string) => void;
+  /** Reads a new Expected Date range (classic asked for its own page again with ?from=&to=). */
+  onLoadRange: (range: DateRange) => Promise<RangeRows>;
   /** Open a row: its viewUrl is the SPA project page. */
   onOpen: (href: string) => void;
   /** "+ Capex Project" / "+ R&M Project": the SPA new-project page, which has the asset picker. */
@@ -170,24 +178,26 @@ export interface PropertyProjectsActions {
   initialEnrichment?: Enrichment | null;
 }
 
-export function PropertyProjects({ payload, prefs = NO_TABLE_PREFS, onRange, onOpen, onCreate, initialEnrichment = null }: { payload: PropertyProjectsPayload; prefs?: TablePrefsApi } & PropertyProjectsActions) {
-  const reloadWithRange = onRange;
-  const { source, from, to, viewOnly, error } = payload;
+export function PropertyProjects({ payload, prefs = NO_TABLE_PREFS, onLoadRange, onOpen, onCreate, initialEnrichment = null }: { payload: PropertyProjectsPayload; prefs?: TablePrefsApi } & PropertyProjectsActions) {
+  const { source, from, to, viewOnly } = payload;
+  // A new Expected Date range reloads only these rows (reload.ts), so the page and the other filters keep their place.
+  // `loaded` changes only when a range's rows arrive.
+  const [loaded, setLoaded] = useState(payload);
+  const loadedRef = useRef(loaded);
+  loadedRef.current = loaded;
+  const [error, setError] = useState(payload.error ?? null);
   const [enrichment, setEnrichment] = useState<Enrichment | null>(initialEnrichment);
+  const onLoadRangeRef = useRef(onLoadRange);
+  onLoadRangeRef.current = onLoadRange;
   const [rows, setRows] = useState(payload.rows);
   const [notesProject, setNotesProject] = useState<Project | null>(null);
-  // Notes and unit heads come from the CapEx report's endpoint after the page shows.
-  useEffect(() => {
-    if (initialEnrichment || !payload.propertyName || payload.rows.length === 0) return;
-    const controller = new AbortController();
-    loadEnrichment(payload, controller.signal)
-      .then((next) => {
-        setEnrichment(next);
-        setRows((current) => applyEnrichment(current, next));
-      })
-      .catch((e) => console.warn("Property projects: notes and unit heads did not load", e));
-    return () => controller.abort();
-  }, [payload, initialEnrichment]);
+  const [reloading, setReloading] = useState(false);
+  // True only on a render where the rows are swapped (a reload or the notes arriving): the table then keeps its scroll.
+  const shownRows = useRef(rows);
+  const keepTableScroll = rows !== shownRows.current;
+  useLayoutEffect(() => {
+    shownRows.current = rows;
+  });
   const titles = useMemo(() => enrichment?.titles ?? [], [enrichment]);
   const pageColumns = useMemo(() => propertyColumns(source, titles), [source, titles]);
   const openNotes = (row: PropertyProjectRow) => {
@@ -245,8 +255,47 @@ export function PropertyProjects({ payload, prefs = NO_TABLE_PREFS, onRange, onO
   const setTypes = (types: string[]) => setFilters((f) => ({ ...f, types }));
   const title = source === "capex" ? "Capex Details" : "R&M Details";
 
+  /** One request at a time (reload.ts createRangeLoader); its handlers read only refs and setters, so one loader serves every render. */
+  const loadRange = useRef<((range: DateRange) => void) | null>(null);
+  if (!loadRange.current) {
+    loadRange.current = createRangeLoader((next) => onLoadRangeRef.current(next), {
+      start: () => setReloading(true),
+      apply: (next, fresh) => {
+        // Notes and unit heads come with the rows here.
+        setEnrichment(fresh.enrichment);
+        setRows(fresh.rows);
+        setLoaded((current) => ({ ...current, rows: fresh.rows, from: next.from, to: next.to }));
+        setError(fresh.error ?? null);
+      },
+      fail: (e) => {
+        // The rows did not change, so the range goes back to the one they show.
+        setRange({ from: loadedRef.current.from, to: loadedRef.current.to });
+        setError(e instanceof Error ? e.message : String(e));
+      },
+      idle: () => setReloading(false),
+    });
+  }
+  const thisYear = { from: `${year}-01-01`, to: `${year}-12-31` };
+
+  /**
+   * One range for the chip and the panel picker; loads once both ends are set. Clear date (both ends
+   * emptied at once) means this year, the server's default; emptying them one by one is still editing.
+   */
+  function applyRange(next: DateRange) {
+    if (!next.from && !next.to && range.from && range.to) next = thisYear;
+    setRange(next);
+    if (next.from && next.to) loadRange.current!(next);
+  }
+
+  const rangeLabel = `Expected Date: ${formatDateRangeLabel(range.from, range.to)}`;
   const chips = [
-    { id: "date", label: `Expected Date: ${formatDateRangeLabel(from, to)}`, onRemove: () => reloadWithRange(`${year}-01-01`, `${year}-12-31`) },
+    {
+      id: "date",
+      label: rangeLabel,
+      // The visible range opens the same picker as the filter panel, from the same state.
+      content: <DateRangePicker from={range.from} to={range.to} label="Expected Date" triggerText={rangeLabel} onChange={applyRange} />,
+      onRemove: () => applyRange(thisYear),
+    },
     ...(filters.group !== "all" ? [{ id: "group", label: `Projects: ${groupLabel(filters.group)}`, onRemove: () => setFilters((f) => ({ ...f, group: "all" as const })) }] : []),
     ...(filters.types.length ? [{ id: "types", label: `Project type: ${filters.types.join(", ")}`, onRemove: () => setFilters((f) => ({ ...f, types: [] })) }] : []),
     ...(filters.statuses.length ? [{ id: "statuses", label: `Status: ${filters.statuses.join(", ")}`, onRemove: () => setFilters((f) => ({ ...f, statuses: [] })) }] : []),
@@ -337,10 +386,7 @@ export function PropertyProjects({ payload, prefs = NO_TABLE_PREFS, onRange, onO
                   from={range.from}
                   to={range.to}
                   label="Expected Date"
-                  onChange={(next) => {
-                    setRange(next);
-                    if (next.from && next.to) reloadWithRange(next.from, next.to);
-                  }}
+                  onChange={applyRange}
                 />
               </div>
               <div class="ap-filter-field">
@@ -385,25 +431,30 @@ export function PropertyProjects({ payload, prefs = NO_TABLE_PREFS, onRange, onO
         </div>
       </FilterPanel>
 
-      <VirtualDataTable
-        rows={filtered}
-        columns={columns}
-        rowId="id"
-        rowHeight={72}
-        minVisibleRows={6}
-        loadDelayMs={0}
-        showSearchBar={false}
-        searchDebounceMs={0}
-        controlledSearch={{ query: "", onQueryChange: setSearch }}
-        controlledSort={{ sortKey: sortKey as keyof PropertyProjectRow & string, sortDir, toggleSort }}
-        sortRows={sortProjects}
-        viewKey={`${sortKey ?? ""}\0${sortDir}`}
-        emptyMessage="No projects match these filters or search."
-        countLabel={(total) => `${total.toLocaleString()} ${total === 1 ? "project" : "projects"}`}
-        onRowClick={(row) => {
-          if (row.viewUrl) onOpen(row.viewUrl);
-        }}
-      />
+      <div class={"min-w-0" + (reloading ? " ap-table-reloading" : "")} aria-busy={reloading ? "true" : undefined}>
+        <VirtualDataTable
+          rows={filtered}
+          columns={columns}
+          rowId="id"
+          rowHeight={72}
+          minVisibleRows={6}
+          loadDelayMs={0}
+          showSearchBar={false}
+          searchDebounceMs={0}
+          controlledSearch={{ query: "", onQueryChange: setSearch }}
+          controlledSort={{ sortKey: sortKey as keyof PropertyProjectRow & string, sortDir, toggleSort }}
+          sortRows={sortProjects}
+          viewKey={`${sortKey ?? ""}\0${sortDir}`}
+          keepScrollOnRowsChange={keepTableScroll}
+          busy={reloading}
+          emptyMessage="No projects match these filters or search."
+          countLabel={(total) => `${total.toLocaleString()} ${total === 1 ? "project" : "projects"}`}
+          onRowClick={(row) => {
+            // The old rows stay visible while a new range loads; they are not opened then.
+            if (row.viewUrl && !reloading) onOpen(row.viewUrl);
+          }}
+        />
+      </div>
       {notesProject ? (
         <ProjectNotesDialog
           project={notesProject as ProjectTableRow}

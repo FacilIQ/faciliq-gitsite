@@ -33,6 +33,8 @@ import {
   excludedValues,
   listFilterIds,
   supervisorFilterOptions,
+  withoutHiddenPropertyTypes,
+  withoutHiddenPreviousOwnerships,
   type ProjectFilters,
 } from "../lib/projectFilters";
 import { applyProjectView } from "../lib/projectView";
@@ -390,7 +392,13 @@ export function FiveYearForecast({
   const catalog = catalogState.catalog;
 
   const forecast = view.forecast!;
-  const filters = view.filters;
+  const filters = useMemo(
+    () =>
+      catalog
+        ? withoutHiddenPreviousOwnerships(withoutHiddenPropertyTypes(view.filters, catalog.propertyTypes), catalog.previousOwnerships)
+        : view.filters,
+    [catalog, view.filters],
+  );
   const years = useMemo(() => forecastYears(forecast, today, budgetYear), [budgetYear, forecast, today]);
   const rangeProblem = forecastRangeProblem(forecast);
   const fetchKey = years.length > 0 ? `${years[0].from}|${years[years.length - 1].to}` : "";
@@ -569,6 +577,8 @@ export function FiveYearForecast({
     unitOptions: catalog?.units ?? [],
     peopleOptions: catalog?.people ?? [],
     ownershipOptions: catalog?.ownershipEntities ?? [],
+    propertyTypeOptions: catalog?.propertyTypes ?? [],
+    previousOwnershipOptions: catalog?.previousOwnerships ?? [],
     optionsLoading: catalogState.loading,
     supervisorOptionsLoading: loading,
   };

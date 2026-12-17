@@ -255,7 +255,8 @@ function WorkDateParts({ ctx }: { ctx: MergeCtx }) {
     budgetedMinIso: ctx.facts.wdBudgetedMin || '',
     currentYear: Number(ctx.facts.wdCurrentYear) || new Date().getFullYear(),
     monthDayAnchor: ctx.facts.wdMonthDay || 'start',
-  }), [projectType, ctx.facts.wdBudgetedMin, ctx.facts.wdCurrentYear, ctx.facts.wdMonthDay])
+    revenueFutureYears: ctx.facts.wdRevenueFuture === '1',
+  }), [projectType, ctx.facts.wdBudgetedMin, ctx.facts.wdCurrentYear, ctx.facts.wdMonthDay, ctx.facts.wdRevenueFuture])
   const iso = String(ctx.draft.workDate ?? '').slice(0, 10)
   const snap = (relate: string, year = '', month = ''): WorkDateSnapshot => ({ relate, native: '', typed: '', year, month, showHint: false })
   const [state, setState] = useState<WorkDateSnapshot>(() => applyWorkDateEvent(snap(nativeToRelate(iso)), wctx, { type: 'load' }))
@@ -291,7 +292,7 @@ function WorkDateParts({ ctx }: { ctx: MergeCtx }) {
         {limits.years.map(y => <option key={y} value={String(y)}>{y}</option>)}
       </select>
       {state.showHint && <span className="rform__hint">* Budgeted Capex projects can only be scheduled for a future budget year.</span>}
-      {!isBudgetedCapex(projectType) && projectType && <span className="rform__hint">{workingYearHint(projectType)}</span>}
+      {!isBudgetedCapex(projectType) && projectType && <span className="rform__hint">{workingYearHint(projectType, wctx.revenueFutureYears)}</span>}
     </div>
   )
 }

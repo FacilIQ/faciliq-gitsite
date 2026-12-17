@@ -10,6 +10,7 @@ import type { Project } from "../projects-search/types";
 import { PropertyProjectsPage } from "./PropertyProjects";
 import { applyEnrichment, loadEnrichment, type Enrichment } from "./projectEnrichment";
 import type { PropertyProjectRow, PropertyProjectsPayload, PropertySource } from "./types";
+import type { DateRange } from "./reload";
 import "../projects-search/styles.css";
 import "./styles.css";
 
@@ -135,7 +136,7 @@ export interface PropertyProjectsTabProps {
 export function PropertyProjectsTab({ recordId, propertyName, source, form, canCreate }: PropertyProjectsTabProps) {
   const navigate = useNavigate();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [range, setRange] = useState(() => savedRange(source));
+  const [range] = useState(() => savedRange(source));
   const [lists, setLists] = useState<Picklists | null | undefined>(undefined); // undefined: loading; null: unreadable
   const [state, setState] = useState<{ rows: PropertyProjectRow[] | null; enrichment: Enrichment | null; error: string }>({
     rows: null,
@@ -143,20 +144,28 @@ export function PropertyProjectsTab({ recordId, propertyName, source, form, canC
     error: "",
   });
 
+  /** One range's rows with their notes and unit heads, from the report endpoint. */
+  const loadRows = useCallback(
+    async (next: DateRange, signal?: AbortSignal) => {
+      const enrichment = await loadEnrichment({ source, propertyName, from: next.from, to: next.to } as PropertyProjectsPayload, signal ?? new AbortController().signal);
+      const mine = [...enrichment.byId.values()].filter((p) => p.propertyId === recordId && !CHANGE_ORDER_TICKET.test(p.ticketNumber));
+      return { rows: applyEnrichment(mine.map((p) => toRow(p, source)), enrichment), enrichment };
+    },
+    [source, recordId, propertyName],
+  );
+
+  // The first load only: a new range reloads the rows in place (PropertyProjects onLoadRange).
   useEffect(() => {
     if (!propertyName) return;
     const ctl = new AbortController();
     setState({ rows: null, enrichment: null, error: "" });
-    loadEnrichment({ source, propertyName, from: range.from, to: range.to } as PropertyProjectsPayload, ctl.signal)
-      .then((enrichment) => {
-        const mine = [...enrichment.byId.values()].filter((p) => p.propertyId === recordId && !CHANGE_ORDER_TICKET.test(p.ticketNumber));
-        setState({ rows: applyEnrichment(mine.map((p) => toRow(p, source)), enrichment), enrichment, error: "" });
-      })
+    loadRows(range, ctl.signal)
+      .then((got) => setState({ ...got, error: "" }))
       .catch((err) => {
         if (!ctl.signal.aborted) setState({ rows: [], enrichment: null, error: err instanceof Error ? err.message : String(err) });
       });
     return () => ctl.abort();
-  }, [source, recordId, propertyName, range.from, range.to]);
+  }, [loadRows, range]);
 
   useEffect(() => {
     let live = true;
@@ -185,16 +194,17 @@ export function PropertyProjectsTab({ recordId, propertyName, source, form, canC
     return () => root.removeEventListener("click", onClick);
   }, [navigate]);
 
-  const onRange = useCallback(
-    (from: string, to: string) => {
+  const onLoadRange = useCallback(
+    async (next: DateRange) => {
+      const got = await loadRows(next);
       try {
-        localStorage.setItem(rangeKey(source), JSON.stringify({ from, to }));
+        localStorage.setItem(rangeKey(source), JSON.stringify(next));
       } catch {
         /* private mode: the range lasts for this visit */
       }
-      setRange({ from, to });
+      return { ...got, error: null };
     },
-    [source],
+    [loadRows, source],
   );
 
   const payload: PropertyProjectsPayload | null = state.rows
@@ -219,10 +229,9 @@ export function PropertyProjectsTab({ recordId, propertyName, source, form, canC
     <div id="ap-root" data-app="property-projects" data-endpoint={ENDPOINT} ref={rootRef}>
       {payload && lists !== undefined ? (
         <PropertyProjectsPage
-          key={`${range.from}|${range.to}`}
           payload={payload}
           initialEnrichment={state.enrichment}
-          onRange={onRange}
+          onLoadRange={onLoadRange}
           onOpen={(href) => navigate(stripBase(href))}
           onCreate={() => navigate(`/properties/${encodeURIComponent(recordId)}/${form}/new`)}
         />

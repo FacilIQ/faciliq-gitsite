@@ -16,6 +16,8 @@ export interface ProjectFilters {
   unitIds: string[];
   peopleIds: string[];
   ownershipEntities: string[];
+  propertyTypes: string[];
+  previousOwnerships: string[];
   unitLabels: Record<string, string>;
   peopleLabels: Record<string, string>;
   expectedDateFrom: string;
@@ -45,6 +47,8 @@ export const LIST_FILTER_KEYS = [
   "unitIds",
   "peopleIds",
   "ownershipEntities",
+  "propertyTypes",
+  "previousOwnerships",
 ] as const;
 
 export type ListFilterKey = (typeof LIST_FILTER_KEYS)[number];
@@ -116,6 +120,8 @@ export const EMPTY_PROJECT_FILTERS: ProjectFilters = {
   unitIds: [],
   peopleIds: [],
   ownershipEntities: [],
+  propertyTypes: [],
+  previousOwnerships: [],
   unitLabels: {},
   peopleLabels: {},
   expectedDateFrom: "",
@@ -214,6 +220,8 @@ const LIST_MATCHERS: Record<ListFilterKey, (row: ProjectTableRow, values: string
   unitIds: projectMatchesUnits,
   peopleIds: projectMatchesPeople,
   ownershipEntities: (row, values) => values.includes(row.ownershipEntity?.trim() || ""),
+  propertyTypes: (row, values) => values.includes(row.propertyType?.trim() || ""),
+  previousOwnerships: (row, values) => values.includes(row.previousOwnership?.trim() || ""),
 };
 
 function matchesListFilters(row: ProjectTableRow, filters: ProjectFilters): boolean {
@@ -378,6 +386,8 @@ const CHIP_LISTS: Array<{ key: ListFilterKey; id: string; prefix: string }> = [
   { key: "unitIds", id: "units", prefix: "Unit" },
   { key: "peopleIds", id: "people", prefix: "Users" },
   { key: "ownershipEntities", id: "ownership", prefix: "Ownership" },
+  { key: "propertyTypes", id: "propertyTypes", prefix: "Property type" },
+  { key: "previousOwnerships", id: "previousOwnerships", prefix: "Previous ownership" },
   { key: "properties", id: "properties", prefix: "Property" },
   { key: "supervisors", id: "supervisors", prefix: "Supervisor" },
   { key: "priorities", id: "priorities", prefix: "Priority" },
@@ -394,6 +404,8 @@ export interface ProjectFilterOptions {
   units: UnitOption[];
   people: PersonOption[];
   ownershipEntities: string[];
+  propertyTypes: string[];
+  previousOwnerships: string[];
 }
 
 export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOptions {
@@ -404,6 +416,8 @@ export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOpti
   const priorities = new Set<string>();
   const assets = new Set<string>();
   const ownershipEntities = new Set<string>();
+  const propertyTypes = new Set<string>();
+  const previousOwnerships = new Set<string>();
 
   for (const row of rows) {
     const status = row.status?.trim();
@@ -413,6 +427,8 @@ export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOpti
     const priority = row.priority?.trim();
     const asset = row.asset?.trim();
     const ownership = row.ownershipEntity?.trim();
+    const propertyType = row.propertyType?.trim();
+    const previousOwnership = row.previousOwnership?.trim();
     if (usableDisplayText(status)) statuses.add(status);
     if (usableDisplayText(type)) types.add(type);
     if (usableDisplayText(property)) properties.add(property);
@@ -420,6 +436,8 @@ export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOpti
     if (usableDisplayText(priority)) priorities.add(priority);
     if (usableDisplayText(asset)) assets.add(asset);
     if (usableDisplayText(ownership)) ownershipEntities.add(ownership);
+    if (usableDisplayText(propertyType)) propertyTypes.add(propertyType);
+    if (usableDisplayText(previousOwnership)) previousOwnerships.add(previousOwnership);
   }
 
   const sort = (values: Set<string>) => [...values].sort((a, b) => a.localeCompare(b));
@@ -433,7 +451,33 @@ export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOpti
     units: collectUnitOptions(rows),
     people: collectPeopleOptions(rows),
     ownershipEntities: sort(ownershipEntities),
+    propertyTypes: sort(propertyTypes),
+    previousOwnerships: sort(previousOwnerships),
   };
+}
+
+/** The Property type filter is offered only when there is a real choice (two or more types). */
+export function showPropertyTypeFilter(options: readonly string[] | null | undefined): boolean {
+  return new Set((options ?? []).map((value) => value.trim()).filter(usableDisplayText)).size >= 2;
+}
+
+/** Drops Property type values while the group is hidden, so a stale remembered or URL value cannot filter. */
+export function withoutHiddenPropertyTypes(filters: ProjectFilters, options: readonly string[] | null | undefined): ProjectFilters {
+  if (showPropertyTypeFilter(options)) return filters;
+  if ((filters.propertyTypes ?? []).length === 0 && excludedValues(filters, "propertyTypes").length === 0) return filters;
+  return withExcluded({ ...filters, propertyTypes: [] }, "propertyTypes", []);
+}
+
+/** The Previous ownership filter shows only when some visible property has a value. */
+export function showPreviousOwnershipFilter(options: readonly string[] | null | undefined): boolean {
+  return (options ?? []).some((value) => usableDisplayText(value.trim()));
+}
+
+/** Drops Previous ownership values while the group is hidden, so a stale remembered or URL value cannot filter. */
+export function withoutHiddenPreviousOwnerships(filters: ProjectFilters, options: readonly string[] | null | undefined): ProjectFilters {
+  if (showPreviousOwnershipFilter(options)) return filters;
+  if ((filters.previousOwnerships ?? []).length === 0 && excludedValues(filters, "previousOwnerships").length === 0) return filters;
+  return withExcluded({ ...filters, previousOwnerships: [] }, "previousOwnerships", []);
 }
 
 /**
