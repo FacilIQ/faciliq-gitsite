@@ -1,7 +1,7 @@
 /*
  * Client rules of the classic Site Evaluation page (site-audit-merge static/script.js), as pure
- * functions: which sub-questions show, answer colours, the photo-and-comment reminder, the budget
- * variance, and the payload types the Maestro (action=siteEval) returns.
+ * functions: which sub-questions show, answer colours, required responses (static/requirements.js),
+ * the budget variance, and the payload types the Maestro (action=siteEval) returns.
  */
 
 export interface Option {
@@ -15,6 +15,11 @@ export interface Photo {
   url: string
   thumb: string
 }
+
+export type ReqItem = 'photo' | 'comment' | 'action'
+
+/** Each item's setting ("positive" / "negative" / "any" answers; "" = not required), and whether the question has an action item. */
+export type Requirements = Record<ReqItem, string> & { hasAction: boolean }
 
 export interface Question {
   id: string
@@ -34,6 +39,8 @@ export interface Question {
   tags: string[]
   budget: { actual: number | null; budgetGoal: number | null; variance: number | null } | null
   photos: Photo[]
+  /** Required responses; null when this question needs nothing (also once the evaluation is submitted). */
+  required?: Requirements | null
   children: Question[]
 }
 
@@ -62,6 +69,8 @@ export interface SiteEvalPayload {
   reportCreatedBy: string
   location: string
   visitDate: string
+  /** Evaluation month: the saved "yyyy-MM" with its choices, or its text once completed; null when the org has no such field. */
+  month?: { value: string; text: string; choices: Option[] } | null
   siteStaffNames: string
   notes: string
   passFailTotals: string
@@ -71,6 +80,8 @@ export interface SiteEvalPayload {
   nav: { index: number; total: number; sections: Array<{ index: number; header: string }> } | null
   sections: Section[]
   needsSection: boolean
+  /** Section by section: a question in another section has a required response, so Submit is done from All Sections View. */
+  requiredOffPage?: boolean
   allQuestionsGenerated: boolean
   complete: Signed
   submitted: Signed
@@ -125,17 +136,59 @@ export function answerTone(label: string): 'positive' | 'negative' | '' {
   return ''
 }
 
-/** Question types the classic page watches for the "Include photo and brief comments" reminder. */
-const REMINDER_TYPES = ['yesNoNa', 'passFailNa', 'yesNo', 'passFail', 'goodFairPoor', 'satisfactoryUnsatisfactoryNa']
+// ---- required responses (classic static/requirements.js; the Maestro checks Submit by the same rules)
 
-/**
- * The classic reminder (checkPhotoRequirement): a negative answer on one of those types, no photos
- * yet, and no visible sub-question. It is a reminder only; the classic save block is switched off.
- */
-export function needsPhotoReminder(q: Question, answerLabel: string, hasVisibleChild: boolean): boolean {
-  if (!REMINDER_TYPES.includes(q.answerKey)) return false
-  if (!['No', 'Fail', 'Poor', 'Unsatisfactory'].includes(answerLabel)) return false
-  return q.photos.length === 0 && !hasVisibleChild
+export const REQ_MESSAGES: Record<ReqItem, string> = {
+  photo: 'A photo is required for this answer.',
+  comment: 'A comment is required for this answer.',
+  action: 'An action item is required for this answer.',
+}
+const REQ_ITEMS: ReqItem[] = ['photo', 'comment', 'action']
+const SCALE_MAX: Record<string, number> = { scaleOneFive: 5, scaleZeroFive: 5, scaleOneTen: 10, scaleZeroTen: 10 }
+const REQ_POSITIVE = ['yes', 'pass', 'good', 'fair', 'satisfactory']
+const REQ_NEGATIVE = ['no', 'fail', 'poor', 'unsatisfactory']
+
+/** An answer for the required responses: scales split at half; N/A, Flag and no answer are neither (null). */
+export function classifyAnswer(type: string, label: string): 'positive' | 'negative' | null {
+  const t = label.trim().toLowerCase()
+  if (!t || type === 'commentOnly') return null
+  if (SCALE_MAX[type]) {
+    const n = Number(t)
+    if (!isFinite(n)) return null
+    return n <= SCALE_MAX[type] / 2 ? 'negative' : 'positive'
+  }
+  if (REQ_POSITIVE.includes(t)) return 'positive'
+  if (REQ_NEGATIVE.includes(t)) return 'negative'
+  return null
+}
+
+/** What a question still needs, with its unsaved edits applied. */
+export function missingItems(q: Question, edit: AnswerEdit | undefined): ReqItem[] {
+  const req = q.required
+  if (!req) return []
+  const cls = classifyAnswer(q.type, labelOf(q, edit?.answer !== undefined ? edit.answer : q.answer))
+  if (!cls) return []
+  const comments = edit?.comments !== undefined ? edit.comments : q.comments
+  const have: Record<ReqItem, boolean> = { photo: q.photos.length > 0, comment: comments.trim() !== '', action: req.hasAction }
+  return REQ_ITEMS.filter(i => (req[i] === 'any' || req[i] === cls) && !have[i])
+}
+
+/** The showing questions still missing a required item, in page order. */
+export function pendingRequirements(sections: Section[], edits: Record<string, AnswerEdit>): Array<{ q: Question; missing: ReqItem[] }> {
+  const out: Array<{ q: Question; missing: ReqItem[] }> = []
+  const walk = (q: Question) => {
+    const edit = edits[q.id]
+    const missing = missingItems(q, edit)
+    if (missing.length) out.push({ q, missing })
+    const cls = q.input === 'none' ? null : responseClass(labelOf(q, edit?.answer !== undefined ? edit.answer : q.answer))
+    q.children.forEach(c => { if (childVisible(cls, c)) walk(c) })
+  }
+  const walkSection = (s: Section) => {
+    s.questions.forEach(walk)
+    s.subSections.forEach(walkSection)
+  }
+  sections.forEach(walkSection)
+  return out
 }
 
 /** calculateBudgetVariance: ((actual − budget) / budget) × 100, two decimals; null when budget is 0. */

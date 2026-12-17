@@ -5,7 +5,7 @@
  */
 
 /** A URL / saved-search key the dashboards' server code reads. */
-export type ServerParam = "qid" | "ownershipEntity" | "nameSearchParam" | "type" | "status" | "searchFields" | "searchValues" | "priority" | "auditType";
+export type ServerParam = "qid" | "ownershipEntity" | "nameSearchParam" | "type" | "status" | "searchFields" | "searchValues" | "priority" | "auditType" | "evalMonth";
 
 export interface DashboardSpec {
   /** The Maestro dashboard name (action=dashboard&name=...). */

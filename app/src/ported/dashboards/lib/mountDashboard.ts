@@ -178,7 +178,7 @@ export function mountDashboard(root: HTMLElement, opts: MountOptions): () => voi
     root.querySelectorAll<HTMLInputElement>('input[name="status"], input[name="typeFilter"]').forEach((cb) => (cb.checked = false));
     const loc = q<HTMLSelectElement>("#locationSelect");
     if (loc) loc.selectedIndex = 0;
-    for (const sel of ["#ownershipSelect", "#userSelect", "#prioritySelect", "#minDate", "#maxDate"]) {
+    for (const sel of ["#ownershipSelect", "#userSelect", "#prioritySelect", "#evalMonthSelect", "#minDate", "#maxDate"]) {
       const el = q<HTMLInputElement | HTMLSelectElement>(sel);
       if (el) el.value = "";
     }

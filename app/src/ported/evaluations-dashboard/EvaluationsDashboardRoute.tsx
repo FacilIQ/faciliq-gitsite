@@ -19,7 +19,7 @@ const EVALUATIONS: DashboardSpec = {
   path: DASHBOARD_PATH,
   appId: "evaluations-dashboard",
   cachePrefix: "evalDash:v1:",
-  serverParams: ["auditType", "qid", "ownershipEntity", "searchFields", "searchValues"],
+  serverParams: ["auditType", "evalMonth", "qid", "ownershipEntity", "searchFields", "searchValues"],
   reportType: "auditsDash",
   dateAction: "setDatesAuditDash",
   client: mountEvaluations,

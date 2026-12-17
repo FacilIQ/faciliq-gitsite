@@ -4,8 +4,8 @@ import { ApiError, maestroGet, maestroPost } from '../../api'
 import { Button, Card, EmptyState, ErrorState, Modal, PageHeader, Pill, Spinner } from '../../ui'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
 import {
-  answerTone, childVisible, labelOf, needsPhotoReminder, responseClass, unansweredCount, variance,
-  type AnswerEdit, type Option, type Question, type Section, type SiteEvalPayload,
+  REQ_MESSAGES, answerTone, childVisible, labelOf, missingItems, pendingRequirements, responseClass, unansweredCount, variance,
+  type AnswerEdit, type Option, type Question, type ReqItem, type Section, type SiteEvalPayload,
 } from './rules'
 import './styles.css'
 
@@ -20,6 +20,8 @@ import './styles.css'
  *     (Maestro siteEvalSave; the classic page did Save and Refresh), then re-read.
  *   - All Sections View: classic /b/siteAudits createMissingSections, then siteEvalSave viewAll.
  *   - Save / Submit: siteEvalSave (Submit signs the Submit signature last, as the checkbox + Save).
+ *     Submit first checks the questions' required photo, comment and action item (classic
+ *     sreqAllowLeave); the Maestro refuses it by the same rules.
  *   - Add Photo: Maestro siteEvalUpload (document-upload's code; files under the question).
  *   - Add Action Item: classic /b/notifications getEmails, then /b/propertyAssets createAndNav
  *     form=actionItem with the classic parameters.
@@ -69,6 +71,14 @@ async function uploadPhoto(params: Record<string, string>, file: File): Promise<
     return text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) || `failed (${res.status}).`
   }
 }
+
+/** A question's text without markup, for the required items dialog. */
+function plainText(html: string): string {
+  if (!/[<&]/.test(html)) return html
+  return (new DOMParser().parseFromString(html.replace(/<br\s*\/?>|<\/(div|p)>/gi, ' '), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim()
+}
+
+const questionDomId = (q: Question) => `se-question-${q.id}`
 
 /** Question text from the template: plain text, or the template's financial-data lines (div / span / br only). */
 function QuestionText({ html }: { html: string }) {
@@ -125,8 +135,7 @@ function QuestionBlock({ q, level, ctx }: { q: Question; level: number; ctx: Ctx
   const edit = ctx.edits[q.id] || {}
   const flag = edit.flag !== undefined ? edit.flag : q.flag
   const comments = edit.comments !== undefined ? edit.comments : q.comments
-  const visibleChildren = q.children.filter(c => childVisible(cls, c))
-  const reminder = ctx.editable && needsPhotoReminder(q, label, visibleChildren.length > 0)
+  const missing = missingItems(q, ctx.edits[q.id])
   const name = `se-q-${q.id}`
   const tone = answerTone(label)
 
@@ -144,7 +153,7 @@ function QuestionBlock({ q, level, ctx }: { q: Question; level: number; ctx: Ctx
   return (
     <div className={`se-q se-q--l${level}${flag ? ' se-q--flagged' : ''}`}>
       <div className="se-q__head">
-        <div className="se-q__title">
+        <div className="se-q__title" id={questionDomId(q)} tabIndex={-1}>
           <QuestionText html={q.text} />
           {q.type !== 'commentOnly' && <span className="se-q__pts"> - ({q.weight ?? ''} Pts)</span>}
           {flag && <span className="se-q__flagged"> *FLAGGED*</span>}
@@ -192,7 +201,7 @@ function QuestionBlock({ q, level, ctx }: { q: Question; level: number; ctx: Ctx
           </label>
         )}
         <textarea
-          className={`se-comments${reminder && !comments.trim() ? ' se-comments--need' : ''}`}
+          className="se-comments"
           placeholder="Comments"
           rows={3}
           disabled={!ctx.editable}
@@ -204,10 +213,9 @@ function QuestionBlock({ q, level, ctx }: { q: Question; level: number; ctx: Ctx
           {ctx.editable && (
             <div className="se-q__buttons">
               <Button variant="secondary" size="sm" disabled={ctx.busy} onClick={() => ctx.onActionItem(q)}>Add Action Item</Button>
-              <Button variant="secondary" size="sm" className={reminder ? 'se-need' : ''} disabled={ctx.busy} onClick={() => ctx.onPhoto(q)}>Add Photo</Button>
+              <Button variant="secondary" size="sm" disabled={ctx.busy} onClick={() => ctx.onPhoto(q)}>Add Photo</Button>
             </div>
           )}
-          {reminder && <div className="se-reminder">Include photo and brief comments</div>}
           {q.photos.length === 0 ? (
             <div className="se-hint">No Photos Found</div>
           ) : (
@@ -228,6 +236,7 @@ function QuestionBlock({ q, level, ctx }: { q: Question; level: number; ctx: Ctx
           )}
         </div>
       </div>
+      {missing.length > 0 && <div className="se-required">{missing.map(m => REQ_MESSAGES[m]).join(' ')}</div>}
       {q.children.map(c => (childVisible(cls, c) ? <QuestionBlock key={c.id} q={c} level={level + 1} ctx={ctx} /> : null))}
     </div>
   )
@@ -284,10 +293,13 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
   const [error, setError] = useState<Error | null>(null)
   const [version, setVersion] = useState(0)
   const [edits, setEdits] = useState<Record<string, AnswerEdit>>({})
-  const [header, setHeader] = useState<{ visitDate?: string; siteStaffNames?: string; notes?: string }>({})
+  const [header, setHeader] = useState<{ visitDate?: string; evaluationMonth?: string; siteStaffNames?: string; notes?: string }>({})
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
   const [confirmSubmit, setConfirmSubmit] = useState(false)
+  // Submit held back: a required item in another section, or the questions still missing one.
+  const [offPage, setOffPage] = useState(false)
+  const [pending, setPending] = useState<Array<{ q: Question; missing: ReqItem[] }>>([])
   const [instructions, setInstructions] = useState(false)
   const [photoFor, setPhotoFor] = useState<Question | null>(null)
   const [photoFiles, setPhotoFiles] = useState<File[]>([])
@@ -448,6 +460,8 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
     usp.append('form', 'actionItem')
     usp.append('entryId', data.id)
     usp.append('auditTypeId', data.mode === 'v2' ? data.templateAuditId : d.q.parentEntryId)
+    // Which question it answers (a required action item counts by this).
+    usp.append('questionId', d.q.id)
     usp.append('dest', encodeURIComponent(window.location.href))
     usp.append('actionItemDesc', encodeURIComponent(d.desc))
     usp.append('assignedUsers', encodeURIComponent(JSON.stringify(assignedUsers)))
@@ -507,6 +521,26 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
 
   const editable = data.canEdit && !busy
   const ctx: Ctx = { data, editable, edits, setEdit, onPhoto: q => setPhotoFor(q), onPhotoDelete: id => deletePhoto(id), onActionItem: q => void openActionItem(q), busy: !!busy }
+  // Classic's order on Submit: the required items first, then "Are you sure".
+  const askSubmit = () => {
+    if (data.requiredOffPage) return setOffPage(true)
+    const missing = pendingRequirements(data.sections, edits)
+    if (missing.length) return setPending(missing)
+    setConfirmSubmit(true)
+  }
+  const goToQuestion = () => {
+    const first = pending[0]
+    setPending([])
+    if (!first) return
+    // After the dialog has closed and given focus back to its opener.
+    setTimeout(() => {
+      const el = document.getElementById(questionDomId(first.q))
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      el?.focus({ preventScroll: true })
+    }, 50)
+  }
+  const month = data.month || null
+  const monthValue = header.evaluationMonth !== undefined ? header.evaluationMonth : month?.value || ''
   const visitDate = header.visitDate !== undefined ? header.visitDate : data.visitDate
   const staff = header.siteStaffNames !== undefined ? header.siteStaffNames : data.siteStaffNames
   const notes = header.notes !== undefined ? header.notes : data.notes
@@ -536,6 +570,19 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
             <dt><label htmlFor="se-visit">Date</label></dt>
             <dd><input id="se-visit" type="date" className="se-input" disabled={!editable} value={visitDate} onChange={e => setHeader(h => ({ ...h, visitDate: e.target.value }))} /></dd>
           </div>
+          {month && (
+            <div>
+              <dt>{data.complete.signed ? 'Month' : <label htmlFor="se-month">Month</label>}</dt>
+              <dd>
+                {data.complete.signed ? month.text || '—' : (
+                  <select id="se-month" className="se-select" disabled={!editable} value={monthValue} onChange={e => setHeader(h => ({ ...h, evaluationMonth: e.target.value }))}>
+                    <option value="">No month selected</option>
+                    {month.choices.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+                  </select>
+                )}
+              </dd>
+            </div>
+          )}
           <div className="se-meta__wide">
             <dt><label htmlFor="se-staff">Site staff names</label></dt>
             <dd><textarea id="se-staff" className="se-input" rows={3} disabled={!editable} value={staff} onChange={e => setHeader(h => ({ ...h, siteStaffNames: e.target.value }))} /></dd>
@@ -596,10 +643,38 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
       {data.canEdit && (
         <div className="se-actions">
           <Button disabled={!!busy} onClick={() => void run('Saving…', () => save(), 'Saved.')}>Save</Button>
-          {data.canSubmit && <Button variant="approve" disabled={!!busy} onClick={() => setConfirmSubmit(true)}>Submit</Button>}
+          {data.canSubmit && <Button variant="approve" disabled={!!busy} onClick={askSubmit}>Submit</Button>}
           {dirtyCount > 0 && <span className="se-hint">{dirtyCount} unsaved change{dirtyCount === 1 ? '' : 's'}</span>}
         </div>
       )}
+
+      <Modal
+        open={offPage}
+        title="Submit from All Sections View"
+        onClose={() => setOffPage(false)}
+        footer={<>
+          <Button variant="secondary" onClick={() => setOffPage(false)}>Cancel</Button>
+          <Button onClick={() => { setOffPage(false); void viewAll() }}>Open All Sections View</Button>
+        </>}
+      >
+        <p>Some questions in other sections require a photo, comment or action item. All Sections View checks every section before you submit.</p>
+      </Modal>
+
+      <Modal
+        open={pending.length > 0}
+        title="Complete the required items before submitting"
+        width={600}
+        onClose={() => setPending([])}
+        footer={<Button onClick={goToQuestion}>{pending.length === 1 ? 'Go to question' : 'Go to first question'}</Button>}
+      >
+        <p className="se-reqlead">{pending.length === 1 ? 'This question still needs:' : `These ${pending.length} questions still need:`}</p>
+        {pending.map(p => (
+          <div key={p.q.id} className="se-reqq">
+            <div className="se-reqq__name">{plainText(p.q.text) || 'Question'}</div>
+            <ul>{p.missing.map(m => <li key={m}>{REQ_MESSAGES[m]}</li>)}</ul>
+          </div>
+        ))}
+      </Modal>
 
       <Modal
         open={confirmSubmit}

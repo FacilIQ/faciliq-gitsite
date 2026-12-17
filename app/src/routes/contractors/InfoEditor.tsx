@@ -56,6 +56,22 @@ export interface InfoEditorForm {
   archiveNote?: string
   /** Fields never shown here (edited elsewhere). */
   excludeKeys?: string[]
+  /** The form's sections, for a form without a manifest: fields they do not name follow unlabelled. */
+  sections?: Array<{ label: string; keys: string[]; hidden?: (draft: Values) => boolean }>
+}
+
+/** The form's fields in spec.sections; a section whose rule hides it is left out, as on the classic page. */
+function specSections(spec: InfoEditorForm, fields: Field[], draft: Values) {
+  const list = spec.sections || []
+  const named = new Set(list.flatMap(s => s.keys))
+  const byKey = new Map(fields.map(f => [f.key, f]))
+  return [
+    ...list.filter(s => !s.hidden?.(draft)).map((s, i) => ({
+      id: `s${i}`, label: s.label, nested: false,
+      items: s.keys.flatMap(k => { const field = byKey.get(k); return field ? [{ field }] : [] }),
+    })),
+    { id: 'rest', label: '', nested: false, items: fields.filter(f => !named.has(f.key)).map(field => ({ field })) },
+  ]
 }
 
 const VCI_FORM: InfoEditorForm = {
@@ -118,7 +134,9 @@ export default function InfoEditor({ contractorId, classicUrl, onDone, api, spec
   const editable = (f: Field) => f.writable && form.editKeys.includes(f.key) && (isEditableKind(fieldKind(f.type), f) || signable(f)) && !controlLock(f, base)
   const required = (f: Field) => !!f.required && !archiving
   const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
-  const sections = viewSections(spec.form, { ...entry, fields: Object.fromEntries(fields.map(f => [f.key, f])) }, draft)
+  const sections = (spec.sections
+    ? specSections(spec, fields, draft)
+    : viewSections(spec.form, { ...entry, fields: Object.fromEntries(fields.map(f => [f.key, f])) }, draft).map(s => ({ id: s.id, label: s.label, nested: s.nested, items: s.items.map(i => ({ field: i.field })) })))
     .map(s => ({ ...s, items: s.items.filter(i => controlLock(i.field, base) !== 'hidden') }))
     .filter(s => s.items.length > 0)
 

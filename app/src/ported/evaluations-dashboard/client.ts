@@ -823,7 +823,7 @@ export function mountEvaluations(root: HTMLElement, ctx: ClientContext): () => v
   // ---- Export Data (CSV), as the classic exportAuditData
   const exportAuditData = () => {
     const headers = [
-      "The Property", "Property ID", "Auditor", "Site Visit Date", "Quarter", "Audit Completion Date", "Audit Creation Date",
+      "The Property", "Property ID", "Auditor", "Site Visit Date", "Quarter", "Audit Completion Date", "Audit Creation Date", "Evaluation Month",
       "Audit #", "Audit ID", "Total Correct", "Total Possible", "Score %", "Pass/Fail", "Passing %", "Max Points Lost",
       "Flagged Questions", "Unanswered Questions", "Departmental Summary", "Section", "Question Dept", "Question Type",
       "Question", "Answer", "Auto-Fail",
@@ -837,7 +837,7 @@ export function mountEvaluations(root: HTMLElement, ctx: ClientContext): () => v
       const scorePct = correct != null && possible != null && possible > 0 ? ((correct / possible) * 100).toFixed(1) + "%" : "";
       const auditCols = [
         esc(meta.propertyName), esc(meta.propertyId), esc(meta.auditor), esc(meta.visitDate), esc(meta.quarter),
-        esc(meta.completionDate), esc(meta.creationDate), esc(meta.auditSeqnum), esc(meta.auditId),
+        esc(meta.completionDate), esc(meta.creationDate), esc(meta.evaluationMonth), esc(meta.auditSeqnum), esc(meta.auditId),
         esc(correct != null ? correct : ""), esc(possible != null ? possible : ""), esc(scorePct), esc(meta.passFail),
         esc(meta.passingPercentage), esc(meta.maxPointsLost), esc(meta.flaggedQuestions), esc(meta.unansweredQuestions), esc(meta.deptSummary),
       ];

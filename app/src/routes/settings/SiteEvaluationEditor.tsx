@@ -31,6 +31,8 @@ interface Node extends EditForm {
   parents: Parent[]
   addKinds: Kind[]
   freeform: boolean
+  /** The Question type option that takes no answer (questions only). */
+  commentOnlyType?: string
   children: Partial<Record<Kind, ChildRow[]>>
 }
 
@@ -40,6 +42,27 @@ const FORMS: Record<Kind, InfoEditorForm> = {
   type: { form: 'siteAuditType', excludeKeys: [] },
   section: { form: 'siteAuditTemplateSections', excludeKeys: [] },
   question: { form: 'siteAuditQuestions', excludeKeys: [] },
+}
+
+/**
+ * A question's fields in the classic form's sections. Scoring and Required responses hide while the
+ * type is Comment only. An org without the Required responses fields keeps the plain list.
+ */
+function formSpec(node: Node): InfoEditorForm {
+  const spec = FORMS[node.kind]
+  if (node.kind !== 'question' || !node.entry.fields.photoRequired) return spec
+  const commentOnly = (draft: Record<string, unknown>) => {
+    const v = draft.questionType
+    return !!node.commentOnlyType && String((Array.isArray(v) ? v[0] : v) ?? '') === node.commentOnlyType
+  }
+  return {
+    ...spec,
+    sections: [
+      { label: 'Question', keys: ['siteAuditQuestion', 'questionHint', 'sortOrder', 'archive', 'questionType', 'includeActualBudgetVar'] },
+      { label: 'Scoring', keys: ['questionWeight', 'autoFailQuestion'], hidden: commentOnly },
+      { label: 'Required responses', keys: ['negativeResponseQuestion', 'photoRequired', 'commentRequired', 'actionItemRequired'], hidden: commentOnly },
+    ],
+  }
 }
 
 function errText(e: unknown): string {
@@ -246,7 +269,7 @@ function NodeView({ entryId }: { entryId: string }) {
         subtitle={KIND_LABEL[data.kind] + (data.freeform ? ' (Freeform: evaluators add entries instead of answering questions)' : '')}
       />
       <Card>
-        <InfoEditor contractorId={entryId} classicUrl={classic} spec={FORMS[data.kind]} api={api} />
+        <InfoEditor contractorId={entryId} classicUrl={classic} spec={formSpec(data)} api={api} />
         {data.kind === 'type' && <InstructionTemplate entryId={entryId} instruction={data.instruction} onChanged={reload} />}
       </Card>
       {data.addKinds.map(k => <Children key={k} node={data} kind={k} onChanged={reload} />)}
@@ -296,7 +319,7 @@ function NewEntry() {
       <Crumbs parents={data.parents} current={`New ${label.toLowerCase()}`} />
       <PageHeader title={`New ${label.toLowerCase()}`} subtitle="Saved with its sort order and level set as the classic editor sets them." />
       <Card>
-        <InfoEditor contractorId={`new-${kind}-${parentId}`} classicUrl="" spec={FORMS[kind]} api={api} onDone={() => navigate(-1)} />
+        <InfoEditor contractorId={`new-${kind}-${parentId}`} classicUrl="" spec={formSpec(data)} api={api} onDone={() => navigate(-1)} />
       </Card>
     </>
   )

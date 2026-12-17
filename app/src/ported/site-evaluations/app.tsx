@@ -33,6 +33,7 @@ import {
   csvColumns,
   filterChips,
   filterSiteEvals,
+  monthOptions,
   restoreSiteEvalFilters,
   sortSiteEvals,
   type SiteEvalFilters,
@@ -43,6 +44,7 @@ const ICON = { size: 16, strokeWidth: 2, "aria-hidden": true } as const;
 
 const WIDTHS: Partial<Record<string, string>> = {
   date: "130px",
+  month: "150px",
   evaluationType: "200px",
   createdBy: "180px",
   propertyName: "200px",
@@ -179,6 +181,7 @@ export function App({ payload, onServerParams, hasServerParams, navigate, prefs 
     () => [...new Set(rows.map((row) => row.propertyCategory).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [rows],
   );
+  const months = useMemo(() => monthOptions(rows), [rows]);
   const ownershipOptions = useMemo(
     () => [...new Set(rows.map((row) => row.ownershipEntity).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [rows],
@@ -312,6 +315,14 @@ export function App({ payload, onServerParams, hasServerParams, navigate, prefs 
                 }}
               />
             </div>
+            <CheckboxDropdown
+              id="se-month"
+              label="Month"
+              options={months}
+              {...choice("months", "excludedMonths")}
+              placeholder="All months"
+              emptyMessage="No months."
+            />
             {units.length > 1 ? (
               <label class="ap-filter-field">
                 <span class="ap-filters-popover__label">Location</span>

@@ -1,11 +1,13 @@
 import { keepKnown, matchesSearch, type CsvColumn } from "../../table-preact/report";
+import { monthLabel, monthsNewestFirst } from "../../../lib/evalMonth";
 import type { SiteEvalRow } from "../types";
 
 type ColumnKey = keyof SiteEvalRow & string;
 
-/** The native Site Evaluations list's columns, in its order and with its names. */
+/** The native Site Evaluations list's columns, in its order and with its names, plus Month. */
 export const COLUMNS: Array<{ key: ColumnKey; label: string }> = [
   { key: "date", label: "Date" },
+  { key: "month", label: "Month" },
   { key: "evaluationType", label: "Evaluation Type" },
   { key: "createdBy", label: "Report created by" },
   { key: "propertyName", label: "Property" },
@@ -23,6 +25,8 @@ export const TOGGLEABLE_KEYS: readonly string[] = COLUMNS.slice(1).map((column) 
 export type YesNo = "" | "yes" | "no";
 
 export interface SiteEvalFilters {
+  months: string[];
+  excludedMonths: string[];
   users: string[];
   excludedUsers: string[];
   ownership: string[];
@@ -34,6 +38,8 @@ export interface SiteEvalFilters {
 }
 
 export const EMPTY_FILTERS: SiteEvalFilters = {
+  months: [],
+  excludedMonths: [],
   users: [],
   excludedUsers: [],
   ownership: [],
@@ -52,10 +58,12 @@ export function restoreSiteEvalFilters(
   if (!saved || typeof saved !== "object") return EMPTY_FILTERS;
   const record = saved as Partial<Record<keyof SiteEvalFilters, unknown>>;
   const yesNo = (value: unknown): YesNo => (value === "yes" || value === "no" ? value : "");
-  // Category and ownership options come from the rows in today's date range, so a value with no rows
+  // Month, category and ownership options come from the rows in today's date range, so a value with no rows
   // in range still exists: keep it as saved.
   const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
   return {
+    months: strings(record.months),
+    excludedMonths: strings(record.excludedMonths),
     users: keepKnown(record.users as string[], options.users),
     excludedUsers: keepKnown(record.excludedUsers as string[], options.users),
     ownership: strings(record.ownership),
@@ -84,12 +92,18 @@ export function filterSiteEvals(rows: readonly SiteEvalRow[], filters: SiteEvalF
     // The header matched a user against the property's connected-users text (contains).
     const users = [...filters.users, ...filters.excludedUsers].filter((name) => row.connectedUsers.includes(name));
     if (!passes(users, filters.users, filters.excludedUsers)) return false;
+    if (!passes([row.month], filters.months, filters.excludedMonths)) return false;
     if (!passes([row.ownershipEntity], filters.ownership, filters.excludedOwnership)) return false;
     if (!passes([row.propertyCategory], filters.categories, filters.excludedCategories)) return false;
     if (!signed(filters.submitted, row.submitted)) return false;
     if (!signed(filters.completed, row.completed)) return false;
     return matchesSearch(search, COLUMNS.map((column) => row[column.key]));
   });
+}
+
+/** Month filter choices: the months of these rows, newest first. */
+export function monthOptions(rows: readonly SiteEvalRow[]): string[] {
+  return monthsNewestFirst(rows.map((row) => row.monthKey)).map(monthLabel);
 }
 
 export interface Chip {
@@ -103,6 +117,8 @@ export function filterChips(filters: SiteEvalFilters): Chip[] {
   const add = (id: string, name: string, values: string[], clear: Partial<SiteEvalFilters>, not = false) => {
     if (values.length > 0) chips.push({ id, label: `${name}: ${not ? "not " : ""}${values.join(", ")}`, clear });
   };
+  add("months", "Month", filters.months, { months: [] });
+  add("months-x", "Month", filters.excludedMonths, { excludedMonths: [] }, true);
   add("users", "User", filters.users, { users: [] });
   add("users-x", "User", filters.excludedUsers, { excludedUsers: [] }, true);
   add("ownership", "Ownership", filters.ownership, { ownership: [] });
@@ -126,7 +142,7 @@ function dateKey(value: string): number | null {
 export function sortSiteEvals(rows: SiteEvalRow[], key: string, dir: number): SiteEvalRow[] {
   return rows
     .map((row, index) => {
-      const text = String(row[key as ColumnKey] ?? "").trim();
+      const text = String(row[(key === "month" ? "monthKey" : key) as ColumnKey] ?? "").trim();
       return { row, index, text, date: DATE_KEYS.has(key) ? dateKey(text) : null };
     })
     .sort((a, b) => {

@@ -4,6 +4,7 @@ import { ApiError, maestroGet } from '../../lib/useMaestro'
 import { Button, Card, ErrorState, PageHeader, Spinner } from '../../ui'
 import { downloadTableCsv } from './exportCsv'
 import { mapLinks, routeClicks, sanitize, type LinkKind } from './links'
+import { monthLabel } from '../../lib/evalMonth'
 import { setSafeHtml } from '../../lib/safeHtml'
 import './styles.css'
 
@@ -14,7 +15,7 @@ import './styles.css'
  *
  * - Contractor Detail: Export is the classic page's CSV (same rows, quoting and file name).
  * - Department Scoring: the classic controls as SPA controls, same requests: location
- *   (setlocation), evaluation type (auditType) and property search (propertySearch) are the
+ *   (setlocation), evaluation type (auditType), month (evalMonth) and property search (propertySearch) are the
  *   page's own params; Change Dates saves the range with /b/reportsEndpoint setDatesSA, as
  *   classic does, then reads the page again. Port change: the search text is sent once encoded
  *   (classic encoded it twice, so a search with a space never matched).
@@ -29,12 +30,14 @@ interface PageSpec {
 const PAGES: Record<string, PageSpec> = {
   contractorDetail: { title: 'Contractor Detail Report', links: 'contractor', params: [] },
   contractStatus: { title: 'Contract Status Report', links: 'project', params: [] },
-  deptScoring: { title: 'Evaluation Department Scoring', links: 'siteAudit', params: ['setlocation', 'auditType', 'propertySearch'] },
+  deptScoring: { title: 'Evaluation Department Scoring', links: 'siteAudit', params: ['setlocation', 'auditType', 'evalMonth', 'propertySearch'] },
 }
 
 interface ScoringControls {
   units: Array<{ id: string; name: string }>
   auditTypes: string[]
+  /** The classic Month menu's choices; empty when the page has none (an older server bundle). */
+  months: Array<{ value: string; label: string }>
   minDate: string
   maxDate: string
   search: string
@@ -48,8 +51,11 @@ function readScoringControls(root: HTMLElement): ScoringControls {
   const auditTypes = Array.from(root.querySelectorAll<HTMLAnchorElement>('#auditTypeNav a[value]'))
     .map(a => a.getAttribute('value') || '')
     .filter(Boolean)
+  const months = Array.from(root.querySelectorAll<HTMLOptionElement>('#evalMonth option'))
+    .map(o => ({ value: o.getAttribute('value') || '', label: (o.textContent || '').trim() }))
+    .filter(m => m.value)
   const val = (sel: string) => root.querySelector<HTMLInputElement>(sel)?.getAttribute('value') || ''
-  return { units, auditTypes, minDate: val('#minDate'), maxDate: val('#maxDate'), search: val('#searchField') }
+  return { units, auditTypes, months, minDate: val('#minDate'), maxDate: val('#maxDate'), search: val('#searchField') }
 }
 
 export default function ReportPageRoute() {
@@ -141,6 +147,7 @@ export default function ReportPageRoute() {
           controls={controls}
           location={search.get('setlocation') || ''}
           auditType={search.get('auditType') || ''}
+          month={search.get('evalMonth') || ''}
           search={search.get('propertySearch') || ''}
           onParam={setParam}
           onDatesSaved={() => setAttempt(n => n + 1)}
@@ -158,10 +165,11 @@ export default function ReportPageRoute() {
   )
 }
 
-function ScoringBar({ controls, location, auditType, search, onParam, onDatesSaved }: {
+function ScoringBar({ controls, location, auditType, month, search, onParam, onDatesSaved }: {
   controls: ScoringControls
   location: string
   auditType: string
+  month: string
   search: string
   onParam: (k: string, v: string) => void
   onDatesSaved: () => void
@@ -214,6 +222,16 @@ function ScoringBar({ controls, location, auditType, search, onParam, onDatesSav
           <input type="date" value={maxDate} onChange={e => setMaxDate(e.target.value)} />
         </label>
         <Button variant="secondary" loading={saving} disabled={!minDate || !maxDate} onClick={saveDates}>Change dates</Button>
+        {(controls.months.length > 0 || month) && (
+          <label className="orp-field">
+            <span>Month</span>
+            <select value={month} onChange={e => onParam('evalMonth', e.target.value)}>
+              <option value="">All months</option>
+              {month && !controls.months.some(m => m.value === month) && <option value={month}>{monthLabel(month) || month}</option>}
+              {controls.months.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+            </select>
+          </label>
+        )}
         <form className="orp-field orp-search" onSubmit={e => { e.preventDefault(); onParam('propertySearch', text.trim()) }}>
           <span>Property</span>
           <div className="orp-search__row">

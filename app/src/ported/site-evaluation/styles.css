@@ -57,10 +57,14 @@
 select.se-answer--positive, select.se-answer--negative { padding: 6px 10px; }
 .se-flag { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .se-comments { min-height: 64px; resize: vertical; }
-.se-comments--need, .se-need { border-color: var(--red-600) !important; }
 .se-q__side { display: flex; flex-direction: column; gap: 6px; }
 .se-q__buttons { display: flex; flex-wrap: wrap; gap: 6px; }
-.se-reminder { padding: 8px 10px; border: 1px solid var(--red-600); border-radius: var(--radius-sm); background: var(--red-50); color: var(--red-700); font-weight: 500; }
+/* Required responses: what a question still needs, and the dialog Submit opens (classic sreqMessage, sreqDialog). */
+.se-required { margin: 10px 0; padding: 8px 12px; border: 1px solid var(--red-500); border-radius: 6px; background: var(--red-100); color: var(--red-700); font-size: 14px; font-weight: 600; }
+.se-reqlead { margin: 0 0 12px; color: var(--muted); }
+.se-reqq { margin-bottom: 8px; padding: 8px 12px; border: 1px solid #FECACA; border-left: 4px solid var(--red-500); border-radius: 6px; background: var(--red-50); }
+.se-reqq__name { margin-bottom: 4px; color: var(--ink); font-weight: 700; }
+.se-reqq ul { margin: 0; padding-left: 18px; color: var(--red-700); }
 .se-photos { display: flex; flex-wrap: wrap; gap: 6px; }
 .se-photos img { display: block; border-radius: var(--radius-sm); border: 1px solid var(--line); object-fit: cover; }
 .se-budget { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
