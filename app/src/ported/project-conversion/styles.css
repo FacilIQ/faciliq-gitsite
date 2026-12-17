@@ -1,0 +1,284 @@
+/*
+ * Project conversion (CapEx <-> R&M), from faciliq-relate-apps
+ * apps/merge-reports/vanilla/capex-rm-project-conversion: static/styles.css (Linked card, banner) and the
+ * styles its static/script.ts injects (windows, ticket number history), the windows scoped to their
+ * pcv-swal container.
+ */
+
+/* The Convert button, at the right end of the first section's header. */
+.rform__header .capex-convert { margin: 0 12px 4px 0; }
+.rform .capex-convert #convertButton.btn.btn-default { margin: 0; }
+.rform .capex-convert #convertButton.btn.btn-default:hover {
+            background-color: #e0e0e0; /* Light grey color for hover */
+            color: grey;
+            border: 1px solid grey;
+}
+
+/* Linked card (scripts/linkedRecords.ts). The form draws it to the right of the first
+   section (.pjLinked-split), sized like the Claims page's Incident Report card. Card and house
+   neutrals as the ticket history card; type tags Blue 50 / 100 / 700; status pills come from the
+   shared status badge. */
+.pjLinked-split {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.pjLinked-split .rform__table.pjLinked-form {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+/* A converted original: where the work went (scripts/convertedBanner.ts). Info blue, not a warning. */
+.pcvBanner {
+  margin: 4px 12px 8px;
+  padding: 10px 16px;
+  background: #EFF6FE;
+  border: 1px solid #C9E4FD;
+  border-radius: 10px;
+  color: #1D4ED8;
+  font-size: 13px;
+}
+.pcvBanner a {
+  color: #0664BA;
+  font-weight: 600;
+}
+.pcvBanner a:focus-visible {
+  outline: 2px solid #0664BA;
+  outline-offset: 2px;
+}
+
+.pjLinked {
+  margin: 4px 12px 8px;
+  padding: 16px 20px;
+  background: #FFFFFF;
+  border: 1px solid #E2E7EC;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  color: #1B2F4E;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.pjLinked.pjLinked--side {
+  flex: 0 0 340px;
+  margin: 8px 12px 8px 0;
+  position: sticky;
+  top: 120px; /* below this site's top bar and menu bar */
+}
+.pjLinked .pjLinked-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pjLinked .pjLinked-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #C9E4FD;
+  border-radius: 5px;
+  background: #FFFFFF;
+  color: #0664BA;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.pjLinked .pjLinked-toggle:hover {
+  background: #EFF6FE;
+}
+.pjLinked .pjLinked-heading {
+  color: #0664BA;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.pjLinked .pjLinked-count {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #EFF6FE;
+  color: #0664BA;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pjLinked .pjLinked-content {
+  margin-top: 14px;
+}
+.pjLinked .pjLinked-section + .pjLinked-section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #E2E7EC;
+}
+.pjLinked .pjLinked-name {
+  margin-bottom: 8px;
+  color: #5B6B7C;
+  font-weight: 600;
+}
+.pjLinked .pjLinked-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pjLinked .pjLinked-row + .pjLinked-row {
+  margin-top: 12px;
+}
+.pjLinked .pjLinked-row[hidden],
+.pjLinked .pjLinked-content[hidden] {
+  display: none;
+}
+.pjLinked .pjLinked-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pjLinked .pjLinked-tag {
+  padding: 1px 8px;
+  border: 1px solid #DBEAFE;
+  border-radius: 4px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pjLinked .pjLinked-link {
+  color: #0664BA;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.pjLinked .pjLinked-link:hover {
+  color: #033D72;
+}
+.pjLinked .pjLinked-toggle:focus-visible,
+.pjLinked .pjLinked-link:focus-visible,
+.pjLinked .pjLinked-more:focus-visible {
+  outline: 2px solid #0664BA;
+  outline-offset: 2px;
+}
+.pjLinked .pjLinked-title {
+  margin-top: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #5B6B7C;
+}
+.pjLinked .pjLinked-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  color: #5B6B7C;
+}
+.pjLinked .pjLinked-date {
+  white-space: nowrap;
+}
+.pjLinked .pjLinked-more {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0664BA;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pjLinked .pjLinked-more:hover {
+  color: #033D72;
+  text-decoration: underline;
+}
+/* Narrow screens: the card stays on the right and narrows. */
+@media (max-width: 860px) {
+  .pjLinked.pjLinked--side {
+    flex-basis: 260px;
+  }
+}
+
+/* A converted original is kept for reference: no section add buttons and no Edit work details, as
+   classic. !important: the section widgets show their buttons with inline styles. */
+.ph-page:has(.pcvBanner) .sectionHeader .sectionBtn,
+.ph-page:has(.pcvBanner) #changeDataButton { display: none !important; }
+
+/* ---- windows ---- */
+/* Classic's SweetAlert metrics: the platform page's root font size is 10px. */
+.pcv-swal .swal2-popup { font-size: 10px; }
+.pcv-swal .swal2-validation-message { font-size: 14px; }
+.pcv-swal .pcvPopup { padding: 24px 24px 20px; border-radius: 10px; }
+.pcv-swal .pcvBody { text-align: left; font-size: 14px; color: #1B2F4E; }
+.pcv-swal .pcvHead { text-align: left; padding: 0 0 14px; margin: 0 0 16px; border-bottom: 1px solid #E2E7EC; }
+.pcv-swal .pcvH { font-size: 17px; font-weight: 700; color: #1B2F4E; }
+.pcv-swal .pcvSub { font-size: 13px; color: #5B6B7C; margin-top: 2px; }
+.pcv-swal .pcvBody label.pcvQ { display: block; font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+.pcv-swal .pcvBody select { width: 100%; padding: 6px 8px; font-size: 14px; border: 1px solid #E2E7EC; border-radius: 6px; }
+.pcv-swal .pcvMeta { font-size: 12px; font-weight: 600; color: #5B6B7C; margin-top: 8px; }
+.pcv-swal .pcvNote { font-size: 13px; color: #A16207; background: #FEF9C3; border-radius: 6px; padding: 6px 10px; margin-bottom: 10px; }
+.pcv-swal .pcvChoice { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; margin: 0 0 10px; border: 1px solid #E2E7EC; border-radius: 10px; cursor: pointer; font-weight: 400; }
+.pcv-swal .pcvChoice:hover { border-color: #C9E4FD; }
+.pcv-swal .pcvChoice:focus-within { outline: 2px solid #0664BA; outline-offset: 2px; }
+.pcv-swal .pcvChoice.pcvOn { border-color: #0664BA; background: #EFF6FE; }
+.pcv-swal .pcvChoice input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; }
+.pcv-swal .pcvChoice b { display: block; font-size: 14px; color: #1B2F4E; }
+.pcv-swal .pcvChoice span { display: block; font-size: 13px; color: #5B6B7C; margin-top: 2px; }
+.pcv-swal .pcvSpecific { display: inline-flex; align-items: center; gap: 6px; padding: 0; margin: 2px 0 0; border: 0; background: none; color: #0664BA; font-size: 13px; cursor: pointer; }
+.pcv-swal .pcvSpecific:hover { color: #033D72; text-decoration: underline; }
+.pcv-swal .pcvSpecific:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
+.pcv-swal .pcvChev { width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.pcv-swal .pcvSpecific[aria-expanded="true"] .pcvChev { transform: rotate(45deg); }
+.pcv-swal .pcvPicker { margin-top: 10px; }
+.pcv-swal .pcvPicker[hidden] { display: none; }
+.pcv-swal .pcvPicker label { display: block; font-size: 12px; font-weight: 600; color: #5B6B7C; margin: 0 0 6px; }
+.pcv-swal .pcvHint { font-size: 12px; color: #8A97A5; margin-top: 6px; }
+.pcv-swal .pcvArrow { color: #8A97A5; font-weight: 400; margin: 0 6px; }
+.pcv-swal .pcvSumCard + .pcvSumCard, .pcv-swal .pcvBody > .pcvSumCard { margin-top: 16px; }
+.pcv-swal .pcvSumRow + .pcvSumRow.pcvGap { margin-top: 10px; }
+.pcv-swal .pcvSumCard { background: #F2F1EE; border-radius: 10px; padding: 12px 18px; }
+.pcv-swal .pcvSumRow { display: flex; align-items: center; gap: 16px; padding: 6px 0; }
+.pcv-swal .pcvSumLabel { flex: none; width: 110px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8A97A5; }
+.pcv-swal .pcvSumVal { font-size: 14px; font-weight: 700; color: #1B2F4E; }
+.pcv-swal .pcvSumSep { border-top: 1px solid #E2E7EC; margin: 6px 0; }
+.pcv-swal .pcvTag { margin-left: 8px; display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; white-space: nowrap; background: #EFF6FF; border: 1px solid #DBEAFE; color: #1D4ED8; }
+.pcv-swal .pcvWarn { margin: 16px 0 0; padding: 12px 14px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FEE2E2; color: #B91C1C; font-size: 14px; }
+.pcv-swal .pcvCheck { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; font-size: 14px; font-weight: 400; color: #1B2F4E; cursor: pointer; }
+.pcv-swal .pcvCheck input { width: 16px; height: 16px; margin: 0; }
+/* !important: SweetAlert2 centres its actions row with its own justify-content. */
+.pcv-swal .pcvActions { gap: 10px; width: 100%; justify-content: flex-end !important; margin: 20px 0 0; }
+.pcv-swal .pcvCallout { margin: 0 0 4px; padding: 12px 14px; border-radius: 8px; background: #FEF9C3; border: 1px solid #FEF08A; color: #A16207; font-size: 14px; }
+.pcv-swal .pcvBtn { padding: 8px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent; margin: 0 5px; }
+.pcv-swal .pcvBtn:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
+.pcv-swal .pcvBtn:disabled { opacity: .6; cursor: not-allowed; }
+.pcv-swal .pcvBtnPrimary { background: #0664BA; color: #FFFFFF; }
+.pcv-swal .pcvBtnPrimary:hover:not(:disabled) { background: #033D72; }
+.pcv-swal .pcvBtnSecondary { background: #EFF6FE; border-color: #C9E4FD; color: #0664BA; }
+.pcv-swal .pcvBtnSecondary:hover { background: #C9E4FD; color: #033D72; }
+.pcv-swal .pcvBtnStop { background: #DC2626; color: #FFFFFF; }
+.pcv-swal .pcvBtnStop:hover:not(:disabled) { background: #B91C1C; }
+.pcv-swal .pcvCoList { list-style: none; margin: 16px 0 0; padding: 0; }
+.pcv-swal .pcvCo { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #E2E7EC; border-radius: 10px; }
+.pcv-swal .pcvCo + .pcvCo { margin-top: 10px; }
+.pcv-swal .pcvCoInfo { flex: 1; min-width: 0; }
+.pcv-swal .pcvCoTop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }
+.pcv-swal .pcvCoDesc { font-size: 13px; color: #5B6B7C; margin-top: 2px; overflow-wrap: anywhere; }
+.pcv-swal .pcvCoStatus { border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 600; white-space: nowrap; background: #FEF9C3; color: #A16207; }
+/* Not submitted is grey on the change orders table too: nothing is pending yet. */
+.pcv-swal .pcvCoStatus.pcvCoStatus-plain { background: #E2E7EC; color: #5B6B7C; }
+.pcv-swal .pcvCo .pcvBtn { flex: none; margin: 0; padding: 3px 12px; border-radius: 3px; font-size: 12px; }
+.pcv-swal .pcvCoView { display: inline-block; margin-top: 14px; color: #0664BA; font-size: 14px; }
+.pcv-swal .pcvCoView:hover { color: #033D72; }
+.pcv-swal .pcvCoView:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
+#pcvHistory .pcvTable { width: 100%; border-collapse: collapse; font-size: 13px; color: #1B2F4E; }
+#pcvHistory .pcvTable th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #5B6B7C; text-align: left; border-bottom: 1px solid #E2E7EC; padding: 6px 4px; }
+#pcvHistory .pcvTable td { border-bottom: 1px solid #E2E7EC; padding: 8px 4px; vertical-align: middle; }
+#pcvHistory .pcvMeta { font-size: 12px; font-weight: 600; color: #5B6B7C; margin-top: 8px; }
+#pcvHistory .pcvCard { background: #fff; border: 1px solid #E2E7EC; border-radius: 10px; padding: 10px 16px; margin: 8px 0 4px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+#pcvHistory .pcvTitle { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #1B2F4E; cursor: pointer; list-style: none; }
+#pcvHistory .pcvTitle::-webkit-details-marker { display: none; }
+/* The host shows no disclosure marker on summary: draw a chevron that turns when open. */
+#pcvHistory .pcvTitle::before { content: ""; width: 7px; height: 7px; border-right: 2px solid #5B6B7C; border-bottom: 2px solid #5B6B7C; transform: rotate(-45deg); transition: transform .15s; }
+#pcvHistory details[open] .pcvTitle::before { transform: rotate(45deg); }
+#pcvHistory .pcvTitle:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
+#pcvHistory details[open] .pcvTitle { margin: 0 0 6px; }
+#pcvHistory a { color: #0664BA; }

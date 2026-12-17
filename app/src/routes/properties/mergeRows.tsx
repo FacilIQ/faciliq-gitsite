@@ -25,6 +25,7 @@ import { SlotTarget } from './slots'
 import Reallocations from '../../ported/reallocation/Reallocations'
 import ApprovalSignatures from '../../ported/approval-signatures/ApprovalSignatures'
 import ChangeHistoryButton from '../../ported/change-history/ChangeHistoryButton'
+import { CONVERSION_REPORT, ConvertedBanner, parseConversion } from '../../ported/project-conversion/Conversion'
 import ChangeCostButton from '../../ported/change-cost/ChangeCostButton'
 import { maestroGet } from '../../lib/useMaestro'
 import { cleanHtml } from '../../lib/safeHtml'
@@ -101,6 +102,9 @@ const SLOT_BY_REPORT: Record<string, string> = {
   vendorPacketDocuments: 'vendorPacketDocs',
   vendorInfoPropSearchMerge: 'vendorProperties',
 }
+
+/** A report that prints its own section header (change orders, photos, …): classic ends the section above it there. */
+export const isSectionReport = (r: ClassicRow): boolean => r.kind === 'merge' && !!SLOT_BY_REPORT[reportFid(r.mf)]
 
 export interface MergeCtx {
   recordId: string
@@ -444,6 +448,12 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
         </div>
       ) : null
       return { label: r.mf.label, node: <>{line('Email')}{line('Phone')}</> }
+    }
+    case CONVERSION_REPORT: {
+      // The report's own row: the converted banner. Its button, history and Linked card go to the
+      // first section (EntryEditor firstSection).
+      const c = parseConversion(ctx.facts.conversion)
+      return c?.converted ? { node: <ConvertedBanner form={ctx.form} destination={c.destination} /> } : null
     }
     case 'reallocation':
       // Rows only when the project has moves (the row hides itself while empty).

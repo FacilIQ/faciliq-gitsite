@@ -427,6 +427,8 @@ export interface ClassicFormProps {
   renderMerge?: (row: Extract<ClassicRow, { kind: 'merge' }>) => MergeSlot | null
   /** Buttons classic puts at the right of a section rule (Projects: Convert to R&M). */
   sectionTools?: (label: string) => ReactNode
+  /** What a report adds to the form's first section (project conversion): at the right of its header, a row under it, a card beside its rows. */
+  firstSection?: { tools?: ReactNode; lead?: ReactNode; aside?: ReactNode; endsAt?: (row: ClassicRow) => boolean } | null
   hiddenOptions?: Record<string, string[]>
   /** Read-only Status prints as the classic status pill (Projects, R&M). */
   pillStatus?: boolean
@@ -444,17 +446,16 @@ function StaticContent({ html }: { html: string }) {
   return <div ref={ref} />
 }
 
-export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, hiddenOptions, pillStatus, helpShown, upload, hideUnsignedButtons }: ClassicFormProps) {
-  return (
-    <div className="rform">
-      <table className="rform__table">
-        <tbody>
-          {rows.map(r => {
+export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, firstSection, hiddenOptions, pillStatus, helpShown, upload, hideUnsignedButtons }: ClassicFormProps) {
+  const first = firstSection ? rows.findIndex(r => r.kind === 'section') : -1
+  const next = rows.findIndex((r, i) => i > first && (r.kind === 'section' || !!firstSection?.endsAt?.(r)))
+  const end = next < 0 ? rows.length : next
+  const draw = (list: ClassicRow[]) => list.map(r => {
             if (r.kind === 'section') {
               return (
                 <tr key={r.id} className={`rform__sect${r.nested ? ' rform__sect--nested' : ''}`}>
                   <td colSpan={4}>
-                    <div className="rform__header"><span>{r.label}</span>{sectionTools?.(r.label)}</div>
+                    <div className="rform__header"><span>{r.label}</span>{sectionTools?.(r.label)}{first >= 0 && r === rows[first] && firstSection?.tools}</div>
                   </td>
                 </tr>
               )
@@ -512,7 +513,28 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
                 <td className="rform__val">{cell}</td>
               </tr>
             )
-          })}
+          })
+  return (
+    <div className="rform">
+      <table className="rform__table">
+        <tbody>
+          {first < 0 ? draw(rows) : (
+            <>
+              {draw(rows.slice(0, first + 1))}
+              {firstSection?.aside ? (
+                // The section's rows in a nested table, the card at their right (classic's #pjLinkedRow).
+                <tr id="pjLinkedRow">
+                  <td colSpan={4} style={{ padding: 0 }}>
+                    <div className="pjLinked-split">
+                      <table className="rform__table pjLinked-form"><tbody>{firstSection.lead}{draw(rows.slice(first + 1, end))}</tbody></table>
+                      {firstSection.aside}
+                    </div>
+                  </td>
+                </tr>
+              ) : <>{firstSection?.lead}{draw(rows.slice(first + 1, end))}</>}
+              {draw(rows.slice(end))}
+            </>
+          )}
         </tbody>
       </table>
     </div>

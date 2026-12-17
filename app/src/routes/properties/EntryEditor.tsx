@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import PropertyFrame from './PropertyFrame'
 import FieldValue from '../../components/FieldValue'
@@ -9,8 +9,9 @@ import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { formatText } from '../../lib/textFormats'
 import { blankEntry, classicRows, entryTitle, fieldIndex, isSmartHide, manifestFor, ownedFields, type ViewItem } from '../../lib/manifest'
 import ClassicForm, { ClassicInput, type MergeSlot } from './ClassicForm'
-import { defaultMerge, reportFid } from './mergeRows'
+import { defaultMerge, isSectionReport, reportFid } from './mergeRows'
 import { InSlot, SlotHost, SlotTarget, useSetSlotsReady } from './slots'
+import { CONVERSION_REPORT, ConvertButton, ConvertedBanner, LinkedCard, TicketHistoryRow, parseConversion } from '../../ported/project-conversion/Conversion'
 import type { ClassicRow } from '../../lib/manifest'
 import {
   ASSET_LINKED_FORMS, BOX_SIGNATURES, SUBMIT_SIGNATURES, controlLock, fieldKind, formLabel, isEditableKind, looksLikeHtml,
@@ -310,7 +311,7 @@ export interface EntryEditorProps {
   onTitle?: (title: string) => void
   /** Called when the entry gains or loses unsaved edits. */
   onDirtyChange?: (dirty: boolean) => void
-  /** A cancelled incident report: the page is view-only (its panels hide their adds too). */
+  /** A cancelled incident report or a converted project: the page is view-only (its panels hide their adds too). */
   onLocked?: (locked: boolean) => void
   /** Individuals involved / witnesses: the incident report a new entry belongs to. */
   linkEntryId?: string
@@ -473,9 +474,13 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   useEffect(() => { dirtyRef.current?.(dirty) }, [dirty])
   // Classic (incident-report-master-merge cancel.ts): a Cancelled incident report is view-only.
   const irCancelled = form === 'incidentReport' && base.irStatus === 'Cancelled'
+  // Classic (capex-rm-project-conversion): the project a conversion left behind is kept for reference,
+  // read only for everyone (its values plain, no Save, no section add buttons).
+  const conversion = useMemo(() => parseConversion(facts.conversion), [facts.conversion])
+  const converted = !!conversion?.converted
   const lockedRef = useRef(onLocked)
   lockedRef.current = onLocked
-  useEffect(() => { lockedRef.current?.(irCancelled) }, [irCancelled])
+  useEffect(() => { lockedRef.current?.(irCancelled || converted) }, [irCancelled, converted])
 
   // The page's panels draw into this form's rows once it has drawn (or with no form, in their cards).
   const setSlotsReady = useSetSlotsReady()
@@ -500,8 +505,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
 
   const entry = load.entry
   // Cancelled: classic keeps the controls drawn but makes every field cell inert, and hides Save.
-  const ro = viewOnly
-  const locked = viewOnly || irCancelled
+  const ro = viewOnly || converted
+  const locked = ro || irCancelled
   const creating = isNew || load.creating
   const fields = Object.values(entry.fields)
   const changed = fields.filter(f => !same(draft[f.key], base[f.key]))
@@ -511,6 +516,13 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   const liveHidden = [...hiddenKeys, ...scriptHiddenKeys(form, entry, draft)]
   const rows = incidentLayout(form, classicRows(form, entry, draft, liveHidden, base), liveHidden)
     .filter(r => r.kind !== 'field' || controlLock(r.item.field, base) !== 'hidden')
+  const hasConversionRow = rows.some(r => r.kind === 'merge' && reportFid(r.mf) === CONVERSION_REPORT)
+  const firstSection = conversion && hasConversionRow && !creating ? {
+    tools: conversion.offer ? <ConvertButton recordId={recordId} form={form} entryId={entry.id} /> : null,
+    lead: <TicketHistoryRow key="pcvHistory" recordId={recordId} form={form} entryId={entry.id} />,
+    aside: conversion.linked ? <LinkedCard html={conversion.linked} /> : null,
+    endsAt: isSectionReport,
+  } : null
   const items = rows.flatMap(r => r.kind === 'field' ? [r.item] : [])
   const startSubmit = () => {
     const missing = missingRequired()
@@ -713,17 +725,19 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         </section>
       )}
       {rows.length === 0 && <p className="muted">This form has no fields to show here.</p>}
+      {converted && !hasConversionRow && <ConvertedBanner form={form} destination={conversion?.destination ?? null} />}
       <div ref={irCancelled ? inertFieldCells : undefined}>
       <ClassicForm
         rows={rows}
         draft={draft}
         errors={fieldErrors}
         editable={editable}
-        helpShown={item => editable(item) || (HELP_WHEN_LOCKED[form] ?? []).includes(item.field.key)}
+        helpShown={item => editable(item) || (converted && !viewOnly && canEdit(item, entry.fields[item.field.key], base, lockedKeys)) || (HELP_WHEN_LOCKED[form] ?? []).includes(item.field.key)}
         required={isRequired}
         onChange={change}
         renderMerge={renderMerge}
         sectionTools={sectionTools}
+        firstSection={firstSection}
         hiddenOptions={hiddenOptions}
         pillStatus={form === 'projects' || form === 'maintenanceReq' || form === 'incidentReport'}
         hideUnsignedButtons={irCancelled}
@@ -800,6 +814,8 @@ function incidentLayout<R extends { kind: string; id: string; label?: string; it
  * (def-asset-building-system-fields-select finds the Custom radio by its label).
  */
 function scriptHiddenKeys(form: string, entry: Entry, draft: Record<string, unknown>): string[] {
+  // Classic hides the raw "Converted to" address on every project page: the banner names the project.
+  if (form === 'projects' || form === 'maintenanceReq') return ['convertedToUrl']
   if (form !== 'defaultAssets' || !entry.fields.ptScope || !entry.fields.propertyTypes) return []
   const v = draft.ptScope
   const picked = Array.isArray(v) ? v.map(String) : v == null || v === '' ? [] : [String(v)]
