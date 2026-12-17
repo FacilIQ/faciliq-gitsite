@@ -506,3 +506,17 @@ Page comparison after the catch-up (staff pages): 30 with no differences, 8 with
 Fixed while testing: a new entry borrowed the "read only once completed" lock of the entry its form was read from, so Assigned To could come up locked on a new action item.
 
 Also tested: required response settings in the template editor, project report filters, the evaluation month filter, converting with an open change order, the submitter approval row.
+
+### Looks like classic (12-17)
+
+| Area | What changed |
+| --- | --- |
+| Buttons | One white style on every form section, incident reports included (classic's incident page outlines them in blue) |
+| Property tabs | Classic's list only. The asset page and forms classic has no tab for open by address; Summary > Property Actions leads to the asset page |
+| Record title bar | Summary, View Full Nav, Record Settings (Record Files, Record Categories; Change Unit and Delete Record for supers) |
+| Main menu | Recent Records |
+| Form pages | Classic title, History, Print, PDF, Last Modified |
+| Sections | A section classic hides for a status (Invoices before approval, Affected individuals) is hidden; nothing draws below Save and Cancel |
+| Details | Photo tables, Submit for approval box, Complete / Cancel place, label capitals |
+
+Platform pages (history, print, files) open on the site's own host and need the classic site id (`_a`) for anyone who is not a super; it is read from `/nav`, never built in (`lib/platformPages.ts`).

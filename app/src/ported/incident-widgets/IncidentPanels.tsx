@@ -6,6 +6,7 @@ import { EntryEditor } from '../../routes/properties/EntryEditor'
 import { mountIncidentClaims } from './claims'
 import { mountIncidentWidgets, type IncidentHtml, type PersonForm } from './mount'
 import { InSlot } from '../../routes/properties/slots'
+import { manifestFor } from '../../lib/manifest'
 import '../project-contracting/styles.css'
 import './styles.css'
 
@@ -43,6 +44,9 @@ export default function IncidentPanels({ recordId, entryId, isDirty, cancelled =
   const [witEl, witRef] = useState<HTMLDivElement | null>(null)
   const [projEl, projRef] = useState<HTMLDivElement | null>(null)
   const [claimsEl, claimsRef] = useState<HTMLDivElement | null>(null)
+  // With the form's layout known, a widget without a row is one classic hides (no Affected individuals
+  // until its box is ticked): its host stays, hidden, because the scripts mount together.
+  const laidOut = !!manifestFor('incidentReport')
   const navRef = useRef(navigate)
   navRef.current = navigate
   const dirtyRef = useRef(isDirty)
@@ -92,22 +96,22 @@ export default function IncidentPanels({ recordId, entryId, isDirty, cancelled =
 
   return (
     <>
-      <InSlot name="individuals" fallback={
+      <InSlot name="individuals" fallback={laidOut ? <div hidden ref={indRef} /> :
         <Card><section className="fsection" aria-label="Individuals involved"><div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={indRef} /></div></section></Card>
       }>
         <div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={indRef} /></div>
       </InSlot>
-      <InSlot name="witnesses" fallback={
+      <InSlot name="witnesses" fallback={laidOut ? <div hidden ref={witRef} /> :
         <Card><section className="fsection" aria-label="Witnesses"><div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={witRef} /></div></section></Card>
       }>
         <div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={witRef} /></div>
       </InSlot>
-      <InSlot name="irProjects" fallback={
+      <InSlot name="irProjects" fallback={laidOut ? <div hidden ref={projRef} /> :
         <Card><section className="fsection" aria-label="Projects created"><div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={projRef} /></div></section></Card>
       }>
         <div className={`iw-root${cancelled ? ' iw-locked' : ''}`}>{state}<div ref={projRef} /></div>
       </InSlot>
-      <InSlot name="claims" fallback={
+      <InSlot name="claims" fallback={laidOut ? <div hidden ref={claimsRef} /> :
         <div hidden={!claimsOn}><Card><section className="fsection" aria-label="Claims"><div className={`iw-root${cancelled ? ' iw-locked' : ''}`} ref={claimsRef} /></section></Card></div>
       }>
         <div className={`iw-root${cancelled ? ' iw-locked' : ''}`} hidden={!claimsOn} ref={claimsRef} />

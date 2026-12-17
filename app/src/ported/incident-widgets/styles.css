@@ -9,11 +9,14 @@
 
 /* headF section header (classic collapsible). */
 .iw-root .relate_header { margin: 0 0 6px; }
-.iw-root .sectionHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 6px; border-bottom: 1px solid #E2E7EC; }
-.iw-root .sectionTitle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-.iw-root .sectionTitle label { margin: 0; color: #0664BA; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
-.iw-root .sectionTitle::before { content: ""; width: 8px; height: 8px; border-right: 2px solid #5B6B7C; border-bottom: 2px solid #5B6B7C; transform: rotate(45deg); margin: 0 4px 4px 2px; transition: transform .15s; }
-.iw-root .sectionTitle.is-closed::before { transform: rotate(-45deg); margin-bottom: 0; }
+.iw-root .sectionHeader { display: flex; align-items: flex-end; gap: 12px; padding: 0; border-bottom: 1px solid #6CACE4; }
+.iw-root .sectionTitle { display: flex; flex: 1; align-items: center; padding-top: 14px; cursor: pointer; user-select: none; }
+.iw-root .sectionTitle label { margin: 0 0 5px; color: #6CACE4; font-size: 18px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+.iw-root .sectionTitle::before { content: ""; flex: none; width: 16px; height: 16px; margin: 4px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2.5' y='2.5' width='11' height='11' rx='1.5' fill='%23fff' stroke='%236cace4'/%3E%3Cpath d='M5 8h6' stroke='%236cace4' stroke-width='1.6'/%3E%3C/svg%3E") center / 16px 16px no-repeat; }
+.iw-root .sectionTitle.is-closed::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2.5' y='2.5' width='11' height='11' rx='1.5' fill='%23fff' stroke='%236cace4'/%3E%3Cpath d='M5 8h6M8 5v6' stroke='%236cace4' stroke-width='1.6'/%3E%3C/svg%3E"); }
+/* Projects created has no twisty on classic. */
+.iw-root .irProj .sectionTitle { cursor: default; }
+.iw-root .irProj .sectionTitle::before { content: none; }
 .iw-root .sectionTitle img { display: none; }
 .iw-root .groupedRow { margin: 8px 0 4px; overflow-x: auto; }
 .iw-root .groupedRow.is-closed { display: none; }
@@ -21,10 +24,10 @@
 /* Add / Edit controls (classic links turned into buttons). */
 .iw-root [data-person="new"],
 .iw-root .irProj-add,
-.iw-root .irClaims-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 32px; padding: 0 14px; border: 1px solid #0664BA; border-radius: 6px; background: #FFFFFF; color: #0664BA; font: inherit; font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.iw-root .irClaims-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 34px; padding: 0 12px; border: 1px solid #CCCCCC; border-radius: 4px; background: linear-gradient(#FFFFFF 0, #E0E0E0 100%); color: #333333; font: inherit; font-size: 14px; font-weight: 400; line-height: 1; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .iw-root [data-person="new"]:hover,
 .iw-root .irProj-add:hover,
-.iw-root .irClaims-btn:hover:not(:disabled) { background: #0664BA; color: #FFFFFF; }
+.iw-root .irClaims-btn:hover:not(:disabled) { background: #E0E0E0; color: #333333; }
 .iw-root [data-person]:focus-visible,
 .iw-root .irProj-add:focus-visible,
 .iw-root .irClaims-btn:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
@@ -47,8 +50,8 @@
 .iw-root a.irProj-link { color: #1B2F4E; font-weight: 600; text-decoration: underline; text-decoration-color: #8A97A5; text-underline-offset: 3px; }
 
 /* Claims (classic /b/claims). */
-.iw-root .irClaims-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.iw-root .irClaims-head .fsection__title { margin: 0; }
+.iw-root .irClaims-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 14px 0 10px; padding-bottom: 4px; border-bottom: 1px solid #6CACE4; }
+.iw-root .irClaims-head .fsection__title { margin: 0; padding: 0; border: 0; }
 .iw-root .irClaims-scroll { overflow-x: auto; }
 .iw-root .irClaims-link { color: #1B2F4E; font-weight: 600; text-decoration: underline; text-decoration-color: #8A97A5; text-underline-offset: 3px; }
 .iw-root .irClaims-overdue { display: inline-flex; align-items: center; gap: 8px; color: #B91C1C; font-weight: 600; }
@@ -57,8 +60,8 @@
 .iw-root .irClaims-error { margin-bottom: 10px; padding: 10px 14px; border: 1px solid #FECACA; border-radius: 8px; background: #FEF2F2; color: #B91C1C; }
 .iw-root .irClaims-signoffLine { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid #E2E7EC; color: #1B2F4E; font-size: 12px; }
 .iw-root .irClaims-signoffLabel { margin-right: 6px; font-weight: 700; }
-.iw-root .sectionBtn { display: flex; flex-wrap: wrap; gap: 8px; }
-.iw-root .cBox.hint { margin: 8px 0 0; color: #5B6B7C; }
+.iw-root .sectionBtn { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 4px; }
+.iw-root .cBox.hint { margin: 8px 0 0 12px; color: #333333; font-style: italic; }
 
 /* A cancelled incident report (classic cancel.ts / styles.css): no widget adds (people, projects, claims). */
 .iw-locked .irProj-add,

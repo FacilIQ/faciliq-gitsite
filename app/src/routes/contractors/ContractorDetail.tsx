@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import FieldValue from '../../components/FieldValue'
 import { displayText, type Entry } from '../../lib/fields'
 import useMaestro from '../../lib/useMaestro'
-import { classicRecordUrl } from '../../ported/contractor-projects/lib/links'
 import { ContractorFrame } from '../../components/RecordHeader'
 import TrainingTab from './TrainingTab'
 import RecordListTab from '../properties/RecordListTab'
@@ -129,7 +128,6 @@ export default function ContractorDetail() {
     )
   }
 
-  const classic = classicRecordUrl(data.classicUrl)
   const tabs = shownTabs.map(t => (t.id === 'contacts' ? { ...t, count: data.contacts.length } : t))
 
   return (
@@ -137,9 +135,6 @@ export default function ContractorDetail() {
       <ContractorFrame
         contractorId={data.id}
         title={data.name || 'Contractor'}
-        actions={classic
-          ? <a className="btn btn--secondary" href={classic} target="_blank" rel="noopener noreferrer">Open in classic</a>
-          : undefined}
       >
         <Tabs tabs={tabs} value={active} onChange={selectTab} label="Contractor sections">
           {[...visited].map(tab => (

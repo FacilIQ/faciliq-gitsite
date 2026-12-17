@@ -5,7 +5,8 @@ import { PropertyHeader } from '../../components/RecordHeader'
 import type { RecordData } from '../../lib/fields'
 import useMaestro from '../../lib/useMaestro'
 import { Tabs } from '../../ui'
-import { SUMMARY_TAB, propertyTabs, propertyTitle } from './propertyTabs'
+import { PropertyRecordLinks } from '../../components/RecordLinks'
+import { SUMMARY_TAB, propertyTabs, propertyTitle, tabBar, tabForLabel } from './propertyTabs'
 
 /**
  * The classic record page around a page opened from a property (an entry, a claim, a site
@@ -21,24 +22,25 @@ export default function PropertyFrame({ recordId, tab, children }: {
   const navigate = useNavigate()
   const { data } = useMaestro<RecordData>(recordId ? 'record' : null, { recordId })
   const tabs = data ? propertyTabs(data.forms ?? [], data.tabs) : []
-  const active = tab && tabs.some(t => t.id === tab) ? tab : ''
+  const active = tab && tabs.some(t => t.id === tab && !t.hidden) ? tab : ''
 
-  function open(id: string) {
+  const pathOf = (id: string) => {
     const base = `/properties/${encodeURIComponent(recordId)}`
-    navigate(id === SUMMARY_TAB ? base : `${base}?tab=${encodeURIComponent(id)}`)
+    return id === SUMMARY_TAB ? base : `${base}?tab=${encodeURIComponent(id)}`
   }
 
   return (
     <div className="ph-page">
       <div className="ph-titlebar">
         <h1 className="ph-name">
-          <Icon name="building" size={24} />
+          <Icon name="clipboard" size={24} />
           {data ? propertyTitle(data.info ?? null, recordId) : 'Property'}
         </h1>
+        <PropertyRecordLinks recordId={recordId} tabFor={label => { const t = tabForLabel(tabs, label); return t ? pathOf(t) : '' }} />
       </div>
       <PropertyHeader recordId={recordId} />
       <div className="ph-nav">
-        {tabs.length > 0 && <Tabs tabs={tabs} value={active} onChange={open} label="Property sections" />}
+        {tabs.length > 0 && <Tabs tabs={tabBar(tabs)} value={active} onChange={t => navigate(pathOf(t))} label="Property sections" />}
         <div className="ph-body">{children}</div>
       </div>
     </div>

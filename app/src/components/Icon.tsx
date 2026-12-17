@@ -23,6 +23,8 @@ const PATHS: Record<string, string> = {
   chevronUp: 'M6 15l6-6 6 6',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5',
+  printer: 'M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z',
+  file: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 }
 

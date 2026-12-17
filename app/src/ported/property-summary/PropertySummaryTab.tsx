@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { recordNav } from '../../lib/platformPages'
 import { ApiError, maestroGet } from '../../lib/useMaestro'
 import { EmptyState, ErrorState, Spinner } from '../../ui'
 import { mountPropertySummary } from './mount'
@@ -52,6 +53,16 @@ export default function PropertySummaryTab({ recordId }: { recordId: string }) {
     return mountPropertySummary(hostRef.current, data.html || '', {
       recordId,
       navigate: p => navRef.current(p),
+      propertyAction: action => {
+        if (action !== 'history') {
+          navRef.current(`/properties/${encodeURIComponent(recordId)}?tab=asset-summary`, { state: { assetAction: action } })
+          return
+        }
+        void recordNav(recordId).then(items => {
+          const url = items.find(i => /^property category history$/i.test(i.label))?.url
+          if (url) window.open(url, '_blank', 'noopener')
+        }, () => {})
+      },
       canAddCapex: data.mode === 'summary' && !!data.canAddCapex,
       canAddRm: data.mode === 'summary' && !!data.canAddRm,
       rmOnly: data.mode === 'rmOnly',

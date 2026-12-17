@@ -103,3 +103,32 @@
 .ps-note {
   margin: 0;
 }
+
+/* Property Actions: classic's icon and label on one line. */
+:is(.ps-root, .psrm-root) #propertyActions .dropdown-menu {
+  min-width: 260px;
+  padding: 5px 0;
+  list-style: none;
+}
+
+:is(.ps-root, .psrm-root) #propertyActions .dropdown-menu li > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  color: #333333;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:is(.ps-root, .psrm-root) #propertyActions .dropdown-menu li > *:hover {
+  background: #F5F5F5;
+}
+
+/* A phone: the toolbar wraps instead of widening the page. */
+@media (max-width: 767px) {
+  :is(.ps-root, .psrm-root) :is(.topButtons, .propertyDropDowns, .cHeadLinks) {
+    flex-wrap: wrap;
+  }
+}

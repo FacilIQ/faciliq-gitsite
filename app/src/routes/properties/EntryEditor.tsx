@@ -11,11 +11,12 @@ import { formatText } from '../../lib/textFormats'
 import { blankEntry, classicRows, entryTitle, fieldIndex, isSmartHide, manifestFor, ownedFields, type ViewItem } from '../../lib/manifest'
 import ClassicForm, { ClassicInput, type MergeSlot } from './ClassicForm'
 import { defaultMerge, isSectionReport, reportFid } from './mergeRows'
-import { InSlot, SlotHost, SlotTarget, useSetSlotsReady } from './slots'
+import FormTools from '../../components/FormTools'
+import { FORM_END, InSlot, SlotHost, SlotTarget, useSetSlotsReady } from './slots'
 import { CONVERSION_REPORT, ConvertButton, ConvertedBanner, LinkedCard, TicketHistoryRow, parseConversion } from '../../ported/project-conversion/Conversion'
 import type { ClassicRow } from '../../lib/manifest'
 import {
-  ASSET_LINKED_FORMS, BOX_SIGNATURES, SUBMIT_SIGNATURES, controlLock, fieldKind, formLabel, isEditableKind, looksLikeHtml,
+  ASSET_LINKED_FORMS, BOX_SIGNATURES, SUBMIT_SIGNATURES, controlLock, fieldKind, formLabel, pageTitle, isEditableKind, looksLikeHtml,
   type Entry, type Field, type FieldKind, type FormData, type SignatureValue,
 } from '../../lib/fields'
 import {
@@ -310,6 +311,8 @@ export interface EntryEditorProps {
   initialAsset?: string
   /** Called with the entry's display name (entryTitle) once it loads and after each save; '' for a blank entry. */
   onTitle?: (title: string) => void
+  /** Called with the loaded entry's id and classic's "Last Modified" ('' when unknown). */
+  onModified?: (modified: string, entryId: string) => void
   /** Called when the entry gains or loses unsaved edits. */
   onDirtyChange?: (dirty: boolean) => void
   /** A cancelled incident report or a converted project: the page is view-only (its panels hide their adds too). */
@@ -339,7 +342,7 @@ function limitAssignees(entry: Entry, ids: Set<string>) {
   f.options = f.options.filter(o => ids.has(o.value) || picked.includes(o.value))
 }
 
-export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, onLocked, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools, rowsAbove }: EntryEditorProps) {
+export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onModified, onDirtyChange, onLocked, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools, rowsAbove }: EntryEditorProps) {
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -384,6 +387,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   // A ref, so a new callback identity does not re-run adopt or the fetch effect.
   const titleRef = useRef(onTitle)
   titleRef.current = onTitle
+  const modifiedRef = useRef(onModified)
+  modifiedRef.current = onModified
 
   const adopt = useCallback((source: Entry, blank: boolean, creating = false) => {
     // A new entry borrows an existing entry's fields for their types and options only:
@@ -417,6 +422,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     let submit: { key: string; blocked: string } | null = null
     let link: FormData['linked'] = null
     let fact: Record<string, string> = {}
+    let modified = ''
     const run = async (): Promise<Found> => {
       if (entryId && !isNew) {
         const data = await maestroGet<FormData>('form', { recordId, form, entryId, ...(kind && kind !== "property" ? { kind } : {}) })
@@ -427,6 +433,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         submit = data.submit ?? null
         link = data.linked ?? null
         fact = data.facts ?? {}
+        modified = data.modified ?? ''
         const entry = data.entries[0]
         return entry ? { entry, blank: false } : { none: 'This entry was not found.' }
       }
@@ -436,6 +443,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       hidden = list.hiddenKeys ?? []
       hiddenOpts = list.hiddenOptions ?? {}
       fact = list.facts ?? {}
+      modified = list.modified ?? ''
       const first = list.entries[0]
       if (isNew && readOnly) return { none: 'You have view-only access to this form.' }
       if (!isNew) {
@@ -476,7 +484,10 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         setFacts(fact)
         setSubmitInfo(readOnly ? null : submit)
         if ('none' in r) setLoad({ state: 'none', reason: r.none })
-        else adopt(r.entry, r.blank, !!r.creating)
+        else {
+          adopt(r.entry, r.blank, !!r.creating)
+          if (!r.blank && !r.creating) modifiedRef.current?.(modified, r.entry.id)
+        }
       })
       .catch((e: unknown) => {
         if (mine !== seq.current) return
@@ -531,8 +542,13 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   // Fields the tenant's field control hides (HIDDEN_DEFAULT, or CUSTOM hidden for the stored values).
   // Classic rows: headers, fields, merge-report slots, in layout order, for the live draft.
   const liveHidden = [...hiddenKeys, ...scriptHiddenKeys(form, entry, draft)]
-  const rows = incidentLayout(form, classicRows(form, entry, draft, liveHidden, base), liveHidden)
+  // Classic (fsm-signature) takes the Submit for approval header away with its unsigned box while the
+  // entry cannot be submitted (a later year's CapEx project).
+  const submitSig = entry.fields[submitInfo?.key ?? (SUBMIT_SIGNATURES[form] || 'fsmSubmit')]?.value as SignatureValue | undefined
+  const noSubmitYet = (form === 'projects' || form === 'maintenanceReq') && !creating && !submitSig?.signed && (!submitInfo || !!submitInfo.blocked)
+  const rows = incidentLayout(form, classicRows(form, entry, draft, liveHidden, storedValues(base, facts)), liveHidden)
     .filter(r => r.kind !== 'field' || controlLock(r.item.field, base) !== 'hidden')
+    .filter(r => !(noSubmitYet && r.kind === 'section' && /^submit for approval$/i.test(r.label.trim())))
   const hasConversionRow = rows.some(r => r.kind === 'merge' && reportFid(r.mf) === CONVERSION_REPORT)
   const firstSection = conversion && hasConversionRow && !creating ? {
     tools: conversion.offer ? <ConvertButton recordId={recordId} form={form} entryId={entry.id} /> : null,
@@ -674,6 +690,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       adopt(saved, false)
       if (submit) setSubmitInfo(null)
       setBanner({ tone: 'good', text: submit ? 'Saved and submitted for approval.' : 'Saved.' })
+      const at = (saved as Entry & { modified?: string }).modified
+      if (at) modifiedRef.current?.(at, saved.id)
       onSaved?.(saved, creating)
       // Opened by a project's + Invoice (close=1): close after the save, as classic's refreshandclose
       // does; the project page re-saves when this tab closes.
@@ -762,6 +780,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         upload={!locked && !creating && UPLOAD_FIELDS[form] ? { keys: UPLOAD_FIELDS[form], recordId, form, entryId: entry.id, clearable: UPLOAD_CLEARABLE[form] } : null}
       />
       </div>
+      <SlotTarget name={FORM_END} />
       {(anyWritable || onCancel) && (
         <div className="formactions">
           {anyWritable && (
@@ -821,9 +840,19 @@ function incidentLayout<R extends { kind: string; id: string; label?: string; it
     if (j < 0) out.splice(i, 0, row)
     else out.splice(j, 0, row)
   }
-  move(r => r.kind === 'merge' && /incidentReportMasterMerge/.test(String(r.mf?.mergeReport?.id ?? '')), r => isSect(r, /^(submit|complete) report$/i))
+  move(r => r.kind === 'merge' && /incidentRmAdd/.test(String(r.mf?.mergeReport?.id ?? '')), r => isSect(r, /^(submit|complete) report$/i))
+  move(r => r.kind === 'merge' && /incidentReportMasterMerge/.test(String(r.mf?.mergeReport?.id ?? '')), r => (r.kind === 'merge' && /incidentRmAdd/.test(String(r.mf?.mergeReport?.id ?? ''))) || isSect(r, /^(submit|complete) report$/i))
   move(r => r.item?.field.key === 'irStatus', r => r.item?.field.key === 'submitSig')
   return out
+}
+
+/**
+ * The stored values a field control tests, with the hidden signature the Maestro reports as a fact
+ * (R&M: "Invoice & Warranty" shows once Higherup approval is signed).
+ */
+function storedValues(base: Values, facts: Record<string, string>): Values {
+  if (!facts.higherupApproval || 'higherupApproval' in base) return base
+  return { ...base, higherupApproval: { signed: facts.higherupApproval === 'signed' } }
 }
 
 /**
@@ -878,6 +907,8 @@ export default function EntryEditorPage() {
   const [named, setNamed] = useState<{ key: string; title: string }>({ key: routeKey, title: '' })
   const entryName = named.key === routeKey ? named.title : ''
   const onTitle = useCallback((title: string) => setNamed({ key: routeKey, title }), [routeKey])
+  const [meta, setMeta] = useState<{ key: string; modified: string }>({ key: routeKey, modified: '' })
+  const onModified = useCallback((modified: string) => setMeta({ key: routeKey, modified }), [routeKey])
   // A contracting write changes the entry (status, amounts): read it again, as the classic page reloaded.
   const [revision, setRevision] = useState(0)
   // An editor save can change building-system fields too: the asset's Building system card re-reads.
@@ -896,8 +927,9 @@ export default function EntryEditorPage() {
     <PropertyFrame recordId={id} tab={form}>
       <SlotHost key={routeKey}>
       <PageHeader
-        title={entryId === 'new' ? `New ${label} entry` : entryName || label}
-        subtitle={entryName ? label : undefined}
+        title={entryId === 'new' ? `New ${label} entry` : pageTitle(form)}
+        documentTitle={entryName || undefined}
+        actions={entryId !== 'new' && <FormTools recordId={id} entryId={entryId} title={entryName || label} modified={meta.key === routeKey ? meta.modified : ''} />}
       />
       <Card>
         <EntryEditor
@@ -908,6 +940,7 @@ export default function EntryEditorPage() {
           flash={flash}
           onCancel={() => navigate(back)}
           onTitle={onTitle}
+          onModified={onModified}
           onDirtyChange={d => { dirtyRef.current = d }}
           onLocked={setIrLocked}
           initialAsset={new URLSearchParams(location.search).get('asset') ?? undefined}
@@ -931,7 +964,7 @@ export default function EntryEditorPage() {
             />
           </Suspense>
         )
-        return <InSlot name="contracting" fallback={<Card>{panel(false)}</Card>}>{panel(true)}</InSlot>
+        return <InSlot name="contracting" fallback={manifestFor(form) ? null : <Card>{panel(false)}</Card>}>{panel(true)}</InSlot>
       })()}
       {siteVisit && <InSlot name="siteVisit" fallback={<Card><SiteVisitPanel key={`${routeKey}|${saves}`} recordId={id} entryId={entryId} /></Card>}><SiteVisitPanel key={`${routeKey}|${saves}`} recordId={id} entryId={entryId} /></InSlot>}
       {asset && (() => {

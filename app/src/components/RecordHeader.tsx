@@ -2,6 +2,7 @@ import { mountTypeControls } from '../ported/contractor-header/typeControls'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CLASSIC_ORIGIN } from '../lib/classic'
+import RecordLinks, { type RecordLinkData } from './RecordLinks'
 import { safeHref } from '../lib/safeHref'
 import { setSafeHtml } from '../lib/safeHtml'
 import useMaestro from '../lib/useMaestro'
@@ -41,6 +42,8 @@ interface ContractorHeaderData {
   insurance: InsuranceLine[]
   address: string[]
   contact: LabelValue[]
+  /** Staff: the classic title bar's record links. */
+  links?: RecordLinkData | null
 }
 
 /** Only a picture this org serves (a relative /download path, or the platform's /static file icon) is shown. */
@@ -228,7 +231,10 @@ export function ContractorFrame({ contractorId, title, actions, nav, children }:
           <Icon name="clipboard" size={24} />
           {name}
         </h1>
-        {actions && <div className="ch-titleactions">{actions}</div>}
+        <div className="ch-titleactions">
+          {actions}
+          {data?.links && <RecordLinks recordId={contractorId} data={data.links} summary={`/contractors/${encodeURIComponent(contractorId)}`} />}
+        </div>
       </div>
       {data && <ContractorHeaderBody data={data} />}
       <div className="ch-nav">

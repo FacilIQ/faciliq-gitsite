@@ -8,28 +8,29 @@
 #ap-root[data-app="contracting"] .pc-state { margin: 8px 0; color: #5B6B7C; font-size: 14px; }
 #ap-root[data-app="contracting"] .relate_header { margin: 18px 0 6px; }
 #ap-root[data-app="contracting"] .relate_header:first-of-type { margin-top: 4px; }
-#ap-root[data-app="contracting"] .sectionHeader { display: flex; align-items: center; gap: 12px; padding: 0 0 6px; border-bottom: 1px solid #E2E7EC; }
-#ap-root[data-app="contracting"] .sectionTitle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-#ap-root[data-app="contracting"] .sectionTitle label { margin: 0; font-size: 16px; font-weight: 700; cursor: pointer; }
-#ap-root[data-app="contracting"] .sectionTitle::before { content: ""; width: 8px; height: 8px; border-right: 2px solid #5B6B7C; border-bottom: 2px solid #5B6B7C; transform: rotate(45deg); margin: 0 4px 4px 2px; transition: transform .15s; }
-#ap-root[data-app="contracting"] .sectionTitle.is-closed::before { transform: rotate(-45deg); margin-bottom: 0; }
+#ap-root[data-app="contracting"] .sectionHeader { display: flex; align-items: flex-end; gap: 12px; padding: 0; border-bottom: 1px solid #6CACE4; }
+#ap-root[data-app="contracting"] .sectionTitle { display: flex; flex: 1; align-items: center; padding-top: 14px; cursor: pointer; user-select: none; }
+#ap-root[data-app="contracting"] .sectionTitle label { margin: 0 0 5px; color: #6CACE4; font-size: 18px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+/* Classic's twisty (btn_twisty_minus / plus). */
+#ap-root[data-app="contracting"] .sectionTitle::before { content: ""; flex: none; width: 16px; height: 16px; margin: 4px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2.5' y='2.5' width='11' height='11' rx='1.5' fill='%23fff' stroke='%236cace4'/%3E%3Cpath d='M5 8h6' stroke='%236cace4' stroke-width='1.6'/%3E%3C/svg%3E") center / 16px 16px no-repeat; }
+#ap-root[data-app="contracting"] .sectionTitle.is-closed::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2.5' y='2.5' width='11' height='11' rx='1.5' fill='%23fff' stroke='%236cace4'/%3E%3Cpath d='M5 8h6M8 5v6' stroke='%236cace4' stroke-width='1.6'/%3E%3C/svg%3E"); }
 #ap-root[data-app="contracting"] .sectionTitle img { display: none; }
-#ap-root[data-app="contracting"] .sectionBtn { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+#ap-root[data-app="contracting"] .sectionBtn { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; padding-bottom: 4px; }
 #ap-root[data-app="contracting"] .groupedRow { margin: 8px 0 4px; overflow-x: auto; }
 #ap-root[data-app="contracting"] .groupedRow.is-closed { display: none; }
 #ap-root[data-app="contracting"] .btn,
-.pc-swal .btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border: 1px solid #0664BA; border-radius: 6px; background: #fff; color: #0664BA; font: inherit; font-size: 13px; font-weight: 600; line-height: 1.4; cursor: pointer; white-space: nowrap; }
+.pc-swal .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 100px; padding: 6px 12px; border: 1px solid #CCCCCC; border-radius: 4px; background: linear-gradient(#FFFFFF 0, #E0E0E0 100%); color: #333333; font: inherit; font-size: 14px; font-weight: 400; line-height: 20px; cursor: pointer; white-space: nowrap; }
 #ap-root[data-app="contracting"] .btn:hover:not(:disabled),
-.pc-swal .btn:hover:not(:disabled) { background: #EFF6FE; color: #033D72; border-color: #033D72; }
+.pc-swal .btn:hover:not(:disabled) { background: #E0E0E0; color: #333333; border-color: #ADADAD; }
 #ap-root[data-app="contracting"] .btn:disabled,
 .pc-swal .btn:disabled { opacity: .5; cursor: default; }
-#ap-root[data-app="contracting"] .boldPlus { font-weight: 800; }
+#ap-root[data-app="contracting"] .boldPlus { font-weight: 700; }
 #ap-root[data-app="contracting"] .table { width: 100%; border-collapse: collapse; font-size: 13px; }
 #ap-root[data-app="contracting"] .table th { padding: 6px 8px; border-bottom: 1px solid #E2E7EC; color: #5B6B7C; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
 #ap-root[data-app="contracting"] .table td { padding: 6px 8px; border-bottom: 1px solid #E2E7EC; vertical-align: top; }
 #ap-root[data-app="contracting"] .table-striped tr:nth-child(even) td { background: #FAFAF8; }
 #ap-root[data-app="contracting"] a { color: #0664BA; }
-#ap-root[data-app="contracting"] .cBox.hint { padding: 10px 12px; border: 1px dashed #E2E7EC; border-radius: 6px; color: #5B6B7C; font-size: 13px; }
+#ap-root[data-app="contracting"] .cBox.hint { padding: 12px; color: #333333; font-size: 13.333px; font-style: italic; }
 /* popupWait / closeWait: the classic page's "please wait" overlay. */
 .pc-wait { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: rgba(27, 47, 78, .25); }
 .pc-wait__box { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 8px; background: #fff; color: #1B2F4E; font-size: 14px; box-shadow: 0 8px 24px rgba(27, 47, 78, .2); }

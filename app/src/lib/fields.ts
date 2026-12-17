@@ -79,6 +79,8 @@ export interface PropertyTabRules {
 }
 
 export interface FormData {
+  /** Classic's "Last Modified" for the entry read. */
+  modified?: string
   multi: boolean
   entries: Entry[]
   /** Projects / R&M, one entry: the Submit signature and why it cannot be signed now ('' = it can). */
@@ -367,6 +369,22 @@ const FORM_LABELS: Record<string, string> = {
   rmPropertyBudget: 'R&M Yearly Property Budget',
   propertyActiveContractors: 'Property active contractors',
   propertyInsuranceDocuments: 'Property Insurance Documents',
+}
+
+/** The classic page header of a form, where it is not formLabel(). */
+const PAGE_TITLES: Record<string, string> = {
+  projects: 'Asset Projects',
+  maintenanceReq: 'Repair & Maintenance Items',
+  siteAuditForm: 'Evaluation',
+  globalNotes: 'All Notes',
+  globalDocuments: 'All Documents',
+  globalPhotos: 'Global Photos',
+  incidentReport: 'Incident Report',
+}
+
+/** The title classic prints over a form's page. */
+export function pageTitle(form: string): string {
+  return PAGE_TITLES[form] ?? formLabel(form)
 }
 
 /** A readable label for a form name: the table above, else split camelCase. */

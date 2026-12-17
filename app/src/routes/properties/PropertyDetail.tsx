@@ -16,13 +16,14 @@ import PropertySummaryTab from '../../ported/property-summary/PropertySummaryTab
 import { EntryEditor } from './EntryEditor'
 import RecordListTab from './RecordListTab'
 import { PropertyHeader } from '../../components/RecordHeader'
+import { PropertyRecordLinks } from '../../components/RecordLinks'
 import Icon from '../../components/Icon'
 import { SiteEvaluationsTab } from './SiteEvaluationsTab'
 import { ClassicListTab } from './ClassicListTab'
 import { ActionItemsTab } from './ActionItemsTab'
 
 import {
-  ASSETS_TAB, INFO_FORM, LIST_TABS, OVERVIEW, SUMMARY_TAB, SYSTEMS_TAB, TAB_ALIASES, propertyTabs, propertyTitle,
+  ASSETS_TAB, INFO_FORM, LIST_TABS, OVERVIEW, SUMMARY_TAB, SYSTEMS_TAB, TAB_ALIASES, propertyTabs, propertyTitle, tabBar, tabForLabel,
 } from './propertyTabs'
 
 
@@ -80,14 +81,18 @@ export default function PropertyDetail() {
       <div className="ph-page">
       <div className="ph-titlebar">
         <h1 className="ph-name">
-          <Icon name="building" size={24} />
+          <Icon name="clipboard" size={24} />
           {propertyTitle(data?.info ?? null, id)}
         </h1>
+        <PropertyRecordLinks recordId={id} tabFor={label => {
+          const t = tabForLabel(tabs, label)
+          return !t ? '' : `/properties/${encodeURIComponent(id)}${t === SUMMARY_TAB ? '' : `?tab=${encodeURIComponent(t)}`}`
+        }} />
       </div>
       {notice && <div className="banner banner--alert" role="alert">{notice}</div>}
       <PropertyHeader recordId={id} />
       <div className="ph-nav">
-        <Tabs tabs={tabs} value={active} onChange={selectTab} label="Property sections">
+        <Tabs tabs={tabBar(tabs)} value={active} onChange={selectTab} label="Property sections">
           {[...visited].map(tab => (
             <div key={tab} hidden={tab !== active}>
               {tab === OVERVIEW

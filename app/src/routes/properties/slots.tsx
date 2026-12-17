@@ -16,6 +16,9 @@ const RegisterCtx = createContext<{ set: SetSlot; setReady: (v: boolean) => void
 /** The registered slot elements and whether the form has drawn. */
 const SlotsCtx = createContext<{ els: Record<string, HTMLElement>; ready: boolean } | null>(null)
 
+/** The slot above the form's Save bar, where a panel without a row of its own draws. */
+export const FORM_END = 'formEnd'
+
 export function SlotHost({ children }: { children: ReactNode }) {
   const [els, setEls] = useState<Record<string, HTMLElement>>({})
   const [ready, setReady] = useState(false)
@@ -112,7 +115,8 @@ export function InSlot({ name, children, fallback }: { name: string; children: R
   if (!slots.ready) return null
   const el = slots.els[name]
   if (el) return createPortal(children, el)
-  return <>{alt}</>
+  // No row for it: the end of the form, above Save and Cancel.
+  return slots.els[FORM_END] ? createPortal(alt, slots.els[FORM_END]) : <>{alt}</>
 }
 
 /** Classic's twisty (btn_twisty_minus / plus), drawn so it carries no text. */

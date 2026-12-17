@@ -1,14 +1,16 @@
 import { useEffect, type ReactNode } from 'react'
 
 /** Page title row. Also sets the document title. */
-export default function PageHeader({ title, subtitle, actions }: {
+export default function PageHeader({ title, subtitle, actions, documentTitle }: {
   title: string
+  /** The browser tab's name, when it says more than the page title. */
+  documentTitle?: string
   subtitle?: ReactNode
   actions?: ReactNode
 }) {
   useEffect(() => {
-    document.title = `${title} · FacilIQ`
-  }, [title])
+    document.title = `${documentTitle || title} · FacilIQ`
+  }, [title, documentTitle])
 
   return (
     <header className="page-header">

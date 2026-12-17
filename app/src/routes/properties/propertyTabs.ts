@@ -5,7 +5,7 @@ import type { TabItem } from '../../ui'
 export const OVERVIEW = 'overview'
 /** The classic Property Summary page: Budget Summary, the KPI cards and the budget table. */
 export const SUMMARY_TAB = 'summary'
-/** The classic Property Summary's asset tree and Property Actions. */
+/** The classic Property Summary's asset tree and Property Actions: no tab of its own, opened from the Summary tab's Property Actions. */
 export const ASSETS_TAB = 'asset-summary'
 /** The classic property Building Systems page. */
 export const SYSTEMS_TAB = 'building-systems'
@@ -15,9 +15,9 @@ export const INFO_FORM = 'propertyInformation'
 /*
  * Tabs in the classic property tab bar's order (Summary, Information, Capex Details, R&M Details,
  * Site Visits, Incident Reports, Ops Budget, Action Items, Building Systems, Site Evaluations,
- * Notes, Documents, Photos, Contracts menu, EOM menu), with the classic names. The classic Summary
- * page is two tabs here (Summary, then its asset tree). Forms classic has no tab for follow, in the
- * Maestro's order.
+ * Notes, Documents, Photos, Contracts menu, EOM menu), with the classic names. What classic has no
+ * tab for (the asset tree, part of its Summary page, and other forms) opens by address but is not in
+ * the bar (`hidden`).
  */
 const CLASSIC_TABS: Array<[string, string]> = [
   [SUMMARY_TAB, 'Summary'],
@@ -44,8 +44,8 @@ const CLASSIC_RANK = new Map(CLASSIC_TABS.map(([id], i) => [id, i]))
 const CLASSIC_LABEL = new Map(CLASSIC_TABS)
 /** Menu of each tab that classic files under a tab-bar folder. */
 const TAB_GROUP: Record<string, string> = { agreements: 'Contracts', externalAgreements: 'Contracts', 'eom-deposit': 'EOM', 'eom-mimo': 'EOM' }
-/** Forms classic has no tab for sit under one menu at the end, so the bar stays one row as on classic. */
-const MORE_GROUP = 'More'
+/** A property tab; `hidden` ones open by address (?tab=) and are left out of the bar, as on classic. */
+export interface PropertyTab extends TabItem { hidden?: boolean }
 
 /** Classic list tabs the Maestro serves as rows (`recordList`), with the rule that shows each. */
 export const LIST_TABS: Record<string, { list: string; rule: keyof PropertyTabRules; label: string; noun: string; form?: string; addLabel?: string; create?: { path: string; params: Record<string, string> }; select?: boolean }> = {
@@ -68,7 +68,7 @@ export const TAB_ALIASES: Record<string, string> = {
 }
 
 /** The record's tabs in the classic order: visible forms, and the classic list tabs the rules allow. */
-export function propertyTabs(forms: RecordForm[], rules?: PropertyTabRules): TabItem[] {
+export function propertyTabs(forms: RecordForm[], rules?: PropertyTabRules): PropertyTab[] {
   const fixed = [SUMMARY_TAB, ASSETS_TAB, OVERVIEW, SYSTEMS_TAB].map(id => ({ id, label: CLASSIC_LABEL.get(id) || id }))
   const lists = Object.entries(LIST_TABS)
     .filter(([, t]) => rules?.[t.rule] === true)
@@ -77,12 +77,23 @@ export function propertyTabs(forms: RecordForm[], rules?: PropertyTabRules): Tab
     .filter(f => f.name !== INFO_FORM && !REPLACED_FORMS.has(f.name))
     .filter(f => !(NOTES_DOCUMENTS.has(f.name) && rules?.notesDocuments === false))
     .map(f => ({ id: f.name, label: CLASSIC_LABEL.get(f.name) || formLabel(f.name), count: f.multi ? f.count : undefined }))
-  const all: TabItem[] = [...fixed, ...lists, ...formTabs]
+  const all: PropertyTab[] = [...fixed, ...lists, ...formTabs]
   const rank = (id: string, i: number) => CLASSIC_RANK.has(id) ? CLASSIC_RANK.get(id)! : CLASSIC_TABS.length + i
   return all
     .map((t, i) => ({ t, r: rank(t.id, i) }))
     .sort((a, b) => a.r - b.r)
-    .map(x => (TAB_GROUP[x.t.id] ? { ...x.t, group: TAB_GROUP[x.t.id] } : CLASSIC_RANK.has(x.t.id) ? x.t : { ...x.t, group: MORE_GROUP }))
+    .map(x => (TAB_GROUP[x.t.id] ? { ...x.t, group: TAB_GROUP[x.t.id] } : CLASSIC_RANK.has(x.t.id) && x.t.id !== ASSETS_TAB ? x.t : { ...x.t, hidden: true }))
+}
+
+/** The tab bar, as classic draws it. */
+export function tabBar(tabs: PropertyTab[]): TabItem[] {
+  return tabs.filter(t => !t.hidden)
+}
+
+/** The tab for a classic navigation item's name (View Full Nav), '' when this site has no tab for it. */
+export function tabForLabel(tabs: PropertyTab[], label: string): string {
+  const want = label.trim().toLowerCase()
+  return tabs.find(t => !t.hidden && typeof t.label === 'string' && t.label.toLowerCase() === want)?.id ?? ''
 }
 
 /** The property record name bar text: the Property name, or its id when it has none. */

@@ -158,7 +158,7 @@ function NumberInput({ id, className, value, onChange, money: isMoney, float }: 
       onBlur={() => setEditing(null)}
       onChange={e => {
         setEditing(e.target.value)
-        const t = e.target.value.replace(/[,$s]/g, '')
+        const t = e.target.value.replace(/[,$\s]/g, '')
         onChange(t === '' ? null : Number.isFinite(Number(t)) ? Number(t) : t)
       }} />
   )
@@ -223,7 +223,7 @@ export function ClassicInput({ item, value, error, editable, onChange, hiddenOpt
         <div className="rform__opts">
           <span className="rform__opt">
             <input type="checkbox" checked={value === true} disabled aria-label={field.label} />
-            {mf?.checkboxLabel && <span className="rform__btn rform__btn--off">{mf.checkboxLabel}</span>}
+            {mf?.checkboxLabel && <span className="rform__offtext">{mf.checkboxLabel}</span>}
           </span>
         </div>
       )
@@ -511,7 +511,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
             const row = (
               <tr key={r.id} className={`rform__row rform__row--d${r.depth}`} data-key={f.key} data-topid={mf?.topId} data-kind={kind}>
                 <td className="rform__label"><label htmlFor={`rf-${f.key}`}>{f.label}</label>{mf?.help && !mf.popupHint && (helpShown ? helpShown(item) : isEditable) ? <><br /><span className="hint" dangerouslySetInnerHTML={{ __html: cleanHtml(mf.help) }} /></> : null}</td>
-                <td className="rform__help">{mf?.help && mf.popupHint ? <HelpIcon label={f.label} html={mf.help} /> : null}</td>
+                <td className="rform__help">{mf?.help && mf.popupHint && (helpShown ? helpShown(item) : isEditable) ? <HelpIcon label={f.label} html={mf.help} /> : null}</td>
                 <td className="rform__req">{isReq ? '*' : ''}</td>
                 <td className="rform__val">{cell}</td>
               </tr>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
 import { Button, Card, Spinner } from '../../ui'
 import { mountPanels, type PanelHtml } from './mount'
+import { manifestFor } from '../../lib/manifest'
 import { InSlot } from '../../routes/properties/slots'
 import './styles.css'
 
@@ -39,6 +40,9 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
   const [data, setData] = useState<PanelsData | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
   const [attempt, setAttempt] = useState(0)
+  // With the form's layout known, a panel without a row is one classic hides for this status (no
+  // Invoices before approval): its host stays, hidden, because the scripts mount together.
+  const laidOut = !!manifestFor(form)
   // Callback refs held in state: the hosts move between the form's rows and the fallback cards
   // (the editor re-renders after a write), and the widgets mount again into the new ones.
   const [coEl, coRef] = useState<HTMLDivElement | null>(null)
@@ -99,7 +103,7 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
 
   return (
     <>
-      <InSlot name="changeOrders" fallback={
+      <InSlot name="changeOrders" fallback={laidOut ? <div hidden ref={coRef} /> :
         <Card>
           <section className="fsection" aria-label="Change orders">
             <h3 className="fsection__title">Change orders</h3>
@@ -109,7 +113,7 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
       }>
         <div className="pp-root pp-root--form">{state}<div ref={coRef} /></div>
       </InSlot>
-      <InSlot name="invoices" fallback={
+      <InSlot name="invoices" fallback={laidOut ? <div hidden ref={invRef} /> :
         <Card>
           <section className="fsection" aria-label="Invoices">
             <h3 className="fsection__title">Invoices</h3>
@@ -120,7 +124,7 @@ export default function ProjectPanels({ recordId, form, entryId, revision, isDir
         <div className="pp-root pp-root--form">{state}<div ref={invRef} /></div>
       </InSlot>
       {children}
-      <InSlot name="completeCancel" fallback={
+      <InSlot name="completeCancel" fallback={laidOut ? <div hidden ref={ccRef} /> :
         <div className="pp-root" hidden={!data || !hasButtons(data.completeCancel)}>
           <Card>
             <div className="ppCompleteCancel" ref={ccRef} />

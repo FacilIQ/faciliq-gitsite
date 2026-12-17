@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { AdminLink, Session } from '../api'
 import { classicMenu, isActiveItem, settingsChildren, type MenuItem } from '../classicNav'
@@ -11,6 +11,8 @@ import { useSession } from '../session'
 import Brand from './Brand'
 import Icon from './Icon'
 import OmniSearch from './OmniSearch'
+import RecentRecords from './RecentRecords'
+import useDismiss from './useDismiss'
 import { useShellPings } from '../lib/shellPings'
 
 /*
@@ -54,7 +56,10 @@ export default function Shell({ children }: { children: ReactNode }) {
       </header>
 
       <nav className="mainnav" id="app-mainnav" aria-label="Main navigation">
-        <MainMenu items={items} pathname={location.pathname} />
+        <div className="mainnav__row">
+          <MainMenu items={items} pathname={location.pathname} />
+          {session && !isContractor(session) && <RecentRecords key={location.pathname} />}
+        </div>
       </nav>
 
       <main className="content" id="main" tabIndex={-1}>
@@ -94,23 +99,6 @@ function useMenu(session: Session | null | undefined, company: string): MenuItem
 
   if (contractor) return contractorNav(company).map(n => ({ id: n.id, label: n.label, path: n.path }))
   return classicMenu({ admin, dashboards, settings })
-}
-
-/** Close a dropdown on an outside click or Escape. */
-function useDismiss(open: boolean, close: () => void, root: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: MouseEvent) => {
-      if (root.current && !root.current.contains(e.target as Node)) close()
-    }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open, close, root])
 }
 
 function MainMenu({ items, pathname }: { items: MenuItem[]; pathname: string }) {

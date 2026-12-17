@@ -15,8 +15,8 @@
 // - + Action Item: /b/propertyAssets createAndNav (actionItem), the classic request; the new item
 //   opens in the SPA editor (classic opened it in a new tab).
 // Port changes:
-// - Property Actions and the asset edit / remove / add-to-section buttons are left out: they live on
-//   the property's Assets & buildings tab.
+// - Property Actions opens the property's asset page (edit assets, add building, mark as…, move); the
+//   asset edit / remove / add-to-section buttons live there.
 // - Asset and project links open SPA routes (the asset / project editor); classic opened the Relate
 //   pages.
 import { BASENAME } from '../../lib/base'
@@ -29,6 +29,8 @@ import { classicUrl, entryLink, isPlainClick } from '../incident-reports/lib/spa
 export interface PropertySummaryOptions {
   recordId: string
   navigate: (path: string) => void
+  /** Property Actions: one of PROPERTY_ACTIONS, done on the asset page. */
+  propertyAction: (action: string) => void
   canAddCapex: boolean
   canAddRm: boolean
   /**
@@ -37,6 +39,18 @@ export interface PropertySummaryOptions {
    * add-asset request, which creates the asset; that link opens on the classic site in a new tab.
    */
   rmOnly?: boolean
+}
+
+/** Classic's Property Actions items, by their icon class. */
+const PROPERTY_ACTIONS: Record<string, string> = {
+  editPropertyAssets: 'edit',
+  addNewBuilding: 'building',
+  currentProperty: 'current',
+  acquisitionProperty: 'acquisition',
+  dispositionProperty: 'disposition',
+  deadDealProperty: 'deadDeal',
+  moveProperty: 'move',
+  propCategoryHistory: 'history',
 }
 
 type CreateForm = 'capexProj' | 'repairMaint' | 'actionItem'
@@ -77,9 +91,17 @@ function mapLinks(host: HTMLElement, rmOnly: boolean): void {
   })
 }
 
-/** Leaves out what lives on the Assets & buildings tab, and the buttons the caller may not use. */
+/** Leaves out what lives on the asset page, and the buttons the caller may not use. */
 function trim(host: HTMLElement, opts: PropertySummaryOptions): void {
-  host.querySelector('#propertyActions')?.remove()
+  host.querySelectorAll<HTMLElement>('#propertyActions li').forEach(li => {
+    const icon = li.querySelector('.cBtnIcon')
+    const action = icon && [...icon.classList].map(c => PROPERTY_ACTIONS[c]).find(Boolean)
+    if (!action) { li.remove(); return }
+    const a = li.querySelector<HTMLAnchorElement>('a')
+    if (!a) return
+    a.dataset.propertyAction = action
+    a.setAttribute('href', '#')
+  })
   host.querySelectorAll('.editPropButtons, .groupHeadLink, .removeBuildingLink').forEach(el => el.remove())
   host.querySelectorAll<HTMLButtonElement>('.psHeaderButtons button').forEach(btn => {
     const which = btn.dataset.whichAsset
@@ -278,6 +300,13 @@ export function mountPropertySummary(host: HTMLElement, html: string, opts: Prop
     if (a && host.contains(a) && isPlainClick(ev)) {
       ev.preventDefault()
       opts.navigate(a.dataset.spaPath || '/')
+      return
+    }
+    const act = target.closest<HTMLElement>('[data-property-action]')
+    if (act && host.contains(act)) {
+      ev.preventDefault()
+      act.closest('.dropdown')?.classList.remove('open')
+      opts.propertyAction(act.dataset.propertyAction || '')
       return
     }
     const btn = target.closest<HTMLButtonElement>('button[data-create]')

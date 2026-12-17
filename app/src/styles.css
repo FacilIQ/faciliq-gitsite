@@ -896,7 +896,9 @@ textarea:focus-visible,
 }
 
 /* Bootstrap 3's caret */
-.topnav .caret {
+.topnav .caret,
+.mainnav .caret,
+.reclinks .caret {
   display: inline-block;
   width: 0;
   height: 0;
@@ -961,6 +963,137 @@ textarea:focus-visible,
 .mainnav__link.is-active:hover {
   background: var(--classic-sky);
   color: var(--white);
+}
+
+/* The menu row: the sections, then Recent Records at the right end, as classic. */
+.mainnav__row {
+  display: flex;
+  align-items: center;
+  width: 94%;
+  margin: 0 auto;
+}
+
+.mainnav__row .mainnav__list {
+  flex: 1;
+  width: auto;
+}
+
+.mainnav__recent {
+  position: relative;
+  flex: none;
+}
+
+.mainnav__recent.is-open > .mainnav__link {
+  background: #EEEEEE;
+  color: var(--classic-open);
+}
+
+.dropmenu__note {
+  padding: 3px 20px;
+  color: #777777;
+  font-size: 14px;
+}
+
+/* The record title bar's links: Summary, View Full Nav, Record Settings. */
+.reclinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.reclinks__menu {
+  position: relative;
+}
+
+.reclinks__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #777777;
+  font: inherit;
+  font-size: 13.333px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.reclinks__item:hover,
+.reclinks__item[aria-expanded='true'] {
+  background: #EEEEEE;
+  text-decoration: none;
+}
+
+.fullnav {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fullnav .fullnav {
+  padding-left: 18px;
+}
+
+.fullnav li > a,
+.fullnav li > span {
+  display: block;
+  padding: 5px 4px;
+}
+
+.fullnav__folder {
+  font-weight: 700;
+}
+
+.fullnav__filter {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+/* The classic form header's links: History, Print, PDF, and Last Modified under them. */
+.formtools {
+  text-align: right;
+  font-size: 13.333px;
+}
+
+.formtools__bar {
+  padding: 8px 12px 0;
+}
+
+.formtools__links {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.formtools__links a,
+.formtools__links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #777777;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.formtools__links a:hover,
+.formtools__links button:hover {
+  text-decoration: underline;
+}
+
+.formtools__modified {
+  margin-top: 4px;
+  color: #777777;
+  font-size: 12px;
+  font-style: italic;
 }
 
 /* Bootstrap 3 .dropdown-menu */
@@ -1078,6 +1211,16 @@ textarea:focus-visible,
 
   .app--nav-open .mainnav {
     display: block;
+  }
+
+  .mainnav__row {
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+  }
+
+  .mainnav__recent {
+    padding: 0 8px 8px;
   }
 
   .mainnav__list {

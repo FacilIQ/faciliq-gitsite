@@ -83,6 +83,8 @@
 
 /* Merge-report slots: classic renders the report's own markup across the row. */
 .rform__slot > td { padding-left: 12px !important; }
+.rform__slot.rform__row--d1 > td[colspan] { padding-left: 36px !important; }
+.rform__offtext { font-weight: 700; opacity: .9; }
 
 @media (max-width: 767px) {
   .rform__table > tbody > tr:not(.rform__sect) { display: flex; flex-wrap: wrap; }
@@ -112,7 +114,7 @@
 .rform .sectionTitle label { text-transform: uppercase; font-size: 18px; font-weight: 700; color: #6cace4; margin: 0 0 5px; cursor: pointer; }
 .rform .sectionTitle img, .rform .rform__twisty { margin: 4px; flex: none; }
 .rform .sectionBtn { display: flex; gap: 4px; align-items: center; padding-bottom: 4px; }
-.rform .sectionBtn .btn, .rform .sectionBtn .rform__btn, .rform .btn.btn-default { font-size: 14px; font-weight: 400; color: #333; background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 6px 12px; margin: 0 4px 0 0; text-decoration: none; cursor: pointer; line-height: 1.42857; }
+.rform .sectionBtn .btn, .rform .sectionBtn .rform__btn, .rform .btn.btn-default { min-width: 100px; text-align: center; font-size: 14px; font-weight: 400; color: #333; background: linear-gradient(#FFFFFF 0, #E0E0E0 100%); border: 1px solid #ccc; border-radius: 4px; padding: 6px 12px; margin: 0 4px 0 0; text-decoration: none; cursor: pointer; line-height: 1.42857; }
 .rform .boldPlus { font-weight: 700; }
 .rform .cBox.hint, .rform .hint { padding: 12px 0; color: #333; }
 /* Classic's empty list: "No Entries Found" in italics, indented under its section. */
@@ -181,6 +183,12 @@ td.Edit img.svg { width: 16px; height: 16px; vertical-align: middle; }
 
 /* Classic's site header (<style id="ptuc-label-case">) sets every form label in sentence case:
    lowercase, first letter capital. Acronym labels (EIN) keep their stored case. */
-.rform td.rform__label label, .rform td.rform__label .rform__lbl { display: inline-block; text-transform: lowercase; }
-.rform td.rform__label label::first-letter, .rform td.rform__label .rform__lbl::first-letter { text-transform: uppercase; }
 .rform tr[data-key="einNumber"] > td.rform__label label { text-transform: none; }
+
+/* The attachment tables as classic draws them: shaded header, cell grid, a bar over each photo type. */
+.eatt__list table { border: 1px solid #E5E5E5; border-collapse: collapse; }
+.eatt__list table th { padding: 5px; border-bottom: 2px solid #DDDDDD; background: #D5DDE5; color: #333333; font-size: 13.333px; font-weight: 700; }
+.eatt__list table td { padding: 5px; border: 1px solid #E5E5E5; font-size: 13.333px; }
+.eatt__list .rowGroupHeader td { padding: 10px 5px 5px; border-left: 4px solid #1B2F4E; background: #EFF6FE; }
+.eatt__list .photoTypeGroupTitle { padding-left: 8px; color: #1B2F4E; font-size: 15px; font-weight: 800; text-transform: uppercase; }
+.eatt__list .photoTypeEmpty { color: #5B6B7C; font-size: 12px; font-style: italic; }

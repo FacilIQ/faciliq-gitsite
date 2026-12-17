@@ -354,8 +354,9 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     case 'fsmSignature': {
       const key = ctx.submit?.key ?? 'fsmSubmit'
       const sig = ctx.entry.fields[key]?.value as SignatureValue | undefined
-      if (sig?.signed) return { label: r.mf.label, node: <span>{classicSigText(sig)}</span> }
-      if (ctx.submit?.can) return { label: r.mf.label, node: <button type="button" className="btn btn-default" onClick={ctx.submit.start}>Submit for approval</button> }
+      if (sig?.signed) return { node: <label className="rform__btn rform__sig"><input type="checkbox" checked disabled />{classicSigText(sig)}</label> }
+      // The box asks first, then saves and submits (classic signs it on the next save).
+      if (ctx.submit?.can) return { node: <label className="rform__btn rform__sig"><input type="checkbox" checked={false} onChange={ctx.submit.start} />Submit for approval</label> }
       return null
     }
     case 'approvalSignaturesMerge':
@@ -363,7 +364,7 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
     case 'changeHistoryCapex':
     case 'changeHistoryRm':
       if (ctx.form !== 'projects' && ctx.form !== 'maintenanceReq') return null
-      return { label: r.mf.label, node: <ChangeHistoryButton recordId={ctx.recordId} form={ctx.form} entryId={ctx.entry.id} onChanged={ctx.reload} /> }
+      return { node: <ChangeHistoryButton recordId={ctx.recordId} form={ctx.form} entryId={ctx.entry.id} onChanged={ctx.reload} /> }
     case 'buildingHeader':
       // Building Header (building-header): the breadcrumb back to the property summary.
       return {

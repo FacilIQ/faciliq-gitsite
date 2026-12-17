@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import useMaestro from '../../lib/useMaestro'
 import { Button, EmptyState, ErrorState, Modal, Spinner, TextInput } from '../../ui'
 import {
@@ -9,7 +9,7 @@ import {
 } from './assetsApi'
 
 /*
- * Assets & buildings: the asset tree of the classic Property Summary and its Property Actions
+ * Assets & buildings (opened from Summary > Property Actions; classic has no tab for it): the asset tree of the classic Property Summary and its Property Actions
  * (Edit Property Assets, Add New Building, Mark as ... Property, Move Property to New UNIT).
  * The Maestro decides who sees the tree and who may manage it (the classic page's rules); the
  * writes go to the classic endpoints with the classic parameters.
@@ -41,6 +41,21 @@ export default function AssetsTab({ recordId, onChanged }: { recordId: string; o
   const [open, setOpen] = useState<Set<string>>(() => new Set())
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [notice, setNotice] = useState('')
+  // Opened from Summary > Property Actions: start what was picked, once per visit.
+  const location = useLocation()
+  const asked = (location.state as { assetAction?: string } | null)?.assetAction
+  const started = useRef('')
+  useEffect(() => {
+    if (!asked || !data?.canManage || !data.tree || started.current === location.key) return
+    started.current = location.key
+    const category = CATEGORIES.find(c => c.value === asked)
+    if (category) setDialog({ kind: 'category', ...category })
+    else if (asked === 'building' || asked === 'move') setDialog({ kind: asked })
+    else if (asked === 'edit') {
+      setEditing(true)
+      setOpen(new Set(data.tree.groups.flatMap(g => [g.group, ...g.locations.flatMap(l => l.sections.map(s => `${g.group}|${l.location ?? ''}|${s.section}`))])))
+    }
+  }, [asked, data, location.key])
 
   if (loading && !data) return <div className="tabpad"><div className="dt__state"><Spinner /></div></div>
   if (error) return <div className="tabpad"><ErrorState title="Assets did not load" message={error.message} onRetry={reload} /></div>
