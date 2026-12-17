@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link } from 'react-router-dom'
 import { ApiError, maestroGet, maestroPost } from '../../api'
 import { Button, Card, EmptyState, ErrorState, Modal, PageHeader, Pill, Spinner } from '../../ui'
+import { heicToJpeg } from '../../lib/heic'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
 import {
   REQ_MESSAGES, answerTone, childVisible, labelOf, missingItems, pendingRequirements, responseClass, unansweredCount, variance,
@@ -483,7 +484,12 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
     await run('Uploading…', async () => {
       const failed: string[] = []
       for (const f of files) {
-        const err = await uploadPhoto({ curPropertyId: propertyId, siteAuditId: data.id, entryId: q.id }, f)
+        let err: string | null | undefined
+        try {
+          err = await uploadPhoto({ curPropertyId: propertyId, siteAuditId: data.id, entryId: q.id }, await heicToJpeg(f))
+        } catch (e) {
+          err = (e as Error).message
+        }
         if (err) failed.push(`${f.name}: ${err}`)
       }
       if (failed.length) throw new Error(failed.join(' '))

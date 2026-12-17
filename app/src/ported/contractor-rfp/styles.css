@@ -77,11 +77,13 @@
 .crfp .vpiCard a.vpiLink { color: #0664BA; font-weight: 600; }
 .crfp .vpiCard a.vpiSendNote { padding: 3px 12px; border: 1px solid #C9E4FD; border-radius: 3px; background: #EFF6FE; color: #0664BA; font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
 .crfp .vpiCard a.vpiSendNote:hover { background: #C9E4FD; color: #033D72; }
+.crfp td.crfp__ticket { padding: 8px 12px 0; }
 @media (min-width: 1101px) {
   .crfp tr.vpiCardRow > td { position: relative; height: 0; padding: 0 !important; border: 0; }
   .crfp tr.vpiCardRow .vpiCard { position: absolute; top: 0; right: 12px; width: 34%; min-width: 340px; margin: 0; z-index: 1; }
   .crfp tr.vpiCardRow .vpiGrid { grid-template-columns: minmax(0, 1fr); }
   .crfp tr.vpiRow > td.rform__val { padding-right: calc(max(34%, 340px) + 28px); }
+  .crfp tr.vpiCardRow + tr > td.crfp__ticket { padding-right: calc(max(34%, 340px) + 28px); }
 }
 
 /* Attached Invoices: classic's table (global-invoices). Its hidden id column, and the row pencil / trash as buttons. */
@@ -127,3 +129,6 @@
 .crfp table.rfpContractorTable { width: 100%; border-collapse: collapse; }
 .crfp table.rfpContractorTable th, .crfp table.rfpContractorTable td { padding: 5px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
 .crfp table.rfpContractorTable thead th { border-top: 0; border-bottom: 2px solid var(--line); vertical-align: bottom; }
+
+/* "Formerly <number>" above the job's current number (change-history-rfps-contracts). */
+.crfp__formerly { font-size: 12px; color: #5B6B7C; margin: 0 0 6px; }

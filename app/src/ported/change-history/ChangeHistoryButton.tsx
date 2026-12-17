@@ -35,6 +35,12 @@ function changeHistorySwal(): unknown {
   return s
 }
 
+export interface ContractorTicket {
+  /** Earlier ticket numbers, oldest first. */
+  formers: string[]
+  rows: { ticketNumber: string; date: string; by: string; reason: string }[]
+}
+
 export interface ChangeHistoryButtonProps {
   recordId: string
   /** rfpsAndContracts: the contractor's job (recordId is the contractor). */
@@ -43,22 +49,30 @@ export interface ChangeHistoryButtonProps {
   onChanged: () => void
   /** The one org whose work date may move anywhere in a 20-year window (classic matched its host). */
   hostQuirk?: boolean
+  /** The contractor's job: its ticket number history, read with the button. */
+  onTicket?: (ticket: ContractorTicket | null) => void
 }
 
-export default function ChangeHistoryButton({ recordId, form, entryId, onChanged, hostQuirk }: ChangeHistoryButtonProps) {
+export default function ChangeHistoryButton({ recordId, form, entryId, onChanged, hostQuirk, onTicket }: ChangeHistoryButtonProps) {
   const [html, setHtml] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const hostRef = useRef<HTMLDivElement | null>(null)
   const changedRef = useRef(onChanged)
   changedRef.current = onChanged
+  const ticketRef = useRef(onTicket)
+  ticketRef.current = onTicket
 
   useEffect(() => {
     let live = true
     const read = form === 'rfpsAndContracts'
-      ? maestroGet<{ html: string }>('contractorRfpChangeHistory', { contractorId: recordId, entryId })
-      : maestroGet<{ html: string }>('entryChangeHistory', { recordId, form, entryId })
+      ? maestroGet<{ html: string; ticket?: ContractorTicket }>('contractorRfpChangeHistory', { contractorId: recordId, entryId })
+      : maestroGet<{ html: string; ticket?: ContractorTicket }>('entryChangeHistory', { recordId, form, entryId })
     read
-      .then(d => { if (live) setHtml(d?.html || '') })
+      .then(d => {
+        if (!live) return
+        setHtml(d?.html || '')
+        ticketRef.current?.(d?.ticket ?? null)
+      })
       .catch(() => { if (live) setHtml('') })
     return () => { live = false }
   }, [recordId, form, entryId, attempt])

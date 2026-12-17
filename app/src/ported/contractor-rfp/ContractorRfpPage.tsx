@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../api'
 import { Button, Card, DateInput, EmptyState, ErrorState, Modal, MoneyInput, Spinner, TextArea, Checkbox } from '../../ui'
-import ChangeHistoryButton from '../change-history/ChangeHistoryButton'
+import ChangeHistoryButton, { type ContractorTicket } from '../change-history/ChangeHistoryButton'
+import { heicToJpeg } from '../../lib/heic'
 import { contractorProjectsPath, rememberCompany } from '../../lib/contractorCompany'
 import type { Entry, SignatureValue } from '../../lib/fields'
 import { EntryEditor } from '../../routes/properties/EntryEditor'
@@ -104,6 +105,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
   const navigate = useNavigate()
   /** Re-reads the form after an action (status, amounts and signatures change). */
   const [formKey, setFormKey] = useState(0)
+  const [ticket, setTicket] = useState<ContractorTicket | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -239,7 +241,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
       case 'signContractsMerge':
         return { node: <ProjectSummary data={data} status={data.status} entry={entry} /> }
       case 'changeHistoryRfpsContracts':
-        return { node: <ChangeHistoryButton recordId={contractorId} form="rfpsAndContracts" entryId={entryId} onChanged={() => { load(); setFormKey(n => n + 1) }} /> }
+        return { node: <ChangeHistoryButton recordId={contractorId} form="rfpsAndContracts" entryId={entryId} onTicket={setTicket} onChanged={() => { load(); setFormKey(n => n + 1) }} /> }
       default:
         return null
     }
@@ -257,6 +259,7 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
             form="rfpsAndContracts"
             entryId={entryId}
             renderMerge={renderMerge}
+            rowsAbove={ticketRow(ticket)}
             onCancel={() => navigate(contractorProjectsPath(contractorId))}
             onSaved={() => { load() }}
           />
@@ -278,6 +281,34 @@ export default function ContractorRfpPage({ contractorId, entryId }: { contracto
       </Modal>
     </div>
   )
+}
+
+/**
+ * change-history-rfps-contracts: "Formerly <number>" and the Ticket number history card, above the
+ * job's current number, once it has changed (the org side's card, project conversion).
+ */
+function ticketRow(t: ContractorTicket | null): Record<string, ReactNode> | undefined {
+  if (!t || (!t.formers.length && t.rows.length < 2)) return undefined
+  return {
+    projectTitle: (
+      <tr key="chTicketBlock" className="rform__row">
+        <td colSpan={4} className="crfp__ticket">
+          {t.formers.length > 0 && <div className="crfp__formerly" title={`Formerly: ${t.formers.join(', ')}`}>Formerly {t.formers[t.formers.length - 1]}</div>}
+          {t.rows.length > 1 && (
+            <div id="pcvHistory">
+              <details className="pcvCard">
+                <summary className="pcvTitle">Ticket number history</summary>
+                <table className="pcvTable">
+                  <thead><tr><th>Ticket #</th><th>Date</th><th>By</th><th>Reason</th></tr></thead>
+                  <tbody>{t.rows.map((r, i) => <tr key={i}><td>{r.ticketNumber}</td><td>{r.date}</td><td>{r.by}</td><td>{r.reason}</td></tr>)}</tbody>
+                </table>
+              </details>
+            </div>
+          )}
+        </td>
+      </tr>
+    ),
+  }
 }
 
 /** contractor-project-address: the Property information card (name, address, phone, cell, email, supervisor). */
@@ -317,7 +348,7 @@ function PlacedCard({ children }: { children: ReactNode }) {
     if (!card || !tr) return
     const rows: HTMLElement[] = []
     let n = tr.nextElementSibling as HTMLElement | null
-    while (n && n.querySelector(':scope > td.rform__label')) {
+    while (n && n.querySelector(':scope > td.rform__label, :scope > td.crfp__ticket')) {
       rows.push(n)
       n = n.nextElementSibling as HTMLElement | null
     }
@@ -448,7 +479,7 @@ function DocumentsSection({ data, html, busy, act }: { data: RfpPayload; html: s
 function PhotosSection({ data, html, busy, act }: { data: RfpPayload; html: string; busy: boolean; act: Act }) {
   const upload = (files: File[]) =>
     act(async () => {
-      const r = await uploadFiles({ curPropertyId: data.vendorInfoId, entryId: data.id, fileType: '', documentType: 'photo' }, files)
+      const r = await uploadFiles({ curPropertyId: data.vendorInfoId, entryId: data.id, fileType: '', documentType: 'photo' }, await Promise.all(files.map(heicToJpeg)))
       if (r.failed) throw new Error(`${r.failed} of ${files.length} file(s) did not upload. ${r.messages.join(' ')}`)
       return files.length === 1 ? 'Photo uploaded' : `${files.length} photos uploaded`
     })

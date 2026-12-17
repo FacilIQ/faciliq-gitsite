@@ -18,6 +18,7 @@
 // - Documentation, payments, action items and the incident close-out post to the classic /b/claims
 //   with the classic bodies, as on the classic page.
 // - Files and photos open in a new tab (the classic document viewer is not ported).
+import { assignablePeople } from "../../lib/assignablePeople";
 import SweetAlert from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
 import { cleanFragment } from "../../lib/safeHtml";
@@ -1419,13 +1420,23 @@ function checkedValues(name: string): string[] {
   return Array.from(document.querySelectorAll<HTMLInputElement>(`input[name=${name}]:checked`)).map((el) => el.value);
 }
 
+/** Who the signed-in user may assign here (unit head rules). On a failed read, everyone on the property; the save checks again. */
+async function assignableHere(d: ClaimRecord): Promise<{ value: string; label: string }[]> {
+  try {
+    return (await assignablePeople(d.propertyId, d.claimId)).map((p) => ({ value: p.userId, label: p.fullName }));
+  } catch (e) {
+    console.error("assignable people not read", e);
+    return d.propertyPeople.map((p) => ({ value: p.userId, label: p.name }));
+  }
+}
+
 /**
  * + Action Item: a dialog on this page, saved through /b/claims. The item is linked to this claim
  * and listed under Action Items; the claim's own fields are not saved or reloaded.
  */
 async function addActionItem(host: HTMLElement, d: ClaimRecord, groups: ActionGroup[]): Promise<void> {
   await ensureSwal();
-  const people = d.propertyPeople.map((p) => ({ value: p.userId, label: p.name }));
+  const people = await assignableHere(d);
   const r = await Swal.fire({
     title: "Add Action Item",
     width: 600,
@@ -1435,11 +1446,11 @@ async function addActionItem(host: HTMLElement, d: ClaimRecord, groups: ActionGr
         <label class="clRec-swal__label" for="clRecAiDesc">Description (optional)</label>
         <textarea id="clRecAiDesc" class="clRec-swal__input clRec-swal__area" rows="3"></textarea>
         <span class="clRec-swal__label">Assign to (optional)</span>
-        ${people.length ? checklist("clRecAiPeople", people, "Search people on this property") : `<p class="clRec-swal__hint">Nobody else has access to this property.</p>`}
+        ${people.length ? checklist("clRecAiPeople", people, "Search people on this property") : `<p class="clRec-swal__hint">There is nobody you can assign on this property.</p>`}
         ${
           groups.length
             ? `<span class="clRec-swal__label">Action item groups (optional)</span>${checklist("clRecAiGroups", groups, "")}
-              <p class="clRec-swal__hint">Everyone in a group picked here who has access to this property is assigned too.</p>`
+              <p class="clRec-swal__hint">Everyone in a group picked here whom you can assign on this property is assigned too.</p>`
             : ""
         }
         <p class="clRec-swal__hint">Whoever is assigned is notified.</p>

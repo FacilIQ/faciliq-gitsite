@@ -6,7 +6,7 @@
  * (renderMerge), so a ported widget appears where classic shows it.
  */
 import DocumentUpload, { type UploadTarget } from './DocumentUpload'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ClassicRow, ViewItem } from '../../lib/manifest'
 import { fieldKind, looksLikeHtml, type Field, type SignatureValue } from '../../lib/fields'
 import { cleanHtml, setSafeHtml } from '../../lib/safeHtml'
@@ -429,6 +429,8 @@ export interface ClassicFormProps {
   sectionTools?: (label: string) => ReactNode
   /** What a report adds to the form's first section (project conversion): at the right of its header, a row under it, a card beside its rows. */
   firstSection?: { tools?: ReactNode; lead?: ReactNode; aside?: ReactNode; endsAt?: (row: ClassicRow) => boolean } | null
+  /** Full-width rows drawn just above a field's row, by field key. */
+  rowsAbove?: Record<string, ReactNode>
   hiddenOptions?: Record<string, string[]>
   /** Read-only Status prints as the classic status pill (Projects, R&M). */
   pillStatus?: boolean
@@ -446,7 +448,7 @@ function StaticContent({ html }: { html: string }) {
   return <div ref={ref} />
 }
 
-export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, firstSection, hiddenOptions, pillStatus, helpShown, upload, hideUnsignedButtons }: ClassicFormProps) {
+export default function ClassicForm({ rows, draft, errors, editable, required, onChange, renderMerge, sectionTools, firstSection, rowsAbove, hiddenOptions, pillStatus, helpShown, upload, hideUnsignedButtons }: ClassicFormProps) {
   const first = firstSection ? rows.findIndex(r => r.kind === 'section') : -1
   const next = rows.findIndex((r, i) => i > first && (r.kind === 'section' || !!firstSection?.endsAt?.(r)))
   const end = next < 0 ? rows.length : next
@@ -505,7 +507,8 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
                 </tr>
               )
             }
-            return (
+            const above = rowsAbove?.[f.key]
+            const row = (
               <tr key={r.id} className={`rform__row rform__row--d${r.depth}`} data-key={f.key} data-topid={mf?.topId} data-kind={kind}>
                 <td className="rform__label"><label htmlFor={`rf-${f.key}`}>{f.label}</label>{mf?.help && !mf.popupHint && (helpShown ? helpShown(item) : isEditable) ? <><br /><span className="hint" dangerouslySetInnerHTML={{ __html: cleanHtml(mf.help) }} /></> : null}</td>
                 <td className="rform__help">{mf?.help && mf.popupHint ? <HelpIcon label={f.label} html={mf.help} /> : null}</td>
@@ -513,6 +516,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
                 <td className="rform__val">{cell}</td>
               </tr>
             )
+            return above ? <Fragment key={r.id}>{above}{row}</Fragment> : row
           })
   return (
     <div className="rform">

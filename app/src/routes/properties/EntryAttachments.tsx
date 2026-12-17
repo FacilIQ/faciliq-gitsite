@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, maestroGet, maestroPost } from '../../lib/useMaestro'
+import { heicToJpeg } from '../../lib/heic'
 import { CLASSIC_ORIGIN } from '../../lib/classic'
 import { cleanInPlace } from '../../lib/safeHtml'
 import { Button, Card, Checkbox, DateInput, ErrorState, FormField, Modal, Select, Spinner, TextArea, TextInput } from '../../ui'
@@ -387,7 +388,12 @@ function AddDialog({ kind, recordId, form, entryId, docTypes, initialType, onClo
         const stem = file.name.replace(/\.[^.]+$/, '')
         params.documentName = files.length === 1 ? name.trim() : name.trim() ? `${name.trim()} - ${stem}` : stem
       }
-      const why = await uploadFile(params, file)
+      let why: string | null | undefined
+      try {
+        why = await uploadFile(params, kind === 'photo' ? await heicToJpeg(file) : file)
+      } catch (e) {
+        why = (e as Error).message
+      }
       if (why) failed.push(`${file.name}: ${why}`)
     }
     setBusy(false)

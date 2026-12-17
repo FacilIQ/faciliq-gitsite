@@ -111,6 +111,9 @@ export default function NoteEmail({ target, hasNote, noteText, createdBy, onShar
         emails: g.people.map(p => p.email).join(' '),
         userIds: JSON.stringify(g.people.map(p => p.userId).filter(Boolean)),
         unitId: ctx.unitId,
+        // The endpoint checks the chosen people against this property's note rules.
+        propertyId: ctx.propId,
+        contractorId: ctx.contractorId || '',
         noteContent: ctx.noteContent || noteText || '',
         noteCreatedBy: ctx.noteCreatedBy || createdBy || '',
         ...detailParams(ctx),

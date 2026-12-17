@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { assignablePeople } from '../../lib/assignablePeople'
 import PropertyFrame from './PropertyFrame'
 import FieldValue from '../../components/FieldValue'
 import EntryAttachments, { ATTACHMENT_FORMS } from './EntryAttachments'
@@ -319,6 +320,8 @@ export interface EntryEditorProps {
   renderMerge?: (row: Extract<ClassicRow, { kind: 'merge' }>, entry: Entry, facts: Record<string, string>, draft: Values) => MergeSlot | null
   /** Buttons at the right of a section rule. */
   sectionTools?: (label: string) => ReactNode
+  /** Rows a report puts just above a field's row (the contractor's ticket number history), by field key. */
+  rowsAbove?: Record<string, ReactNode>
 }
 
 /**
@@ -328,7 +331,15 @@ export interface EntryEditorProps {
 // Help classic prints under a label the caller cannot edit (an invoice's Invoice paid, as the contractor sees it).
 const HELP_WHEN_LOCKED: Record<string, string[]> = { contractorChangeOrders: ['cost'], setupTopLevelAssets: ['aiPhotoDrafts'], propertyInvoices: ['paymentComplete'], opsBudget: ['uploadBudget'] }
 
-export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, onLocked, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools }: EntryEditorProps) {
+/** Drops the Assigned To options outside `ids`; people already picked stay. */
+function limitAssignees(entry: Entry, ids: Set<string>) {
+  const f = entry.fields.assignedUserRel
+  if (!f?.options) return
+  const picked = toIds(f.value)
+  f.options = f.options.filter(o => ids.has(o.value) || picked.includes(o.value))
+}
+
+export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, onSaved, onTitle, onDirtyChange, onLocked, initialAsset, linkEntryId, renderMerge: mergeFor, sectionTools, rowsAbove }: EntryEditorProps) {
   const isNew = entryId === 'new'
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [attempt, setAttempt] = useState(0)
@@ -381,7 +392,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       ? {
           id: 'new',
           fields: Object.fromEntries(Object.values(source.fields).map(f => [
-            f.key, { ...f, value: blankValue(fieldKind(f.type)), display: '' },
+            // `active` is the borrowed entry's verdict (read-only once it holds a value); a blank entry has none.
+            f.key, { ...f, value: blankValue(fieldKind(f.type)), display: '', ...(f.control ? { control: { ...f.control, active: false } } : {}) },
           ])),
         }
       : source
@@ -448,8 +460,13 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       if (one.submit) submit = { key: one.submit.key, blocked: '' }
       return { entry: one.entries[0] ?? first, blank: true }
     }
+    // Assigned To on an action item lists every user: leave only the people this user may assign here
+    // (classic action-item-groups-mr). On a failed read the list stays whole; the save checks again.
+    const allowed = form === 'actionItemsForm' && kind === undefined ? assignablePeople(recordId).catch(() => null) : null
     run()
-      .then(r => {
+      .then(async r => {
+        const people = allowed && await allowed
+        if (people && !('none' in r)) limitAssignees(r.entry, new Set(people.map(p => p.userId)))
         if (mine !== seq.current) return
         setViewOnly(readOnly)
         setLockedKeys(locked)
@@ -738,6 +755,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         renderMerge={renderMerge}
         sectionTools={sectionTools}
         firstSection={firstSection}
+        rowsAbove={rowsAbove}
         hiddenOptions={hiddenOptions}
         pillStatus={form === 'projects' || form === 'maintenanceReq' || form === 'incidentReport'}
         hideUnsignedButtons={irCancelled}

@@ -96,6 +96,7 @@ export function shareNoteEmailBody(input: {
     emails: decodedTwice(input.people.map((person) => person.email).join(" ")),
     userIds: decodedTwice(JSON.stringify(input.people.map((person) => person.userId).filter(Boolean))),
     unitId: project.propertyId,
+    propertyId: project.propertyId,
     noteContent: decodedTwice(escapeHtml(input.noteText).replace(/\n/g, "<br>")),
     noteCreatedBy: decodedTwice(escapeHtml(input.author || "System User")),
     recType: "propertyProject",
