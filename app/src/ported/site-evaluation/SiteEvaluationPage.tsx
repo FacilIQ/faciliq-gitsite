@@ -279,6 +279,11 @@ function NavBar({ data, onGo, onAll, busy }: { data: SiteEvalPayload; onGo: (i: 
   )
 }
 
+/** /b/siteAudits adds a missing section only while the evaluation is neither submitted nor completed. */
+function canOpenSection(data: SiteEvalPayload): boolean {
+  return data.canEdit && !data.submitted.signed && !data.complete.signed
+}
+
 interface ActionItemDraft {
   q: Question
   desc: string
@@ -307,6 +312,9 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
   const [ai, setAi] = useState<ActionItemDraft | null>(null)
   const autoOpened = useRef(false)
   const creating = useRef(false)
+  const asked = useRef('')
+  // The section that was asked for and still is not there.
+  const [stuck, setStuck] = useState('')
 
   const reload = useCallback(() => setVersion(v => v + 1), [])
   // Audit Complete: classic signs it from the approvals list (homepage-events decide, "Mark complete").
@@ -369,14 +377,21 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
     }
   }, [propertyId, entryId, version])
 
-  // A section the caller has not opened yet: the classic page asks /b/siteAudits to create it.
+  // A section the caller has not opened yet: the classic page asks /b/siteAudits to create it. Once per
+  // section, and never on a submitted evaluation, which gets no new sections: asking again would loop.
   useEffect(() => {
-    if (!data || !data.needsSection || !data.nav || creating.current || !data.canEdit) return
+    if (!data || !data.needsSection || !data.nav || creating.current || !canOpenSection(data)) return
+    const key = `${data.id}|${data.nav.index}`
+    if (asked.current === key) return setStuck(key)
+    asked.current = key
     creating.current = true
     setBusy('Opening the section…')
     siteAuditsCall('navigateToSection', { propertyId, siteAuditId: data.id, targetSectionIndex: String(data.nav.index) })
       .then(() => reload())
-      .catch(e => setMessage({ tone: 'err', text: `The section could not be opened: ${(e as Error).message}` }))
+      .catch(e => {
+        setStuck(key)
+        setMessage({ tone: 'err', text: `The section could not be opened: ${(e as Error).message}` })
+      })
       .finally(() => {
         creating.current = false
         setBusy('')
@@ -556,7 +571,17 @@ export default function SiteEvaluationPage({ propertyId, entryId }: { propertyId
     // Version 1 (the original question list) with no questions: classic shows the header only.
     body = null
   } else if (data.needsSection) {
-    body = <div className="se-hint"><Spinner size={16} /> Opening the section…</div>
+    // Classic's missingSection.ts.
+    const index = data.nav?.index ?? 0
+    if (data.submitted.signed || data.complete.signed) body = <div className="se-hint">This section is not on this evaluation.</div>
+    else if (!data.canEdit) body = <div className="se-hint">This section has not been added to this evaluation yet.</div>
+    else if (stuck !== `${data.id}|${index}`) body = <div className="se-hint"><Spinner size={16} /> Opening the section…</div>
+    else body = (
+      <div className="se-hint">
+        This section has not been added to this evaluation yet.{' '}
+        <Button variant="secondary" disabled={!!busy} onClick={() => void goTo(index)}>Add Section</Button>
+      </div>
+    )
   } else {
     body = data.sections.map(s => <SectionBlock key={s.id} s={s} level={1} ctx={ctx} />)
   }

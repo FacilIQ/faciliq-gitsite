@@ -519,4 +519,6 @@ Also tested: required response settings in the template editor, project report f
 | Sections | A section classic hides for a status (Invoices before approval, Affected individuals) is hidden; nothing draws below Save and Cancel |
 | Details | Photo tables, Submit for approval box, Complete / Cancel place |
 
+A submitted evaluation gets no new sections: one it lacks shows "This section is not on this evaluation." (the page used to ask for it again and again), and All Sections View opens with the sections it has.
+
 Platform pages (history, print, files) open on the site's own host and need the classic site id (`_a`) for anyone who is not a super; the Maestro sends it with the session (`classicSite`, `lib/platformPages.ts`). The `_a` in `/nav` links is only the site the session opened last.
