@@ -521,4 +521,6 @@ Also tested: required response settings in the template editor, project report f
 
 A submitted evaluation gets no new sections: one it lacks shows "This section is not on this evaluation." (the page used to ask for it again and again), and All Sections View opens with the sections it has.
 
+Two people on one entry: a save sends `seen` (the values the page loaded for the fields it changes). The Maestro refuses a field that holds something else now as `changed`, after the lock reasons. The page then reads the entry again and puts the edits back on top (`lib/rebase.ts`): other people's fields are taken, a field both changed is chosen side by side (`EditClashes`), a field locked meanwhile shows its stored value and the message names what was typed. Typing during a save is kept. Nothing is half saved. Covers every form the entry editor draws; site evaluations, claims and the settings list pages have their own saves and are not checked.
+
 Platform pages (history, print, files) open on the site's own host and need the classic site id (`_a`) for anyone who is not a super; the Maestro sends it with the session (`classicSite`, `lib/platformPages.ts`). The `_a` in `/nav` links is only the site the session opened last.

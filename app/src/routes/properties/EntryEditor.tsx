@@ -12,6 +12,8 @@ import { blankEntry, classicRows, entryTitle, fieldIndex, isSmartHide, manifestF
 import ClassicForm, { ClassicInput, type MergeSlot } from './ClassicForm'
 import { defaultMerge, isSectionReport, reportFid } from './mergeRows'
 import FormTools from '../../components/FormTools'
+import { ENTRY_LOCK_CODES, keepTyping, rebase, refusals, refusedFor } from '../../lib/rebase'
+import EditClashes, { ValueText, type Clash } from './EditClashes'
 import { FORM_END, InSlot, SlotHost, SlotTarget, useSetSlotsReady } from './slots'
 import { CONVERSION_REPORT, ConvertButton, ConvertedBanner, LinkedCard, TicketHistoryRow, parseConversion } from '../../ported/project-conversion/Conversion'
 import type { ClassicRow } from '../../lib/manifest'
@@ -350,7 +352,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   const [base, setBase] = useState<Values>({})
   const [draft, setDraft] = useState<Values>({})
   const [saving, setSaving] = useState(false)
-  const [banner, setBanner] = useState<{ tone: 'good' | 'alert'; text: string } | null>(flash ? { tone: 'good', text: flash } : null)
+  const [banner, setBanner] = useState<{ tone: 'good' | 'alert' | 'warn'; text: ReactNode } | null>(flash ? { tone: 'good', text: flash } : null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [viewOnly, setViewOnly] = useState(false)
   /** Workflow fields this caller may not change here (Maestro `readOnlyKeys`). */
@@ -384,6 +386,12 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     return () => { live = false }
   }, [needsAsset, recordId])
   const seq = useRef(0)
+  // Fields the user and someone else both changed since the entry was read: the user picks.
+  const [clashes, setClashes] = useState<Clash[]>([])
+  // Fields the Maestro called changed although they read back as loaded: not compared again.
+  const uncompared = useRef<string[]>([])
+  const draftRef = useRef<Values>({})
+  draftRef.current = draft
   // A ref, so a new callback identity does not re-run adopt or the fetch effect.
   const titleRef = useRef(onTitle)
   titleRef.current = onTitle
@@ -406,6 +414,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     setBase(values)
     setDraft(values)
     setFieldErrors({})
+    setClashes([])
     setLoad({ state: 'ready', entry, creating })
     titleRef.current?.(blank || creating ? '' : entryTitle(form, entry))
   }, [form])
@@ -637,9 +646,73 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
   }
 
   saveRef.current = (e: FormEvent | null) => save(e)
+  /**
+   * A save was refused because the entry changed while it was being edited: read it again and put the
+   * user's changes back on top. Says what happened; true when the refusal is explained that way.
+   */
+  async function mergeFresh(apiErr: ApiError): Promise<boolean> {
+    const whole = ENTRY_LOCK_CODES.includes(apiErr.code)
+    const refused = refusedFor(apiErr.code === 'BAD_FIELDS' ? refusals(apiErr.message) : {})
+    if (creating || (!whole && !refused.changed.length && !refused.locked.length)) return false
+    const data = await maestroGet<FormData>('form', {
+      recordId, form, ...(entryId && !isNew ? { entryId } : {}), ...(kind && kind !== 'property' ? { kind } : {}),
+    })
+    const next = data.entries[0]
+    if (!next) return false
+    const nextBase = initialValues(next, false)
+    const nextLocked = [...(data.readOnlyKeys ?? []), ...refused.locked]
+    const now = draftRef.current
+    const r = rebase(base, now, nextBase, k => {
+      const field = next.fields[k]
+      if (whole || data.canEdit === false || !field || nextLocked.includes(k) || (data.hiddenKeys ?? []).includes(k)) return false
+      if (fieldKind(field.type) === 'signature') return !!field.writable && !controlLock(field, nextBase)
+      return canEdit({ field, mf: mIdx?.get(k), visibility: 'shown' }, field, nextBase, nextLocked)
+    })
+    uncompared.current = refused.changed.filter(k => same(base[k], nextBase[k]))
+    const nameOf = (k: string) => mIdx?.get(k)?.label || items.find(i => i.field.key === k)?.field.label || entry.fields[k]?.label || k
+    const typed = (k: string) => <ValueText field={entry.fields[k]} value={now[k]} />
+    setBase(nextBase)
+    setDraft(r.draft)
+    setFieldErrors({})
+    setViewOnly(data.canEdit === false)
+    setLockedKeys(nextLocked)
+    setHiddenKeys(data.hiddenKeys ?? [])
+    setHiddenOptions(data.hiddenOptions ?? {})
+    setFacts(data.facts ?? {})
+    setSubmitInfo(data.canEdit === false ? null : data.submit ?? null)
+    setLoad({ state: 'ready', entry: next, creating: false })
+    setClashes(r.clashes.map(k => ({ key: k, label: nameOf(k), field: next.fields[k], mine: now[k], theirs: nextBase[k] })))
+    if (data.modified) modifiedRef.current?.(data.modified, next.id)
+    // Save stays on screen at the foot of a long form; the explanation is at its head.
+    setTimeout(() => document.querySelector('.cform > .banner')?.scrollIntoView({ block: 'center' }), 0)
+    const left = Object.keys(r.draft).some(k => !same(r.draft[k], nextBase[k]))
+    if (!r.lost.length && !r.clashes.length && !whole) {
+      setBanner({ tone: 'warn', text: 'Not saved: this entry was updated while you were editing. Your changes are still here. Save again.' })
+      return true
+    }
+    setBanner({ tone: 'alert', text: <>
+      {whole && <div>{apiErr.message}</div>}
+      {r.lost.map(k => <div key={k}>{nameOf(k)} was locked while you were editing. Your change to it ({typed(k)}) was not saved.</div>)}
+      {r.clashes.length > 0 && <div>Not saved. {r.clashes.map(nameOf).join(', ')} changed while you were editing. Choose which to keep below, then save.</div>}
+      {!r.clashes.length && left && <div>Your other changes are still here and not saved yet. Save again to keep them.</div>}
+    </> })
+    return true
+  }
+
+  function settle(c: Clash, keepMine: boolean) {
+    setDraft(d => ({ ...d, [c.key]: keepMine ? d[c.key] : c.theirs }))
+    const rest = clashes.filter(x => x.key !== c.key)
+    setClashes(rest)
+    if (!rest.length) setBanner(null)
+  }
+
   async function save(e: FormEvent | null, submit = false) {
     e?.preventDefault()
     setConfirmSubmit(false)
+    if (clashes.length) {
+      setBanner({ tone: 'alert', text: `Not saved. Choose which to keep for: ${clashes.map(c => c.label).join(', ')}.` })
+      return
+    }
     if (needsAsset && !assetId) {
       setFieldErrors({ __asset: 'Required.' })
       setBanner({ tone: 'alert', text: 'Not saved. Choose the asset this is for.' })
@@ -673,6 +746,10 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
     }
     const values: Values = {}
     for (const f of changed) values[f.key] = outgoing(fieldKind(f.type), f.key in formatted ? formatted[f.key] : draft[f.key])
+    // What the page loaded for these fields: the Maestro refuses the save when one holds something else now.
+    const seen: Values = {}
+    if (!creating) for (const f of changed) if (!uncompared.current.includes(f.key)) seen[f.key] = base[f.key] ?? null
+    const sent = draft
     setSaving(true)
     setBanner(null)
     setFieldErrors({})
@@ -684,10 +761,14 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         ...(creating ? {} : { entryId: entry.id }),
         ...(creating && linkEntryId ? { linkEntryId } : {}),
         values,
+        ...(creating ? {} : { seen }),
         ...(needsAsset ? { assetId } : {}),
         ...(submit ? { submit: true } : {}),
       })
+      const typing = draftRef.current
       adopt(saved, false)
+      // Typed while the save was running: still there, still unsaved.
+      setDraft(d => keepTyping(d, sent, typing))
       if (submit) setSubmitInfo(null)
       setBanner({ tone: 'good', text: submit ? 'Saved and submitted for approval.' : 'Saved.' })
       const at = (saved as Entry & { modified?: string }).modified
@@ -698,6 +779,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       if (new URLSearchParams(window.location.search).get('close') === '1') setTimeout(() => window.close(), 600)
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError(err instanceof Error ? err.message : 'Save failed.')
+      if (await mergeFresh(apiErr).catch(() => false)) return
       if (apiErr.code === 'REQUIRED') {
         const keys = badKeys(apiErr.message, entry)
         setFieldErrors(Object.fromEntries(keys.map(k => [k, 'Required.'])))
@@ -743,6 +825,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
           {banner.text}
         </div>
       )}
+      <EditClashes clashes={clashes} onPick={settle} />
       {needsAsset && (
         <section className="fsection">
           <div className="formgrid">
@@ -800,7 +883,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
           )}
           {canSubmit && submitInfo?.blocked && <span className="muted">{submitInfo.blocked}</span>}
           {anyWritable && changed.length > 0 && !saving && (
-            <Button variant="ghost" onClick={() => { setDraft(base); setFieldErrors({}) }}>Undo changes</Button>
+            <Button variant="ghost" onClick={() => { setDraft(base); setFieldErrors({}); setClashes([]) }}>Undo changes</Button>
           )}
           {/* Nothing to cancel on a read-only form: the same button closes it. */}
           {onCancel && <Button variant="secondary" onClick={onCancel}>{anyWritable || canSubmit ? 'Cancel' : 'Close'}</Button>}

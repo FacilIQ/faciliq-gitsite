@@ -2235,6 +2235,43 @@ textarea:focus-visible,
   font-weight: 600;
 }
 
+.clashes {
+  margin-bottom: 16px;
+}
+
+.clash {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.clash__label {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.clash__who {
+  color: var(--muted, #6b7280);
+}
+
+.clash__value {
+  max-height: 160px;
+  margin: 4px 0 10px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .clash {
+    grid-template-columns: 1fr;
+  }
+}
+
 .banner--good {
   border-color: var(--green-600);
   background: var(--green-100);
