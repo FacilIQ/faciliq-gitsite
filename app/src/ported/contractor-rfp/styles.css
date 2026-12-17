@@ -123,3 +123,7 @@
 .rfpBidDropzone { display: block; width: 100%; min-height: 90px; margin: 4px 0 6px; border: 2px dashed #C9E4FD; border-radius: 6px; padding: 10px; background: #EFF6FE; color: #0664BA; font: inherit; font-weight: 600; text-align: center; cursor: pointer; }
 .rfpBidDropzone:focus-visible { outline: 2px solid #59ADFA; outline-offset: 2px; }
 .rfpBidRemove { border: 0; background: none; color: #0664BA; cursor: pointer; font: inherit; font-size: 12px; text-decoration: underline; }
+/* Bootstrap's .table, as on the classic page. */
+.crfp table.rfpContractorTable { width: 100%; border-collapse: collapse; }
+.crfp table.rfpContractorTable th, .crfp table.rfpContractorTable td { padding: 5px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.crfp table.rfpContractorTable thead th { border-top: 0; border-bottom: 2px solid var(--line); vertical-align: bottom; }
