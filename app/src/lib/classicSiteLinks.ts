@@ -25,6 +25,8 @@ function classicHosts(): string[] {
 /** Paths that are platform pages or files (served on either host), not the classic site's own pages. */
 const MOVABLE = /^\/(shared|files|download)\//
 const SIGN_IN = /^\/shared\/login\//
+/** Each org's classic site also answers on a FacilIQ vanity host (<name>.faciliq.net), which data and menus often link to. */
+const VANITY = /^[a-z0-9-]+\.faciliq\.net$/
 
 /**
  * A classic platform page's or file's url, moved to this host (with the classic site on a /shared/
@@ -35,7 +37,8 @@ export function withClassicSite(url: string): string {
   if (!url) return url
   try {
     const u = new URL(url, location.href)
-    if (!/^https?:$/.test(u.protocol) || !classicHosts().includes(u.host.toLowerCase())) return url
+    const host = u.host.toLowerCase()
+    if (!/^https?:$/.test(u.protocol) || !(classicHosts().includes(host) || VANITY.test(host))) return url
     if (!MOVABLE.test(u.pathname) || SIGN_IN.test(u.pathname)) return url
     const site = classicSiteId()
     if (site && u.pathname.startsWith('/shared/') && !u.searchParams.has('_a')) u.searchParams.set('_a', site)
