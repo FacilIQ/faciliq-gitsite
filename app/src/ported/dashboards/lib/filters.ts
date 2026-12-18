@@ -16,10 +16,10 @@ import type { DashboardSpec, ServerParam } from "../spec";
 export type DashConfig = Partial<Record<ServerParam | "minDate" | "maxDate", string>>;
 
 /** Config keys in the classic captureCurrentConfig order. */
-const CONFIG_ORDER: ServerParam[] = ["auditType", "evalMonth", "qid", "ownershipEntity", "nameSearchParam", "type", "status", "searchFields", "searchValues", "priority"];
+const CONFIG_ORDER: ServerParam[] = ["auditType", "evalMonth", "qid", "ownershipEntity", "nameSearchParam", "type", "ptypes", "status", "searchFields", "searchValues", "priority"];
 
 /** Filters set from one plain param (the rest are qid/ownershipEntity and the search pairs). */
-const PLAIN_PARAMS: ServerParam[] = ["nameSearchParam", "status", "type", "priority", "auditType", "evalMonth"];
+const PLAIN_PARAMS: ServerParam[] = ["nameSearchParam", "status", "type", "ptypes", "priority", "auditType", "evalMonth"];
 
 /** The params to send to the Maestro (only the ones the page reads). */
 export function serverParams(spec: DashboardSpec, search: URLSearchParams): Record<string, string> {
@@ -50,6 +50,8 @@ export function captureConfig(spec: DashboardSpec, root: ParentNode): DashConfig
     ownershipEntity: value("#ownershipSelect"),
     nameSearchParam: value("#userSelect"),
     type: checked("typeFilter").join(","),
+    // '|' as classic: a property type name may hold a comma.
+    ptypes: checked("ptypeFilter").join("|"),
     status: checked("status").join(","),
     searchFields: fields.join("|"),
     searchValues: values.join("|"),
@@ -110,8 +112,9 @@ export function removeFilter(current: URLSearchParams, param: string, value?: st
   } else if (value === undefined) {
     p.delete(param);
   } else {
-    const rest = (p.get(param) || "").split(",").filter((v) => v && v !== value);
-    if (rest.length) p.set(param, rest.join(","));
+    const sep = param === "ptypes" ? "|" : ","; // property type names may hold a comma
+    const rest = (p.get(param) || "").split(sep).filter((v) => v && v !== value);
+    if (rest.length) p.set(param, rest.join(sep));
     else p.delete(param);
   }
   p.set("applied", "1");

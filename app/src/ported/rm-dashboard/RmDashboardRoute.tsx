@@ -18,7 +18,7 @@ const RM: DashboardSpec = {
   path: DASHBOARD_PATH,
   appId: "rm-dashboard",
   cachePrefix: "rmDash:v1:",
-  serverParams: ["qid", "ownershipEntity", "nameSearchParam", "status", "type", "searchFields", "searchValues", "priority"],
+  serverParams: ["qid", "ownershipEntity", "nameSearchParam", "status", "type", "ptypes", "searchFields", "searchValues", "priority"],
   reportType: "rmDash",
   dateAction: "setRMDash",
   barPath: (label, search) => bucketListPath("/rm", label, search, false),

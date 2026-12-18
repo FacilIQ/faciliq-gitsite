@@ -17,7 +17,7 @@ const CAPEX: DashboardSpec = {
   path: DASHBOARD_PATH,
   appId: "capex-dashboard",
   cachePrefix: "capexDash:v1:",
-  serverParams: ["qid", "ownershipEntity", "nameSearchParam", "status", "type", "searchFields", "searchValues"],
+  serverParams: ["qid", "ownershipEntity", "nameSearchParam", "status", "type", "ptypes", "searchFields", "searchValues"],
   reportType: "capex",
   dateAction: "setCapexDash",
   barPath: (label, search) => bucketListPath("/capex", label, search, true),
