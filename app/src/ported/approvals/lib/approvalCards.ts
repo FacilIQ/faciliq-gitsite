@@ -1,3 +1,4 @@
+import { withClassicSite } from '../../../lib/classicSiteLinks'
 // Pending approval pages, vendored from faciliq-relate-apps
 // apps/merge-reports/vanilla/shared/approvalCards.ts. One layout for every "Approvals - …" page: a
 // large title, a one-line intro, the Mine / View all toggle (top-level admins), then one card per
@@ -815,7 +816,7 @@ export function mountApprovalPage(root: HTMLElement, data: ApprovalPageData, o: 
     open: (link, newTab) => {
       if (o.openHref) o.openHref(link, newTab);
       else if (newTab || !link.spa) window.open(link.href, "_blank", "noopener");
-      else window.location.href = link.href;
+      else window.location.href = withClassicSite(link.href);
     },
     reload: () => (o.reload ? o.reload() : window.location.reload()),
     observers: [],

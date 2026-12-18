@@ -1,3 +1,4 @@
+import { withClassicSite } from '../../../lib/classicSiteLinks'
 import { BASENAME } from "../../../lib/base";
 import { createdRecordUrl } from "../../../lib/createdUrl";
 import { classicUrl, entryLink } from "../../incident-reports/lib/spaLinks";
@@ -314,7 +315,7 @@ export function initQuickCreate(ctx: WriteContext, page: ParentNode): void {
       if (link && link.spa) {
         hide();
         ctx.navigate(link.path);
-      } else window.location.href = classicUrl(url);
+      } else window.location.href = withClassicSite(classicUrl(url));
     } catch (err: any) {
       hide();
       showQuickError(`Could not create it: ${err.message}`);

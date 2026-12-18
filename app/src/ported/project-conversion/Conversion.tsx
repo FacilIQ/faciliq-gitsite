@@ -1,3 +1,4 @@
+import { withClassicSite } from '../../lib/classicSiteLinks'
 /*
  * CapEx <-> R&M conversion on a project page: the classic "Capex and R/M project conversion" report.
  * The Maestro runs the report's server code with the form read and sends its parts as JSON
@@ -110,7 +111,7 @@ export function ConvertButton({ recordId, form, entryId }: PageProps) {
         if (!live.current) return
         const link = entryLink(url, OTHER_FORM[form])
         if (link?.spa) navRef.current(link.path)
-        else if (link) window.location.assign(link.href)
+        else if (link) window.location.assign(withClassicSite(link.href))
       },
     })
   }

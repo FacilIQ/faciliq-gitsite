@@ -1,3 +1,4 @@
+import { withClassicSite } from '../../lib/classicSiteLinks'
 // Contractor approval cards. One full-width card per waiting step:
 // who the contractor is, which step, a Review packet button, and Approve / Reject. Either button
 // opens a dialog with a note (required to reject, optional to approve) and a Sign tick; "Sign and
@@ -400,7 +401,7 @@ export function mountContractorApprovalCards(
         )
           return;
         if (ev.ctrlKey || ev.metaKey) window.open(href, "_blank");
-        else window.location.href = href;
+        else window.location.href = withClassicSite(href);
       });
     }
   });

@@ -13,15 +13,32 @@ import { classicSiteId } from './platformPages'
  * rather than in each of the many link builders.
  */
 
-/** A classic /shared/ page's url, moved to this host with the classic site added; anything else unchanged. */
+/** Hosts that serve this org's classic pages: the classic origin's, this GitSite's, and this one without "git". */
+function classicHosts(): string[] {
+  const here = location.host.toLowerCase()
+  const hosts = [here]
+  try { hosts.push(new URL(CLASSIC_ORIGIN).host.toLowerCase()) } catch { /* no classic origin yet */ }
+  if (/^git[a-z0-9-]+\.bluestep\.net$/.test(here)) hosts.push(here.slice(3))
+  return hosts
+}
+
+/** Paths that are platform pages or files (served on either host), not the classic site's own pages. */
+const MOVABLE = /^\/(shared|files|download)\//
+const SIGN_IN = /^\/shared\/login\//
+
+/**
+ * A classic platform page's or file's url, moved to this host (with the classic site on a /shared/
+ * page); anything else unchanged. The classic host's sign-in is separate from this one, so a link
+ * left there asks for a second sign-in.
+ */
 export function withClassicSite(url: string): string {
-  const site = classicSiteId()
-  if (!site || !url) return url
+  if (!url) return url
   try {
     const u = new URL(url, location.href)
-    const ours = u.origin === location.origin || u.origin === new URL(CLASSIC_ORIGIN).origin
-    if (!ours || !u.pathname.startsWith('/shared/') || u.pathname.startsWith('/shared/login/')) return url
-    if (!u.searchParams.has('_a')) u.searchParams.set('_a', site)
+    if (!/^https?:$/.test(u.protocol) || !classicHosts().includes(u.host.toLowerCase())) return url
+    if (!MOVABLE.test(u.pathname) || SIGN_IN.test(u.pathname)) return url
+    const site = classicSiteId()
+    if (site && u.pathname.startsWith('/shared/') && !u.searchParams.has('_a')) u.searchParams.set('_a', site)
     const moved = location.origin + u.pathname + u.search + u.hash
     return moved === url ? url : moved
   } catch {

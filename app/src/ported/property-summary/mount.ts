@@ -1,3 +1,4 @@
+import { withClassicSite } from '../../lib/classicSiteLinks'
 // Mounts the classic Property Summary budget table (the property page's Property Summary tab) in the
 // SPA. The Maestro runs the classic report's own server code (action=propertySummary) and returns its
 // HTML: the Budget Summary header, the KPI cards, the toolbar and the budget table. This injects it
@@ -285,7 +286,7 @@ export function mountPropertySummary(host: HTMLElement, html: string, opts: Prop
       const link = entryLink(url, CREATED_FORM[form])
       closeWait()
       if (link && link.spa) opts.navigate(link.path)
-      else window.location.href = classicUrl(url)
+      else window.location.href = withClassicSite(classicUrl(url))
     } catch (err) {
       closeWait()
       showError(`Could not create it: ${err instanceof Error ? err.message : String(err)}`)
