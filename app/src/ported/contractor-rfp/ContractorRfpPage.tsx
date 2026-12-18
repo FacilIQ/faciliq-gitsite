@@ -326,6 +326,7 @@ function PropertyCard({ data, onSendNote }: { data: RfpPayload; onSendNote: () =
   )
   const rows: ReactNode[] = []
   if (data.propertyName) rows.push(field('Property name', data.propertyName))
+  if (c.legalName) rows.push(field('Legal entity name', c.legalName))
   if (data.propertyAddress) rows.push(field('Property address', data.propertyAddress))
   if (c.phone) rows.push(field('Property phone number', tel(c.phone)))
   if (c.cell) rows.push(field('Property cell number', tel(c.cell)))
