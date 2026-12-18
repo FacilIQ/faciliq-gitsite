@@ -1,3 +1,4 @@
+import Swal from "sweetalert2";
 import type { DashboardSpec } from "../spec";
 import { mountMetricChart, type ChartCall } from "./charts";
 import {
@@ -202,7 +203,7 @@ export function mountDashboard(root: HTMLElement, opts: MountOptions): () => voi
       const f = (row.querySelector(".search-field-select") as HTMLSelectElement).value;
       const v = (row.querySelector(".search-value-input") as HTMLInputElement).value.trim();
       if (v && !f) {
-        window.alert("Please select a field to search by, or clear the search text.");
+        void Swal.fire({ title: "Search Field Required", html: "Please select a field to search by, or clear the search text.", type: "error" });
         return;
       }
     }
