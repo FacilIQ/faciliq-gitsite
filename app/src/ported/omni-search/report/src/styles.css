@@ -1,0 +1,432 @@
+@media (max-width: 767px) {
+  #fios-root .fios-trigger {
+    width: 28px !important;
+    max-width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    justify-content: center !important;
+    background: transparent !important;
+    color: #fff !important;
+  }
+
+  #fios-root .fios-trigger:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #fff !important;
+  }
+
+  #fios-root .fios-trigger-label,
+  #fios-root .fios-trigger-kbd {
+    display: none !important;
+  }
+
+  #fios-root .fios-trigger-icon {
+    color: #fff !important;
+  }
+
+  #fios-root .fios-trigger-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  #fios-root .fios-trigger-icon svg path {
+    stroke-width: 2;
+  }
+
+  [data-fios-portal].fios-overlay {
+    padding: 56px 12px max(16px, env(safe-area-inset-bottom, 0px));
+  }
+
+  [data-fios-portal] .fios-dialog {
+    max-height: min(85dvh, calc(100dvh - 72px));
+  }
+}
+
+#fios-root {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 1.25;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+
+#fios-root,
+#fios-root *,
+[data-fios-portal],
+[data-fios-portal] * {
+  box-sizing: border-box;
+}
+
+#fios-root .fios-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 200px;
+  max-width: 200px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(241, 246, 251, 0.9);
+  color: #475569;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+#fios-root .fios-trigger:hover {
+  background: rgba(246, 249, 252, 0.95);
+  color: #1e293b;
+}
+
+#fios-root .fios-trigger-icon {
+  display: inline-flex;
+  color: #526480;
+}
+
+#fios-root .fios-trigger-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#fios-root .fios-trigger-kbd {
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 4px;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  background: #fff;
+  color: #64748b;
+  font-family: inherit;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+[data-fios-portal].fios-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Mobile browsers size 100vh to the layout viewport, which can be shorter than
+     the visible screen — use dynamic viewport units so the scrim covers the full display. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+  z-index: 10050;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 72px 16px 24px;
+  background: rgba(15, 23, 42, 0.45);
+  font-size: 16px;
+  line-height: 1.5;
+  color: #0f172a;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+
+[data-fios-portal] .fios-dialog {
+  width: min(720px, 100%);
+  max-height: min(70vh, 640px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+}
+
+[data-fios-portal] .fios-search-row {
+  position: relative;
+  padding: 16px 16px 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+[data-fios-portal] .fios-search-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 18px;
+  padding: 8px 120px 8px 4px;
+  color: #0f172a;
+  background: transparent;
+}
+
+[data-fios-portal] .fios-search-hint {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+[data-fios-portal] .fios-chips-row {
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+[data-fios-portal] .fios-section-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+[data-fios-portal] .fios-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[data-fios-portal] .fios-chip {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+[data-fios-portal] .fios-chip-active {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+
+[data-fios-portal] .fios-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 12px 16px;
+  overflow: auto;
+  flex: 1;
+}
+
+[data-fios-portal] .fios-column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+[data-fios-portal] .fios-link {
+  border: none;
+  background: none;
+  color: #2563eb;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+
+[data-fios-portal] .fios-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-fios-portal] .fios-list-item,
+[data-fios-portal] .fios-list-item-static {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 10px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+[data-fios-portal] .fios-list-thumb {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e2e8f0;
+}
+
+[data-fios-portal] .fios-list-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-fios-portal] .fios-list-thumb-empty {
+  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+}
+
+[data-fios-portal] .fios-list-body {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-fios-portal] .fios-list-item:hover,
+[data-fios-portal] .fios-list-item-active {
+  background: #f1f5f9;
+}
+
+[data-fios-portal] .fios-list-item-static {
+  cursor: default;
+}
+
+[data-fios-portal] .fios-list-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-fios-portal] .fios-list-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0f172a;
+}
+
+[data-fios-portal] .fios-list-sub {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+[data-fios-portal] .fios-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+[data-fios-portal] .fios-results-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-fios-portal] .fios-results-wrap.fios-results-stale-loading .fios-results {
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-fios-portal] .fios-results-stale-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-fios-portal] .fios-results-stale-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: fios-spin 0.7s linear infinite;
+}
+
+@keyframes fios-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+[data-fios-portal] .fios-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-fios-portal] .fios-results {
+  padding: 8px 16px;
+  overflow: auto;
+  flex: 1;
+}
+
+[data-fios-portal] .fios-result-group + .fios-result-group {
+  margin-top: 12px;
+}
+
+[data-fios-portal] .fios-result-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+[data-fios-portal] .fios-result-count {
+  font-size: 12px;
+  color: #64748b;
+}
+
+[data-fios-portal] .fios-empty,
+[data-fios-portal] .fios-status {
+  padding: 16px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+[data-fios-portal] .fios-error {
+  margin: 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+[data-fios-portal] .fios-tip {
+  margin: 0;
+  padding: 10px 16px 14px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+@media (max-width: 640px) {
+  [data-fios-portal] .fios-columns {
+    grid-template-columns: 1fr;
+  }
+}
