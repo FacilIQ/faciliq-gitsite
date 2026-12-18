@@ -9,6 +9,21 @@ import { installClassicSiteLinks } from './lib/classicSiteLinks'
 
 installClassicSiteLinks()
 
+// A tab opened before a publish still runs the old build, whose page files the publish renamed, so
+// opening a page it has not loaded yet fails and nothing appears. Reload once (per 30 s) to get the
+// new build instead.
+window.addEventListener('vite:preloadError', event => {
+  try {
+    const key = 'faciliq.staleBuildReload'
+    if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 30000) return
+    sessionStorage.setItem(key, String(Date.now()))
+    event.preventDefault()
+    location.reload()
+  } catch {
+    /* storage blocked: leave the error to the page */
+  }
+})
+
 // Routes live under /spa/ (see lib/base.ts): the platform serves the app at "/" and "/spa/*" only.
 // A visit to "/" or any other root path moves to the same path under /spa/.
 if (BASENAME && stripBaseless(window.location.pathname)) {
