@@ -5,6 +5,9 @@ import App from './App'
 import { SessionProvider } from './session'
 import './styles.css'
 import { BASENAME } from './lib/base'
+import { installClassicSiteLinks } from './lib/classicSiteLinks'
+
+installClassicSiteLinks()
 
 // Routes live under /spa/ (see lib/base.ts): the platform serves the app at "/" and "/spa/*" only.
 // A visit to "/" or any other root path moves to the same path under /spa/.

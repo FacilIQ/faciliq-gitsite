@@ -19,6 +19,11 @@ interface RawNav { nav?: RawItem[] | null }
 const navs = new Map<string, Promise<NavItem[]>>()
 let site = ''
 
+/** The classic site's id ("" until the session names it). */
+export function classicSiteId(): string {
+  return site
+}
+
 /** Use the Maestro's answer (SessionProvider, before any screen renders). */
 export function setClassicSite(id: unknown): void {
   if (typeof id === 'string' && /^\d+___\d+$/.test(id)) site = id

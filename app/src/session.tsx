@@ -37,6 +37,32 @@ const INITIAL: Omit<SessionState, 'reload' | 'signOut' | 'setRefusal'> = {
 
 const Ctx = createContext<SessionState>({ ...INITIAL, reload: () => {}, signOut: () => {}, setRefusal: () => {} })
 
+const RELOADED_KEY = 'faciliq.restoredTabReload'
+
+async function signedInOnSecondLook(): Promise<boolean> {
+  await new Promise(r => setTimeout(r, 300))
+  try {
+    return (await getSession()).loggedIn === true
+  } catch {
+    return false
+  }
+}
+
+/** Reloads a duplicated / back-forward tab once (per 30 s); true when it did. */
+function reloadRestoredTabOnce(): boolean {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    if (nav?.type !== 'back_forward') return false
+    const last = Number(sessionStorage.getItem(RELOADED_KEY) || 0)
+    if (Date.now() - last < 30000) return false
+    sessionStorage.setItem(RELOADED_KEY, String(Date.now()))
+    location.reload()
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(INITIAL)
   // Bumping this re-runs the probe, so every path through "load the session" is identical.
@@ -65,6 +91,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   /* Signed out, or refused? Both look signed out. Ask the platform which. */
   const settleSignedOut = useCallback(async (isCurrent: () => boolean) => {
+    // A duplicated or restored tab is drawn from the browser's saved copy of the page, and its first
+    // session check can come back signed out while the session is fine (a refresh then loads). Ask
+    // once more; if a restored tab is still refused, reload it once before showing the sign-in screen.
+    if (await signedInOnSecondLook()) {
+      if (isCurrent()) setAttempt(n => n + 1)
+      return
+    }
+    if (isCurrent() && reloadRestoredTabOnce()) return
     const refusal = await detectRefusal()
     if (!isCurrent()) return
     setState({ ...INITIAL, loading: false, signedOut: !refusal, refusal })
