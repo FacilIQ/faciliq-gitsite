@@ -3,7 +3,7 @@
  * (the shell's root font size is 10px). Scoped under .ai-root.
  * Pills use radius 4px, as in the ticket's design (not the house 999px).
  */
-.ai-root { max-width: 960px; color: #1B2F4E; font-size: 14px; line-height: 1.45; }
+.ai-root { color: #1B2F4E; font-size: 14px; line-height: 1.45; }
 
 .ai-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .ai-eyebrow { font-size: 20px; font-weight: 600; color: #3D4D60; margin: 0; }
@@ -32,7 +32,9 @@
 .ai-count { font-size: 11px; font-weight: 600; background: #EEF1F4; color: #5B6B7C; border-radius: 4px; padding: 2px 6px; white-space: nowrap; }
 .ai-cards { display: grid; gap: 14px; margin-top: 10px; }
 
-.ai-card { background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 10px; padding: 0 20px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
+.ai-card { background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 10px; padding: 0 20px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); transition: opacity 0.35s ease, transform 0.35s ease; }
+.ai-card.is-leaving { opacity: 0; transform: translateY(-6px); }
+.ai-done { margin: 0; padding: 16px 0; font-size: 14px; font-weight: 600; color: #15803D; }
 .ai-card-top { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid #E2E7EC; }
 .ai-ticket { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: #3D4D60; }
 .ai-created { margin-left: auto; font-size: 12px; font-weight: 600; color: #3D4D60; white-space: nowrap; }
@@ -59,6 +61,10 @@
 
 .ai-empty { background: #FFFFFF; border: 1px dashed #C9D2DB; border-radius: 10px; padding: 40px 20px; text-align: center; color: #5B6B7C; }
 .ai-empty strong { display: block; color: #1B2F4E; font-size: 16px; margin-bottom: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-card { transition: none; }
+}
 
 @media (max-width: 767px) {
   .ai-card-body { grid-template-columns: 1fr; gap: 12px; }

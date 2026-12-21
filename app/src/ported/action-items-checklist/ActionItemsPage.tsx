@@ -64,6 +64,10 @@ const PILL: Record<ItemState, string> = {
   done: 'Completed',
 }
 
+/** How long a card shows what happened, then how long it takes to leave (the .ai-card transition). */
+const DONE_MS = 1500
+const LEAVE_MS = 380
+
 const inTab = (tab: Tab, it: Item): boolean => (tab === 'done' ? it.state === 'done' : it.state !== 'done' && (tab === 'open' || it.needsMe))
 
 const time = (iso: string): number => {
@@ -115,12 +119,45 @@ function Card({ item, group, reload }: { item: Item; group: Group; reload: () =>
   const rmPath = item.rm ? entryPath(group.propertyId, 'maintenanceReq', item.rm.id) : ''
   const text = item.description || item.actionItem
 
-  const run = async (write: () => Promise<boolean>) => {
+  // As Pending Approvals: on success the card says what happened, then (when the item leaves this
+  // tab) fades out before the list reloads.
+  const [done, setDone] = useState<{ text: string; leave: boolean } | null>(null)
+  const [leaving, setLeaving] = useState(false)
+
+  useEffect(() => {
+    if (!done) return
+    let inner = 0
+    const outer = window.setTimeout(() => {
+      if (!done.leave) return reload()
+      setLeaving(true)
+      inner = window.setTimeout(reload, LEAVE_MS)
+    }, DONE_MS)
+    return () => {
+      window.clearTimeout(outer)
+      window.clearTimeout(inner)
+    }
+  }, [done, reload])
+
+  // The reload drew the item's new state (an assigned item stays under All open): show the card again.
+  useEffect(() => {
+    setDone(null)
+    setLeaving(false)
+  }, [item.state])
+
+  const run = async (write: () => Promise<boolean>, text: string, leave: boolean) => {
     if (busy) return
     setBusy(true)
     const ok = await write()
     setBusy(false)
-    if (ok) reload()
+    if (ok) setDone({ text: `${text}: ${item.ticket || 'action item'}.`, leave })
+  }
+
+  if (done) {
+    return (
+      <article className={`ai-card${leaving ? ' is-leaving' : ''}`} aria-label={item.ticket || 'Action item'}>
+        <p className="ai-done" role="status">{done.text}</p>
+      </article>
+    )
   }
 
   const rmButton = item.rm ? (
@@ -174,11 +211,11 @@ function Card({ item, group, reload }: { item: Item; group: Group; reload: () =>
             {item.completedAt ? `, ${day(item.completedAt)}` : ''}
           </span>
         ) : item.canAssign ? (
-          <button type="button" className="ai-btn ai-btn--primary" disabled={busy} onClick={() => void run(() => assignToMe(group.propertyId, item.id))}>
+          <button type="button" className="ai-btn ai-btn--primary" disabled={busy} onClick={() => void run(() => assignToMe(group.propertyId, item.id), 'Assigned to you', false)}>
             Assign to me
           </button>
         ) : item.canComplete ? (
-          <button type="button" className="ai-btn ai-btn--primary" disabled={busy} onClick={() => void run(() => completeItem(group.propertyId, item.id))}>
+          <button type="button" className="ai-btn ai-btn--primary" disabled={busy} onClick={() => void run(() => completeItem(group.propertyId, item.id), 'Marked complete', true)}>
             <Icon name="check" size={16} />
             Mark complete
           </button>
