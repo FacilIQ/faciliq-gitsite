@@ -38,7 +38,7 @@ const ActionItems = ported<object>(() =>
   import('../ported/action-items/ActionItemsRoute').then(m => ({ default: m.ActionItemsRoute })))
 // Action Items in the menu = the classic Checklist page (menu altId actionItemChecklistPage); the
 // Action Items report is under Reports.
-const ActionItemsChecklist = lazy(() => import("../ported/action-items-checklist/ChecklistRoute"))
+const ActionItemsPage = lazy(() => import("../ported/action-items-checklist/ActionItemsPage"))
 const Claims = ported<object>(() =>
   import('../ported/claims/ClaimsRoute').then(m => ({ default: m.ClaimsRoute })))
 const IncidentReports = ported<{ view: string }>(() =>
@@ -164,7 +164,7 @@ const BUILT: Record<string, () => ReactNode> = {
   '/dashboards/evaluations': () => <EvaluationsDashboard />,
   '/site-evaluations': () => <SiteEvaluations />,
   '/contractors': () => <Contractors />,
-  '/action-items': () => <ActionItemsChecklist />,
+  '/action-items': () => <ActionItemsPage />,
   '/claims': () => <Claims />,
   '/incidents': () => <IncidentReports key="" view="" />,
   '/approvals': () => <Approvals key="" type="" />,

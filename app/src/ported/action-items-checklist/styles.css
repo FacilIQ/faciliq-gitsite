@@ -1,86 +1,67 @@
 /*
- * Action Items Checklist (classic markup from the Maestro's checklist action), drawn as the classic
- * page draws it: faciliq-relate-apps action-items-checklist static/styles.css, scoped under .ck-root,
- * with rem written as px (classic's root font size is 10px), plus the classic site's Bootstrap 3
- * button and table look and its section header.
+ * Action Items page (ActionItemsPage.tsx): attached cards per property, FacilIQ palette, px only
+ * (the shell's root font size is 10px). Scoped under .ai-root.
+ * Pills use radius 4px, as in the ticket's design (not the house 999px).
  */
-.ck-root { color: #333333; font-size: 14px; }
-.ck-root a { color: var(--faciliq-blue); }
-.ck-root a:hover { color: var(--faciliq-blue-med); }
-.ck-root br { display: none; }
+.ai-root { max-width: 960px; color: #1B2F4E; font-size: 14px; line-height: 1.45; }
 
-/* Property headers fold their cards. */
-.ck-root .propHeader { margin: 10px 0; cursor: pointer; user-select: none; color: var(--faciliq-blue-med); text-transform: uppercase; font-size: 20px; font-weight: 600; }
-.ck-root .propHeader:focus-visible { outline: 2px solid var(--faciliq-blue); outline-offset: 2px; }
-.ck-root .caret { display: inline-block; width: 0; height: 6px; margin-right: 8px; vertical-align: middle; border-top: 4px dashed; border-right: 4px solid transparent; border-left: 4px solid transparent; transition: transform 0.3s ease; color: #000; }
-.ck-root .caret.up { transform: rotate(-90deg); }
+.ai-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ai-eyebrow { font-size: 20px; font-weight: 600; color: #3D4D60; margin: 0; }
+.ai-title { font-size: 28px; font-weight: 700; margin: 2px 0 0; letter-spacing: -0.01em; color: #1B2F4E; }
 
-/* Cards */
-.ck-root .action-items-container { display: flex; flex-direction: column; gap: 15px; margin: 10px 0; }
-.ck-root .action-item-card { border: 2px solid #333; border-radius: 8px; background: white; overflow: hidden; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); transition: all 0.3s ease; }
-.ck-root .action-item-card:hover { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); transform: translateY(-2px); }
+.ai-btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 6px; padding: 8px 16px; font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1.2; cursor: pointer; border: 1px solid transparent; text-decoration: none; white-space: nowrap; }
+.ai-btn svg { width: 16px; height: 16px; flex: none; }
+.ai-btn--primary { background: #0664BA; color: #FFFFFF; }
+.ai-btn--primary:hover { background: #033D72; }
+.ai-btn--secondary { background: #FFFFFF; color: #1B2F4E; border-color: #C9D2DB; }
+.ai-btn--secondary:hover { background: #EFF6FE; border-color: #C9E4FD; color: #033D72; }
+.ai-btn--link { background: none; color: #0664BA; padding: 6px 4px; }
+.ai-btn--link:hover { color: #033D72; text-decoration: underline; }
+.ai-btn:disabled { opacity: 0.6; cursor: default; }
+.ai-btn:focus-visible, .ai-tab:focus-visible, .ai-group-toggle:focus-visible, .ai-link:focus-visible { outline: 2px solid #0664BA; outline-offset: 2px; }
 
-.ck-root .card-header { padding: 12px 16px; background: var(--faciliq-gray-med); border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-.ck-root .card-header.property { background: var(--faciliq-blue-med); }
-.ck-root .card-header.project { background: var(--faciliq-blue); }
-.ck-root .card-header.maintenanceRequest { background: var(--faciliq-yellow); }
-.ck-root .card-header.siteAudit { background: var(--faciliq-green); }
-.ck-root .card-header.incidentReport { background: var(--faciliq-red); }
+.ai-tabs { display: flex; gap: 4px; border-bottom: 2px solid #E2E7EC; margin: 24px 0 20px; overflow-x: auto; }
+.ai-tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -2px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 14px; color: #3D4D60; cursor: pointer; white-space: nowrap; }
+.ai-tab[aria-selected="true"] { color: #0664BA; border-bottom-color: #0664BA; }
+.ai-tab:hover { color: #033D72; }
 
-.ck-root .header-left,
-.ck-root .header-right { display: flex; align-items: center; gap: 8px; }
-.ck-root .header-label { font-weight: 700; font-size: 14px; color: #000; letter-spacing: 0.5px; }
-.ck-root .header-value { font-weight: 500; font-size: 14px; color: #333; }
-.ck-root .header-right .header-value { font-weight: 700; letter-spacing: 0.3px; }
+.ai-group { margin-bottom: 20px; }
+.ai-group-toggle { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 6px 0; cursor: pointer; color: #1B2F4E; font-family: inherit; font-weight: 700; font-size: 18px; text-align: left; }
+.ai-group-toggle svg { width: 16px; height: 16px; flex: none; transition: transform 0.15s; }
+.ai-group-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.ai-count { font-size: 11px; font-weight: 600; background: #EEF1F4; color: #5B6B7C; border-radius: 4px; padding: 2px 6px; white-space: nowrap; }
+.ai-cards { display: grid; gap: 14px; margin-top: 10px; }
 
-.ck-root .card-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid #e0e0e0; }
-.ck-root .body-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
-.ck-root .body-asset { border-top: 1px solid #f0f0f0; padding-top: 12px; }
-.ck-root .body-asset .body-row { border-bottom: none; padding-bottom: 0; }
-.ck-root .body-column { display: flex; flex-direction: column; gap: 12px; }
-.ck-root .body-row { display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid #f0f0f0; padding-bottom: 8px; }
-.ck-root .body-row:last-child { border-bottom: none; padding-bottom: 0; }
-.ck-root .body-label { font-weight: 700; font-size: 14px; color: #000; letter-spacing: 0.5px; flex: 0 0 132px; }
-.ck-root .body-value { font-weight: 400; font-size: 14px; color: #555; word-break: break-word; white-space: pre-line; }
+.ai-card { background: #FFFFFF; border: 1px solid #D5DCE3; border-radius: 10px; padding: 0 20px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
+.ai-card-top { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid #E2E7EC; }
+.ai-ticket { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: #3D4D60; }
+.ai-created { margin-left: auto; font-size: 12px; font-weight: 600; color: #3D4D60; white-space: nowrap; }
+.ai-pill { display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.ai-pill svg { width: 12px; height: 12px; }
+.ai-pill--unassigned, .ai-pill--rm { background: #FEF9C3; color: #A16207; }
+.ai-pill--mine { background: #DBEAFE; color: #1D4ED8; }
+.ai-pill--others { background: #EEF1F4; color: #5B6B7C; }
+.ai-pill--done { background: #DCFCE7; color: #15803D; }
 
-.ck-root .card-footer { padding: 12px 16px; background: white; display: flex; justify-content: space-between; align-items: center; }
-.ck-root .footer-left { display: flex; align-items: center; gap: 8px; }
-.ck-root .footer-label { font-weight: 600; font-size: 13px; color: #000; letter-spacing: 0.5px; }
-.ck-root .footer-right { display: flex; align-items: center; }
+.ai-card-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; padding: 16px 0; }
+.ai-label { font-size: 12px; font-weight: 600; color: #3D4D60; margin: 0 0 4px; }
+.ai-desc { font-size: 15px; margin: 0; max-width: 520px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-desc--empty { color: #8A97A5; font-style: italic; }
+.ai-side p { margin: 0 0 12px; font-size: 13px; overflow-wrap: anywhere; }
+.ai-side p:last-child { margin-bottom: 0; }
+.ai-unassigned { color: #5B6B7C; }
+.ai-link { color: #0664BA; text-decoration: none; }
+.ai-link:hover { color: #033D72; text-decoration: underline; }
 
-.ck-root .icon-edit-btn { display: flex; align-items: center; gap: 6px; padding: 6px 8px; color: var(--faciliq-blue); text-decoration: none; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s ease; letter-spacing: 0.5px; }
-.ck-root .icon-edit-btn:hover { opacity: 0.7; color: var(--faciliq-blue-med); }
-.ck-root .icon-edit-btn svg { display: inline-block; width: 18px; height: 18px; }
-.ck-root .icon-edit-btn svg path { fill: currentColor; }
+.ai-card-foot { display: flex; align-items: center; gap: 8px; padding: 12px 0 14px; border-top: 1px solid #E2E7EC; flex-wrap: wrap; }
+.ai-card-foot .ai-edit { margin-left: auto; }
+.ai-done-note { font-size: 13px; color: #5B6B7C; }
 
-/* Bootstrap 3 .btn.btn-default (classic's Add R&M Project; the SPA's Complete matches it). */
-.ck-root .btn { display: inline-block; padding: 6px 12px; border: 1px solid #CCCCCC; border-radius: 4px; background: #FFFFFF; color: #333333; font: inherit; font-size: 14px; font-weight: 400; line-height: 20px; text-align: center; white-space: nowrap; cursor: pointer; }
-.ck-root .btn:hover:not(:disabled) { background: #E6E6E6; border-color: #ADADAD; color: #333333; }
-.ck-root .btn:disabled { opacity: 0.65; cursor: not-allowed; }
-.ck-root .btn:focus-visible { outline: 2px solid var(--faciliq-blue); outline-offset: 2px; }
-
-/* No Action Items message */
-.ck-root #noActionItems { text-align: center; color: #888888; padding: 20px; font-size: 22px; }
-
-/* Completed Action Items (headF: collapsible section + table), as the classic site draws it. */
-.ck-root .relate_header { margin: 20px 0 6px; }
-.ck-root .sectionHeader { display: flex; align-items: center; gap: 12px; padding: 0; border-bottom: 1px solid var(--faciliq-blue-med); color: var(--faciliq-blue-med); font-size: 16px; font-weight: 700; }
-.ck-root .sectionTitle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-.ck-root .sectionTitle label { margin: 0; color: var(--faciliq-blue-med); font-size: 18px; font-weight: 700; cursor: pointer; }
-.ck-root .sectionTitle::before { content: ""; width: 0; height: 0; border-top: 6px solid var(--faciliq-blue-med); border-right: 5px solid transparent; border-left: 5px solid transparent; transition: transform 0.2s; }
-.ck-root .sectionTitle.is-closed::before { transform: rotate(-90deg); }
-.ck-root .sectionTitle img { display: none; }
-.ck-root .groupedRow { margin: 8px 0 4px; overflow-x: auto; }
-.ck-root .groupedRow.is-closed { display: none; }
-.ck-root .table { width: 100%; border-collapse: collapse; font-size: 13.333px; color: #333333; }
-.ck-root .table th { padding: 5px; border-bottom: 2px solid #DDDDDD; font-weight: 700; text-align: left; white-space: nowrap; }
-.ck-root .table td { padding: 5px; border-top: 1px solid #E5E5E5; border-bottom: 1px solid #E5E5E5; vertical-align: top; }
+.ai-empty { background: #FFFFFF; border: 1px dashed #C9D2DB; border-radius: 10px; padding: 40px 20px; text-align: center; color: #5B6B7C; }
+.ai-empty strong { display: block; color: #1B2F4E; font-size: 16px; margin-bottom: 4px; }
 
 @media (max-width: 767px) {
-  .ck-root .action-items-container { gap: 10px; }
-  .ck-root .card-header { flex-direction: column; align-items: flex-start; padding: 10px 14px; gap: 8px; }
-  .ck-root .card-body { padding: 12px 14px; gap: 12px; }
-  .ck-root .body-grid { grid-template-columns: 1fr; }
-  .ck-root .card-footer { padding: 10px 14px; flex-direction: column; align-items: flex-start; gap: 8px; }
-  .ck-root .icon-edit-btn { font-size: 13px; }
+  .ai-card-body { grid-template-columns: 1fr; gap: 12px; }
+  .ai-title { font-size: 22px; }
+  .ai-tab { padding: 10px 8px; font-size: 13px; }
 }
