@@ -17,6 +17,11 @@ import { entryLink } from '../incident-reports/lib/spaLinks'
 
 type Navigate = (path: string) => void
 
+// House dialog buttons (FacilIQ style, as the classic Action Items page): role color on confirm,
+// muted cancel, Cancel first.
+const PRIMARY = { confirmButtonColor: '#0664BA', cancelButtonColor: '#5B6B7C', reverseButtons: true }
+const APPROVE = { ...PRIMARY, confirmButtonColor: '#16A34A' }
+
 const errorText = (err: unknown, fallback: string): string =>
   (err instanceof ApiError || err instanceof Error) && err.message ? err.message : fallback
 
@@ -41,6 +46,7 @@ export async function completeItem(recordId: string, entryId: string): Promise<b
     type: 'question',
     showCancelButton: true,
     confirmButtonText: 'Yes, mark complete',
+    ...APPROVE,
     cancelButtonText: 'Cancel',
     customClass: { popup: 'fq-pick-popup' },
   })
@@ -71,6 +77,7 @@ export async function convertToRm(data: RmFromActionItem, navigate: Navigate): P
     type: 'question',
     showCancelButton: true,
     confirmButtonText: 'Yes, convert it',
+    ...PRIMARY,
     cancelButtonText: 'Cancel',
     customClass: { popup: 'fq-pick-popup' },
   })
@@ -146,6 +153,7 @@ async function pickProperty(): Promise<string | null> {
     showCloseButton: true,
     showCancelButton: true,
     confirmButtonText: 'Confirm',
+    ...PRIMARY,
     cancelButtonText: 'Cancel',
     onOpen: () => {
       const popup = s.getPopup()
