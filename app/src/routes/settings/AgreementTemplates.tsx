@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { blankText, useStale } from '../../components/useStale'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError, maestroPost, useMaestro } from '../../lib/useMaestro'
 import { cleanHtml, setSafeHtml } from '../../lib/safeHtml'
-import { Button, Card, Checkbox, DataTable, ErrorState, Modal, PageHeader, Select, Spinner, TextArea, TextInput, type Column } from '../../ui'
+import { Button, Card, Checkbox, DataTable, ErrorState, Modal, PageHeader, Select, Spinner, Tabs, TextArea, TextInput, type Column } from '../../ui'
 import { Gate, classicUrl, partialId, useCatalog } from './SettingsPages'
 import {
   DATABASE_FIELD_TAGS, DATABASE_FIELDS, FIELD_TYPES, fieldsInUse, formatDateTime, maxCustomCounter, mergeTagFor,
@@ -14,8 +14,9 @@ import './settingsLists.css'
 import './agreementTemplates.css'
 
 /*
- * Settings > Agreement Template Builder: the RFP and contract templates staff pick when they send an
- * RFP or a contract to a contractor. Maestro agreementTemplates, agreementTemplate,
+ * Settings > Template Builder. Notifications links to the classic page, where the Vendor invite is
+ * edited. Agreements: the RFP and contract templates staff pick when they send an RFP or a contract to
+ * a contractor. Maestro agreementTemplates, agreementTemplate,
  * agreementTemplateSave, agreementTemplateArchive, agreementTemplateCopy; the Maestro gates every
  * call (top level admins and supers, as the classic Settings menu) and checks every value before it
  * writes. The builder is the classic one: a rich-text body with database and custom merge fields.
@@ -64,7 +65,7 @@ function useClassic() {
 function Crumbs({ current }: { current?: string }) {
   return (
     <nav className="muted" aria-label="Breadcrumb">
-      <Link to="/settings">Settings</Link> › <Link to={BASE}>Agreement Template Builder</Link>
+      <Link to="/settings">Settings</Link> › <Link to={BASE}>Template Builder</Link>
       {current && <span> › {current}</span>}
     </nav>
   )
@@ -113,15 +114,53 @@ function NameDialog({ open, creating, initial, types, onClose, onSave }: {
 // ------------------------------------------------------------------ list
 
 export function AgreementTemplatesPage() {
-  return <Gate title="Agreement Template Builder"><TemplateList /></Gate>
+  return <Gate title="Template Builder"><TemplateBuilder /></Gate>
 }
 
-function TemplateList() {
+const TABS = [{ id: 'agreements', label: 'Agreements' }, { id: 'notifications', label: 'Notifications' }]
+
+function TemplateBuilder() {
+  const [params, setParams] = useSearchParams()
+  const [creating, setCreating] = useState(false)
+  const tab = params.get('tab') === 'notifications' ? 'notifications' : 'agreements'
+  return (
+    <>
+      <Crumbs />
+      <PageHeader
+        title="Template Builder"
+        subtitle={tab === 'agreements'
+          ? 'RFP and contract templates staff choose when they send an RFP or a contract. Changes apply to agreements sent afterwards.'
+          : 'Emails FacilIQ sends for your organization. Changes apply to emails sent afterwards.'}
+        actions={tab === 'agreements' ? <Button onClick={() => setCreating(true)}>+ Add New Template</Button> : undefined}
+      />
+      <Tabs tabs={TABS} value={tab} onChange={t => setParams(t === 'agreements' ? {} : { tab: t }, { replace: true })} label="Template categories">
+        {tab === 'agreements' ? <TemplateList creating={creating} setCreating={setCreating} /> : <NotificationTemplates />}
+      </Tabs>
+    </>
+  )
+}
+
+/** The Vendor invite is edited on the classic page only; this row is the way to it. */
+function NotificationTemplates() {
+  const catalog = useCatalog()
+  const path = catalog.data?.items.find(i => i.id === 'agreementTemplates')?.classic
+  if (catalog.error) return <ErrorState title="The classic link did not load" message={catalog.error.message} onRetry={catalog.reload} />
+  return (
+    <Card title="Vendor invite">
+      <p>The email a contractor contact gets with their sign up link. Its subject, body and documents are edited on the classic site.</p>
+      {catalog.loading ? <Spinner /> : path
+        ? <p><a className="btn btn--secondary" href={classicUrl(path)} target="_blank" rel="noopener noreferrer">Edit on the classic site</a></p>
+        : <p className="muted">On the classic site, open Settings, then Template Builder.</p>}
+      <p className="muted">Choose Notifications when the classic page opens.</p>
+    </Card>
+  )
+}
+
+function TemplateList({ creating, setCreating }: { creating: boolean; setCreating: (open: boolean) => void }) {
   const navigate = useNavigate()
   const { data, error, loading, reload } = useMaestro<ListData>('agreementTemplates')
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
-  const [creating, setCreating] = useState(false)
   const classic = useClassic()
   const rows = useMemo(() => {
     const t = [...(data?.templates || [])]
@@ -165,12 +204,6 @@ function TemplateList() {
   ]
   return (
     <>
-      <Crumbs />
-      <PageHeader
-        title="Agreement Templates"
-        subtitle="RFP and contract templates staff choose when they send an RFP or a contract. Changes apply to agreements sent afterwards."
-        actions={<Button onClick={() => setCreating(true)}>+ Add New Template</Button>}
-      />
       {msg && <p className={msg.ok ? 'stl-ok' : 'stl-error'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</p>}
       {error ? <ErrorState title="Templates did not load" message={error.message} onRetry={reload} /> : (
         <Card flush>
@@ -196,7 +229,7 @@ function TemplateList() {
 // ------------------------------------------------------------------ builder
 
 export function AgreementTemplatePage() {
-  return <Gate title="Agreement Template Builder"><BuilderRoute /></Gate>
+  return <Gate title="Template Builder"><BuilderRoute /></Gate>
 }
 
 function BuilderRoute() {
