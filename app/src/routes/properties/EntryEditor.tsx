@@ -446,7 +446,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         const entry = data.entries[0]
         return entry ? { entry, blank: false } : { none: 'This entry was not found.' }
       }
-      const list = await maestroGet<FormData>('form', { recordId, form, ...(kind && kind !== "property" ? { kind } : {}) })
+      const list = await maestroGet<FormData>('form', { recordId, form, ...(kind && kind !== "property" ? { kind } : {}), ...(isNew && ASSET_LINKED_FORMS.includes(form) ? { newDefaults: '1' } : {}) })
       readOnly = list.canEdit === false
       locked = list.readOnlyKeys ?? []
       hidden = list.hiddenKeys ?? []
@@ -495,6 +495,11 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
         if ('none' in r) setLoad({ state: 'none', reason: r.none })
         else {
           adopt(r.entry, r.blank, !!r.creating)
+          // Filled in, not saved yet: the user sees who gets the project and can choose someone else.
+          const supervisor = isNew && fact.defaultSupervisor
+          if (supervisor && r.entry.fields.rfpRecipent?.options?.some(o => o.value === supervisor)) {
+            setDraft(d => ({ ...d, rfpRecipent: [supervisor] }))
+          }
           if (!r.blank && !r.creating) modifiedRef.current?.(modified, r.entry.id)
         }
       })
