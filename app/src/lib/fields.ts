@@ -83,6 +83,8 @@ export interface FormData {
   modified?: string
   multi: boolean
   entries: Entry[]
+  /** New project / R&M request on a property that has none: an empty entry with its fields and people. */
+  template?: Entry
   /** Projects / R&M, one entry: the Submit signature and why it cannot be signed now ('' = it can). */
   submit?: { key: string; blocked: string } | null
   /** False when the caller may only view this form (Maestro save gate). */

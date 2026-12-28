@@ -465,6 +465,8 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       // A new entry needs the form's fields and options: borrow them from an existing entry
       // (the server's types, options and writable flags), else build them from the manifest.
       if (!first) {
+        // The property's first project: the Maestro sends the fields and people, without values.
+        if (list.template) return { entry: list.template, blank: true }
         return manifest
           ? { entry: blankEntry(manifest), blank: false }
           : { none: 'The first entry on this form cannot be added here yet. Use the classic FacilIQ page.' }
