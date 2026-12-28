@@ -63,6 +63,8 @@ export default function ChangeHistoryButton({ recordId, form, entryId, onChanged
   ticketRef.current = onTicket
 
   useEffect(() => {
+    // Not saved yet: no history to read.
+    if (entryId === 'new') { setHtml(''); return }
     let live = true
     const read = form === 'rfpsAndContracts'
       ? maestroGet<{ html: string; ticket?: ContractorTicket }>('contractorRfpChangeHistory', { contractorId: recordId, entryId })
