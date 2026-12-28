@@ -25,6 +25,8 @@ export interface FilterCatalog {
   propertyTypes?: string[];
   /** Previous Ownership values on the user's properties. Absent from an endpoint older than this field. */
   previousOwnerships?: string[];
+  /** The org's sub status names, in settings order. Empty when the org has none. */
+  subStatuses?: string[];
   units: UnitOption[];
   assets: string[];
   supervisors: string[];
@@ -190,6 +192,7 @@ export function parseFilterCatalog(value: unknown): FilterCatalog {
     ownershipEntities,
     propertyTypes: stringList(raw.propertyTypes) ?? [],
     previousOwnerships: stringList(raw.previousOwnerships) ?? [],
+    subStatuses: stringList(raw.subStatuses) ?? [],
     units,
     assets,
     supervisors,

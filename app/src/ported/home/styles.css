@@ -3049,23 +3049,19 @@
   text-underline-offset: 2px;
 }
 
+/* Everything but the ticket is a percentage: seven columns with fixed px widths left Description at 0
+   on mid-width screens (Chrome shares what the ticket leaves in proportion). */
 #ap-root[data-app="home"] .fh2ReportsTable th:nth-child(1) { width: 150px; }
-#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(3) { width: 22%; }
-#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(4) { width: 170px; }
-#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(5) { width: 190px; }
-#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(6) { width: 140px; }
+#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(2) { width: 22%; }
+#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(3) { width: 17%; }
+#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(4) { width: 17%; }
+#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(5) { width: 12%; }
+#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(6) { width: 14%; }
+#ap-root[data-app="home"] .fh2ReportsTable th:nth-child(7) { width: 14%; }
 
-/* Reports widget: the ticket is never cut. script.ts (fitReportsTicketColumn) adds this modifier only
-   when a rendered ticket does not fit, and sets --fh2-ticket-w to the cell width it needs, padding
-   included (so border-box). The other columns then share what is left in proportion (Chrome ignores
-   calc()/min() mixing % and px on table cells, so plain percentages). Added rules only: the
-   .fh2ReportsTable th:nth-child widths above still apply whenever the ticket fits. */
+/* The ticket is never cut: this modifier is added only when a rendered ticket does not fit, and
+   --fh2-ticket-w is the cell width it needs, padding included (so border-box). */
 #ap-root[data-app="home"] .fh2ReportsTable--fitTicket th:nth-child(1) { box-sizing: border-box; width: var(--fh2-ticket-w, 150px); }
-#ap-root[data-app="home"] .fh2ReportsTable--fitTicket th:nth-child(2) { width: 30%; }
-#ap-root[data-app="home"] .fh2ReportsTable--fitTicket th:nth-child(3) { width: 22%; }
-#ap-root[data-app="home"] .fh2ReportsTable--fitTicket th:nth-child(4) { width: 14%; }
-#ap-root[data-app="home"] .fh2ReportsTable--fitTicket th:nth-child(5) { width: 16%; }
-#ap-root[data-app="home"] .fh2ReportsTable--fitTicket th:nth-child(6) { width: 12%; }
 
 
 /* ===== Dynamic Home, the old template (user-homepage-dynamic/static/styles.css) ===== */

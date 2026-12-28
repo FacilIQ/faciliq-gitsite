@@ -55,6 +55,7 @@ export const PROJECT_COLUMN_WIDTHS = {
   description: "280px",
   internalNoteCount: "160px",
   status: "200px",
+  subStatus: "180px",
   assignedContractor: "220px",
   contractedAmount: "160px",
   expectedDate: "140px",
@@ -237,6 +238,10 @@ export function buildProjectColumns(options: ProjectColumnOptions = {}): TableCo
           </span>
         );
       },
+    }),
+    fixedColumn("subStatus", {
+      label: "Sub status",
+      render: (row) => displayValue(row.subStatus),
     }),
     fixedColumn("expectedDate", {
       label: "Expected Date",

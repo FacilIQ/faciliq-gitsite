@@ -11,6 +11,7 @@ function catalogFromRows(rows: ProjectTableRow[]): FilterCatalog {
     ownershipEntities: collected.ownershipEntities,
     propertyTypes: collected.propertyTypes,
     previousOwnerships: collected.previousOwnerships,
+    subStatuses: collected.subStatuses,
     units: collected.units,
     assets: collected.assets,
     supervisors: collected.supervisors,

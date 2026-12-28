@@ -1,5 +1,6 @@
 import { keepKnown, matchesSearch, type CsvColumn } from "../table-preact/report";
 import { STATUS_OPTIONS, samePicklist, sameStatus, statusSearchValue } from "../projects-search/lib/staticFilterOptions";
+import { NO_SUB_STATUS } from "../projects-search/lib/projectFilters";
 import type { ProjectGroup, PropertyProjectRow, PropertySource } from "./types";
 
 type ColumnKey = keyof PropertyProjectRow & string;
@@ -12,9 +13,10 @@ export interface UnitHeadTitle {
 
 /**
  * Columns named as on the CapEx project report, in the master column order the report uses.
- * Unit head title columns sit right after Unit, as on the report.
+ * Unit head title columns sit right after Unit, as on the report. No Sub status column for a
+ * contractor, or on an org without sub statuses.
  */
-export function propertyColumns(source: PropertySource, titles: readonly UnitHeadTitle[] = []): Array<{ key: ColumnKey; label: string }> {
+export function propertyColumns(source: PropertySource, titles: readonly UnitHeadTitle[] = [], withSubStatus = true): Array<{ key: ColumnKey; label: string }> {
   return [
     { key: "ticketNumber", label: "Ticket #" },
     { key: "type", label: "Project type" },
@@ -29,6 +31,7 @@ export function propertyColumns(source: PropertySource, titles: readonly UnitHea
     { key: "description", label: "Description" },
     { key: "priority", label: "Priority" },
     { key: "status", label: "Status" },
+    ...(withSubStatus ? [{ key: "subStatus" as const, label: "Sub status" }] : []),
     { key: "expectedDate", label: "Expected Date" },
     { key: "internalNoteCount", label: "Internal Notes" },
     ...(source === "capex" ? [{ key: "budget" as const, label: "Budget" }] : []),
@@ -45,7 +48,7 @@ export function propertyColumns(source: PropertySource, titles: readonly UnitHea
 export const MONEY_KEYS = new Set<string>(["budget", "estimate", "contractedAmount", "finalCost"]);
 
 /** Offered in the Columns menu but off until the user turns it on. */
-export const HIDDEN_BY_DEFAULT = new Set<string>(["createdDate", "createdBy", "unit", "priority", "budget", "pendingWith"]);
+export const HIDDEN_BY_DEFAULT = new Set<string>(["createdDate", "createdBy", "unit", "priority", "subStatus", "budget", "pendingWith"]);
 
 /** Off by default too, as on the report: every unit head title column. */
 export function hiddenByDefault(key: string): boolean {
@@ -99,12 +102,14 @@ export interface PropertyFilters {
   types: string[];
   statuses: string[];
   excludedStatuses: string[];
+  subStatuses: string[];
+  excludedSubStatuses: string[];
 }
 
-export const DEFAULT_FILTERS: PropertyFilters = { group: "all", types: [], statuses: [], excludedStatuses: [] };
+export const DEFAULT_FILTERS: PropertyFilters = { group: "all", types: [], statuses: [], excludedStatuses: [], subStatuses: [], excludedSubStatuses: [] };
 
-/** Remembered filters (Remember my filters), with project types and statuses that no longer exist dropped. */
-export function restoreFilters(saved: unknown, types: readonly string[], statuses: readonly string[]): PropertyFilters {
+/** Remembered filters (Remember my filters), with project types, statuses and sub statuses that no longer exist dropped. */
+export function restoreFilters(saved: unknown, types: readonly string[], statuses: readonly string[], subStatuses: readonly string[] = []): PropertyFilters {
   if (!saved || typeof saved !== "object") return DEFAULT_FILTERS;
   const record = saved as Partial<Record<keyof PropertyFilters, unknown>>;
   const group = GROUPS.find((option) => option.value === record.group)?.value ?? "all";
@@ -113,6 +118,8 @@ export function restoreFilters(saved: unknown, types: readonly string[], statuse
     types: keepKnown(record.types as string[], types),
     statuses: keepKnown(record.statuses as string[], statuses),
     excludedStatuses: keepKnown(record.excludedStatuses as string[], statuses),
+    subStatuses: keepKnown(record.subStatuses as string[], subStatuses),
+    excludedSubStatuses: keepKnown(record.excludedSubStatuses as string[], subStatuses),
   };
 }
 
@@ -187,6 +194,9 @@ export function filterProjects(
     if (filters.types.length > 0 && !filters.types.some((type) => samePicklist(row.type, type))) return false;
     if (filters.statuses.length > 0 && !filters.statuses.some((status) => sameStatus(row.status, status))) return false;
     if (filters.excludedStatuses.some((status) => sameStatus(row.status, status))) return false;
+    const subStatus = row.subStatus.trim() || NO_SUB_STATUS;
+    if (filters.subStatuses.length > 0 && !filters.subStatuses.includes(subStatus)) return false;
+    if (filters.excludedSubStatuses.includes(subStatus)) return false;
     return matchesSearch(search, columns.map((column) => cellText(row, column.key)));
   });
 }

@@ -34,7 +34,9 @@ import {
   listFilterIds,
   supervisorFilterOptions,
   withoutHiddenPropertyTypes,
+  subStatusFilterOptions,
   withoutHiddenPreviousOwnerships,
+  withoutHiddenSubStatuses,
   type ProjectFilters,
 } from "../lib/projectFilters";
 import { applyProjectView } from "../lib/projectView";
@@ -61,13 +63,14 @@ interface FiveYearForecastProps extends ReportDataProps {
   onRemoved: () => void;
 }
 
-type OptionalColumnKey = "supervisor" | "type" | "priority" | "status";
+type OptionalColumnKey = "supervisor" | "type" | "priority" | "status" | "subStatus";
 
 const OPTIONAL_COLUMNS: Array<{ key: OptionalColumnKey; label: string }> = [
   { key: "supervisor", label: "Supervisor" },
   { key: "type", label: "Type" },
   { key: "priority", label: "Priority" },
   { key: "status", label: "Status" },
+  { key: "subStatus", label: "Sub status" },
 ];
 const MENU_COLUMNS = OPTIONAL_COLUMNS as TableColumn<ProjectTableRow>[];
 const SEARCH_KEYS = [
@@ -77,6 +80,7 @@ const SEARCH_KEYS = [
   "description",
   "asset",
   "status",
+  "subStatus",
   "type",
   "priority",
   "supervisor",
@@ -395,7 +399,10 @@ export function FiveYearForecast({
   const filters = useMemo(
     () =>
       catalog
-        ? withoutHiddenPreviousOwnerships(withoutHiddenPropertyTypes(view.filters, catalog.propertyTypes), catalog.previousOwnerships)
+        ? withoutHiddenSubStatuses(
+            withoutHiddenPreviousOwnerships(withoutHiddenPropertyTypes(view.filters, catalog.propertyTypes), catalog.previousOwnerships),
+            catalog.subStatuses,
+          )
         : view.filters,
     [catalog, view.filters],
   );
@@ -579,6 +586,7 @@ export function FiveYearForecast({
     ownershipOptions: catalog?.ownershipEntities ?? [],
     propertyTypeOptions: catalog?.propertyTypes ?? [],
     previousOwnershipOptions: catalog?.previousOwnerships ?? [],
+    subStatusOptions: subStatusFilterOptions(catalog?.subStatuses),
     optionsLoading: catalogState.loading,
     supervisorOptionsLoading: loading,
   };

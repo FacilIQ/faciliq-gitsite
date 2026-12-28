@@ -23,6 +23,7 @@ Started 2026-12-04 (Fri evening), unattended weekend build. This file is the sou
 | Manifest-driven Overview/editor | live | super via proxy: sections + labels, noise gone |
 | Property screens (list, record tabs, entry editor) | live | super via local proxy: list 53 rows, record tabs, Assets list, asset editor render |
 | CapEx /capex + R&M /rm (ported Projects Search on /b/projectsSearch) | live | super via proxy: both load real data, row → project editor, no console errors |
+| Sub status: row under Status on a project (`SubStatusRow`), list in Property Settings (`SubStatusSettings`), column and filter in Projects Search, property project tabs and Home, carry-over on conversion; classic `/b/projectSubStatus` | built, not deployed | local browser run against stubbed endpoints; not yet run against an organization |
 | Routes under /spa/ | live | proxy: / → /spa/, reload on a record keeps working; live /spa/* deep links 200 |
 | Form manifests (34 forms) | served by the Maestro (12-06) | per org, from the Maestro's `manifests` action; generator and notes are in the Maestro repo |
 | SPA shell (sign-in gate, nav frame, UI kit) | live | sign-in page renders on Config's GitSite host; signed-in UI not yet seen |

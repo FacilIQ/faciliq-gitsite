@@ -25,6 +25,7 @@ export const TOGGLEABLE_COLUMN_KEYS = [
   "description",
   "priority",
   "status",
+  "subStatus",
   "expectedDate",
   "internalNoteCount",
   "budget",

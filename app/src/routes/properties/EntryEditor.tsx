@@ -599,6 +599,7 @@ export function EntryEditor({ kind, recordId, form, entryId, flash, onCancel, on
       recordId, form, entry, draft, linked, facts,
       canWrite: !locked,
       reload: () => setAttempt(n => n + 1),
+      isDirty: () => Object.keys(draftRef.current).some(k => !same(draftRef.current[k], base[k])),
       setField: change,
       canEditKey: (key: string) => {
         const field = entry.fields[key]

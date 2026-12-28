@@ -30,6 +30,7 @@ import {
   type TablePrefsApi,
 } from "../table-preact/report";
 import { ProjectNotesDialog } from "../projects-search/components/ProjectNotesDialog";
+import { subStatusFilterOptions } from "../projects-search/lib/projectFilters";
 import type { Project, ProjectTableRow } from "../projects-search/types";
 import type { Enrichment } from "./projectEnrichment";
 import { createRangeLoader, type DateRange } from "./reload";
@@ -70,6 +71,7 @@ const WIDTHS: Partial<Record<string, string>> = {
   description: "280px",
   asset: "200px",
   status: "190px",
+  subStatus: "180px",
   pendingWith: "200px",
   assignedContractor: "220px",
   budget: "130px",
@@ -234,8 +236,9 @@ export function PropertyProjects({ payload, prefs = NO_TABLE_PREFS, onLoadRange,
   // Every project in the date range, whatever the other filters.
   const counts = useMemo(() => typeCounts(typeOptions, rows), [typeOptions, rows]);
   const statusChoices = useMemo(() => statusOptions(payload.statusOptions, rows), [payload.statusOptions, rows]);
+  const subStatusChoices = useMemo(() => subStatusFilterOptions(payload.subStatusOptions), [payload.subStatusOptions]);
   const [filters, setFilters] = useState<PropertyFilters>(() =>
-    prefs.rememberFilters ? restoreFilters(prefs.initial.filters, typeOptions, statusChoices) : DEFAULT_FILTERS,
+    prefs.rememberFilters ? restoreFilters(prefs.initial.filters, typeOptions, statusChoices, subStatusChoices) : DEFAULT_FILTERS,
   );
   useRememberedFilters(prefs, filters);
   const [search, setSearch] = useState("");
@@ -301,6 +304,10 @@ export function PropertyProjects({ payload, prefs = NO_TABLE_PREFS, onLoadRange,
     ...(filters.statuses.length ? [{ id: "statuses", label: `Status: ${filters.statuses.join(", ")}`, onRemove: () => setFilters((f) => ({ ...f, statuses: [] })) }] : []),
     ...(filters.excludedStatuses.length
       ? [{ id: "statuses-x", label: `Status: not ${filters.excludedStatuses.join(", ")}`, onRemove: () => setFilters((f) => ({ ...f, excludedStatuses: [] })) }]
+      : []),
+    ...(filters.subStatuses.length ? [{ id: "sub-statuses", label: `Sub status: ${filters.subStatuses.join(", ")}`, onRemove: () => setFilters((f) => ({ ...f, subStatuses: [] })) }] : []),
+    ...(filters.excludedSubStatuses.length
+      ? [{ id: "sub-statuses-x", label: `Sub status: not ${filters.excludedSubStatuses.join(", ")}`, onRemove: () => setFilters((f) => ({ ...f, excludedSubStatuses: [] })) }]
       : []),
   ];
 
@@ -426,6 +433,18 @@ export function PropertyProjects({ payload, prefs = NO_TABLE_PREFS, onLoadRange,
                 placeholder="All statuses"
                 emptyMessage="No statuses."
               />
+              {subStatusChoices.length > 0 ? (
+                <CheckboxDropdown
+                  id="pp-sub-status"
+                  label="Sub status"
+                  options={subStatusChoices}
+                  selected={filters.subStatuses}
+                  excluded={filters.excludedSubStatuses}
+                  onChange={(subStatuses, excludedSubStatuses) => setFilters((f) => ({ ...f, subStatuses, excludedSubStatuses }))}
+                  placeholder="All sub statuses"
+                  emptyMessage="No sub statuses."
+                />
+              ) : null}
             </div>
           </div>
         </div>

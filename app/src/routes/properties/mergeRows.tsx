@@ -22,6 +22,7 @@ import { statusStyle } from '../../ported/projects-search/shared/statusBadge'
 import { statusBadgeStyle } from '../../ported/incident-reports/lib/statusPill'
 import { classicSigText, type MergeSlot } from './ClassicForm'
 import { SlotTarget } from './slots'
+import SubStatusRow from './SubStatusRow'
 import Reallocations from '../../ported/reallocation/Reallocations'
 import ApprovalSignatures from '../../ported/approval-signatures/ApprovalSignatures'
 import ChangeHistoryButton from '../../ported/change-history/ChangeHistoryButton'
@@ -119,6 +120,8 @@ export interface MergeCtx {
   canWrite: boolean
   /** Read the entry again (after a write a report made). */
   reload: () => void
+  /** Whether the form has unsaved edits now. */
+  isDirty: () => boolean
   /** Set a field in the draft (a report's own control writes a field). */
   setField: (key: string, v: unknown) => void
   /** Whether a field is editable here. */
@@ -317,7 +320,12 @@ export function defaultMerge(r: MergeRow, ctx: MergeCtx): MergeSlot | null {
   switch (fid) {
     case 'viewOnlyCapexProjectStatus':
     case 'viewOnlyRmProjectStatus':
-      return { label: r.mf.label, node: <StatusPill label={String(ctx.entry.fields.status?.display ?? '')} /> }
+      return {
+        label: r.mf.label,
+        node: <StatusPill label={String(ctx.entry.fields.status?.display ?? '')} />,
+        // Read the entry again for its history row, unless that would drop unsaved edits.
+        after: ctx.entry.id !== 'new' && <SubStatusRow projectId={ctx.entry.id} onChanged={() => { if (!ctx.isDirty()) ctx.reload() }} />,
+      }
     case 'sendNotesAsEmail': {
       // Send Notes as Email: Share (and Reply on a note with text), as classic's picker and calls.
       const noteText = String(ctx.draft.note ?? ctx.entry.fields.note?.value ?? '').replace(/<[^>]*>/g, '').trim()

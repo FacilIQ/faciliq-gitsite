@@ -54,6 +54,7 @@ export type Project = {
   propertyType?: string;
   /** Property Previous Ownership text. Blank when unset or the org has no such field. */
   previousOwnership?: string;
+  subStatus?: string;
   description: string;
   status: string;
   type: string;

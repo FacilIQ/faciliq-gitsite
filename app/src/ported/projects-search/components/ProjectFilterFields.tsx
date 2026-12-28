@@ -30,6 +30,8 @@ export interface ProjectFilterFieldOptions {
   propertyTypeOptions?: string[];
   /** Previous Ownership values on the user's properties. The dropdown shows only when there is one. */
   previousOwnershipOptions?: string[];
+  /** subStatusFilterOptions: empty hides the dropdown. */
+  subStatusOptions?: string[];
   /** Property, ownership, unit, asset, supervisor, and users are still loading as one list. */
   optionsLoading?: boolean;
   /** Project rows are still arriving, so the supervisor list can still grow. */
@@ -83,6 +85,7 @@ export function ProjectFilterFields({
   ownershipOptions,
   propertyTypeOptions = [],
   previousOwnershipOptions = [],
+  subStatusOptions = [],
   optionsLoading = false,
   supervisorOptionsLoading = false,
   onSupervisorsOpen,
@@ -227,6 +230,16 @@ export function ProjectFilterFields({
             emptyMessage="No types."
           />
         </div>
+        {subStatusOptions.length > 0 ? (
+          <CheckboxDropdown
+            id={`${idPrefix}-sub-status`}
+            label="Sub status"
+            options={subStatusOptions}
+            {...choice("subStatuses")}
+            placeholder="All sub statuses"
+            emptyMessage="No sub statuses."
+          />
+        ) : null}
         <div class="ap-filter-pair">
           <CheckboxDropdown
             id={`${idPrefix}-asset`}

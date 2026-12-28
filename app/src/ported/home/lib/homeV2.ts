@@ -1,3 +1,4 @@
+import { NO_SUB_STATUS } from "../../projects-search/lib/projectFilters";
 import { statusStyle } from "../../projects-search/shared/statusBadge";
 import { classicUrl, spaLink } from "../../incident-reports/lib/spaLinks";
 import { contractorIdFromDecisionKey, contractorPath } from "../../../lib/contractorLinks";
@@ -79,6 +80,7 @@ interface ProjectRow {
   propertyNumber: string;
   description: string;
   status: string;
+  subStatus?: string;
   type: string;
   expectedDate: string;
   supervisor: string;
@@ -322,6 +324,7 @@ function projectRowHtml(row: ProjectRow, index: number): string {
       <td class="fh2Desc">${cellHtml(row.description)}</td>
       <td>${cellHtml(property)}</td>
       <td class="fh2Nowrap"><span class="fh2Status ${statusClass(row.status)}">${esc(statusStyle("project", row.status || "")?.label || row.status || "—")}</span></td>
+      <td>${cellHtml(row.subStatus)}</td>
       <td>${cellHtml(`${row.source === "capex" ? "CapEx" : "R&M"}${row.type ? ` · ${row.type}` : ""}`)}</td>
       <td>${cellHtml(row.expectedDate)}</td>
     </tr>`;
@@ -379,6 +382,7 @@ const EXPORT_COLUMNS: Array<{ label: string; cell: (row: ExportRow) => string }>
   { label: "Created", cell: (row) => row.createdDate || "" },
   { label: "Created by", cell: (row) => row.createdBy || "" },
   { label: "Completion date", cell: (row) => row.completionDate || "" },
+  { label: "Sub status", cell: (row) => row.subStatus || "" },
 ];
 
 /** A spreadsheet runs a cell starting with one of these as a formula. */
@@ -582,6 +586,7 @@ interface ReportsState {
   total: number;
   type: "" | "capex" | "rm";
   status: string;
+  subStatus: string;
   property: string;
   expanded: boolean;
   loaded: boolean;
@@ -594,6 +599,7 @@ const REPORT_COLUMNS: Array<{ key: string; label: string }> = [
   { key: "description", label: "Description" },
   { key: "propertyName", label: "Property" },
   { key: "status", label: "Status" },
+  { key: "subStatus", label: "Sub status" },
   { key: "type", label: "Project type" },
   { key: "expectedDate", label: "Expected Date" },
 ];
@@ -814,6 +820,8 @@ export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void 
   const timers = new Set<number>();
   let disposed = false;
   let builtinYear: BuiltinYear | null = null;
+  /** The org's sub statuses; empty where it has none, and then there is no filter. */
+  let subStatusNames: string[] = [];
 
   const disposers: Array<() => void> = [];
   // Template previews and arrange mode: widget reads answer with sample data (admins only, as classic).
@@ -1006,6 +1014,7 @@ export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void 
   function builtinView(id: BuiltinReportId, state: ReportsState): string {
     const filters: Record<string, unknown> = {
       statuses: state.status && state.status !== "open" && state.status !== "all" ? [state.status] : [],
+      subStatuses: state.subStatus ? [state.subStatus] : [],
       types: [],
       properties: state.property ? [state.property] : [],
       supervisors: id === "supervisedProjects" && supervisorFilterName() ? [supervisorFilterName()] : [],
@@ -1037,6 +1046,7 @@ export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void 
     if (id === "supervisedProjects" && supervisorFilterName()) params.append("supervisor", supervisorFilterName());
     if (state.status === "open") for (const label of CLOSED_STATUS_LABELS) params.append("not-status", label);
     else if (state.status && state.status !== "all") params.append("status", state.status);
+    if (state.subStatus) params.append("subStatus", state.subStatus);
     if (state.property) params.append("property", state.property);
     params.set("from", builtinYear ? builtinYear.from : "");
     if (builtinYear) params.set("to", builtinYear.to);
@@ -1082,7 +1092,8 @@ export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void 
   /** Reports shared with everyone on Projects Search. Private reports are left out. */
   async function loadSharedReports(): Promise<CatalogReport[]> {
     try {
-      const payload = await fetchJson<{ reports: any[] }>(`${config.endpoints.projectsSearch}?action=listReports`);
+      const payload = await fetchJson<{ reports: any[]; subStatuses?: string[] }>(`${config.endpoints.projectsSearch}?action=listReports`);
+      subStatusNames = Array.isArray(payload.subStatuses) ? payload.subStatuses : [];
       return (payload.reports || [])
         .filter((r) => r && r.source === "org" && typeof r.id === "string" && r.snapshot && typeof r.snapshot === "object")
         .map((r) => {
@@ -1159,11 +1170,12 @@ export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void 
       return;
     }
 
+    const subStatusSelect = subStatusNames.length ? document.createElement("select") : null;
     const states = new Map<string, ReportsState>();
     const stateOf = (report: CatalogReport): ReportsState => {
       let state = states.get(report.id);
       if (!state) {
-        state = { rows: [], total: 0, type: "", status: "open", property: "", expanded: false, loaded: false, sortKey: null, sortDir: 1 };
+        state = { rows: [], total: 0, type: "", status: "open", subStatus: "", property: "", expanded: false, loaded: false, sortKey: null, sortDir: 1 };
         states.set(report.id, state);
       }
       return state;
@@ -1195,7 +1207,7 @@ export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void 
       genericLink(report.kind === "builtin" ? builtinViewAllUrl(report.id as BuiltinReportId, state) : savedViewAllUrl(report.id));
     const emptyText = (report: CatalogReport, state: ReportsState): string => {
       if (report.kind !== "builtin") return "No projects in this report.";
-      const noFilter = state.status === "open" && !state.type && !state.property;
+      const noFilter = state.status === "open" && !state.type && !state.subStatus && !state.property;
       if (!noFilter) return "No projects match these filters.";
       return report.id === "supervisedProjects" ? "No open projects where you are the supervisor." : "No open projects on your properties.";
     };
@@ -1298,6 +1310,7 @@ export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void 
           .querySelectorAll<HTMLButtonElement>(".fh2Chip")
           .forEach((chip) => chip.setAttribute("aria-pressed", chip.dataset.value === state.type ? "true" : "false"));
         statusSelect.value = state.status;
+        if (subStatusSelect) subStatusSelect.value = state.subStatus;
         propertyPicker.set(state.property);
       }
       if (!state.loaded) {
@@ -1332,6 +1345,21 @@ export function mountHomeV2(root: HTMLElement, opts: HomeV2Options): () => void 
       stateOf(active).status = statusSelect.value;
       void refetch();
     });
+    if (subStatusSelect) {
+      // The server's own (hidden) label where its Homepage build has one; this one replaces it.
+      host.querySelector('[data-role="sub-status-filter"]')?.remove();
+      subStatusSelect.innerHTML =
+        `<option value="">All</option>` + [NO_SUB_STATUS, ...subStatusNames].map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
+      const label = document.createElement("label");
+      label.className = "fh2Select";
+      label.innerHTML = "<span>Sub status</span>";
+      label.append(subStatusSelect);
+      propertyFilter.before(label);
+      subStatusSelect.addEventListener("change", () => {
+        stateOf(active).subStatus = subStatusSelect.value;
+        void refetch();
+      });
+    }
     propertyPicker = initPropertyPicker(
       propertyFilter,
       propertyChoices,

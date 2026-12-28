@@ -14,6 +14,7 @@ export type PropertyProjectRow = {
   description: string;
   asset: string;
   status: string;
+  subStatus: string;
   pendingWith: string;
   assignedContractor: string;
   /** Capex only: the project's Budget field. */
@@ -49,6 +50,8 @@ export interface PropertyProjectsPayload {
   /** Project types that are hidden, obsolete or disabled on the form: never offered as a pill. */
   hiddenTypeOptions?: string[];
   statusOptions: string[];
+  /** The org's sub status names, archived ones too; empty (no filter) when the org has none. */
+  subStatusOptions?: string[];
   /** yyyy-mm-dd, the saved per-user range on Expected Date. */
   from: string;
   to: string;

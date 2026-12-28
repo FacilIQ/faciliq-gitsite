@@ -11,6 +11,8 @@ import type { UnitHeadTitle } from "./view";
 
 export interface Enrichment {
   titles: UnitHeadTitle[];
+  /** The org's sub status names; empty when it has none, and for a contractor. */
+  subStatuses: string[];
   /** The report's row for each project on this page, by entry id (the notes dialog needs it). */
   byId: Map<string, Project>;
 }
@@ -40,7 +42,7 @@ export async function loadEnrichment(payload: PropertyProjectsPayload, signal?: 
   ]);
   const byId = new Map<string, Project>();
   for (const project of page.projects) byId.set(project.id, project);
-  return { titles: catalog?.reportTitles ?? [], byId };
+  return { titles: catalog?.reportTitles ?? [], subStatuses: catalog?.subStatuses ?? [], byId };
 }
 
 /**

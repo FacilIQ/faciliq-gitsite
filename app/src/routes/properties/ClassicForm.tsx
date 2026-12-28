@@ -414,6 +414,8 @@ export interface MergeSlot {
   help?: boolean
   /** Keep the row when the report prints nothing (classic still draws its label). */
   keep?: boolean
+  /** Table rows drawn right after this one. */
+  after?: ReactNode
 }
 
 export interface ClassicFormProps {
@@ -472,7 +474,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
             if (r.kind === 'merge') {
               const slot = renderMerge?.(r)
               if (!slot) return null
-              return (
+              const mergeRow = (
                 <tr key={r.id} className={`rform__row rform__slot rform__row--d${r.depth}`} data-key={r.id} data-topid={r.mf.topId} data-kind="merge">
                   {slot.label
                     ? <>
@@ -484,6 +486,7 @@ export default function ClassicForm({ rows, draft, errors, editable, required, o
                     : <td colSpan={4}><AutoHide>{slot.node}</AutoHide></td>}
                 </tr>
               )
+              return slot.after ? <Fragment key={r.id}>{mergeRow}{slot.after}</Fragment> : mergeRow
             }
             const { item } = r
             const f = item.field

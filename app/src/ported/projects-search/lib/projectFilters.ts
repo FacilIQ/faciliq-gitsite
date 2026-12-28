@@ -18,6 +18,7 @@ export interface ProjectFilters {
   ownershipEntities: string[];
   propertyTypes: string[];
   previousOwnerships: string[];
+  subStatuses: string[];
   unitLabels: Record<string, string>;
   peopleLabels: Record<string, string>;
   expectedDateFrom: string;
@@ -49,7 +50,11 @@ export const LIST_FILTER_KEYS = [
   "ownershipEntities",
   "propertyTypes",
   "previousOwnerships",
+  "subStatuses",
 ] as const;
+
+/** The Sub status choice for a project without one. */
+export const NO_SUB_STATUS = "(No sub status)";
 
 export type ListFilterKey = (typeof LIST_FILTER_KEYS)[number];
 
@@ -122,6 +127,7 @@ export const EMPTY_PROJECT_FILTERS: ProjectFilters = {
   ownershipEntities: [],
   propertyTypes: [],
   previousOwnerships: [],
+  subStatuses: [],
   unitLabels: {},
   peopleLabels: {},
   expectedDateFrom: "",
@@ -222,6 +228,7 @@ const LIST_MATCHERS: Record<ListFilterKey, (row: ProjectTableRow, values: string
   ownershipEntities: (row, values) => values.includes(row.ownershipEntity?.trim() || ""),
   propertyTypes: (row, values) => values.includes(row.propertyType?.trim() || ""),
   previousOwnerships: (row, values) => values.includes(row.previousOwnership?.trim() || ""),
+  subStatuses: (row, values) => values.includes(row.subStatus?.trim() || NO_SUB_STATUS),
 };
 
 function matchesListFilters(row: ProjectTableRow, filters: ProjectFilters): boolean {
@@ -382,6 +389,7 @@ export function buildProjectFilterChips(
 
 const CHIP_LISTS: Array<{ key: ListFilterKey; id: string; prefix: string }> = [
   { key: "statuses", id: "statuses", prefix: "Status" },
+  { key: "subStatuses", id: "subStatuses", prefix: "Sub status" },
   { key: "types", id: "types", prefix: "Type" },
   { key: "unitIds", id: "units", prefix: "Unit" },
   { key: "peopleIds", id: "people", prefix: "Users" },
@@ -406,6 +414,7 @@ export interface ProjectFilterOptions {
   ownershipEntities: string[];
   propertyTypes: string[];
   previousOwnerships: string[];
+  subStatuses: string[];
 }
 
 export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOptions {
@@ -418,6 +427,7 @@ export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOpti
   const ownershipEntities = new Set<string>();
   const propertyTypes = new Set<string>();
   const previousOwnerships = new Set<string>();
+  const subStatuses = new Set<string>();
 
   for (const row of rows) {
     const status = row.status?.trim();
@@ -429,6 +439,7 @@ export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOpti
     const ownership = row.ownershipEntity?.trim();
     const propertyType = row.propertyType?.trim();
     const previousOwnership = row.previousOwnership?.trim();
+    const subStatus = row.subStatus?.trim();
     if (usableDisplayText(status)) statuses.add(status);
     if (usableDisplayText(type)) types.add(type);
     if (usableDisplayText(property)) properties.add(property);
@@ -438,6 +449,7 @@ export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOpti
     if (usableDisplayText(ownership)) ownershipEntities.add(ownership);
     if (usableDisplayText(propertyType)) propertyTypes.add(propertyType);
     if (usableDisplayText(previousOwnership)) previousOwnerships.add(previousOwnership);
+    if (usableDisplayText(subStatus)) subStatuses.add(subStatus);
   }
 
   const sort = (values: Set<string>) => [...values].sort((a, b) => a.localeCompare(b));
@@ -453,6 +465,7 @@ export function collectFilterOptions(rows: ProjectTableRow[]): ProjectFilterOpti
     ownershipEntities: sort(ownershipEntities),
     propertyTypes: sort(propertyTypes),
     previousOwnerships: sort(previousOwnerships),
+    subStatuses: sort(subStatuses),
   };
 }
 
@@ -478,6 +491,18 @@ export function withoutHiddenPreviousOwnerships(filters: ProjectFilters, options
   if (showPreviousOwnershipFilter(options)) return filters;
   if ((filters.previousOwnerships ?? []).length === 0 && excludedValues(filters, "previousOwnerships").length === 0) return filters;
   return withExcluded({ ...filters, previousOwnerships: [] }, "previousOwnerships", []);
+}
+
+/** Sub status choices: the org's list plus "no sub status"; none at all when the org has no list, which hides the filter. */
+export function subStatusFilterOptions(names: readonly string[] | null | undefined): string[] {
+  return names?.length ? [...names, NO_SUB_STATUS] : [];
+}
+
+/** Drops Sub status values while the filter is hidden, so a stale remembered or URL value cannot filter. */
+export function withoutHiddenSubStatuses(filters: ProjectFilters, names: readonly string[] | null | undefined): ProjectFilters {
+  if (names?.length) return filters;
+  if ((filters.subStatuses ?? []).length === 0 && excludedValues(filters, "subStatuses").length === 0) return filters;
+  return withExcluded({ ...filters, subStatuses: [] }, "subStatuses", []);
 }
 
 /**

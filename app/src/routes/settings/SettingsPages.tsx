@@ -1,3 +1,4 @@
+import SubStatusSettings from './SubStatusSettings'
 import { useParams, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import Icon from '../../components/Icon'
@@ -255,6 +256,7 @@ function PropertySettings() {
       <Card>
         <EntryEditor kind="settings" recordId="settings" form="setupTopLevelAssets" />
       </Card>
+      <SubStatusSettings />
     </>
   )
 }

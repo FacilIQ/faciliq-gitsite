@@ -9,6 +9,7 @@
 import SweetAlert from 'sweetalert2'
 import 'sweetalert2/dist/sweetalert2.min.css'
 import { closeWait, popupWait } from '../../project-contracting/mount'
+import { carrySubStatus, SubStatusError } from '../../../lib/subStatus'
 import { statusBadgeHtml } from '../../project-contracting/vendor/statusBadge'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -251,10 +252,25 @@ async function confirmSummary(o: Options, type: TypeOpt, status: string): Promis
   return outcome(r);
 }
 
+/**
+ * The new project keeps the sub status. The project is already converted, so a failure only says so.
+ * A 404 is an organization without sub statuses.
+ */
+async function carry(projectId: string) {
+  try {
+    await carrySubStatus(projectId, page.entryId);
+  } catch (err) {
+    if (err instanceof SubStatusError && err.status === 404) return;
+    closeWait();
+    await notice("Sub status not copied", "The project was converted. Set the sub status on the new project by hand.", err);
+  }
+}
+
 async function runConversion(type: TypeOpt, status: string) {
   popupWait("Converting");
   try {
     const done = await post(`${EP}?action=convert`, { propertyId: page.recordId, entryId: page.entryId, destType: type.value, status });
+    await carry(String(done.entryId || ""));
     closeWait();
     page.openProject(String(done.url || ""));
   } catch (err) {

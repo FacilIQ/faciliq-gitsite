@@ -92,6 +92,7 @@ function readFilters(value: unknown): ProjectFilters {
     ownershipEntities: stringList(raw.ownershipEntities),
     propertyTypes: stringList(raw.propertyTypes),
     previousOwnerships: stringList(raw.previousOwnerships),
+    subStatuses: stringList(raw.subStatuses),
     unitLabels: stringMap(raw.unitLabels),
     peopleLabels: stringMap(raw.peopleLabels),
     expectedDateFrom: typeof raw.expectedDateFrom === "string" ? raw.expectedDateFrom : "",
@@ -211,6 +212,7 @@ export function needsRowFiltering(view: ProjectView): boolean {
     filters.ownershipEntities.length > 0 ||
     (filters.propertyTypes ?? []).length > 0 ||
     (filters.previousOwnerships ?? []).length > 0 ||
+    (filters.subStatuses ?? []).length > 0 ||
     hasRowOnlyExclusions(filters) ||
     filters.pendingApproval === true ||
     filters.openOlderThanDays != null ||

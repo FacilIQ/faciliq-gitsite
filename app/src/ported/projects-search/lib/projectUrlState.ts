@@ -31,6 +31,7 @@ const URL_KEYS = {
   ownership: "ownership",
   propertyType: "propertyType",
   previousOwnership: "previousOwnership",
+  subStatus: "subStatus",
   from: "from",
   to: "to",
   cols: "cols",
@@ -64,6 +65,7 @@ const EXCLUDED_URL_KEYS: Record<ListFilterKey, string> = {
   ownershipEntities: `not-${URL_KEYS.ownership}`,
   propertyTypes: `not-${URL_KEYS.propertyType}`,
   previousOwnerships: `not-${URL_KEYS.previousOwnership}`,
+  subStatuses: `not-${URL_KEYS.subStatus}`,
 };
 
 export const REPORT_STATE_URL_KEYS: readonly string[] = [
@@ -130,6 +132,7 @@ export function readFiltersFromUrl(
     ownershipEntities: readStringList(params, URL_KEYS.ownership),
     propertyTypes: readStringList(params, URL_KEYS.propertyType),
     previousOwnerships: readStringList(params, URL_KEYS.previousOwnership),
+    subStatuses: readStringList(params, URL_KEYS.subStatus),
     unitLabels: {},
     peopleLabels: {},
     expectedDateFrom,
@@ -194,6 +197,7 @@ export function syncFiltersAndColumnsToUrl(
   for (const ownership of filters.ownershipEntities ?? []) params.append(URL_KEYS.ownership, ownership);
   for (const propertyType of filters.propertyTypes ?? []) params.append(URL_KEYS.propertyType, propertyType);
   for (const previous of filters.previousOwnerships ?? []) params.append(URL_KEYS.previousOwnership, previous);
+  for (const subStatus of filters.subStatuses ?? []) params.append(URL_KEYS.subStatus, subStatus);
   for (const key of LIST_FILTER_KEYS) {
     for (const value of excludedValues(filters, key)) params.append(EXCLUDED_URL_KEYS[key], value);
   }
@@ -239,6 +243,7 @@ export function filtersMatchDefault(filters: ProjectFilters): boolean {
     (filters.ownershipEntities ?? []).length === 0 &&
     (filters.propertyTypes ?? []).length === 0 &&
     (filters.previousOwnerships ?? []).length === 0 &&
+    (filters.subStatuses ?? []).length === 0 &&
     !hasExcludedFilters(filters) &&
     !filters.pendingApproval &&
     filters.openOlderThanDays == null &&

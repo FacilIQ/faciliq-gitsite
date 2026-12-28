@@ -47,7 +47,9 @@ import {
   countPanelProjectFilters,
   EMPTY_PROJECT_FILTERS,
   withoutHiddenPropertyTypes,
+  subStatusFilterOptions,
   withoutHiddenPreviousOwnerships,
+  withoutHiddenSubStatuses,
   listFilterIds,
   supervisorFilterOptions,
   withDiscoveredLabels,
@@ -231,7 +233,10 @@ export function ReportPage({
   const appliedFilters = useMemo(
     () =>
       catalog
-        ? withoutHiddenPreviousOwnerships(withoutHiddenPropertyTypes(view.filters, catalog.propertyTypes), catalog.previousOwnerships)
+        ? withoutHiddenSubStatuses(
+            withoutHiddenPreviousOwnerships(withoutHiddenPropertyTypes(view.filters, catalog.propertyTypes), catalog.previousOwnerships),
+            catalog.subStatuses,
+          )
         : view.filters,
     [catalog, view.filters],
   );
@@ -436,6 +441,7 @@ export function ReportPage({
       ownershipEntities: catalog?.ownershipEntities ?? [],
       propertyTypes: catalog?.propertyTypes ?? [],
       previousOwnerships: catalog?.previousOwnerships ?? [],
+      subStatuses: subStatusFilterOptions(catalog?.subStatuses),
       units,
       people,
     };
@@ -462,6 +468,7 @@ export function ReportPage({
       ownershipEntities: catalog.ownershipEntities,
       propertyTypes: catalog.propertyTypes ?? [],
       previousOwnerships: catalog.previousOwnerships ?? [],
+      subStatuses: subStatusFilterOptions(catalog.subStatuses),
       unitIds: catalog.units.map((unit) => unit.id),
       peopleIds: catalog.people.map((person) => person.id),
     });
@@ -788,6 +795,7 @@ export function ReportPage({
               ownershipOptions={filterOptions.ownershipEntities}
               propertyTypeOptions={filterOptions.propertyTypes}
               previousOwnershipOptions={filterOptions.previousOwnerships}
+              subStatusOptions={filterOptions.subStatuses}
               optionsLoading={filterCatalog.loading}
               supervisorOptionsLoading={supervisorsStillArriving}
               onSupervisorsOpen={requestFullSet}
@@ -829,6 +837,7 @@ export function ReportPage({
           ownershipOptions={filterOptions.ownershipEntities}
           propertyTypeOptions={filterOptions.propertyTypes}
           previousOwnershipOptions={filterOptions.previousOwnerships}
+          subStatusOptions={filterOptions.subStatuses}
           optionsLoading={filterCatalog.loading}
           supervisorOptionsLoading={supervisorsStillArriving}
           onSupervisorsOpen={requestFullSet}
