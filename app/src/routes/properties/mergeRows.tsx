@@ -43,7 +43,8 @@ function ChangeCost({ ctx, report }: { ctx: MergeCtx; report: CostReport }) {
   const [html, setHtml] = useState('')
   useEffect(() => {
     let live = true
-    if (ctx.form !== 'projects' && ctx.form !== 'maintenanceReq') return
+    // A project that is not saved yet has no cost to change.
+    if ((ctx.form !== 'projects' && ctx.form !== 'maintenanceReq') || ctx.entry.id === 'new') return
     let read = changeCostReads.get(ctx.entry)
     if (!read) {
       read = maestroGet<{ buttons: Record<string, string> }>('entryChangeCost', { recordId: ctx.recordId, form: ctx.form, entryId: ctx.entry.id })
