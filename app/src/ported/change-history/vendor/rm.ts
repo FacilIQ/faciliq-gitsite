@@ -11,6 +11,7 @@
 // - Document/window listeners are removed by the returned cleanup function.
 // The POST to /b/changehistory and its body are unchanged.
 import { cleanHtml } from "../../../lib/safeHtml";
+import { workDateSaveMillis } from "./workDateDay";
 
 // SPA port: state set by initChangeHistory.
 const __spa = { root: null as HTMLElement | null, Swal: null as any, reload: () => {}, hostQuirk: false };
@@ -277,7 +278,7 @@ function validateForm(changeType: string, dataset: DOMStringMap): { valid: boole
     }
     const oldValue = dataset['workDate'] ? parseInt(dataset['workDate']) : null;
     const [year, month, day] = dateInput.value.split('-').map(Number);
-    const newValue = new Date(year, month - 1, day).getTime();
+    const newValue = workDateSaveMillis({ year, month, day });
     return {
       valid: true,
       data: {
